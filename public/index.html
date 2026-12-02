@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#120e0b">
+<title>青史对决</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 首页 -->
+  <section id="home" class="screen">
+    <div class="home-box">
+      <h1 class="logo">青史对决</h1>
+      <p class="tagline">百亿凡人，谁能名留青史</p>
+      <label class="field">
+        <span>你的名号</span>
+        <input id="nameInput" maxlength="12" placeholder="输入昵称">
+      </label>
+      <div class="home-actions">
+        <button id="createBtn" class="btn primary">创建房间</button>
+        <button id="botBtn" class="btn">人机练习</button>
+      </div>
+      <div class="join-row">
+        <input id="codeInput" maxlength="4" placeholder="房间号">
+        <button id="joinBtn" class="btn">加入房间</button>
+      </div>
+      <button id="rulesBtn" class="link-btn">玩法说明</button>
+    </div>
+  </section>
+
+  <!-- 选皇帝 -->
+  <section id="lobby" class="screen hidden">
+    <div class="lobby-head">
+      <div>
+        <div class="room-code">房间 <b id="roomCode"></b></div>
+        <div id="lobbyPlayers" class="lobby-players"></div>
+      </div>
+      <button id="copyLinkBtn" class="btn small">复制邀请链接</button>
+    </div>
+    <h2 class="section-title">选择你的皇帝</h2>
+    <div id="emperorGrid" class="emperor-grid"></div>
+    <p id="lobbyHint" class="hint"></p>
+  </section>
+
+  <!-- 对局 -->
+  <section id="game" class="screen hidden">
+    <div class="board">
+      <div class="side-row op">
+        <div id="opEmp" class="emp-panel"></div>
+        <div id="opCourt" class="court"></div>
+      </div>
+      <div id="opFront" class="front op"></div>
+
+      <div id="mid" class="mid"></div>
+
+      <div id="meFront" class="front me"></div>
+      <div class="side-row me">
+        <div id="meEmp" class="emp-panel"></div>
+        <div id="meCourt" class="court"></div>
+      </div>
+
+      <div id="detail" class="detail"></div>
+      <div id="hand" class="hand"></div>
+      <div id="actions" class="actions"></div>
+    </div>
+    <aside class="log-panel">
+      <div class="log-head">战报 <button id="logToggle" class="link-btn">收起</button></div>
+      <div id="log" class="log"></div>
+    </aside>
+  </section>
+</div>
+
+<!-- 浮层 -->
+<div id="banner" class="banner"></div>
+<div id="ultOverlay" class="ult-overlay hidden"></div>
+<div id="modal" class="modal hidden"></div>
+<div id="toast" class="toast"></div>
+
+<script src="/client.js"></script>
+</body>
+</html>
