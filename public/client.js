@@ -3,6 +3,13 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+};
+const LOCAL = !!window.QS_LOCAL; // 单机体验版：规则在浏览器里跑，对手是电脑
+const setUrl = (u) => { if (!LOCAL) { try { history.replaceState(null, '', u); } catch (_) {} } };
+
 const S = {
   ws: null, open: false, queue: [], code: null, you: null, token: null,
   room: null, view: null, meta: null, sel: null, inspect: null, prevFlip: 0, resultShown: false,
@@ -10,6 +17,7 @@ const S = {
 
 // ---------- 连接 ----------
 function connect() {
+  if (LOCAL) { S.ws = window.QS_LOCAL.connect(handle); S.open = true; return; }
   const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   S.ws = ws;
   ws.onopen = () => {
@@ -26,8 +34,8 @@ const act = (action) => send({ t: 'act', action });
 function handle(m) {
   if (m.t === 'joined') {
     S.code = m.code; S.you = m.you; S.token = m.token; S.meta = m.meta;
-    localStorage.setItem('qs_tok_' + m.code, m.token);
-    history.replaceState(null, '', '/?room=' + m.code);
+    store.set('qs_tok_' + m.code, m.token);
+    setUrl('/?room=' + m.code);
   } else if (m.t === 'room') {
     S.room = m.room; S.you = m.you;
     if (m.room.status === 'lobby') { S.view = null; S.resultShown = false; closeModal(); }
@@ -40,15 +48,15 @@ function handle(m) {
     playFx(m.fx || [], prevCurrent);
   } else if (m.t === 'error') {
     toast(m.msg);
-    if (m.fatal) { S.code = null; history.replaceState(null, '', '/'); }
+    if (m.fatal) { S.code = null; setUrl('/'); }
   }
 }
 
 // ---------- 首页 ----------
-function myName() { return ($('nameInput').value || '').trim() || localStorage.getItem('qs_name') || '无名氏'; }
-function saveName() { const n = ($('nameInput').value || '').trim(); if (n) localStorage.setItem('qs_name', n); return n; }
+function myName() { return ($('nameInput').value || '').trim() || store.get('qs_name') || '无名氏'; }
+function saveName() { const n = ($('nameInput').value || '').trim(); if (n) store.set('qs_name', n); return n; }
 
-$('nameInput').value = localStorage.getItem('qs_name') || '';
+$('nameInput').value = store.get('qs_name') || '';
 $('createBtn').onclick = () => { if (!saveName()) return toast('先起个名号'); send({ t: 'create', name: myName() }); };
 $('botBtn').onclick = () => { saveName(); send({ t: 'create', name: myName(), vsBot: true }); };
 $('joinBtn').onclick = () => {
@@ -69,7 +77,7 @@ $('logToggle').onclick = () => {
 
 function joinRoom(code) {
   S.code = code;
-  S.token = localStorage.getItem('qs_tok_' + code);
+  S.token = store.get('qs_tok_' + code);
   send({ t: 'join', code, name: myName(), token: S.token });
 }
 
@@ -266,7 +274,8 @@ $('game').addEventListener('click', (e) => {
   if (btn) {
     const a = btn.dataset.a;
     if (a === 'rules') return showRules();
-    if (a === 'ult' && !confirm(`发动天命「${v.me.emperor.ult.name}」？每局只能用一次。\n${v.me.emperor.ult.text}`)) return;
+    if (a === 'ult') return confirmUlt();
+    if (a === 'home') { location.href = LOCAL ? location.href.split('#')[0] : '/'; return; }
     S.sel = null;
     return act({ t: a });
   }
@@ -296,6 +305,14 @@ function showSummon(opts) {
   $('modal').querySelectorAll('.choice').forEach(el => { el.onclick = () => { act({ t: 'pick', uid: el.dataset.uid }); closeModal(); }; });
 }
 
+function confirmUlt() {
+  const u = S.view.me.emperor.ult;
+  openModal('confirm', `<h3>发动天命「${esc(u.name)}」？</h3><p class="hint" style="font-size:15px;color:#f0d9b0">${esc(u.text)}</p>
+    <p class="hint">每局只能用一次。</p><div class="row"><button class="btn primary" id="ultYes">发动</button><button class="btn" id="ultNo">再想想</button></div>`);
+  $('ultYes').onclick = () => { closeModal(); S.sel = null; act({ t: 'ult' }); };
+  $('ultNo').onclick = closeModal;
+}
+
 function showResult() {
   const v = S.view; if (!v || !v.over) return;
   const win = v.winner === v.you, draw = v.winner === -1;
@@ -308,7 +325,7 @@ function showResult() {
     <div class="row"><button class="btn primary" id="rematchBtn" ${iWant ? 'disabled' : ''}>${iWant ? '等待对手……' : '再来一局'}</button>
     <button class="btn" id="homeBtn">返回首页</button><button class="btn" id="viewBtn">看看战场</button></div>`);
   $('rematchBtn').onclick = () => send({ t: 'rematch' });
-  $('homeBtn').onclick = () => { location.href = '/'; };
+  $('homeBtn').onclick = () => { location.href = LOCAL ? location.href.split('#')[0] : '/'; };
   $('viewBtn').onclick = closeModal;
 }
 
@@ -392,9 +409,14 @@ function toast(msg) {
 }
 
 // ---------- 启动 ----------
+if (LOCAL) {
+  document.body.classList.add('standalone');
+  $('botBtn').textContent = '开始对战';
+  document.querySelector('.tagline').textContent = '单机体验版 · 和电脑对战';
+}
 connect();
-const urlRoom = new URLSearchParams(location.search).get('room');
+const urlRoom = LOCAL ? null : new URLSearchParams(location.search).get('room');
 if (urlRoom) {
   $('codeInput').value = urlRoom.toUpperCase();
-  if (localStorage.getItem('qs_name')) joinRoom(urlRoom.toUpperCase());
+  if (store.get('qs_name')) joinRoom(urlRoom.toUpperCase());
 }

@@ -186,7 +186,7 @@ input:focus { border-color: var(--gold); }
 .card .hp.hurt { background: linear-gradient(#b8312a, #74160f); }
 .card.sick::after {
   content: '待命'; position: absolute; inset: 0; background: rgba(20, 15, 11, .35); color: #fff; font-size: 11px;
-  display: flex; align-items: flex-start; justify-content: center; padding-top: 42%; font-weight: 700; letter-spacing: 2px;
+  display: flex; align-items: flex-start; justify-content: center; padding-top: 62%; font-weight: 700; letter-spacing: 2px; text-shadow: 0 1px 3px #000;
 }
 .card.selected { transform: translateY(-10px); outline: 3px solid var(--gold2); }
 .card.back {
@@ -283,6 +283,10 @@ body.shake { animation: shake .4s; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes zoomIn { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes floatUp { from { transform: translate(-50%, 0) scale(1.3); opacity: 1; } to { transform: translate(-50%, -50px) scale(1); opacity: 0; } }
+
+.standalone #createBtn, .standalone .join-row, .standalone .room-code, .standalone #copyLinkBtn { display: none !important; }
+.standalone .home-actions { grid-template-columns: 1fr; }
+.standalone #botBtn { background: linear-gradient(#c0392b, #8e1e15); border-color: #e0634f; color: #fff3df; font-weight: 600; padding: 14px; font-size: 17px; }
 
 @media (max-width: 920px) {
   #game { flex-direction: column; align-items: center; padding: 6px 4px 12px; }

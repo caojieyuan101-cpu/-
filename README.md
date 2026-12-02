@@ -25,6 +25,14 @@ npm start
 
 进去以后：一个人点「创建房间」→「复制邀请链接」发给朋友 → 双方各选一位皇帝，选完自动开打。
 
+## 单机体验版（手机直接打开）
+
+`dist/qingshi-duel-mobile.html` 是打包好的单文件版本：规则在浏览器里跑，对手是电脑，不需要服务器，下载后用手机或电脑浏览器直接打开就能玩。改了代码以后重新打包：
+
+```bash
+node tools/build-standalone.js
+```
+
 ## 已经实现的内容
 
 - 联机房间：4 位房间号、邀请链接、断线后刷新页面能重连、打完可以再来一局
@@ -43,7 +51,9 @@ npm start
 | `game/cards.js` | 朝代、皇帝、名将名士、无名小兵生成 |
 | `game/bot.js` | 人机练习的 AI |
 | `game/sim.js` | 让 AI 互打几千局，检查规则有没有出错、粗看平衡 |
-| `public/` | 网页（`index.html`、`style.css`、`client.js`） |
+| `public/` | 网页（`index.html`、`style.css`、`client.js`）；`local-server.js` 只在单机版里用 |
+| `tools/build-standalone.js` | 打包单机体验版 |
+| `dist/qingshi-duel-mobile.html` | 打包好的单机体验版 |
 
 检查平衡：
 
