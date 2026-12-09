@@ -175,7 +175,37 @@ aside{background:#f4f2e8 repeating-linear-gradient(0deg,rgba(120,100,60,.03) 0 2
 .mode{border-top:5px solid #8a7a4a;box-shadow:0 2px 6px rgba(0,0,0,.08);transition:transform .15s,box-shadow .15s}
 .mode:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.15)}
 .mode.ai{border-top-color:#b3261e}.mode.vs{border-top-color:#2b5797}
-@media (max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 46vh}aside{border-left:0;border-top:3px solid #0f1d16}.modes{grid-template-columns:1fr}}
+/* 第一期：战报栏、分级显示地名、手机布局 */
+#ticker{position:absolute;left:8px;top:8px;max-width:min(560px,calc(100% - 70px));display:flex;align-items:center;gap:6px;background:rgba(20,30,24,.86);color:#f1e9d2;border-radius:4px;padding:4px 6px 4px 10px;font-size:13.5px;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:2}
+#ticker .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ticker .tx.flash{animation:tkFlash .6s ease-out}
+@keyframes tkFlash{from{background:rgba(240,180,41,.45)}to{background:transparent}}
+#ticker button{min-height:26px;padding:0 8px;font-size:12px;background:transparent;color:#f1e9d2;border-color:#6d8578}
+#ticker .n{font-size:12px;color:#c9bf9f;white-space:nowrap}
+#toasts{top:48px}
+.toast{animation:toastIn .25s ease-out}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.nm{paint-order:stroke;stroke:#f4ecd6;stroke-linejoin:round;fill:#2b2a26;font-weight:800;pointer-events:none}
+.nm.vp{fill:#7a1a12}
+.chp{cursor:pointer}
+#drawer{display:none}
+@media (max-width:900px){
+  main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  aside{border-left:0;border-top:3px solid #0f1d16;height:31vh;transition:height .2s;grid-template-rows:auto auto minmax(0,1fr)}
+  aside.mini{height:auto}aside.mini .pane{display:none}
+  aside.tall{height:62vh}
+  #drawer{display:block;height:18px;border:0;border-radius:0;min-height:0;padding:0;background:#e6e3d4;width:100%;position:relative}
+  #drawer::after{content:"";position:absolute;left:50%;top:6px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#a49d84}
+  .modes{grid-template-columns:1fr}
+  .top{padding:4px 8px;gap:4px 8px}
+  .top b{display:none}
+  #btnSnd{min-width:34px;padding:2px 6px}
+  #tinfo{font-size:12.5px;order:5;flex-basis:100%}
+  #track{display:none}
+  .top button{min-height:30px;padding:2px 8px;font-size:13px}
+  #ticker{font-size:12.5px;max-width:calc(100% - 64px)}
+  #hover{display:none}
+}
 </style>
 </head>
 <body>
@@ -200,15 +230,17 @@ aside{background:#f4f2e8 repeating-linear-gradient(0deg,rgba(120,100,60,.03) 0 2
 <radialGradient id="fire"><stop offset="0" stop-color="#fff6c2"/><stop offset="0.35" stop-color="#ffb53b"/><stop offset="0.7" stop-color="#e2461f" stop-opacity="0.8"/><stop offset="1" stop-color="#5a1a0a" stop-opacity="0"/></radialGradient>
 </defs>
         <image id="mapimg" href="map.svg" x="0" y="0"/>
-        <g id="lCtl"></g><g id="lOver"></g><g id="lOpt"></g><g id="lTrail"></g><g id="lHl"></g><g id="lPcs"></g><g id="lFx"></g>
+        <g id="lCtl"></g><g id="lOver"></g><g id="lOpt"></g><g id="lTrail"></g><g id="lHl"></g><g id="lPcs"></g><g id="lNames"></g><g id="lFx"></g>
       </svg>
       <div id="hover">滚轮或双指缩放，拖动移动地图，点部队看它能去哪</div>
       <div class="zoom"><button id="zIn" aria-label="放大">+</button><button id="zOut" aria-label="缩小">−</button><button id="zFit" class="t">全图</button><button id="zZoc" class="t" title="显示对方控制区">控制区</button><button id="zSup" class="t" title="显示己方补给范围">补给</button></div>
+      <div id="ticker"><span class="tx" id="tkText">战报</span><span class="n" id="tkN"></span><button id="tkLog" title="打开全部记录">记录</button></div>
       <div id="toasts" aria-live="polite"></div>
       <div id="banner"><div class="bx"></div></div>
       <div id="dice"><div class="pan"><div class="hd"></div><div class="odds2"></div><div class="die"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="res2"></div></div></div>
     </div>
     <aside>
+      <button id="drawer" aria-label="展开或收起面板"></button>
       <div class="tabs" role="tablist">
         <button data-tab="act" class="on">行动</button><button data-tab="hex">格子</button><button data-tab="vp">胜负</button><button data-tab="log">记录</button>
       </div>
@@ -302,7 +334,33 @@ function mySide(){ return sess.sides.length === 1 ? sess.sides[0] : (g.owner() |
 
 /* ---------- 地图 ---------- */
 const svg = $('#map'); let view = null;
-function setView(v){ view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
+function setView(v){ view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  const L = lodNow(); if (g && L !== ui.lod) { ui.lod = L; FX.reset(); render(); } else if (g) names(); }
+/* 缩放分级：每个地图单位不到3.3像素时（算子小于约40像素），一格的算子合成一个大色块 */
+function lodNow(){ const r = svg.getBoundingClientRect(); return view && r.width && r.width / view.w < 3.3 ? 'far' : 'near'; }
+function names(){
+  if (!geo || !view) return; const r = svg.getBoundingClientRect(); if (!r.width) return;
+  const k = r.width / view.w; let o = '';
+  if (ui.lod === 'far') {
+    const fs = 13 / k, sw = 3 / k;
+    for (const [h, nm] of Object.entries(WH.VPNAME)) { const [x, y] = center(h); o += `<text class="nm vp" x="${x.toFixed(1)}" y="${(y + 9.8).toFixed(1)}" font-size="${fs.toFixed(2)}" stroke-width="${sw.toFixed(2)}" text-anchor="middle">${esc(nm)}</text>`; }
+    for (const [h, nm] of Object.entries(WH.FORT)) if (!WH.VPNAME[h]) { const [x, y] = center(h); o += `<text class="nm" x="${x.toFixed(1)}" y="${(y + 9.8).toFixed(1)}" font-size="${(fs*0.85).toFixed(2)}" stroke-width="${sw.toFixed(2)}" text-anchor="middle">${esc(nm)}</text>`; }
+  }
+  $('#lNames').innerHTML = o;
+}
+function chipSVG(h, list, sel){
+  const units = list.filter(u => u.kind === 'unit'); if (!units.length) return '';
+  const J = units[0].side === 'J', [x, y] = center(h);
+  const steps = units.reduce((s, u) => s + eff(u), 0), allIn = !J && units.every(u => !u.active);
+  const bg = J ? '#d9a520' : '#2d5d9f', fg = J ? '#2b1d00' : '#fff', band = J ? '#6b1d12' : '#0f2347';
+  const sup = list.length - units.length;
+  return `<g class="pc chp" data-id="${esc(units[units.length-1].id)}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"${allIn ? ' opacity="0.7" filter="url(#gray)"' : ''}>
+<rect x="-6.6" y="-6.6" width="13.2" height="13.2" rx="1.6" fill="${bg}" stroke="${band}" stroke-width="1.1" filter="url(#csh)"/>
+<text y="3.1" font-size="8.6" text-anchor="middle" font-weight="900" fill="${fg}">${steps}</text>
+${units.length > 1 ? `<circle cx="6.2" cy="-6.2" r="2.6" fill="${band}" stroke="#fff" stroke-width="0.5"/><text x="6.2" y="-5.2" font-size="3" text-anchor="middle" fill="#fff" font-weight="800">${units.length}</text>` : ''}
+${sup ? `<circle cx="-6.2" cy="-6.2" r="1.8" fill="#2e2a22" stroke="#e2b23c" stroke-width="0.5"/>` : ''}
+${sel ? '<rect class="ring" x="-7.6" y="-7.6" width="15.2" height="15.2" rx="2" fill="none" stroke="#f0b429"/>' : ''}</g>`;
+}
 function fit(){ const r = svg.getBoundingClientRect(); const k = Math.max(geo.w/r.width, (geo.h-40)/r.height);
   setView({x:(geo.w - r.width*k)/2, y:10, w:r.width*k, h:r.height*k}); }
 function zoom(f, cx, cy){ if (cx === undefined) { cx = view.x + view.w/2; cy = view.y + view.h/2; }
@@ -512,13 +570,16 @@ function render(){
   // 算子
   const byHex = {}; for (const u of st.units) if (isHex(u.loc)) (byHex[u.loc] = byHex[u.loc] || []).push(u);
   let out = '';
+  ui.lod = lodNow();
   for (const [h, list] of Object.entries(byHex)) {
     list.sort((p,q) => ((p.kind==='unit')-(q.kind==='unit')) || (p.id < q.id ? 1 : -1));
+    if (ui.lod === 'far') { out += chipSVG(h, list, list.some(u => u.id === ui.sel || u.id === ui.selSup)); continue; }
     const [x,y] = center(h); const n = list.length;
     list.forEach((u,i) => { const k = i - (n-1)/2; const tx = x + k*1.8, ty = y + k*1.8;
       const p = FX.place(u, tx, ty); out += counterSVG(u, p[0], p[1], u.id === ui.sel || u.id === ui.selSup); });
   }
   $('#lPcs').innerHTML = out;
+  names();
   FX.after();
   topbar(); renderPane();
 }
@@ -585,9 +646,16 @@ function hoverInfo(h){
 }
 function toast(text, cls=''){
   const d = document.createElement('div'); d.className = 'toast ' + cls; d.textContent = text;
-  $('#toasts').prepend(d); while ($('#toasts').children.length > 5) $('#toasts').lastChild.remove();
-  setTimeout(() => d.remove(), 6000);
+  $('#toasts').prepend(d); while ($('#toasts').children.length > 3) $('#toasts').lastChild.remove();
+  setTimeout(() => d.remove(), 4500);
 }
+/* 战报栏：每条记录都滚进这里；只有大事才另外弹出 */
+const BIG = /占领|被消灭|打散|突破|对局结束|到达|调用|撤出|进入重建|登陆/;
+function ticker(e){
+  const t = $('#tkText'); t.textContent = `第${e.turn}回合 · ${e.text}`; t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+  $('#tkN').textContent = g ? `共${g.st.log.length}条` : '';
+}
+$('#tkLog').onclick = () => { ui.tab = 'log'; tabs(); renderPane(); if (window.matchMedia('(max-width:900px)').matches) $('aside').classList.remove('mini'); };
 
 /* ---------- 点击 ---------- */
 function clearSel(){ ui.sel = null; ui.opts = {}; ui.selSup = null; ui.supOpts = []; }
@@ -660,7 +728,7 @@ async function drive(){
 function showNewLog(){
   const L = g.st.log;
   if (ui.seen > L.length) ui.seen = 0;
-  for (let i = ui.seen; i < L.length; i++) { const e = L[i]; toast(e.text, (/进攻/.test(e.text) ? 'cb ' : '') + (e.side || '')); }
+  for (let i = ui.seen; i < L.length; i++) { const e = L[i]; ticker(e); if (BIG.test(e.text)) toast(e.text, (/被消灭|打散/.test(e.text) ? 'cb ' : '') + (e.side || '')); }
   ui.seen = L.length;
 }
 
@@ -729,7 +797,10 @@ async function createOnline(side){
 
 /* ---------- 面板 ---------- */
 function tabs(){ document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab)); }
-document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; ui.tab = b.dataset.tab; tabs(); renderPane(); };
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const A = $('aside');
+  if (window.matchMedia('(max-width:900px)').matches && b.dataset.tab === ui.tab) { A.classList.toggle('mini'); return; }
+  A.classList.remove('mini'); ui.tab = b.dataset.tab; tabs(); renderPane(); };
+$('#drawer').onclick = () => { const A = $('aside'); if (A.classList.contains('mini')) A.classList.remove('mini'); else if (!A.classList.contains('tall')) A.classList.add('tall'); else { A.classList.remove('tall'); A.classList.add('mini'); } };
 function sw(u){
   if (u.kind !== 'unit') return `<span class="sw" style="background:#2e2a22;color:#ffe7a3;border-radius:50%">${SUPN[u.kind][0]}</span>`;
   const J = u.side === 'J', bg = J ? (JBG[u.q]||'#eee') : (CBG[u.q]||'#eee');
