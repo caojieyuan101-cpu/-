@@ -108,21 +108,25 @@ OFFMAP = {  # 方框位置（草图像素，取自第4步的方框字母）与�
     'G': ((52, 437), '汉水以西·中方后方')}
 
 
-def build():
+def build(digital=False):
+    """digital=True：电子版用的作战参谋地图风格。纸色底、格号变淡，地名、图例和标题不印（由网页按缩放另画）。"""
     o = []
     o.append("<svg xmlns='http://www.w3.org/2000/svg' width='%.1fmm' height='%.1fmm' "
              "viewBox='0 0 %.2f %.2f' font-family='WenQuanYi Zen Hei, Noto Sans CJK SC, sans-serif'>"
              % (SHEET_W, SHEET_H, SHEET_W, SHEET_H))
-    o.append("<rect width='100%' height='100%' fill='white'/>")
+    o.append("<rect width='100%%' height='100%%' fill='%s'/>" % ('#e4d8b4' if digital else 'white'))
+    if digital:   # 图廓：外粗内细两道墨线
+        o.append("<rect x='%.2f' y='%.2f' width='%.2f' height='%.2f' fill='none' stroke='#2b2a26' stroke-width='1.2'/>" % (MARGIN_L - 6, MARGIN_T - 8, MAP_W + 12, MAP_H + 16))
+        o.append("<rect x='%.2f' y='%.2f' width='%.2f' height='%.2f' fill='none' stroke='#2b2a26' stroke-width='0.35'/>" % (MARGIN_L - 1.2, MARGIN_T - 1.2, MAP_W + 2.4, MAP_H + 2.4))
     # 地形：手绘风格底图（paint_terrain.py 生成），嵌进 SVG，再叠格网
-    tj = os.path.join(OUT, 'terrain.jpg')
+    tj = os.path.join(OUT, 'terrain_staff.jpg' if digital else 'terrain.jpg')
     if PAINTED and os.path.exists(tj):
         import base64
         b64 = base64.b64encode(open(tj, 'rb').read()).decode()
         o.append("<rect x='%.2f' y='%.2f' width='%.2f' height='%.2f' fill='#cfe0a4'/>" % (MARGIN_L, MARGIN_T, MAP_W, MAP_H))
         o.append("<image x='%.2f' y='%.2f' width='%.2f' height='%.2f' preserveAspectRatio='none' href='data:image/jpeg;base64,%s'/>"
                  % (MARGIN_L, MARGIN_T, MAP_W, MAP_H, b64))
-        o.append("<g fill='none' stroke='#2e3b2c' stroke-opacity='0.32' stroke-width='0.16'>")
+        o.append("<g fill='none' stroke='#2e3b2c' stroke-opacity='%s' stroke-width='0.16'>" % ('0.22' if digital else '0.32'))
         for c in range(NC):
             for r in range(NR):
                 o.append("<polygon points='%s'/>" % hex_points(c, r))
@@ -173,9 +177,9 @@ def build():
                  "font-size='2.6' font-weight='700' fill='white' text-anchor='middle'>%d</text>"
                  % (x - 4.2, yy + 3.6, x - 4.2, yy + 4.5, v))
     # 地名
-    lab = jsx2svg(group('town-labels'))
+    lab = '' if digital else jsx2svg(group('town-labels'))
     lab = re.sub(r"font-size='([0-9.]+)'", lambda m: "font-size='%s'" % px(3.0 if float(m.group(1)) >= 12 else 2.5), lab)
-    o.append(widget_layer(lab, paint_order='stroke', stroke='#fbf8e6', stroke_width=px(0.8 if PAINTED else 0.6)))
+    if lab: o.append(widget_layer(lab, paint_order='stroke', stroke='#fbf8e6', stroke_width=px(0.8 if PAINTED else 0.6)))
     feat = jsx2svg(group('feature-labels'))
     feat = re.sub(r"font-size='[0-9.]+'", "font-size='%s'" % px(4.5), feat)
     o.append(widget_layer(feat, fill_opacity='0.75'))
@@ -183,7 +187,7 @@ def build():
     seg = re.sub(r"font-size='[0-9.]+'", "font-size='%s'" % px(3.0), seg)
     o.append(widget_layer(seg, paint_order='stroke', stroke='white', stroke_width=px(0.7)))
     # 格号（每格上方）
-    o.append("<g font-size='1.55' fill='%s' text-anchor='middle'>" % ('#3b4536' if PAINTED else '#555'))
+    o.append("<g font-size='%s' fill='%s' text-anchor='middle'%s>" % ('1.3' if digital else '1.55', '#3b4536' if PAINTED else '#555', " fill-opacity='0.45'" if digital else ''))
     for c in range(NC):
         for r in range(NR):
             x, yy = hex_center(c, r)
@@ -207,6 +211,9 @@ def build():
         o.append("<circle cx='%.2f' cy='%.2f' r='3.6' fill='white' stroke='%s' stroke-width='0.6'/>"
                  "<text x='%.2f' y='%.2f' font-size='4' font-weight='700' fill='%s' text-anchor='middle'>%s</text>"
                  % (x, yy, INK, x, yy + 1.45, INK, k))
+    if digital:
+        o.append('</svg>')
+        return '\n'.join(o)
     # 标题与图例
     o.append("<text x='%.1f' y='12' font-size='8' font-weight='700' fill='%s'>武汉会战 1938 · 地图（纸面原型）</text>" % (MARGIN_L, INK))
     o.append("<text x='%.1f' y='19' font-size='3.2' fill='%s'>40列×42行，1格=10公里，1回合=1周。格号四位：前两位列（从西往东），后两位行（从北往南）。</text>" % (MARGIN_L, QUIET))

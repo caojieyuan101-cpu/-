@@ -15,7 +15,9 @@ import make_map as M
 
 PPM = 6                                   # 每毫米像素
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'build', 'terrain.jpg')
+# STYLE=staff：电子版用的“作战参谋地图”风格（纸色更暖、饱和度更低、树林改淡色底纹加稀疏墨点、长江加宽）
+STAFF = os.environ.get('STYLE') == 'staff'
+OUT = os.path.join(HERE, '..', 'build', 'terrain_staff.jpg' if STAFF else 'terrain.jpg')
 REL = json.load(open(os.path.join(M.ROOT, 'map', 'data', 'hex_relief.json'), encoding='utf-8'))['hex']
 NC, NR, R, D, CW, U = M.NC, M.NR, M.R, M.D, M.CW, M.UNIT
 W = int(math.ceil(M.MAP_W * PPM)); H = int(math.ceil(M.MAP_H * PPM))
@@ -101,7 +103,7 @@ def main():
 
     # 长江、河流也画进底图（矢量线条另外叠在上面）
     lines = np.zeros((H, W), np.uint8)
-    for p in widget_paths('yangtze'): cv2.polylines(lines, [p], False, 255, int(PPM * 2.6), cv2.LINE_AA)
+    for p in widget_paths('yangtze'): cv2.polylines(lines, [p], False, 255, int(PPM * (3.4 if STAFF else 2.6)), cv2.LINE_AA)
     for p in widget_paths('rivers'): cv2.polylines(lines, [p], False, 160, int(PPM * 0.9), cv2.LINE_AA)
     linef = lines.astype(np.float32) / 255
     wet_src = np.maximum(edge(water_soft), linef)
@@ -111,7 +113,7 @@ def main():
     n1, n2, n3 = noise(HEX * 4, 4, 1), noise(HEX * 0.9, 3, 2), noise(HEX * 0.18, 2, 3)
 
     # ---- 平原底色：干处浅黄绿，近水青绿
-    dry, wetc = col('#cfe0a4'), col('#9fcbb2')
+    dry, wetc = (col('#e6dcb6'), col('#cdd6b0')) if STAFF else (col('#cfe0a4'), col('#9fcbb2'))
     t = np.clip(wet * 0.85 + (n1 - 0.5) * 0.45, 0, 1)[..., None]
     img = dry * (1 - t) + wetc * t
     # 田块：平原上大小不一的淡色块
@@ -125,7 +127,7 @@ def main():
     f = cv2.resize(tint[lab].astype(np.float32), (W, H), interpolation=cv2.INTER_NEAREST)
     fields = (f > 0.55).astype(np.float32) * (0.5 + 0.5 * (f - 0.55) / 0.45)
     fields *= (1 - wet * 0.6)
-    img = img * (1 - 0.3 * fields[..., None]) + col('#eef0c4') * (0.3 * fields[..., None])
+    img = img * (1 - 0.3 * fields[..., None]) + col('#efe7c8' if STAFF else '#eef0c4') * (0.3 * fields[..., None])
 
     # ---- 林地底色（按每格绿色比例，连成片）
     dens = np.zeros((H, W), np.float32)
@@ -137,18 +139,18 @@ def main():
     dens = np.clip(dens, 0, 1)
 
     # ---- 等高线台地
-    LC = {1: col('#e3e2aa'), 2: col('#dcc088'), 3: col('#c99a65'), 4: col('#ab7148')}
+    LC = {1: col('#ddd09c'), 2: col('#cfb07a'), 3: col('#b98e5c'), 4: col('#9a6c45')} if STAFF else {1: col('#e3e2aa'), 2: col('#dcc088'), 3: col('#c99a65'), 4: col('#ab7148')}
     for L in (1, 2, 3, 4):
         a = edge(soft[L])[..., None]
         base = LC[L] * (0.92 + 0.16 * n1[..., None])
         img = img * (1 - a) + base * a
     # 林地压暗成绿
-    fc = col('#7fa86e')
-    img = img * (1 - 0.55 * dens[..., None]) + fc * (0.55 * dens[..., None])
+    fc = col('#93a57c' if STAFF else '#7fa86e'); fa = 0.42 if STAFF else 0.55
+    img = img * (1 - fa * dens[..., None]) + fc * (fa * dens[..., None])
 
     # ---- 湖沼
     am = edge(marsh_soft)[..., None]
-    img = img * (1 - 0.75 * am) + col('#9fc7b0') * (0.75 * am)
+    img = img * (1 - 0.75 * am) + col('#b3c4a6' if STAFF else '#9fc7b0') * (0.75 * am)
 
     # ---- 受光：大尺度起伏 + 台地边缘的斜面
     hgt = sum(edge(soft[L]) for L in (1, 2, 3, 4)) - 0.6 * edge(water_soft)
@@ -185,14 +187,17 @@ def main():
     aw = np.maximum(edge(water_soft), linef)
     dw = cv2.distanceTransform((aw > 0.5).astype(np.uint8), cv2.DIST_L2, 5)
     deep = np.clip(dw / (HEX * 0.6), 0, 1)[..., None]
-    wcol = col('#9fcbe0') * (1 - deep) + col('#6fa8cb') * deep
+    wcol = (col('#a9c3cc') * (1 - deep) + col('#6f97ad') * deep) if STAFF else (col('#9fcbe0') * (1 - deep) + col('#6fa8cb') * deep)
     img = img * (1 - aw[..., None]) + wcol * aw[..., None]
     shore = cv2.morphologyEx((aw > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)).astype(np.float32)
     shore = blur(shore, 0.8) * 0.8
-    img = img * (1 - shore[..., None]) + col('#3f78a3') * shore[..., None]
+    img = img * (1 - shore[..., None]) + col('#2e5e8c' if STAFF else '#3f78a3') * shore[..., None]
 
     # 纸面颗粒
     img *= (0.97 + 0.06 * n3[..., None])
+    if STAFF:   # 旧纸：更粗的纸纹和一点点泛黄斑
+        n4 = noise(HEX * 0.05, 2, 11); n5 = noise(HEX * 6, 3, 12)
+        img *= (0.96 + 0.07 * n4[..., None]); img = img * (1 - 0.06 * n5[..., None]) + col('#d9c79a') * (0.06 * n5[..., None])
     out = np.clip(img * 255, 0, 255).astype(np.uint8)[..., ::-1].copy()   # BGR
 
     # ---- 树丛（点状）
@@ -204,12 +209,17 @@ def main():
     xs = rng.random(N) * (W - 1); ys = rng.random(N) * (H - 1)
     xi, yi = xs.astype(int), ys.astype(int)
     td = tree_d[yi, xi]; cl = nb[yi, xi]
-    keep = (td > 0.08) & (cl > 0.7 - 0.45 * td) & (rng.random(N) < td * 1.4) & ~water_b[yi, xi]
+    keep = (td > 0.08) & (cl > 0.7 - 0.45 * td) & (rng.random(N) < td * (0.55 if STAFF else 1.4)) & ~water_b[yi, xi]
     pts = list(zip(xs[keep], ys[keep]))
     pts.sort(key=lambda q: q[1])
     for x, y in pts:
         rad = rng.uniform(2.6, 4.2) * PPM / 6
         cx, cy = int(x * 4), int(y * 4)
+        if STAFF:   # 墨点小树：一个小圆圈加短竖线
+            r4 = int(4 * rad * 0.55)
+            cv2.circle(out, (cx, cy), r4, (70, 98, 74), max(1, int(PPM / 3)), cv2.LINE_AA, 2)
+            cv2.line(out, (cx, cy + r4), (cx, cy + int(r4 * 1.9)), (60, 80, 62), max(1, int(PPM / 3)), cv2.LINE_AA, 2)
+            continue
         cv2.circle(out, (cx + int(4 * rad * 0.6), cy + int(4 * rad * 0.6)), int(4 * rad), (40, 62, 38), -1, cv2.LINE_AA, 2)
         cv2.circle(out, (cx, cy), int(4 * rad), (46, 96, 58), -1, cv2.LINE_AA, 2)
         cv2.circle(out, (cx - int(4 * rad * 0.35), cy - int(4 * rad * 0.35)), int(4 * rad * 0.45), (80, 150, 108), -1, cv2.LINE_AA, 2)
@@ -239,8 +249,8 @@ def main():
             x = x0 + rng.normal(0, spread * 0.6); y = y0 + rng.normal(0, spread * 0.6)
             if water_b[min(H - 1, max(0, int(y))), min(W - 1, max(0, int(x)))]: continue
             s = rng.uniform(1.6, 2.8) * PPM / 2
-            cv2.rectangle(out, (int(x - s), int(y - s * 0.7)), (int(x + s), int(y + s * 0.7)), (96, 112, 128), -1, cv2.LINE_AA)
-            cv2.rectangle(out, (int(x - s + 1), int(y - s * 0.7 + 1)), (int(x + s - 1), int(y + s * 0.7 - 1)), (150, 168, 186), -1)
+            cv2.rectangle(out, (int(x - s), int(y - s * 0.7)), (int(x + s), int(y + s * 0.7)), (60, 66, 80) if STAFF else (96, 112, 128), -1, cv2.LINE_AA)
+            cv2.rectangle(out, (int(x - s + 1), int(y - s * 0.7 + 1)), (int(x + s - 1), int(y + s * 0.7 - 1)), (118, 128, 150) if STAFF else (150, 168, 186), -1)
 
     cv2.imwrite(OUT, out, [cv2.IMWRITE_JPEG_QUALITY, 86])
     print('terrain.jpg', W, 'x', H, os.path.getsize(OUT) // 1024, 'KB')

@@ -341,7 +341,13 @@ function lodNow(){ const r = svg.getBoundingClientRect(); return view && r.width
 function names(){
   if (!geo || !view) return; const r = svg.getBoundingClientRect(); if (!r.width) return;
   const k = r.width / view.w; let o = '';
-  if (ui.lod === 'far') {
+  if (ui.lod !== 'far') {   // 放大时：所有城镇名，字号按屏幕像素固定
+    const fs = 11.5 / k, sw = 2.6 / k;
+    const occ = new Set(); for (const u of (g && g.st ? g.st.units : [])) occ.add(u.loc);
+    for (const [h, nm] of Object.entries(WH.TOWNS)) { const [x, y] = center(h), vp = WH.VPNAME[h];
+      // 有算子时名字挪到格子下沿外，不压住算子数字
+      o += `<text class="nm${vp ? ' vp' : ''}" x="${x.toFixed(1)}" y="${(y + (occ.has(h) ? 10.6 : 7.6)).toFixed(1)}" font-size="${(vp ? fs * 1.2 : fs).toFixed(2)}" stroke-width="${sw.toFixed(2)}" text-anchor="middle">${esc(vp || nm)}</text>`; }
+  } else {
     const fs = 13 / k, sw = 3 / k;
     for (const [h, nm] of Object.entries(WH.VPNAME)) { const [x, y] = center(h); o += `<text class="nm vp" x="${x.toFixed(1)}" y="${(y + 9.8).toFixed(1)}" font-size="${fs.toFixed(2)}" stroke-width="${sw.toFixed(2)}" text-anchor="middle">${esc(nm)}</text>`; }
     for (const [h, nm] of Object.entries(WH.FORT)) if (!WH.VPNAME[h]) { const [x, y] = center(h); o += `<text class="nm" x="${x.toFixed(1)}" y="${(y + 9.8).toFixed(1)}" font-size="${(fs*0.85).toFixed(2)}" stroke-width="${sw.toFixed(2)}" text-anchor="middle">${esc(nm)}</text>`; }
