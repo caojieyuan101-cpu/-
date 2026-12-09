@@ -106,7 +106,7 @@ button.p:hover:not(:disabled){filter:brightness(1.08)}
 aside{background:#f4f2e8 repeating-linear-gradient(0deg,rgba(120,100,60,.03) 0 2px,transparent 2px 4px)}
 .who{border-left:6px solid #888;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .who.J{border-left-color:#b8860b}.who.C{border-left-color:var(--blue)}
-.who.me{animation:whoIn .35s ease-out}
+.who.new{animation:whoIn .35s ease-out}
 @keyframes whoIn{from{transform:translateX(12px);opacity:.3}to{transform:none;opacity:1}}
 .it{transition:border-color .12s,transform .12s,box-shadow .12s}
 .it.click:hover{transform:translateX(2px);box-shadow:0 1px 4px rgba(0,0,0,.15)}
@@ -206,6 +206,39 @@ aside{background:#f4f2e8 repeating-linear-gradient(0deg,rgba(120,100,60,.03) 0 2
   #ticker{font-size:12.5px;max-width:calc(100% - 64px)}
   #hover{display:none}
 }
+/* ---------- 美工第二期：卷宗面板 ---------- */
+aside{background:#efe6cc repeating-linear-gradient(0deg,rgba(110,90,50,.05) 0 1px,transparent 1px 22px);border-left:4px solid #3a2f1c}
+.tabs{background:#b9a77a;border-bottom:2px solid #7a6337;padding:5px 6px 0;gap:3px}
+.tabs button{background:#d8c99f;border-radius:7px 7px 0 0;color:#4a3d22;font-weight:600;min-height:36px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+.tabs button i{font-style:normal;margin-right:3px;opacity:.75}
+.tabs button.on{background:#efe6cc;color:#1c1408;box-shadow:inset 0 3px 0 var(--red)}
+h3{font-family:"STKaiti","KaiTi","Kaiti SC","楷体",serif;font-size:16px;letter-spacing:1px;border-bottom:1px dashed #a8956a;padding-left:8px;position:relative}
+h3::before{content:"";position:absolute;left:0;top:3px;bottom:6px;width:3px;background:var(--red)}
+.it{background:#fffaf0;border-color:#cdbf98}
+td,th{border-color:#cdbf98}th{background:#e8dcbc}
+.who{position:relative;background:#fffaf0;border:1px solid #cdbf98;overflow:hidden}
+.who::after{content:attr(data-stamp);position:absolute;right:8px;top:6px;transform:rotate(-12deg);border:2px solid currentColor;border-radius:3px;padding:0 5px;font-weight:900;font-size:13px;letter-spacing:2px;opacity:.55}
+.who.J::after{color:#9a2a17}.who.C::after{color:var(--blue)}
+.steps{display:flex;flex-wrap:wrap;gap:2px;margin:-2px 0 10px}
+.steps span{font-size:11.5px;padding:1px 5px;border-radius:2px;background:#e3d7b5;color:#6b5d3e;border:1px solid transparent}
+.steps span.J{border-bottom:2px solid #c8961a}.steps span.C{border-bottom:2px solid var(--blue)}
+.steps span.done{opacity:.5;text-decoration:line-through}
+.steps span.now{background:#3a2f1c;color:#fff4d6;font-weight:700}
+.ucard{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center;background:#fffaf0;border:1px solid #cdbf98;border-radius:4px;padding:8px;margin-bottom:6px}
+.ucard svg{width:70px;height:70px}
+.ucard .nm{font-weight:800;font-size:15px}
+.ucard .st{display:flex;gap:4px;margin:4px 0}
+.ucard .st b{flex:1;text-align:center;background:#efe6cc;border:1px solid #cdbf98;border-radius:3px;font-size:16px;line-height:1.1;padding:2px 0}
+.ucard .st b small{display:block;font-size:10.5px;font-weight:500;color:var(--mute)}
+.ucard .bar{display:flex;gap:2px}.ucard .bar i{flex:1;height:6px;border-radius:1px;background:#3b6b3a}.ucard .bar i.t{background:#e0503f}.ucard .bar i.x{background:#d6cbb0}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:stretch;margin-top:8px}
+.vs>div{border-radius:4px;padding:4px 8px;text-align:center;color:#fff}
+.vs .a{background:linear-gradient(#8a6a12,#6d520c)}.vs .d{background:linear-gradient(#2d5d9f,#1d3f70)}
+.vs.C .a{background:linear-gradient(#2d5d9f,#1d3f70)}.vs.C .d{background:linear-gradient(#8a6a12,#6d520c)}
+.vs>div b{display:block;font-size:26px;line-height:1.05}.vs>div small{font-size:11px;opacity:.85}
+.vs .x{align-self:center;color:#3a2f1c;font-weight:900;font-size:18px;padding:0}
+.colrow{margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.colrow .fin{background:#3a2f1c;color:#fff4d6;border-radius:3px;padding:1px 8px;font-weight:800;font-size:17px}
 </style>
 </head>
 <body>
@@ -242,7 +275,7 @@ aside{background:#f4f2e8 repeating-linear-gradient(0deg,rgba(120,100,60,.03) 0 2
     <aside>
       <button id="drawer" aria-label="展开或收起面板"></button>
       <div class="tabs" role="tablist">
-        <button data-tab="act" class="on">行动</button><button data-tab="hex">格子</button><button data-tab="vp">胜负</button><button data-tab="log">记录</button>
+        <button data-tab="act" class="on"><i>⚑</i>行动</button><button data-tab="hex"><i>⬡</i>格子</button><button data-tab="vp"><i>⚖</i>胜负</button><button data-tab="log"><i>☰</i>记录</button>
       </div>
       <div class="pane" id="pane"></div>
     </aside>
@@ -393,17 +426,25 @@ function counterSVG(u, x, y, sel){
     else pips += `<circle cx="${cx}" cy="2.85" r="0.48" fill="none" stroke="${fg}" stroke-opacity="0.45" stroke-width="0.18"/>`; }
   const b = []; if (u.moved) b.push(['动','#4a4a4a']); if (u.reacted) b.push(['反','#2b5797']); if (u.fought) b.push(['战','#b3261e']); if (u.oos) b.push(['断','#7a1712']);
   let badge = ''; b.forEach(([t,c],i) => { badge += `<g transform="translate(6.1 ${-4.6+i*3})"><circle r="1.35" fill="${c}" stroke="#fff" stroke-width="0.3"/><text y="0.6" font-size="1.65" fill="#fff" text-anchor="middle" font-weight="700">${t}</text></g>`; });
+  // 第三版：硬纸板厚边 + 北约步兵符号 + 减员红角
+  const red = eff(u) < u.max, low = eff(u) * 2 <= u.max;
+  const nato = `<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="${fg}" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="${fg}" stroke-width="0.26"/>`;
   return `<g class="pc${sel?' sel':''}" data-id="${esc(u.id)}" ${tr}><g class="lift">
 <g${inactive ? ' filter="url(#gray)" opacity="0.82"' : ''}>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="${bg}" filter="url(#csh)"/>
+<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="1" fill="${bg}"/>
 <rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="${band}"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="${band}"/>
 <rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+${low ? '<rect x="-6" y="-3.1" width="12" height="9.1" fill="#000" opacity="0.13"/>' : ''}
 <text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">${esc(u.size||'')}</text>
 <text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">${esc(inactive ? '未激活' : mid)}</text>
 <circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="${band}">${esc(u.q||'')}</text>
-<text x="0" y="1.05" font-size="${fs}" text-anchor="middle" font-weight="800" fill="${fg}">${esc(nm)}</text>${pips}
-<text x="0" y="5.45" font-size="2.35" text-anchor="middle" font-weight="800" fill="${fg}" letter-spacing="0.1">${u.a}-${u.d}-${u.m}</text>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#111" stroke-width="0.3"/></g>
+${nato}
+<text x="0" y="1.95" font-size="${Math.min(fs, 2.3)}" text-anchor="middle" font-weight="800" fill="${fg}">${esc(nm)}</text>${pips.replace(/cy="2.85"/g, 'cy="3.35"')}
+<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="${fg}" letter-spacing="0.1">${u.a}-${u.d}-${u.m}</text>
+${red ? '<path d="M6 2.6V5A1 1 0 0 1 5 6H2.6Z" fill="#c62a1f"/>' : ''}
+<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
+<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
 ${sel ? '<rect class="ring" x="-6.7" y="-6.7" width="13.4" height="13.4" rx="1.4" fill="none" stroke="#f0b429"/>' : ''}</g>${badge ? `<g pointer-events="none">${badge}</g>` : ''}</g>`;
 }
 
@@ -575,16 +616,23 @@ function render(){
   $('#lHl').innerHTML = hl;
   // 算子
   const byHex = {}; for (const u of st.units) if (isHex(u.loc)) (byHex[u.loc] = byHex[u.loc] || []).push(u);
-  let out = '';
+  let out = '', fanOut = '';
   ui.lod = lodNow();
   for (const [h, list] of Object.entries(byHex)) {
     list.sort((p,q) => ((p.kind==='unit')-(q.kind==='unit')) || (p.id < q.id ? 1 : -1));
     if (ui.lod === 'far') { out += chipSVG(h, list, list.some(u => u.id === ui.sel || u.id === ui.selSup)); continue; }
     const [x,y] = center(h); const n = list.length;
-    list.forEach((u,i) => { const k = i - (n-1)/2; const tx = x + k*1.8, ty = y + k*1.8;
-      const p = FX.place(u, tx, ty); out += counterSVG(u, p[0], p[1], u.id === ui.sel || u.id === ui.selSup); });
+    // 选中叠放中的算子时，整叠横向摊开，方便看清每一个
+    const fan = n > 1 && list.some(u => u.id === ui.sel || u.id === ui.selSup);
+    // 摊开时别超出可视区（右边留出缩放按钮的位置）
+    const kk = svg.getBoundingClientRect().width / view.w || 1, half = n*6.4 + 1;
+    const fx = fan ? Math.min(Math.max(x, view.x + half + 2/kk), view.x + view.w - half - 62/kk) : x;
+    let o = fan ? `<rect x="${(fx - n*6.4 - 1).toFixed(1)}" y="${(y - 16.5).toFixed(1)}" width="${(n*12.8 + 2).toFixed(1)}" height="15" rx="2" fill="#1b1a14" fill-opacity="0.55" stroke="#e2b23c" stroke-width="0.4"/><path d="M${(x-2).toFixed(1)} ${(y-1.5).toFixed(1)}L${x.toFixed(1)} ${(y+1).toFixed(1)}L${(x+2).toFixed(1)} ${(y-1.5).toFixed(1)}Z" fill="#e2b23c"/>` : '';
+    list.forEach((u,i) => { const k = i - (n-1)/2; const tx = fan ? fx + k*12.8 : x + k*1.8, ty = fan ? y - 9 : y + k*1.8;
+      const p = FX.place(u, tx, ty); o += counterSVG(u, p[0], p[1], u.id === ui.sel || u.id === ui.selSup); });
+    if (fan) fanOut = o; else out += o;
   }
-  $('#lPcs').innerHTML = out;
+  $('#lPcs').innerHTML = out + fanOut;
   names();
   FX.after();
   topbar(); renderPane();
@@ -878,7 +926,8 @@ function paneAct(){
   let h = '';
   if (st.result) return endHTML();
   const who = !o ? '自动进行中' : a ? `轮到你：${SIDE[o]}` : st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下……` : `等待${SIDE[o]}${sess.mode==='online' ? '（对方电脑）' : ''}操作`;
-  h += `<div class="who ${o||''}${a?' me':''}"><b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>`;
+  const wk = st.turn + g.ph + !!a, fresh = ui._who !== wk; ui._who = wk;
+  h += `<div class="who ${o||''}${a?' me':''}${fresh?' new':''}" data-stamp="${o ? SIDE[o] : '公共'}"><b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>` + stepsHTML();
   if (st.pending && a) h += pendingHTML(a);
   else if (st.pending) h += `<p class="mute">${st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
   else if (a) {
@@ -893,7 +942,7 @@ function paneAct(){
   }
   const lc = st.lastCombat; if (lc && lc.turn === st.turn) h += lastCombatHTML(lc);
   const su = ui.sel ? g.unit(ui.sel) : ui.selSup ? g.unit(ui.selSup) : null;
-  if (su) { h += `<h3>选中</h3>` + itemHTML(su) + `<p class="mute">位置：${esc(locName(su.loc))}${ui.sel && Object.keys(ui.opts).length ? ` · 能去${Object.keys(ui.opts).length}格` : ''}</p>`;
+  if (su) { h += `<h3>选中</h3>` + ucardHTML(su);
     if (a && su.kind === 'unit') {
       const so = g.splitOptions(su), mo = g.mergeOptions(su);
       if (so.length || mo.length) h += '<div class="row" style="margin:-4px 0 8px">' + so.map(([k, t]) => `<button data-do="split" data-arg="${k}">${esc(t)}</button>`).join('')
@@ -933,6 +982,22 @@ function jmoveHTML(){
   if (sups.length) { h += '<h3>支援标记</h3><div class="list">' + sups.map(u => itemHTML(u)).join('') + '</div>'; }
   return h;
 }
+const STEPN = {start:'开始', 'J-res':'预备', 'C-act':'调令', air:'支援', 'J-move':'移动', 'C-react':'反应', 'J-combat':'战斗', 'C-move':'中方移动', 'C-combat':'中方战斗', end:'结束'};
+function stepsHTML(){
+  const st = g.st; let seq = st.seq.slice(); if (!seq.includes('end')) seq = seq.concat(['J-move|11军', 'C-react|11军', 'J-combat|11军', 'C-move', 'C-combat', 'end']);
+  return '<div class="steps">' + seq.map((ph, i) => { const k = WH.phaseKind(ph), a = ph.split('|')[1], o = k === 'start' || k === 'air' || k === 'end' ? '' : k[0];
+    return `<span class="${o}${i < st.pi ? ' done' : i === st.pi ? ' now' : ''}">${a && k === 'J-move' ? a.replace('军','') + '军' : ''}${STEPN[k] || k}</span>`; }).join('') + '</div>';
+}
+function ucardHTML(u){
+  const mv = ui.sel && Object.keys(ui.opts).length ? ` · 能去${Object.keys(ui.opts).length}格` : '';
+  const pic = `<svg viewBox="-7.5 -7.5 15 15">${counterSVG(u, 0, 0, false).replace(/class="pc[^"]*"/, '')}</svg>`;
+  if (u.kind !== 'unit') return `<div class="ucard">${pic}<div><div class="nm">${esc(u.name)}</div><div class="mute">${esc(unitInfo(u))}</div><div class="mute">位置：${esc(locName(u.loc))}</div></div></div>`;
+  let bar = ''; for (let i = 0; i < u.max; i++) bar += `<i class="${i < eff(u) ? '' : i < u.steps ? 't' : 'x'}"></i>`;
+  const f = []; if (u.side === 'C' && !u.active) f.push('未激活'); if (u.moved) f.push('已动'); if (u.reacted) f.push('已反应'); if (u.fought) f.push('已战斗'); if (u.oos) f.push('断补给'); if (u.temp) f.push('临时−' + u.temp);
+  return `<div class="ucard">${pic}<div><div class="nm">${esc(u.name)}</div>
+<div class="st"><b>${u.a}<small>攻</small></b><b>${u.d}<small>防</small></b><b>${u.m}<small>移</small></b><b>${eff(u)}/${u.max}<small>步</small></b></div>
+<div class="bar">${bar}</div><div class="mute" style="margin-top:3px">${esc(locName(u.loc))}${mv}${f.length ? ' · ' + f.join('、') : ''}</div></div></div>`;
+}
 function combatHTML(a){
   let h = '';
   const tg = targets(a);
@@ -958,7 +1023,8 @@ function combatHTML(a){
   if (!sel.length) return h + '<p>至少勾一个部队。</p>';
   const pv = g.preview(a, t, [...ui.atk], ui.choice);
   const da = g.st.air[WH.other(a)] && (a === 'C' || WH.FORT[t] || WH.VP[t] || WH.WUHAN.includes(t)) ? `守方会用${Math.min(g.st.air[WH.other(a)], WH.TERR[t]==='m'?1:2)}个航空点防守（左移）` : '';
-  h += `<div style="margin-top:8px"><span class="odds">${pv.A} : ${pv.D}</span> · 原始 ${pv.col >= 0 ? WH.COLS[pv.col] : '低于1:2'} → <b>${pv.fin >= 0 ? WH.COLS[pv.fin] : '不能打'}</b></div>`;
+  h += `<div class="vs ${a}"><div class="a"><small>进攻力</small><b>${pv.A}</b></div><div class="x">对</div><div class="d"><small>防御力</small><b>${pv.D}</b></div></div>`
+    + `<div class="colrow">原始 ${pv.col >= 0 ? WH.COLS[pv.col] : '低于1:2'} → <span class="fin">${pv.fin >= 0 ? WH.COLS[pv.fin] : '不能打'}</span></div>`;
   if (pv.sh.length) h += `<div class="mute">${pv.sh.map(([n,v]) => `${n}${v>0?'右':'左'}${Math.abs(v)}`).join('，')}${pv.capped ? '（右移最多4栏）' : ''}</div>`;
   if (da) h += `<div class="mute">${da}</div>`;
   if (pv.fin >= 0) h += crtHTML(pv.fin);
