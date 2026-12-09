@@ -1,0 +1,617 @@
+# 第13步：规则书。生成 build/rulebook/rulebook.html，再用 print_rulebook.js 打印成 PDF。
+# 插图全部是矢量：地图用数字版底图 map.svg 截取，算子用对战页的 counterSVG 导出（rb_assets.js → counters.json）。
+# 数值按 digital/game/rules.json（含第12步校准和好玩度调整）写。
+import json, math, os, shutil, html
+
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+GAME = os.path.join(ROOT, 'digital', 'game')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'build', 'rulebook')
+os.makedirs(OUT, exist_ok=True)
+R = json.load(open(os.path.join(GAME, 'rules.json')))
+D = json.load(open(os.path.join(GAME, 'data.json')))
+CTR = json.load(open(os.path.join(OUT, 'counters.json')))
+shutil.copy(os.path.join(GAME, 'map.svg'), os.path.join(OUT, 'map.svg'))
+G = D['geo']; CAL = R['cal']; SC = R['scen']['jj']
+TOWNS = R['towns']; VPN = {k: v[0] for k, v in D['vp'].items()}; VPV = {k: v[1] for k, v in D['vp'].items()}
+FORT = D['fort']
+esc = html.escape
+
+
+def center(h):
+    c, r = int(h[:2]) - 1, int(h[2:]) - 1
+    return (G['ml'] + (G['R'] + c * G['CW']) * G['unit'], G['mt'] + (G['D'] / 2 + r * G['D'] + (G['D'] / 2 if c % 2 else 0)) * G['unit'])
+
+
+def corners(x, y, k=1.0):
+    rr = G['R'] * G['unit'] * k
+    return ' '.join(f'{x + rr * math.cos(math.radians(a)):.2f},{y + rr * math.sin(math.radians(a)):.2f}' for a in range(0, 360, 60))
+
+
+def counter(key, x, y, s=1.0):
+    return f'<g transform="translate({x:.2f} {y:.2f}) scale({s})">{CTR[key]}</g>'
+
+
+def mapview(x0, y0, w, h, inner='', width='100%', extra_style=''):
+    return (f'<svg class="map" viewBox="{x0} {y0} {w} {h}" style="width:{width};{extra_style}" xmlns="http://www.w3.org/2000/svg">'
+            f'<image href="map.jpg" x="0" y="0" width="{G["w"]}" height="{G["h"]}"/>{inner}</svg>')
+
+
+def label(h, text, cls='vp', dy=9.5, fs=6):
+    x, y = center(h)
+    return f'<text class="{cls}" x="{x:.1f}" y="{y + dy:.1f}" font-size="{fs}" text-anchor="middle">{esc(text)}</text>'
+
+
+def arrow(hexes, color='#9a2a17', w=2.2, dash=''):
+    pts = ' '.join(f'{center(h)[0]:.1f},{center(h)[1]:.1f}' for h in hexes)
+    d = f' stroke-dasharray="{dash}"' if dash else ''
+    return f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)" opacity="0.85"{d}/>'
+
+
+# ---------------- 插图 ----------------
+def fig_map():
+    inner = ''
+    inner += arrow(['3721', '3423', '3226', '3128', '2829', '2530'], dash='')             # 江南/沿江
+    inner += arrow(['3721', '3219', '2821', '2725', '2526', '2125', '1927'], dash='5 3')  # 江北
+    inner += arrow(['2530', '2334', '2337', '2441'], color='#b5651d', dash='3 2')         # 南浔线
+    inner += arrow(['3906', '3610', '3107', '2406', '1503', '0902', '0402'], color='#5a2a0e', dash='5 3')  # 第2军
+    for h, n in VPN.items():
+        inner += label(h, f'{n} {VPV[h]}', 'vp', 10.5, 9)
+    for h, n in FORT.items():
+        if h not in VPN:
+            inner += label(h, n, 'ft', 10.5, 7.5)
+    for h, t in [('2821', '太湖'), ('2125', '广济'), ('2334', '德安'), ('3107', '六安'), ('3906', '合肥'), ('0717', '黄陂')]:
+        inner += label(h, t, 'tw', 9.5, 7)
+    x, y = 390, 100
+    inner += (f'<g transform="translate({x} {y})"><rect x="-8" y="-16" width="200" height="92" rx="3" fill="#f6efda" fill-opacity="0.92" stroke="#6b5d3e" stroke-width="0.8"/>'
+              f'<text x="0" y="2" font-size="9" class="lg">日军主要进攻方向</text>'
+              f'<line x1="0" y1="14" x2="26" y2="14" stroke="#9a2a17" stroke-width="2.2"/><text x="32" y="17" font-size="7.5">第11军沿江（马当→九江）</text>'
+              f'<line x1="0" y1="28" x2="26" y2="28" stroke="#9a2a17" stroke-width="2.2" stroke-dasharray="5 3"/><text x="32" y="31" font-size="7.5">第11军江北（太湖→田家镇）</text>'
+              f'<line x1="0" y1="42" x2="26" y2="42" stroke="#b5651d" stroke-width="2.2" stroke-dasharray="3 2"/><text x="32" y="45" font-size="7.5">南浔线（九江→南昌）</text>'
+              f'<line x1="0" y1="56" x2="26" y2="56" stroke="#5a2a0e" stroke-width="2.2" stroke-dasharray="5 3"/><text x="32" y="59" font-size="7.5">第2军大别山北麓（合肥→信阳）</text></g>')
+    return mapview(8, 26, 566, 690, inner)
+
+
+def fig_local():
+    # 马当—湖口—九江一带，摆上开局部队
+    x0, y0, w, h = 345, 330, 165, 115
+    inner = ''
+    for hx, key in [('3226', 'C72'), ('3128', 'C78'), ('2829', 'C12'), ('2530', 'C13'), ('2230', 'C98')]:
+        cx, cy = center(hx); inner += counter({'C72': 'c72', 'C78': 'c72', 'C12': 'C12', 'C13': 'c13', 'C98': 'C98'}[key], cx, cy, 0.95)
+    for hx, n in [('3226', '马当（要塞）'), ('2829', '湖口（要塞）'), ('2530', '九江（城市）'), ('3128', '彭泽'), ('2230', '瑞昌')]:
+        inner += label(hx, n, 'vp' if hx in VPN else 'tw', 10.8, 4.6)
+    return mapview(x0, y0, w, h, inner)
+
+
+def fig_terrain():
+    pick = [('p', '2126', '平原'), ('h', '2123', '丘陵'), ('m', '2031', '山地'), ('s', '2728', '湖沼'), ('w', '2627', '水域')]
+    out = '<div class="terr">'
+    for t, hx, nm in pick:
+        x, y = center(hx); rr = G['R'] * G['unit']
+        out += (f'<div><svg viewBox="{x - rr - 1:.1f} {y - rr - 1:.1f} {2 * rr + 2:.1f} {2 * rr + 2:.1f}"><defs><clipPath id="cp{hx}"><polygon points="{corners(x, y, 0.98)}"/></clipPath></defs>'
+                f'<g clip-path="url(#cp{hx})"><image href="map.jpg" x="0" y="0" width="{G["w"]}" height="{G["h"]}"/></g><polygon points="{corners(x, y, 0.98)}" fill="none" stroke="#3a2f1c" stroke-width="0.5"/></svg><b>{nm}</b></div>')
+    return out + '</div>'
+
+
+def hexgrid(cells, cols=7, rows=5, R0=10):
+    """抽象六角格示意图：cells = {(c,r): (fill, text)}"""
+    CW, DD = 1.5 * R0, math.sqrt(3) * R0
+    W, H = cols * CW + R0 * 0.6, rows * DD + DD / 2 + 2
+    s = f'<svg viewBox="-{R0 + 1} -{DD / 2 + 1} {W + 2} {H}" class="hx">'
+    for c in range(cols):
+        for r in range(rows):
+            x, y = c * CW, r * DD + (DD / 2 if c % 2 else 0)
+            f, t = cells.get((c, r), ('#efe6cc', ''))
+            pts = ' '.join(f'{x + R0 * math.cos(math.radians(a)):.2f},{y + R0 * math.sin(math.radians(a)):.2f}' for a in range(0, 360, 60))
+            s += f'<polygon points="{pts}" fill="{f}" stroke="#8a7a55" stroke-width="0.5"/>'
+            if t:
+                s += f'<text x="{x:.1f}" y="{y + 2.2:.1f}" font-size="6" text-anchor="middle" fill="#2b1d00">{t}</text>'
+    return s, CW, DD
+
+
+def fig_zoc():
+    # 中心日军 2 步以上 → 周围 6 格是控制区
+    cells = {(3, 2): ('#e0b43a', '日军'), (3, 1): ('#f3c9b8', 'ZOC'), (3, 3): ('#f3c9b8', 'ZOC'), (2, 1): ('#f3c9b8', 'ZOC'), (2, 2): ('#f3c9b8', 'ZOC'),
+             (4, 1): ('#f3c9b8', 'ZOC'), (4, 2): ('#f3c9b8', 'ZOC'), (0, 2): ('#4777b8', ''), (6, 3): ('#4777b8', '')}
+    s, CW, DD = hexgrid(cells)
+    def pc(c, r): return c * CW, r * DD + (DD / 2 if c % 2 else 0)
+    (ax, ay), (bx, by) = pc(0, 2), pc(2, 2)
+    s += f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{bx - 4:.1f}" y2="{by:.1f}" stroke="#2d5d9f" stroke-width="1.6" marker-end="url(#ahb)"/>'
+    s += f'<text x="{bx:.1f}" y="{by + 8:.1f}" font-size="5" text-anchor="middle" fill="#2d5d9f">进入即停</text>'
+    (cx, cy), (dx, dy) = pc(4, 2), pc(5, 2)
+    s += f'<text x="{ax:.1f}" y="{ay + 2:.1f}" font-size="6" text-anchor="middle" fill="#fff">中方</text>'
+    ex, ey = pc(6, 3)
+    s += f'<text x="{ex:.1f}" y="{ey + 2:.1f}" font-size="6" text-anchor="middle" fill="#fff">中方</text>'
+    s += f'<line x1="{ex:.1f}" y1="{ey:.1f}" x2="{cx + 6:.1f}" y2="{cy + 3:.1f}" stroke="#b3261e" stroke-width="1.4" stroke-dasharray="2 1.5"/>'
+    s += f'<text x="{(ex + cx) / 2 + 6:.1f}" y="{(ey + cy) / 2 + 9:.1f}" font-size="5" fill="#b3261e">✕ 不能从控制区直接走进相邻控制区</text>'
+    return s + '</svg>'
+
+
+def fig_combat():
+    # 湖口进攻：第6师团（2930）+ 波田支队（2830）→ 第12军（2829）
+    cx0, cy0 = center('2829'); x0, y0, w, h = cx0 - 36, cy0 - 22, 76, 54
+    inner = ''
+    for hx in ['2829']:
+        inner += f'<polygon points="{corners(*center(hx))}" fill="none" stroke="#b3261e" stroke-width="1.1" stroke-dasharray="2 1.2"/>'
+    inner += counter('C12', *center('2829'), 0.78)
+    inner += counter('j6', *center('2930'), 0.78)
+    inner += counter('hata', *center('2830'), 0.78)
+    for a in ['2930', '2830']:
+        (x1, y1), (x2, y2) = center(a), center('2829')
+        mx, my = x1 + (x2 - x1) * 0.42, y1 + (y2 - y1) * 0.42
+        inner += f'<line x1="{x1 + (x2 - x1) * .3:.1f}" y1="{y1 + (y2 - y1) * .3:.1f}" x2="{x1 + (x2 - x1) * .62:.1f}" y2="{y1 + (y2 - y1) * .62:.1f}" stroke="#b3261e" stroke-width="1.3" marker-end="url(#ah)"/>'
+    inner += label('2829', '湖口（要塞）', 'vp', -9.5, 3.6)
+    return mapview(x0, y0, w, h, inner)
+
+
+def ctr_svg(keys, s=5.2, gap=16):
+    n = len(keys); W = n * gap
+    return f'<svg viewBox="-8 -8 {W} 16" style="width:{W * s / 4:.0f}mm">' + ''.join(counter(k, i * gap, 0) for i, k in enumerate(keys)) + '</svg>'
+
+
+def fig_anatomy():
+    lines = [  # (x,y on counter, label x, y, text, anchor)
+        (-4.6, -4.4, -26, -9, '部队级别：XX 师团 · X 旅团 · XXX 军', 'end'),
+        (1.5, -4.4, 26, -9.5, '所属：日方写军，中方写派系', 'start'),
+        (4.55, -4.55, 26, -4.5, '素质：甲 · 乙 · 丙', 'start'),
+        (0, -1.8, -26, -2, '兵种符号（步兵）', 'end'),
+        (0, 1.4, -26, 4, '部队名', 'end'),
+        (1.6, 3.35, 26, 3.5, '步数：实心＝现有，红＝临时损失', 'start'),
+        (-2, 5.4, -26, 10, '攻击-防御-移动（每步数值）', 'end'),
+    ]
+    K = 1.7
+    s = '<svg viewBox="-78 -16 156 32" style="width:100%">' + counter('j6r', 0, 0, K)
+    for x, y, lx, ly, t, an in lines:
+        x, y, ly = x * K, y * K, ly * 1.3
+        lx = lx * 1.05
+        ex = lx + (3 if an == 'end' else -3)
+        s += f'<polyline points="{x},{y} {ex * 0.55 + x * 0.45:.1f},{ly} {ex},{ly}" fill="none" stroke="#6b5d3e" stroke-width="0.25"/><circle cx="{x}" cy="{y}" r="0.45" fill="#b3261e"/>'
+        s += f'<text x="{lx}" y="{ly + 0.9}" font-size="2.4" text-anchor="{an}" fill="#2a2416">{t}</text>'
+    s += f'<text x="{6.2 * K:.1f}" y="{5.6 * K:.1f}" font-size="2.3" fill="#b3261e">← 减员红角</text>'
+    return s + '</svg>'
+
+
+DEFS = ('<svg width="0" height="0" style="position:absolute"><defs>' + CTR['defs'] +
+        '<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9a2a17"/></marker>'
+        '<marker id="ahb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2d5d9f"/></marker>'
+        '</defs></svg>')
+
+# ---------------- 表格数据 ----------------
+CRT = D['crt']; COLS = D['cols']
+crt_html = '<table class="crt"><tr><th>骰</th>' + ''.join(f'<th>{c}</th>' for c in COLS) + '</tr>' + ''.join(
+    f'<tr><th>{i + 1}</th>' + ''.join(f'<td>{c}</td>' for c in row) + '</tr>' for i, row in enumerate(CRT)) + '</table>'
+WP = CAL.get('wuhanPts') or {'16': 4, '17': 3, '18': 2, '19': 1, '20': 0, '21': -1}
+B = CAL['bands']; RC = CAL['resCost']
+vp_list = '、'.join(f'{n}{VPV[h]}' for h, n in sorted(VPN.items(), key=lambda kv: -VPV[kv[0]]))
+sc_vp = '、'.join(f'{TOWNS.get(h) or VPN.get(h) or h}{v}' for h, v in SC['vp'].items())
+sb = SC['bands']
+
+# 开局表
+groups = D['groups']
+units_by_group = {}
+for u in R['units']:
+    if u['side'] == 'C' and u.get('group'):
+        units_by_group.setdefault(u['group'], []).append(u)
+grp_rows = ''
+for gk in sorted(groups, key=int):
+    nm, area, st = groups[gk]
+    us = units_by_group.get(int(gk), [])
+    grp_rows += f'<tr><td>{gk}</td><td>{esc(nm)}</td><td>{"、".join(esc(u["name"].replace("第", "")) + f"({u["max"]})" for u in us)}</td><td>{esc(area)}</td><td>{esc(st)}</td></tr>'
+jun = [u for u in R['units'] if u['side'] == 'J' and u.get('max', 0) > 0]
+jrows = ''.join(f'<tr><td>{esc(u["name"])}</td><td>{u.get("aff", "")}</td><td>{u["q"]}</td><td>{u["a"]}-{u["d"]}-{u["m"]}</td><td>{u["max"]}</td><td>{esc((next((x for x in D["units"] if x["id"] == u["id"]), {}) or {}).get("entry", ""))}</td></tr>' for u in jun)
+
+turn_rows = ''.join(f'<tr><td>{t["t"]}</td><td>{t["date"]}</td><td>{t["rain"]}</td><td>{t["jair"]}</td><td>{t["cair"] or "—"}</td><td>{t["orders"]}</td><td>{esc(t["jrein"])}</td><td>{esc(t["crein"])}</td><td>{"日+1" if t["jrep"] else ""}</td><td>{t["wuhan"]}</td></tr>' for t in D['turns'])
+
+# ---------------- 正文 ----------------
+body = f'''
+<section class="cover">
+  <div class="cv-map">{mapview(250, 300, 330, 260, '', '100%', 'height:100%')}</div>
+  <div class="cv-tint"></div>
+  <div class="cv-in">
+    <div class="seal">一九<br>三八</div>
+    <h1>武汉会战</h1>
+    <div class="cv-sub">1938年6月—10月 · 长江两岸与大别山</div>
+    <div class="cv-line"></div>
+    <div class="cv-what">双人兵棋 · 规则书</div>
+    <div class="cv-ctr">{ctr_svg(['j6', 'hata', 'C12', 'c13', 'c72'], 6.2)}</div>
+    <div class="cv-foot">数字版与实体版通用 · 第1版 · 2026年12月</div>
+  </div>
+</section>
+
+<section class="toc pb">
+<h2 class="nonum">目录</h2>
+<ol>
+<li>概述</li><li>地图</li><li>算子</li><li>回合流程</li><li>移动</li><li>中方反应</li><li>战斗</li><li>补给</li><li>要塞与长江</li>
+<li>天气、疾病、恢复与补充</li><li>部队拆分</li><li>激活、增援与预备</li><li>胜利</li><li>剧本</li><li>数字版怎么玩</li>
+</ol>
+<div class="note"><b>怎么读这本书</b>　第1至4章是基础，读完就能开局；第5至13章是具体规则，打到哪里查哪里。数字版里所有规则都由程序执行，先读第1、4、13章和第15章就能上手。灰底方框是例子，红线方框是容易弄错的地方。</div>
+</section>
+
+<section class="pb">
+<h2>概述</h2>
+<p class="lead">1938年6月，日军攻占安庆，随后沿长江两岸和大别山北麓分路进攻武汉。中国军队以百万兵力层层阻击，在马当、田家镇、万家岭、富金山等地苦战四个多月。10月下旬，日军占领武汉三镇，但没能消灭中国军队主力，中日战争从此进入相持阶段。</p>
+<p>本游戏由两名玩家对抗：一方指挥<b>日方</b>（华中派遣军第11军和第2军），一方指挥<b>中方</b>（第五、第九战区）。日方要在有限时间里攻占沿江要点和武汉，同时不能伤亡太大；中方要尽量拖住日军、守住要地、消耗敌人。</p>
+<table class="kv">
+<tr><th>时间</th><td>1回合＝1周。完整战役第1回合是6月12日，共21回合，到10月30日</td></tr>
+<tr><th>地图</th><td>40列×42行六角格，共1680格，覆盖信阳、武汉、南昌、合肥之间</td></tr>
+<tr><th>部队</th><td>日方一个算子是一个师团或支队；中方一个算子是一个军（2至3个师）</td></tr>
+<tr><th>步</th><td>算子的兵力单位。1步大约是日方一个联队、中方一个师。受损就减步，步数到0就被消灭</td></tr>
+<tr><th>骰子</th><td>一颗六面骰</td></tr>
+<tr><th>胜负</th><td>游戏结束时按胜利点分出日方大胜、日方小胜、平局、中方小胜、中方大胜（第13章）</td></tr>
+</table>
+<h3>两种版本</h3>
+<p><b>数字版</b>在浏览器里打开就能玩，可以和电脑对打，也可以两个人联机或在同一台电脑上轮流下。移动范围、战斗比例、补给、胜利点都由程序算好。<b>实体版</b>用打印的地图、算子和速查卡，规则完全相同，需要玩家自己计算和记录。</p>
+</section>
+
+<section class="pb">
+<h2>地图</h2>
+<figure class="full">{fig_map()}<figcaption>图1　战场全图。红字是胜利地点及分值，黑字是要塞。箭头是历史上日军的主要进攻方向，游戏里不强制。</figcaption></figure>
+<h3>格子与编号</h3>
+<p>每个六角格有4位编号，前两位是列（01—40，从西到东），后两位是行（01—42，从北到南）。例如安庆是3721，武汉三镇是汉口0619、汉阳0620、武昌0721。</p>
+<h3>地形</h3>
+{fig_terrain()}
+<table>
+<tr><th>地形</th><th>日方移动</th><th>中方移动</th><th>战斗</th></tr>
+<tr><td>平原</td><td>1</td><td>1</td><td>—</td></tr>
+<tr><td>丘陵</td><td>2</td><td>2</td><td>左移1栏</td></tr>
+<tr><td>山地</td><td>3</td><td>2</td><td>左移2栏</td></tr>
+<tr><td>湖沼</td><td>2</td><td>2</td><td>左移1栏</td></tr>
+<tr><td>水域</td><td colspan="2">不能进入</td><td>—</td></tr>
+<tr><td>跨过河流</td><td>+1</td><td>+1</td><td>全部攻方隔河：左移1栏</td></tr>
+<tr><td>沿公路</td><td>1</td><td>1</td><td>—</td></tr>
+</table>
+<p>中方熟悉山地，山地只花2点。沿公路走到相连的下一格只花1点，过桥不加。雨天离开公路进入丘陵、山地每格再+1。</p>
+<h3>其他地图要素</h3>
+<table class="kv">
+<tr><th>长江</th><td>粗蓝线。地面部队不能自己渡过；日方靠江上运输沿江移动（第9章）。长江分成若干<b>江段</b>，地图上标“江段1”“江段2”……</td></tr>
+<tr><th>城市</th><td>汉口、汉阳、武昌、九江、南昌、信阳、安庆、合肥。打城市左移1栏，堆叠多2步</td></tr>
+<tr><th>要塞</th><td>马当、湖口、田家镇、富池口、黄鄂。中方守要塞左移2栏，堆叠多2步，可以坚守</td></tr>
+<tr><th>铁路</th><td>平汉线、粤汉线可供中方铁路运输。南浔、淮南铁路已被破坏</td></tr>
+<tr><th>地图外方框</th><td>地图边上的圆圈字母。C（合肥以东）、D（长江下游）是日方后方和补给源；E、F、G是中方后方和补给源</td></tr>
+</table>
+</section>
+
+<section class="pb">
+<h2>算子</h2>
+<figure>{fig_anatomy()}<figcaption>图2　算子各部分的意思（这是减员1步、另有1步临时损失的第6师团）</figcaption></figure>
+<h3>颜色</h3>
+<div class="gallery">
+<div>{ctr_svg(['j6'])}<span>日方 甲</span></div><div>{ctr_svg(['hata'])}<span>日方支队</span></div>
+<div>{ctr_svg(['C54'])}<span>中方 甲（未激活）</span></div><div>{ctr_svg(['c13'])}<span>中方 乙</span></div><div>{ctr_svg(['c72'])}<span>中方 丙（减员）</span></div>
+</div>
+<p>日方是黄色，顶部色带按军区分（第11军深红、第2军深褐）。中方是蓝色，甲级最深、丙级最浅，顶部色带按派系区分（中央军、桂军、川军、粤军、东北军、西北军、滇军等）。</p>
+<h3>素质与数值</h3>
+<table>
+<tr><th>素质</th><th>攻-防-移</th><th>说明</th></tr>
+<tr><td>日方 甲</td><td>4-3-8</td><td>常设师团</td></tr><tr><td>日方 乙</td><td>3-3-8</td><td>特设师团，疾病先由它们承担</td></tr>
+<tr><td>中方 甲</td><td>2-2-7</td><td>中央军精锐</td></tr><tr><td>中方 乙</td><td>1-2-7</td><td>大多数部队</td></tr><tr><td>中方 丙</td><td>1-1-7</td><td>不能坚守；撤进敌方控制区损失加倍</td></tr>
+</table>
+<p>数值是<b>每步</b>的。算子的战斗力＝数值×现存步数（临时损失的步不算）。例：满编的第6师团进攻力是4×4＝16。</p>
+<h3>未激活</h3>
+<p>开局时很多中方军是<b>未激活</b>的（灰色，色带写“未激活”）：不能移动、进攻、反应、乘铁路，只能原地防守。用调令或日军靠近时激活（第12章）。</p>
+<h3>支援标记</h3>
+<div class="gallery"><div>{ctr_svg(['sart'])}<span>重炮</span></div><div>{ctr_svg(['stnk'])}<span>战车</span></div><div>{ctr_svg(['seng'])}<span>工兵</span></div></div>
+<p>日方的重炮、战车、工兵是圆形标记，不占堆叠、没有步数，跟随本军的一个部队行动，在战斗中提供栏数移动（第7章）。舰队、航空点不放在地图上，数字版在面板里显示。</p>
+</section>
+
+<section class="pb">
+<h2>回合流程</h2>
+<p>每个回合按下面的顺序进行。数字版顶部有当前阶段，右侧面板有本回合的阶段条，做完的阶段会划掉。</p>
+<div class="flow">
+<div class="ph b"><b>一、回合开始</b><span>天气 → 江段打通 → 补给判定 → 疾病 → 增援 → <em>日方：预备与封锁</em> → <em>中方：调令</em> → 支援分配（航空点）</span></div>
+<div class="ph j"><b>二、日方第一军</b><span><em>选先动的军</em> → <em>移动</em> → <em class="c">中方反应</em> → <em>战斗</em></span></div>
+<div class="ph j"><b>三、日方第二军</b><span>另一个军：<em>移动</em> → <em class="c">中方反应</em> → <em>战斗</em>（第1至10回合第2军没有部队，跳过）</span></div>
+<div class="ph c"><b>四、中方</b><span><em class="c">铁路运输与移动</em> → <em class="c">战斗</em></span></div>
+<div class="ph b"><b>五、回合结束</b><span>修路 → 恢复临时步 → 补充 → 阻塞线 → 收尾（作废未用的航空点和调令，检查突然胜利）</span></div>
+</div>
+<p class="mute">黄色是日方操作，蓝色是中方操作，灰色由程序或双方一起处理。</p>
+<div class="warn"><b>注意</b>　日方两个军分开行动：一个军移动、战斗完，才轮到另一个军。两个军的部队不能一起打同一次战斗。</div>
+</section>
+
+<section class="pb">
+<h2>移动</h2>
+<p>在自己的移动阶段，可以移动任意多个部队，一个一个来。每个部队的移动力：日方师团、旅团、支队8点，中方军、师7点；重炮、战车标记6点（离开公路每格加倍），工兵标记8点。每进一格按第2章地形表花点数，点数不够就不能进。</p>
+<h3>控制区</h3>
+<div class="two"><div>{fig_zoc()}</div><div>
+<p>2步以上的算子对相邻6格形成<b>控制区</b>，1步的算子没有。控制区不越过长江和水域。</p>
+<ul><li>进入敌方控制区必须停下。</li><li>回合开始时就在敌方控制区里的部队可以离开，第一格多花2点。</li><li>不能从一个敌方控制区格直接走进另一个敌方控制区格，除非那一格已有己方部队。</li><li>友军不抵消敌方控制区。</li></ul></div></div>
+<h3>堆叠</h3>
+<p>一格最多3个算子、合计8步；城市和要塞多2步（10步）。支援标记不算。移动途中可以穿过，停下时必须符合。</p>
+<h3>中方铁路运输</h3>
+<p>平汉、粤汉线和武汉轮渡。出发和到达都在铁路上，沿途不经过日方部队和日方控制区，距离不限。运过的部队本回合不能再移动和进攻。每回合合计6步，日方每用1个航空点封锁就少2步。</p>
+<h3>日方江上运输</h3>
+<p>从D框或已打通江段的沿江格出发，到同一航道另一个沿江格，运后不能再移动。每回合两个军合计8步。可在没有中方部队的沿江格登陆；在中方控制区登陆需要该江段有舰队，当回合进攻左移1栏。</p>
+<h3>破路与修路</h3>
+<p>中方部队在公路格上花2点可以破路，该格按原地形计算。日方工兵标记不动，可移除所在格或相邻一格的破路；没有工兵时，日方部队整回合不动可移除所在格的破路。</p>
+</section>
+
+<section>
+<h2>中方反应</h2>
+<p>日方每个军移动完、战斗开始前，中方可以<b>反应</b>：最多2个算子，各走3点，用来补强受威胁的格。</p>
+<table class="kv">
+<tr><th>资格</th><td>已激活、有补给、反应开始时不在日方控制区</td></tr>
+<tr><th>移动</th><td>3点，地形、公路照常，不能用铁路；进入日方控制区只能进入已有中方部队的格，进入后停止</td></tr>
+<tr><th>次数</th><td>每个算子每回合只能反应一次</td></tr>
+<tr><th>之后</th><td>本回合不能进攻；中方阶段还能移动，但回合结束不能恢复临时步</td></tr>
+</table>
+</section>
+
+<section class="pb">
+<h2>战斗</h2>
+<h3>步骤</h3>
+<ol class="steps">
+<li>进攻方指定一个<b>目标格</b>，格里所有敌方部队一起防守。参战部队必须与目标格相邻。每个部队每个战斗阶段只打一次，每个目标格每个阶段只被打一次。</li>
+<li>进攻方先宣布支援，防守方再宣布。</li>
+<li>算比例：攻方战斗力 ÷ 守方战斗力，向下取到表中的栏。低于1:2不能打。</li>
+<li>把所有栏数修正加起来，<b>净右移最多4栏</b>，左移不限。移到1:2以左不能打，移到6:1以右按6:1。</li>
+<li>掷骰查战斗结果表。先扣损失，再撤退，最后推进。</li>
+</ol>
+<h3>战斗结果表</h3>
+{crt_html}
+<p class="mute">攻N＝进攻方损失N步；守N＝防守方损失N步；退N＝防守方全部部队后退N格。</p>
+<h3>栏数修正（地形只看目标格）</h3>
+<table class="mods">
+<tr><td>丘陵、湖沼</td><td>左1</td><td>进攻方断补给</td><td>左2</td></tr>
+<tr><td>山地</td><td>左2</td><td>防守方断补给</td><td>右2</td></tr>
+<tr><td>城市</td><td>左1</td><td>从3个以上相邻格进攻，或目标被包围</td><td>右1</td></tr>
+<tr><td>要塞（中方守，可与地形叠加）</td><td>左{CAL.get('fort', 2)}</td><td>日方在离公路3格以上的山地进攻（万家岭）</td><td>左1</td></tr>
+<tr><td>全部攻方隔着河流</td><td>左1</td><td>中方参战部队派系不同又不属同一兵团</td><td>左1</td></tr>
+<tr><td>本回合登陆后进攻</td><td>左1</td><td>每项支援</td><td>右1 / 左1</td></tr>
+</table>
+<h3>支援</h3>
+<table>
+<tr><th>支援</th><th>效果与限制</th></tr>
+<tr><td>航空点</td><td>每点右1（攻）或左1（守）。每次战斗最多2点，目标是山地最多1点；雨天减半。日方也可用来封锁铁路</td></tr>
+<tr><td>舰炮</td><td>右1/左1。目标紧邻舰队所在的已打通江段；每阶段一次；打要塞时须有部队从陆地一侧参战</td></tr>
+<tr><td>重炮</td><td>右1。须与参战部队同格；不在公路上的山地不能用</td></tr>
+<tr><td>战车</td><td>右1。目标格和战车所在格都是平原，或战车在公路上；打城市无效</td></tr>
+<tr><td>工兵</td><td>取消隔河左移；参加打要塞时右1；须与参战部队同格</td></tr>
+</table>
+<h3>损失、撤退、坚守、推进</h3>
+<ul>
+<li><b>损失</b>由各方自己分配，但每个参战部队都先损失1步，才轮到同一部队损失第2步。战斗损失是永久损失。</li>
+<li><b>撤退</b>：防守方全部部队一起后退，路线由防守方选；不能进入敌方部队格、水域，不能越过长江。退进敌方控制区每格多损失1步（丙级2步）；无路可退时每少退1格多损失1步。</li>
+<li><b>坚守</b>：防守方在城市、要塞、丘陵或山地时，可以每“退1”多损失1步，留在原地。丙级不能坚守。</li>
+<li><b>推进</b>：目标格空出后，参战部队可以进入，最多1格，不受控制区限制；断补给的不能推进。</li>
+</ul>
+<div class="ex"><b>例子　攻打湖口</b>
+<div class="two"><div>{fig_combat()}</div><div>
+<p>第6师团（甲，4步）和波田支队（甲，3步）进攻湖口的第12军（乙，3步）。</p>
+<p>攻方：4×4＋4×3＝<b>28</b>；守方：2×3＝<b>6</b>。28÷6＝4.67，取 <b>4:1</b>。</p>
+<p>修正：要塞左2；日方航空1点右1、舰炮右1、重炮右1、工兵打要塞右1；中方用1个航空点防守左1。合计右1 → <b>5:1</b>。</p>
+<p>掷出4，结果“守2 退2”：第12军损失2步，还剩1步，要后退2格。它在要塞里可以坚守，但那要再损失2步，等于全军覆没，所以选择撤退。日方可推进1格占领湖口。</p>
+</div></div></div>
+</section>
+
+<section>
+<h2>补给</h2>
+<p>每回合开始时判定每个部队是否有补给，结果整回合有效。</p>
+<table>
+<tr><th></th><th>补给源</th><th>补给线</th></tr>
+<tr><td>日方</td><td>C框、D框；已打通江段上日方控制的港口城镇；占领后的信阳</td><td>不超过6格到公路或港口，再沿公路连到补给源</td></tr>
+<tr><td>中方</td><td>武汉三镇；与武汉有公路、铁路相连且没被切断的城镇；E、F、G框</td><td>不超过4格到公路、铁路或城镇，再连到补给源</td></tr>
+</table>
+<p>补给线不能穿过敌方部队，也不能穿过没有己方部队的敌方控制区。</p>
+<p><b>断补给</b>：进攻左移2栏，被攻击时攻方右移2栏，不能补充、不能恢复临时步，战后不能推进。连续两个回合开始时都断补给，每回合永久损失1步。</p>
+</section>
+
+<section>
+<h2>要塞与长江</h2>
+<p>长江上有四道<b>阻塞线</b>：马当（3226）、湖口（2829）、田家镇（田家镇1927和富池口1928都要拿下）、黄鄂（1322）。</p>
+<ol class="steps">
+<li>一道阻塞线的所有要塞格都被日方控制，就算<b>突破</b>。</li>
+<li>下一回合扫雷，再下一回合开始时上游一个江段<b>打通</b>，之后一直有效。</li>
+<li>打通的江段上，日方可以放舰队、江上运输和登陆，并把日方控制的港口当补给源。</li>
+</ol>
+<p>开局时第1江段已打通，马当以上都没有。要塞对中方守军左移2栏、堆叠多2步、可以坚守；日方占领后要塞效果对日方无效。</p>
+<div class="warn"><b>要点</b>　日方推进速度主要取决于能不能早点打通长江。马当和湖口一丢，日方的运输和补给就能沿江往上延伸。</div>
+</section>
+
+<section class="pb">
+<h2>天气、疾病、恢复与补充</h2>
+<div class="two">
+<div><h3>天气</h3>
+<table><tr><th>月份</th><th>雨天</th></tr><tr><td>6月</td><td>掷1—3</td></tr><tr><td>7月</td><td>掷1—2</td></tr><tr><td>8月、9月</td><td>掷1</td></tr><tr><td>10月</td><td>掷1—2</td></tr></table>
+<p>雨天：丘陵、山地不走公路每格+1；双方航空点减半（向下取整）。</p></div>
+<div><h3>日方疾病</h3>
+<table><tr><th>时间</th><th>第11军</th><th>第2军</th></tr>
+<tr><td>6—7月</td><td>5—6：1步</td><td>6：1步</td></tr>
+<tr><td>8—9月</td><td>1—2：1步；3—5：2步；6：3步</td><td>4—5：1步；6：2步</td></tr>
+<tr><td>10月</td><td>1—3：1步；4—6：2步</td><td>5—6：1步</td></tr></table>
+<p>是临时损失，乙级师团先承担。中方每回合掷一次，掷6有一个军临时损失1步。</p></div>
+</div>
+<h3>恢复与补充</h3>
+<table class="kv">
+<tr><th>恢复临时步</th><td>有补给、不在敌方控制区、整回合不移动不战斗：恢复1步；在公路上的城镇里恢复2步</td></tr>
+<tr><th>日方补充</th><td>偶数回合每个军1步，只补有补给、不在敌方控制区的师团。被消灭的师团不能重建</td></tr>
+<tr><th>中方补充</th><td>每回合2步，只补有补给、在城镇里或与城镇相邻的军</td></tr>
+<tr><th>中方重建</th><td>被消灭的军进重建区，下回合起用2步补充换回1步，放在中方控制的武汉三镇之一，素质降一级</td></tr>
+</table>
+</section>
+
+<section>
+<h2>部队拆分</h2>
+<p>拆分让你在宽正面上兵力更灵活：留一个小支队守住要点，大部队继续前进。</p>
+<div class="split">
+<div><div class="sp-t">日方：拆成两个旅团</div>{ctr_svg(['j6'])}<span class="arr">→</span>{ctr_svg(['b1', 'b2'])}</div>
+<div><div class="sp-t">日方：抽出联队支队（1步）</div>{ctr_svg(['j6'])}<span class="arr">→</span>{ctr_svg(['r1', 'r2'])}</div>
+<div><div class="sp-t">中方：抽出1个师（1步）</div>{ctr_svg(['c13'])}<span class="arr">→</span>{ctr_svg(['d1', 'd2'])}</div>
+</div>
+<table class="kv">
+<tr><th>什么时候</th><td>日方在该军的移动阶段，中方在中方移动阶段（已激活、本回合没反应）；被拆的部队本回合还没动、没打过</td></tr>
+<tr><th>能拆什么</th><td>日方4步师团可拆成两个旅团（步数各一半）；日方师团可抽出1步联队支队；中方军可抽出1步的师。每个部队同时只能拆出一个</td></tr>
+<tr><th>限制</th><td>格里要放得下多一个算子（最多3个）。守备中的第116师团、第146/147师不能拆</td></tr>
+<tr><th>并回</th><td>拆出的部队和原部队在同一格时，移动阶段可以并回</td></tr>
+<tr><th>注意</th><td>1步的算子没有控制区。拆开的师团只有全部被消灭才算“师团被消灭”。中方拆出的师被消灭后不能重建</td></tr>
+</table>
+</section>
+
+<section>
+<h2>激活、增援与预备</h2>
+<h3>调令与自动激活</h3>
+<p>中方每回合有调令：第1至4回合2张，第5回合起3张。每张激活1个军；田家镇要塞（第3组）和武汉卫戍（第9组）每个军要2张。没用完作废。</p>
+<p>自动激活：日方部队进入未激活算子3格以内，该算子立即激活；日方部队进入武汉三镇5格以内，武汉卫戍全部激活。</p>
+<h3>增援</h3>
+<p>增援在回合开始时放上地图（入场时间见第14章回合表）。日方第11军增援放在D框，用江上运输上地图；第2军增援放在C框，从合肥3906入场。中方第56、58军入场就是激活的。第146/147师第3回合结束时如还在地图上就撤出，不算损失。</p>
+<h3>华中派遣军预备</h3>
+<table>
+<tr><th>预备</th><th>可用时间</th><th>扣分</th></tr>
+<tr><td>解除第116师团守备（第4回合入场安庆，守备时只能在安庆及相邻格）</td><td>入场后</td><td>−{RC['r116']}</td></tr>
+<tr><td>第18师团（甲4步）</td><td>第9至14回合，到D框</td><td>−{RC['r18']}</td></tr>
+<tr><td>第15/17/22师团（乙3步，三选一）</td><td>第9回合起，到D框</td><td>−{RC['r15']}</td></tr>
+</table>
+<p>日方在“预备与封锁”阶段决定。扣分只算一次。</p>
+</section>
+
+<section class="pb">
+<h2>胜利</h2>
+<h3>胜利点（游戏结束时计算）</h3>
+<table class="vp">
+<tr><td>日方控制的胜利地点</td><td>{vp_list}</td><td class="n">＋</td></tr>
+<tr><td>中方永久损失</td><td>每{CAL.get('cdiv', 3)}步1分（向下取整）</td><td class="n">＋</td></tr>
+<tr><td>日方永久损失</td><td>每步{CAL['jloss']}分</td><td class="n">−</td></tr>
+<tr><td>调用预备</td><td>见第12章</td><td class="n">−</td></tr>
+<tr><td>武汉失守时间</td><td>日方第一次在回合结束时同时控制三镇：第16回合＋{WP['16']}、17＋{WP['17']}、18＋{WP['18']}、19＋{WP['19']}、20＋{WP['20']}、21回合{WP['21']}</td><td class="n">±</td></tr>
+</table>
+<p>控制：格里有哪方部队就归哪方；没有部队时归最后进入或经过的一方。</p>
+<div class="bands">
+<div class="cb2">{B[3] - 1}及以下<br><b>中方大胜</b></div><div class="cb1">{B[3]}—{B[2] - 1}<br><b>中方小胜</b></div><div class="dr">{B[2]}—{B[1] - 1}<br><b>平局</b></div><div class="jb1">{B[1]}—{B[0] - 1}<br><b>日方小胜</b></div><div class="jb2">{B[0]}及以上<br><b>日方大胜</b></div>
+</div>
+<h3>突然胜利（任何回合结束时检查）</h3>
+<ul><li>日方累计{CAL['jdeadSudden']}个师团被消灭：<b>中方大胜</b>。</li><li>日方在第{CAL.get('wuhanSudden', 15)}回合或更早控制汉口、汉阳、武昌：<b>日方大胜</b>。</li><li>同时出现时中方优先。</li></ul>
+<p class="mute">平衡：按以上数值，两台电脑对打600局，日方胜44%，平局10%，中方胜47%。</p>
+</section>
+
+<section class="pb">
+<h2>剧本</h2>
+<h3>完整战役（21回合，6月12日—10月30日）</h3>
+<p>中方先部署，然后日方部署。“某地周围2格”指以该格为中心2格以内任选。</p>
+<table class="small"><tr><th>组</th><th>名称</th><th>部队（步数）</th><th>部署区</th><th>开局</th></tr>{grp_rows}</table>
+<p><b>日方开局</b>：波田支队、第6师团（安庆3721或相邻一格）、重炮1、工兵1在安庆；舰队2在第1江段。日方控制合肥3906、舒城3610、桐城3614、安庆3721及合肥以东各格，其余归中方。</p>
+<table class="small"><tr><th>日方部队</th><th>军</th><th>素质</th><th>攻-防-移</th><th>步</th><th>入场</th></tr>{jrows}</table>
+<h3>回合表</h3>
+<table class="small"><tr><th>回合</th><th>日期</th><th>雨天</th><th>日航</th><th>中航</th><th>调令</th><th>日方增援</th><th>中方增援</th><th>补充</th><th>武汉分</th></tr>{turn_rows}</table>
+<div class="scen">
+<h3>短剧本：马当—九江（约一小时）</h3>
+<p>{SC['last']}回合（6月12日—8月14日），只打长江沿线。日方要在8月14日前拿下马当、湖口和九江；中方要守住。</p>
+<table class="kv">
+<tr><th>部队</th><td>中方只用第1、2、4、6组；日方只有第11军。第2军、第101师团、预备师团、第56和58军都不上场</td></tr>
+<tr><th>增援提前</th><td>第106师团第3回合、第9师团（连同重炮、战车）第5回合、第27师团第7回合到D框</td></tr>
+<tr><th>胜利地点</th><td>{sc_vp}</td></tr>
+<tr><th>胜负</th><td>第{SC['last']}回合结束时计分，不算武汉分。{sb[0]}分及以上日方大胜，{sb[1]}—{sb[0] - 1}日方小胜，{sb[2]}平局，{sb[3]}—{sb[2] - 1}中方小胜，{sb[3] - 1}及以下中方大胜。日方{SC['jdeadSudden']}个师团被消灭则中方突然大胜</td></tr>
+</table>
+<p class="mute">两台电脑对打600局：日方胜44%，平局11%，中方胜46%。</p>
+</div>
+</section>
+
+<section class="pb">
+<h2>数字版怎么玩</h2>
+<figure class="full"><img src="ui.jpg" style="width:100%;border:1px solid #6b5d3e"><figcaption>图3　数字版界面。左边是地图，右边是卷宗面板。</figcaption></figure>
+<table class="kv">
+<tr><th>开始</th><td>开始页先选剧本，再选“AI模式”（和电脑对打）或“对抗模式”（联机或同一台电脑轮流）</td></tr>
+<tr><th>地图</th><td>滚轮或双指缩放，拖动平移。缩小时每格显示一个色块（数字是总步数），放大后显示完整算子</td></tr>
+<tr><th>移动</th><td>点自己的部队，亮起的格都能去：黄色走过去，青色江上运输，紫色铁路。点目标格即可</td></tr>
+<tr><th>叠放</th><td>点叠在一起的算子，整叠会横着摊开，再点要选的那个</td></tr>
+<tr><th>战斗</th><td>红色虚线框是能打的格。点目标，勾选参战部队和支援，面板显示进攻力、防御力和最终比例，再按“掷骰进攻”</td></tr>
+<tr><th>拆分</th><td>选中部队后，面板“选中”里有拆分、并回按钮</td></tr>
+<tr><th>结束阶段</th><td>右上角“结束阶段”。“撤销”可以取消本阶段刚做的移动</td></tr>
+<tr><th>查看</th><td>面板四个页签：行动、格子（地形与堆叠）、胜负（当前胜利点）、记录（全部战报）。“控制区”“补给”按钮在地图上显示对应范围</td></tr>
+</table>
+<div class="end">— 规则书完 —</div>
+</section>
+'''
+
+CSS = '''
+@font-face{font-family:"WK";src:url("LXGWWenKai-Medium.ttf")}
+@font-face{font-family:"WKR";src:url("LXGWWenKai-Regular.ttf")}
+@page{size:A4;margin:17mm 16mm 18mm;background:#f3ecd8}
+@page:first{margin:0}
+*{box-sizing:border-box}
+html{background:#f3ecd8}
+body{margin:0;font-family:"WenQuanYi Zen Hei",sans-serif;font-size:9.6pt;line-height:1.62;color:#24201a;counter-reset:ch}
+h1,h2,h3,.lg,figcaption,.vp,.ft,.tw{font-family:"WK",serif}
+section{margin-top:9mm}
+section.pb{break-before:page;margin-top:0}
+section.cover{break-before:auto;height:297mm;width:210mm;position:relative;overflow:hidden;background:#1d2a20}
+.cv-map{position:absolute;inset:0}
+.cv-tint{position:absolute;inset:0;background:rgba(24,34,26,.5)}
+.cv-map svg{width:100%;height:100%}
+.cv-in{position:absolute;left:18mm;right:18mm;top:48mm;bottom:20mm;color:#f6e7c1;text-align:center}
+.cv-in .seal{width:30mm;height:30mm;margin:0 auto 10mm;border:2.4mm solid #b3261e;border-radius:3mm;color:#d23a2c;font-family:"WK";font-size:21pt;line-height:1.05;display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);background:rgba(246,231,193,.88)}
+.cv-in h1{font-size:62pt;letter-spacing:14pt;margin:0;text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.6);padding-left:14pt}
+.cv-sub{font-family:"WK";font-size:15pt;letter-spacing:3pt;margin-top:4mm;text-shadow:0 1px 3px #000}
+.cv-line{width:60mm;height:0;border-top:.6mm solid #e0b43a;margin:9mm auto}
+.cv-what{font-family:"WK";font-size:22pt;letter-spacing:6pt;color:#fff4d6;text-shadow:0 1px 4px #000}
+.cv-ctr{margin-top:22mm;display:flex;justify-content:center}
+.cv-ctr svg{filter:drop-shadow(0 2mm 2mm rgba(0,0,0,.5))}
+.cv-foot{position:absolute;bottom:0;left:0;right:0;font-size:9pt;letter-spacing:2pt;opacity:.85}
+h2{font-size:22pt;margin:0 0 5mm;padding-bottom:2mm;border-bottom:.5mm solid #3a2f1c;position:relative;letter-spacing:2pt}
+h2:not(.nonum){counter-increment:ch}
+h2:not(.nonum)::before{content:counter(ch);display:inline-block;min-width:10mm;height:10mm;line-height:10mm;margin-right:4mm;text-align:center;background:#9a2a17;color:#fff4d6;font-size:15pt;border-radius:1mm;vertical-align:3pt}
+h2::after{content:"";position:absolute;left:0;right:0;bottom:-1.6mm;border-bottom:.2mm solid #3a2f1c}
+h3{font-size:13pt;margin:5mm 0 2mm;color:#3a2f1c;break-after:avoid}
+h3::before{content:"";display:inline-block;width:1.2mm;height:4mm;background:#9a2a17;margin-right:2mm;vertical-align:-.6mm}
+p{margin:0 0 2.4mm;text-align:justify}
+.lead{font-size:10.6pt;line-height:1.75;color:#3a2f1c}
+.mute{color:#6b5d3e;font-size:8.6pt}
+table{width:100%;border-collapse:collapse;margin:1.5mm 0 3mm;font-size:8.8pt;break-inside:avoid;background:#fbf6e8}
+th,td{border:.25mm solid #b8a77d;padding:1.2mm 2mm;text-align:left;vertical-align:top}
+th{background:#e4d6ae;font-weight:700;color:#2b1d00}
+table.kv th{width:22mm;white-space:nowrap}
+table.small{font-size:7.4pt}table.small td,table.small th{padding:.8mm 1.2mm}
+table.crt td,table.crt th{text-align:center;padding:1mm .8mm;font-size:8.2pt}
+table.crt tr th:first-child{width:8mm}
+table.mods td:nth-child(2n){width:12mm;text-align:center;font-weight:700;color:#9a2a17}
+table.vp td.n{width:8mm;text-align:center;font-weight:700;font-size:11pt}
+table.vp td:first-child{width:34mm;font-weight:700}
+ul,ol{margin:0 0 2.6mm;padding-left:6mm}li{margin-bottom:1mm}
+ol.steps{counter-reset:s;list-style:none;padding-left:0}
+ol.steps li{counter-increment:s;position:relative;padding-left:8mm}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:.4mm;width:5.4mm;height:5.4mm;border-radius:50%;background:#3a2f1c;color:#fff4d6;font-size:8pt;text-align:center;line-height:5.4mm}
+figure{margin:2mm 0 4mm;break-inside:avoid}
+figure.full svg.map{display:block;border:.4mm solid #3a2f1c;box-shadow:0 1mm 2mm rgba(0,0,0,.25)}
+figcaption{font-size:9pt;color:#5a4c30;margin-top:1.5mm;text-align:center}
+svg.map{background:#e4d8b4}
+svg.map .vp{fill:#9a2a17;font-weight:700;paint-order:stroke;stroke:#fff8e6;stroke-width:2.2}
+svg.map .ft{fill:#2b2a26;paint-order:stroke;stroke:#fff8e6;stroke-width:2}
+svg.map .tw{fill:#3a2f1c;paint-order:stroke;stroke:#fff8e6;stroke-width:1.8}
+svg text{font-family:"WK","WenQuanYi Zen Hei"}
+.terr{display:flex;gap:4mm;margin:1mm 0 2mm}
+.terr>div{text-align:center;font-size:8.6pt}.terr svg{width:20mm;height:20mm;display:block}
+.gallery{display:flex;gap:5mm;align-items:flex-end;margin:1mm 0 3mm;flex-wrap:wrap}
+.gallery>div{text-align:center;font-size:8pt;color:#5a4c30}.gallery span{display:block;margin-top:1mm}
+.gallery svg{display:block;margin:0 auto}
+.flow{display:flex;flex-direction:column;gap:2mm;margin:3mm 0}
+.flow .ph{display:grid;grid-template-columns:34mm 1fr;border:.3mm solid #8a7a55;border-radius:1.2mm;overflow:hidden;background:#fbf6e8}
+.flow .ph b{font-family:"WK";font-size:11pt;padding:3mm;color:#fff4d6;display:flex;align-items:center}
+.flow .ph span{padding:3mm 4mm;line-height:1.9}
+.flow .b b{background:#6b5d3e}.flow .j b{background:#9a7414}.flow .c b{background:#2d5d9f}
+.flow em{font-style:normal;background:#f1d98e;padding:.3mm 1.5mm;border-radius:.8mm}
+.flow em.c{background:#c9d8ef}
+.note,.warn,.ex,.scen{padding:3mm 4mm;margin:3mm 0;border-radius:1mm;break-inside:avoid}
+.note{background:#e9dfc2;border-left:1.4mm solid #6b5d3e}
+.warn{background:#fbf3e6;border:.35mm solid #b3261e}
+.warn b,.note b,.ex>b{font-family:"WK";font-size:10.5pt}
+.ex{background:#e6dcc0;border:.25mm solid #a8956a}
+.ex svg.map{width:100%;border:.3mm solid #3a2f1c}
+.scen{background:#ece2c6;border:.4mm double #6b5d3e;margin-top:6mm}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm;align-items:start}
+svg.hx{width:100%}
+.split{display:flex;flex-direction:column;gap:3mm;margin:2mm 0 3mm}
+.split>div{display:flex;align-items:center;gap:4mm;background:#fbf6e8;border:.25mm solid #b8a77d;border-radius:1mm;padding:2mm 3mm}
+.sp-t{width:48mm;font-family:"WK";font-size:10.5pt}
+.arr{font-size:16pt;color:#9a2a17}
+.bands{display:grid;grid-template-columns:repeat(5,1fr);margin:3mm 0 4mm;text-align:center;font-size:8.6pt;break-inside:avoid}
+.bands>div{padding:2.5mm 1mm;color:#fff}.bands b{font-family:"WK";font-size:11.5pt}
+.cb2{background:#1d3f70}.cb1{background:#4777b8}.dr{background:#8a7a55}.jb1{background:#c8961a}.jb2{background:#8a5a08}
+.toc ol{font-family:"WK";font-size:14pt;line-height:2.15;columns:2;column-gap:12mm;padding-left:10mm;margin:6mm 0 10mm}
+.toc li::marker{color:#9a2a17;font-weight:700}
+.end{text-align:center;font-family:"WK";color:#6b5d3e;margin-top:10mm;letter-spacing:4pt}
+'''
+
+doc = f'<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>武汉会战1938 · 规则书</title><style>{CSS}</style></head><body>{DEFS}{body}</body></html>'
+open(os.path.join(OUT, 'rulebook.html'), 'w').write(doc)
+for f in ['LXGWWenKai-Medium.ttf', 'LXGWWenKai-Regular.ttf']:
+    src = os.path.join('/tmp/fonts', f)
+    if os.path.exists(src) and not os.path.exists(os.path.join(OUT, f)):
+        shutil.copy(src, os.path.join(OUT, f))
+print('ok', os.path.join(OUT, 'rulebook.html'))
