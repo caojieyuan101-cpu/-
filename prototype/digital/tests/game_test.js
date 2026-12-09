@@ -35,7 +35,7 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   const j6 = await page.evaluate(() => { const W = window.__whGame; W.clickHex('3721', 'J6'); const o = W.ui.opts; const h = Object.keys(o).find(x => x === '3320') || Object.keys(o)[0]; W.clickHex(h); return W.g.unit('J6').loc; });
   ok('第6师团移动', j6 !== '3721', j6);
   // 截图
-  await page.screenshot({path: '/tmp/claude-0/s/118405226419/scratchpad/g_move.png'});
+  await page.screenshot({path: '/tmp/w/g_move.png'});
   await page.click('#btnEnd');
   await page.waitForFunction(() => window.__whGame.actor() === 'J', null, {timeout: 20000});
   s = await page.evaluate(() => window.__whGame.g.ph);
@@ -43,7 +43,7 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   // 打马当
   const cb = await page.evaluate(() => { const W = window.__whGame; const t = W.g.attackers('J', '3226').length; if (t) W.clickHex('3226'); return {t, target: W.ui.target}; });
   ok('马当可以作为进攻目标', cb.t > 0 && cb.target === '3226', JSON.stringify(cb));
-  await page.screenshot({path: '/tmp/claude-0/s/118405226419/scratchpad/g_combat.png'});
+  await page.screenshot({path: '/tmp/w/g_combat.png'});
   const txt = await page.textContent('#pane');
   ok('战斗面板显示比例和结果表', /掷骰进攻/.test(txt) && /守/.test(txt));
   await page.click('button[data-do="attack"]');
@@ -94,7 +94,7 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   const r = await page.evaluate(() => window.__whGame.g.st.result);
   ok('执中方打完整局（中方什么都不做）', !!r, JSON.stringify(r) + ' ' + Math.round((Date.now()-t0)/1000) + 's');
   ok('结局窗口', await page.isVisible('#endbox'));
-  await page.screenshot({path: '/tmp/claude-0/s/118405226419/scratchpad/g_end.png'});
+  await page.screenshot({path: '/tmp/w/g_end.png'});
   await page.click('#endX');
 
   // ---- 同一台电脑 ----
@@ -107,7 +107,7 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
 
   // 手机尺寸
   await page.setViewportSize({width: 390, height: 844}); await page.waitForTimeout(300);
-  await page.screenshot({path: '/tmp/claude-0/s/118405226419/scratchpad/g_mobile.png'});
+  await page.screenshot({path: '/tmp/w/g_mobile.png'});
   const ov = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   ok('手机宽度不横向溢出', ov);
   ok('没有脚本错误', errors.length === 0, errors.slice(0,3).join(' | '));

@@ -88,6 +88,93 @@ label.ck input{width:18px;height:18px;min-height:0}
 .game{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px 8px;flex-wrap:wrap}
 .game .grow{flex:1}
 .big{font-size:26px;font-weight:800}
+
+/* ===== 美术与动效 v2 ===== */
+:root{--jA:#e0b43a;--jB:#ecca6e;--cA:#2d5d9f;--cB:#4777b8;--cC:#5f86bf;--gold:#f0b429}
+body{background:#14261d}
+.top{background:linear-gradient(#1b3426,#0f1f17);box-shadow:0 2px 6px rgba(0,0,0,.45);z-index:2;position:relative}
+.top b{font-family:"STKaiti","KaiTi","Kaiti SC","楷体",serif;font-size:20px;letter-spacing:2px;color:#f6e7c1}
+.top button{transition:transform .08s,background .15s}
+.chip{transition:background .3s}
+.chip.me{animation:chipPulse 1.6s ease-in-out infinite}
+@keyframes chipPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,180,41,.0)}50%{box-shadow:0 0 0 4px rgba(240,180,41,.45)}}
+button{transition:transform .08s,box-shadow .15s,border-color .15s;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+button:active:not(:disabled){transform:translateY(1px) scale(.97);box-shadow:none}
+button.p{background:linear-gradient(#c8342a,#a3211a);box-shadow:0 2px 0 #6e140f}
+button.p:hover:not(:disabled){filter:brightness(1.08)}
+#mapbox::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,.55),inset 0 0 0 3px #0c1912}
+aside{background:#f4f2e8 repeating-linear-gradient(0deg,rgba(120,100,60,.03) 0 2px,transparent 2px 4px)}
+.who{border-left:6px solid #888;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.who.J{border-left-color:#b8860b}.who.C{border-left-color:var(--blue)}
+.who.me{animation:whoIn .35s ease-out}
+@keyframes whoIn{from{transform:translateX(12px);opacity:.3}to{transform:none;opacity:1}}
+.it{transition:border-color .12s,transform .12s,box-shadow .12s}
+.it.click:hover{transform:translateX(2px);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.sw{width:24px;height:24px;border-radius:3px;border:1px solid rgba(0,0,0,.55);font-size:12px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.track{display:flex;gap:2px;align-items:center}
+.track i{display:block;width:7px;height:12px;border-radius:1px;background:#36513f}
+.track i.done{background:#7d9a85}.track i.now{background:var(--gold);box-shadow:0 0 6px var(--gold)}.track i.rain{outline:1px solid #8fb4e8}
+#btnSnd{min-width:40px}
+/* 算子 */
+.pc{cursor:pointer}
+.pc .lift{transition:transform .12s}
+.pc:hover .lift{transform:translateY(-0.6px)}
+.pc .ring{animation:ring 1s ease-in-out infinite}
+@keyframes ring{0%,100%{stroke-opacity:1;stroke-width:1.1}50%{stroke-opacity:.35;stroke-width:1.8}}
+.optHex{animation:optIn .25s ease-out both}
+@keyframes optIn{from{opacity:0}to{opacity:1}}
+.tgtHex{animation:tgt 1.1s ease-in-out infinite}
+@keyframes tgt{0%,100%{stroke-opacity:1}50%{stroke-opacity:.3}}
+/* 特效层 */
+.fx{transform-box:fill-box;transform-origin:center;pointer-events:none}
+.fx.rip{animation:rip .45s ease-out forwards}
+@keyframes rip{from{transform:scale(.2);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.fx.boom1{animation:boom 0.9s ease-out forwards}
+.fx.boom2{animation:boom 1.2s .1s ease-out both}
+.fx.flash{animation:flash .5s ease-out forwards}
+@keyframes boom{from{transform:scale(.1);opacity:1}to{transform:scale(2.2);opacity:0}}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+.shake{animation:shake .35s linear}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,2px)}}
+/* 阶段横幅 */
+#banner{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);pointer-events:none;z-index:3;opacity:0;white-space:nowrap}
+#banner .bx{padding:10px 34px;font:700 26px/1.3 "STKaiti","KaiTi","Kaiti SC","楷体",serif;letter-spacing:4px;color:#fff;background:linear-gradient(90deg,transparent,rgba(20,30,24,.88) 15%,rgba(20,30,24,.88) 85%,transparent);text-align:center}
+#banner .bx small{display:block;font:13px/1.4 system-ui,sans-serif;letter-spacing:1px;color:#e8dcb8}
+#banner.J .bx{border-top:3px solid #d9a520;border-bottom:3px solid #d9a520}
+#banner.C .bx{border-top:3px solid #5b8fd8;border-bottom:3px solid #5b8fd8}
+#banner.show{animation:ban 1.7s ease-in-out forwards}
+@keyframes ban{0%{opacity:0;transform:translate(-30%,-50%)}15%{opacity:1;transform:translate(-50%,-50%)}80%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-70%,-50%)}}
+/* 掷骰 */
+#dice{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;display:none;text-align:center}
+#dice.show{display:block;animation:diceIn .25s ease-out}
+#dice.out{animation:diceOut .4s ease-in forwards}
+@keyframes diceIn{from{opacity:0;transform:translate(-50%,-40%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes diceOut{to{opacity:0;transform:translate(-50%,-60%) scale(.95)}}
+#dice .pan{background:rgba(16,24,19,.9);border:2px solid #c9a24a;border-radius:10px;padding:14px 24px 12px;color:#f4ecd6;box-shadow:0 10px 30px rgba(0,0,0,.6);min-width:260px}
+#dice .hd{font-size:14px;color:#d8c99c}
+#dice .odds2{font-size:20px;font-weight:800;margin:2px 0 8px}
+#dice .die{width:66px;height:66px;margin:4px auto 8px;background:linear-gradient(145deg,#fff,#ddd6c4);border-radius:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.5);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;gap:2px}
+#dice .die.roll{animation:tumble .12s linear infinite}
+@keyframes tumble{0%{transform:rotate(0) scale(1)}50%{transform:rotate(18deg) scale(.92)}100%{transform:rotate(0) scale(1)}}
+#dice .die.land{animation:land .3s cubic-bezier(.3,1.8,.5,1)}
+@keyframes land{from{transform:scale(1.35) rotate(-12deg)}to{transform:none}}
+#dice .die b{border-radius:50%;background:#b3261e;align-self:center;justify-self:center;width:11px;height:11px;visibility:hidden}
+#dice .die b.on{visibility:visible}
+#dice .res2{font-size:24px;font-weight:900;color:#ff6b5e;min-height:34px;opacity:0}
+#dice .res2.on{animation:resIn .35s ease-out forwards}
+@keyframes resIn{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
+/* 开始页 */
+#lobby{background:radial-gradient(ellipse at 50% 20%,rgba(30,50,38,.55),rgba(6,12,9,.92)),url(map.svg) center/cover}
+#lobby .card{box-shadow:0 20px 60px rgba(0,0,0,.6);border:1px solid #b9ae86;background:#f4efdf repeating-linear-gradient(0deg,rgba(120,100,60,.035) 0 2px,transparent 2px 4px)}
+.hero{display:flex;align-items:center;gap:14px;margin:-18px -20px 10px;padding:16px 20px 14px;background:linear-gradient(120deg,#1d3527,#2c2416);color:#f4e9c8;border-radius:6px 6px 0 0;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.025) 0 6px,transparent 6px 12px);pointer-events:none}
+.hero h2{font:700 34px/1.1 "STKaiti","KaiTi","Kaiti SC","楷体",serif!important;letter-spacing:6px;margin:0!important;color:#f8ecc6;text-shadow:0 2px 0 #000}
+.hero .sub{font-size:13px;color:#d6c79c;margin-top:4px;letter-spacing:1px}
+.seal{flex:none;width:58px;height:58px;border:3px solid #c0392b;color:#e74c3c;border-radius:6px;display:grid;place-items:center;font:900 15px/1.05 "STKaiti","KaiTi",serif;text-align:center;transform:rotate(-8deg);background:rgba(192,57,43,.08)}
+.hero svg{flex:none;margin-left:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.mode{border-top:5px solid #8a7a4a;box-shadow:0 2px 6px rgba(0,0,0,.08);transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.mode.ai{border-top-color:#b3261e}.mode.vs{border-top-color:#2b5797}
 @media (max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 46vh}aside{border-left:0;border-top:3px solid #0f1d16}.modes{grid-template-columns:1fr}}
 </style>
 </head>
@@ -96,22 +183,30 @@ label.ck input{width:18px;height:18px;min-height:0}
   <div class="top">
     <b>武汉会战1938</b>
     <span id="tinfo">载入中……</span>
-    <span id="whoChip" class="chip"></span>
+    <span id="whoChip" class="chip"></span><span class="track" id="track" title="21个回合（每回合一周）"></span>
     <span class="grow"></span>
     <span id="online" class="mute" style="color:#cfd8cf"></span>
     <button id="btnUndo" title="撤销本阶段的上一步移动">撤销</button>
     <button id="btnEnd" class="p">结束阶段</button>
-    <button id="btnMenu">菜单</button>
+    <button id="btnSnd" title="音效开关">♪ 开</button><button id="btnMenu">菜单</button>
   </div>
   <main>
     <div id="mapbox">
       <svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="地图">
+        <defs>
+<filter id="csh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0.5" dy="0.8" stdDeviation="0.45" flood-color="#000" flood-opacity="0.55"/></filter>
+<filter id="gray"><feColorMatrix type="saturate" values="0.15"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.12"/></linearGradient>
+<radialGradient id="fire"><stop offset="0" stop-color="#fff6c2"/><stop offset="0.35" stop-color="#ffb53b"/><stop offset="0.7" stop-color="#e2461f" stop-opacity="0.8"/><stop offset="1" stop-color="#5a1a0a" stop-opacity="0"/></radialGradient>
+</defs>
         <image id="mapimg" href="map.svg" x="0" y="0"/>
-        <g id="lCtl"></g><g id="lOver"></g><g id="lOpt"></g><g id="lTrail"></g><g id="lHl"></g><g id="lPcs"></g>
+        <g id="lCtl"></g><g id="lOver"></g><g id="lOpt"></g><g id="lTrail"></g><g id="lHl"></g><g id="lPcs"></g><g id="lFx"></g>
       </svg>
       <div id="hover">滚轮或双指缩放，拖动移动地图，点部队看它能去哪</div>
       <div class="zoom"><button id="zIn" aria-label="放大">+</button><button id="zOut" aria-label="缩小">−</button><button id="zFit" class="t">全图</button><button id="zZoc" class="t" title="显示对方控制区">控制区</button><button id="zSup" class="t" title="显示己方补给范围">补给</button></div>
       <div id="toasts" aria-live="polite"></div>
+      <div id="banner"><div class="bx"></div></div>
+      <div id="dice"><div class="pan"><div class="hd"></div><div class="odds2"></div><div class="die"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="res2"></div></div></div>
     </div>
     <aside>
       <div class="tabs" role="tablist">
@@ -124,17 +219,17 @@ label.ck input{width:18px;height:18px;min-height:0}
 
 <div class="overlay" id="lobby">
   <div class="card">
-    <h2>武汉会战1938</h2>
+    <div class="hero"><div class="seal">一九<br>三八</div><div><h2>武汉会战</h2><div class="sub">1938年6月—10月 · 长江两岸与大别山 · 双人兵棋</div></div><svg id="heroPcs" width="150" height="80" viewBox="-7 -7 30 16"></svg></div>
     <p class="mute" style="margin:0">1938年6月至10月，日军沿长江两岸和大别山北麓进攻武汉，中方层层阻击。21个回合，每回合一周。规则全部由程序执行。</p>
     <div class="modes">
-      <div class="mode">
+      <div class="mode ai">
         <h4>AI模式</h4>
         <p>你和电脑对打。</p>
         <div class="row" style="margin-bottom:6px"><label>我执 <select id="aiSide"><option value="J">日方（进攻）</option><option value="C">中方（防守）</option></select></label></div>
         <div class="row" style="margin-bottom:8px"><label>电脑风格 <select id="aiStyle"><option value="normal">稳健</option><option value="bold">积极</option></select></label></div>
         <button class="p" id="btnAI">开始</button>
       </div>
-      <div class="mode">
+      <div class="mode vs">
         <h4>对抗模式</h4>
         <p>两个人对打。联机：各用一台电脑，打开这个页面就能看到同一局。</p>
         <div class="row" style="margin-bottom:6px"><label>我执 <select id="vsSide"><option value="J">日方</option><option value="C">中方</option></select></label></div>
@@ -159,7 +254,11 @@ label.ck input{width:18px;height:18px;min-height:0}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SIDE = {J:'日方', C:'中方'};
-const JBG = {'甲':'#e9d79a','乙':'#f3e8c2'}, CBG = {'甲':'#b9cde6','乙':'#d3e0ef','丙':'#e9eff7'};
+const JBG = {'甲':'#e0b43a','乙':'#ecca6e'}, CBG = {'甲':'#2d5d9f','乙':'#4777b8','丙':'#5f86bf'};
+const JFG = '#2b1d00', CFG = '#ffffff';
+const JBAND = {'11军':'#6b1d12','2军':'#5a2a0e'};
+const CBAND = name => name === '中央军' ? '#0f2347' : ((D && D.factionColor[name]) || '#555');
+const FACS = {'中央军':'中央','桂军':'桂','川军':'川','粤军':'粤','东北军':'东北','西北军':'西北','滇军':'滇','其他':'杂'};
 const SUPN = {ART:'重炮', TNK:'战车', ENG:'工兵'};
 const BOXN = {C:'C框（合肥以东）', D:'D框（长江下游）', REIN:'未入场', RES:'预备', DEAD:'已消灭', REBUILD:'重建区', WITHDRAWN:'已撤出'};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -213,28 +312,166 @@ function toMap(e){ const r = svg.getBoundingClientRect(); return [view.x + (e.cl
 new ResizeObserver(() => { if (!geo || !view) return; const r = svg.getBoundingClientRect(); if (r.width) setView({x:view.x, y:view.y, w:view.w, h:view.w*r.height/r.width}); }).observe(svg);
 
 function counterSVG(u, x, y, sel){
+  const tr = `transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"`;
   if (u.kind !== 'unit') {
-    return `<g class="pc" data-id="${esc(u.id)}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"><rect x="-4.5" y="-4.5" width="9" height="9" rx="0.7" fill="${u.used?'#bfb38a':'#e2c56b'}" stroke="${sel?'#e0a21b':'#3a2f10'}" stroke-width="${sel?1:0.25}"/><text y="0.9" font-size="2.4" text-anchor="middle" font-weight="700">${SUPN[u.kind]}</text></g>`;
+    return `<g class="pc" data-id="${esc(u.id)}" ${tr}><g class="lift" opacity="${u.used?0.55:1}"><circle r="4.6" fill="#2e2a22" stroke="#e2b23c" stroke-width="0.7" filter="url(#csh)"/><circle r="3.7" fill="none" stroke="#e2b23c" stroke-width="0.25"/><text y="0.95" font-size="2.6" text-anchor="middle" font-weight="800" fill="#ffe7a3">${SUPN[u.kind]}</text>${sel ? '<circle class="ring" r="5.4" fill="none" stroke="#f0b429"/>' : ''}</g></g>`;
   }
-  const bg = u.side === 'J' ? (JBG[u.q]||'#eee') : (CBG[u.q]||'#eee');
-  const nm = short(u.name); const fs = nm.length <= 3 ? 2.7 : nm.length <= 4 ? 2.3 : nm.length <= 5 ? 1.95 : 1.55;
-  const aff = u.side === 'J' ? u.army : (u.group ? '组'+u.group : '增援') + '·' + u.aff;
-  let pips = ''; const n = u.max, w = 1.3, x0 = -(n-1)*w/2;
-  for (let i=0;i<n;i++){ const cx = x0 + i*w;
-    if (i < eff(u)) pips += `<circle cx="${cx}" cy="3.3" r="0.5" fill="#222"/>`;
-    else if (i < u.steps) pips += `<circle cx="${cx}" cy="3.3" r="0.45" fill="none" stroke="#b3261e" stroke-width="0.22"/>`;
-    else pips += `<circle cx="${cx}" cy="3.3" r="0.45" fill="none" stroke="#999" stroke-width="0.15"/>`; }
-  const b = []; if (u.moved) b.push(['动','#555']); if (u.reacted) b.push(['反','#2b5797']); if (u.fought) b.push(['战','#b3261e']); if (u.oos) b.push([u.oos_turns>=1?'断':'断','#7a1712']);
-  let badge = ''; b.forEach(([t,c],i) => { badge += `<g transform="translate(5.2 ${-4.4+i*2.6})"><rect x="-1.3" y="-1.1" width="2.6" height="2.2" rx="0.4" fill="${c}"/><text y="0.65" font-size="1.6" fill="#fff" text-anchor="middle">${t}</text></g>`; });
-  const stripe = u.side === 'C' ? `<rect x="-6" y="-6" width="1.2" height="12" fill="${esc(D.factionColor[u.aff]||'#999')}"/>` : '';
-  const veil = u.side === 'C' && !u.active ? `<rect x="-6" y="-6" width="12" height="12" fill="#fff" opacity="0.5"/><text y="-3.6" font-size="1.5" text-anchor="middle" fill="#b3261e" font-weight="700">未激活</text>` : '';
-  return `<g class="pc" data-id="${esc(u.id)}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})">
-<rect x="-6" y="-6" width="12" height="12" rx="0.8" fill="${bg}" stroke="${sel?'#e0a21b':'#222'}" stroke-width="${sel?1.1:0.25}"/>${stripe}
-<text x="-4.4" y="-3.9" font-size="1.6">${esc(u.size||'')}</text><text x="5.3" y="-3.9" font-size="1.7" text-anchor="end" font-weight="700">${esc(u.q||'')}</text>
-<text x="0.3" y="0.2" font-size="${fs}" text-anchor="middle" font-weight="700">${esc(nm)}</text>
-<text x="0.3" y="2.2" font-size="1.35" text-anchor="middle" fill="#333">${esc(aff)}</text>${pips}
-<text x="0.3" y="5.4" font-size="1.9" text-anchor="middle" font-weight="700">${u.a}-${u.d}-${u.m}</text>${veil}</g>${badge ? `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})" pointer-events="none">${badge}</g>` : ''}`;
+  const J = u.side === 'J';
+  const bg = J ? (JBG[u.q]||'#ddd') : (CBG[u.q]||'#ddd'), fg = J ? JFG : CFG;
+  const band = J ? (JBAND[u.army] || '#6b1d12') : CBAND(u.aff);
+  const nm = short(u.name); const fs = nm.length <= 3 ? 3.1 : nm.length <= 4 ? 2.6 : nm.length <= 5 ? 2.15 : nm.length <= 7 ? 1.7 : 1.45;
+  const mid = J ? (u.army || '') : (FACS[u.aff] || u.aff || '');
+  const inactive = !J && !u.active;
+  let pips = ''; const n = u.max, w = 1.5, x0 = -(n-1)*w/2;
+  for (let i=0;i<n;i++){ const cx = (x0 + i*w).toFixed(2);
+    if (i < eff(u)) pips += `<circle cx="${cx}" cy="2.85" r="0.58" fill="${fg}"/>`;
+    else if (i < u.steps) pips += `<circle cx="${cx}" cy="2.85" r="0.5" fill="#ff5a4e" stroke="#7a0f08" stroke-width="0.15"/>`;
+    else pips += `<circle cx="${cx}" cy="2.85" r="0.48" fill="none" stroke="${fg}" stroke-opacity="0.45" stroke-width="0.18"/>`; }
+  const b = []; if (u.moved) b.push(['动','#4a4a4a']); if (u.reacted) b.push(['反','#2b5797']); if (u.fought) b.push(['战','#b3261e']); if (u.oos) b.push(['断','#7a1712']);
+  let badge = ''; b.forEach(([t,c],i) => { badge += `<g transform="translate(6.1 ${-4.6+i*3})"><circle r="1.35" fill="${c}" stroke="#fff" stroke-width="0.3"/><text y="0.6" font-size="1.65" fill="#fff" text-anchor="middle" font-weight="700">${t}</text></g>`; });
+  return `<g class="pc${sel?' sel':''}" data-id="${esc(u.id)}" ${tr}><g class="lift">
+<g${inactive ? ' filter="url(#gray)" opacity="0.82"' : ''}>
+<rect x="-6" y="-6" width="12" height="12" rx="1" fill="${bg}" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="${band}"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="${band}"/>
+<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">${esc(u.size||'')}</text>
+<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">${esc(inactive ? '未激活' : mid)}</text>
+<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="${band}">${esc(u.q||'')}</text>
+<text x="0" y="1.05" font-size="${fs}" text-anchor="middle" font-weight="800" fill="${fg}">${esc(nm)}</text>${pips}
+<text x="0" y="5.45" font-size="2.35" text-anchor="middle" font-weight="800" fill="${fg}" letter-spacing="0.1">${u.a}-${u.d}-${u.m}</text>
+<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#111" stroke-width="0.3"/></g>
+${sel ? '<rect class="ring" x="-6.7" y="-6.7" width="13.4" height="13.4" rx="1.4" fill="none" stroke="#f0b429"/>' : ''}</g>${badge ? `<g pointer-events="none">${badge}</g>` : ''}</g>`;
 }
+
+/* ---------- 音效（程序合成，不用外部文件） ---------- */
+const SND = (() => {
+  let ac = null, on = lsGet('wh-snd') !== '0'; const last = {};
+  function ctx(){ if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return null; } } if (ac.state === 'suspended') ac.resume().catch(()=>{}); return ac; }
+  function tone(c, f, dur, type, vol, f2, t0=0){ const t = c.currentTime + t0, o = c.createOscillator(), gn = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.008); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(gn).connect(c.destination); o.start(t); o.stop(t + dur + 0.02); }
+  let nb = null;
+  function noise(c, dur, vol, freq, t0=0, kind='lowpass', q=0.8, f2){ const t = c.currentTime + t0;
+    if (!nb) { nb = c.createBuffer(1, c.sampleRate * 1.5, c.sampleRate); const d = nb.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1; }
+    const src = c.createBufferSource(); src.buffer = nb; const fl = c.createBiquadFilter(); fl.type = kind; fl.frequency.setValueAtTime(freq, t); fl.Q.value = q;
+    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const gn = c.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(fl).connect(gn).connect(c.destination); src.start(t); src.stop(t + dur + 0.02); }
+  const lib = {
+    click: c => tone(c, 1500, 0.035, 'square', 0.04),
+    select: c => { tone(c, 620, 0.07, 'triangle', 0.13); tone(c, 930, 0.09, 'triangle', 0.09, null, 0.05); },
+    move: c => { noise(c, 0.09, 0.35, 260); noise(c, 0.09, 0.3, 230, 0.13); tone(c, 110, 0.08, 'sine', 0.15, 70); },
+    rail: c => { for (let i=0;i<4;i++) noise(c, 0.07, 0.25, 900, i*0.11, 'bandpass', 2); tone(c, 740, 0.25, 'square', 0.03, null, 0.45); },
+    river: c => { noise(c, 0.6, 0.22, 300, 0, 'bandpass', 1.2, 1400); },
+    dice: c => { for (let i=0;i<7;i++) noise(c, 0.03, 0.3, 2600 + Math.random()*1500, i*0.075 + Math.random()*0.03, 'bandpass', 3); },
+    boom: c => { noise(c, 1.1, 0.7, 700, 0, 'lowpass', 0.7, 80); tone(c, 95, 0.6, 'sine', 0.45, 32); },
+    hit: c => { noise(c, 0.35, 0.4, 1200, 0, 'lowpass', 1, 200); },
+    phase: c => { tone(c, 523, 0.5, 'sine', 0.12); tone(c, 784, 0.6, 'sine', 0.09, null, 0.12); },
+    turn: c => { [392, 523, 659].forEach((f,i) => tone(c, f, 0.45, 'triangle', 0.1, null, i*0.12)); },
+    win: c => { [523, 659, 784, 1046].forEach((f,i) => tone(c, f, 0.6, 'triangle', 0.13, null, i*0.15)); },
+    error: c => tone(c, 180, 0.16, 'square', 0.06, 140),
+  };
+  return {play(k){ if (!on) return; const now = performance.now(); if (last[k] && now - last[k] < 90) return; last[k] = now; const c = ctx(); if (!c) return; try { lib[k](c); } catch(e){} },
+    get on(){ return on; }, set on(v){ on = v; lsSet('wh-snd', v ? '1' : '0'); }};
+})();
+document.addEventListener('click', e => { if (e.target.closest('button,.it.click,select,label.ck')) SND.play('click'); }, true);
+
+/* ---------- 动效：移动补间、战斗、阶段横幅 ---------- */
+const FX = (() => {
+  let prev = null;           // 上一次画面：{pos:{id:[x,y]}, nMoves, combat, ph, turn}
+  let cur = {};              // 本次画面目标位置
+  const anim = {};           // id -> {fx,fy,tx,ty,t0,dur}
+  let raf = 0;
+  const ease = t => t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2;
+  function placePc(u, tx, ty){
+    cur[u.id] = [tx, ty];
+    const p = prev && prev.pos[u.id];
+    if (p && (Math.abs(p[0]-tx) > 0.5 || Math.abs(p[1]-ty) > 0.5)) {
+      const a = anim[u.id]; const from = a ? posOf(a, performance.now()) : p;
+      const d = Math.hypot(tx-from[0], ty-from[1]);
+      anim[u.id] = {fx: from[0], fy: from[1], tx, ty, t0: performance.now(), dur: Math.min(900, 260 + d*6)};
+    }
+    const a = anim[u.id]; if (a && a.tx === tx && a.ty === ty) return posOf(a, performance.now());
+    if (a) delete anim[u.id];
+    return [tx, ty];
+  }
+  function posOf(a, now){ const t = Math.min(1, (now - a.t0)/a.dur), e = ease(t); return [a.fx + (a.tx-a.fx)*e, a.fy + (a.ty-a.fy)*e]; }
+  function tick(){
+    const now = performance.now(); let live = 0;
+    for (const [id, a] of Object.entries(anim)) {
+      const el = document.querySelector(`#lPcs .pc[data-id="${CSS.escape(id)}"]`);
+      const [x, y] = posOf(a, now);
+      if (el) { el.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); if (el.parentNode.lastChild !== el) el.parentNode.appendChild(el); }
+      if (now - a.t0 >= a.dur) delete anim[id]; else live++;
+    }
+    raf = live ? requestAnimationFrame(tick) : 0;
+  }
+  function after(){
+    const st = g.st;
+    const lc = st.lastCombat; const ck = lc ? [lc.turn, lc.target, lc.die, lc.An.join(), lc.res].join('|') : '';
+    const snap = {pos: cur, nMoves: (st.moves||[]).length, combat: ck, ph: g.ph, turn: st.turn, result: !!st.result};
+    cur = {};
+    if (prev) {
+      if (snap.nMoves > prev.nMoves) { const m = st.moves[st.moves.length-1]; SND.play(m[3] === 'rail' ? 'rail' : m[3] === 'river' ? 'river' : 'move'); }
+      if (ck && ck !== prev.combat) combat(lc);
+      if (snap.turn !== prev.turn && !snap.result) { banner(`第${st.turn}回合`, `${WH.DATES[st.turn-1]} · ${st.rain ? '雨天' : '晴天'}`, ''); SND.play('turn'); }
+      else if (snap.ph !== prev.ph && g.owner() && !snap.result) { const o = g.owner(); banner(phaseLabel(g.ph), actor() ? '轮到你' : (st.ctrl[o] === 'ai' ? '电脑行动' : `等${SIDE[o]}`), o); if (actor()) SND.play('phase'); }
+    }
+    prev = snap;
+    if (Object.keys(anim).length && !raf) raf = requestAnimationFrame(tick);
+  }
+  function banner(t, sub, side){
+    const b = $('#banner'); b.className = side || ''; b.querySelector('.bx').innerHTML = `${esc(t)}<small>${esc(sub)}</small>`;
+    void b.offsetWidth; b.classList.add('show');
+  }
+  const FACES = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  function face(n){ $('#dice .die').querySelectorAll('b').forEach((b,i) => b.classList.toggle('on', FACES[n].includes(i))); }
+  let diceT = [];
+  function combat(c){
+    diceT.forEach(clearTimeout); diceT = [];
+    const box = $('#dice'), die = box.querySelector('.die'), res = box.querySelector('.res2');
+    box.querySelector('.hd').textContent = `${c.aside === 'J' ? '日方' : '中方'}进攻 ${place(c.target)}`;
+    box.querySelector('.odds2').textContent = `${c.Av} : ${c.Dv}  →  ${WH.COLS[c.fin]}`;
+    res.className = 'res2'; res.textContent = '';
+    box.className = 'show'; die.className = 'die roll'; SND.play('dice');
+    const quick = ui.speed === 0;
+    const spin = setInterval(() => face(1 + Math.floor(Math.random()*6)), 70); diceT.push(spin);
+    diceT.push(setTimeout(() => {
+      clearInterval(spin); face(c.die); die.className = 'die land';
+      res.textContent = WH.resText(c.res) + (c.hold ? '（坚守）' : ''); res.className = 'res2 on';
+      boom(c.target, c.res); SND.play(/D/.test(c.res) ? 'boom' : 'hit');
+    }, quick ? 250 : 750));
+    diceT.push(setTimeout(() => { box.className = 'show out'; }, quick ? 900 : 2600));
+    diceT.push(setTimeout(() => { box.className = ''; }, quick ? 1300 : 3000));
+  }
+  function boom(h, res){
+    const [x, y] = center(h), L = $('#lFx');
+    const big = /D/.test(res);
+    const g1 = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g1.innerHTML = `<circle class="fx flash" cx="${x}" cy="${y}" r="${big?9:6}" fill="url(#fire)"/>`
+      + `<circle class="fx boom1" cx="${x}" cy="${y}" r="5" fill="none" stroke="#ffb53b" stroke-width="1.4"/>`
+      + (big ? `<circle class="fx boom2" cx="${x}" cy="${y}" r="6" fill="none" stroke="#e2461f" stroke-width="0.9"/>` : '')
+      + [...Array(big ? 7 : 4)].map((_, i) => { const a = i / (big ? 7 : 4) * Math.PI * 2 + Math.random(), r = 3 + Math.random()*4;
+          return `<circle class="fx boom1" cx="${(x + Math.cos(a)*r).toFixed(2)}" cy="${(y + Math.sin(a)*r).toFixed(2)}" r="${(1 + Math.random()*1.4).toFixed(2)}" fill="#6b625a" fill-opacity="0.7"/>`; }).join('');
+    L.appendChild(g1); setTimeout(() => g1.remove(), 1500);
+    if (big) { const mb = $('#mapbox'); mb.classList.remove('shake'); void mb.offsetWidth; mb.classList.add('shake'); }
+  }
+  function ripple(h){
+    const [x, y] = center(h); const c = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    c.setAttribute('points', pts(h, 0.95)); c.setAttribute('class', 'fx rip'); c.setAttribute('fill', '#fff'); c.setAttribute('fill-opacity', '0.35'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '0.6');
+    $('#lFx').appendChild(c); setTimeout(() => c.remove(), 500);
+  }
+  return {place: placePc, after, reset(){ prev = null; cur = {}; for (const k in anim) delete anim[k]; }, ripple, banner, combat};
+})();
+function heroPieces(){
+  const j = {id:'hj', kind:'unit', side:'J', name:'第6师团', size:'XX', q:'甲', max:4, steps:4, temp:0, a:4, d:3, m:8, army:'11军'};
+  const c = {id:'hc', kind:'unit', side:'C', name:'第54军', size:'XXX', q:'乙', max:3, steps:3, temp:0, a:2, d:3, m:6, aff:'中央军', active:true};
+  const sv = $('#heroPcs'); if (!sv) return;
+  sv.innerHTML = `<defs><filter id="csh2"><feDropShadow dx="0.5" dy="0.8" stdDeviation="0.45" flood-opacity="0.55"/></filter><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.12"/></linearGradient></defs>`
+    + counterSVG(j, 0, 1, false).replace(/url\(#csh\)/g, 'url(#csh2)') + `<g transform="rotate(6 16 1)">${counterSVG(c, 16, 1, false).replace(/url\(#csh\)/g, 'url(#csh2)')}</g>`;
+}
+$('#btnSnd').onclick = () => { SND.on = !SND.on; $('#btnSnd').textContent = SND.on ? '♪ 开' : '♪ 关'; if (SND.on) SND.play('select'); };
 const OPTC = {move:'#e0a21b', enter:'#e0a21b', react:'#4f8fd8', rail:'#7b4ea3', river:'#1f9e9e'};
 function render(){
   if (!g || !geo) return;
@@ -252,10 +489,10 @@ function render(){
   $('#lOver').innerHTML = o;
   // 可去的格
   let op = '';
-  for (const [h, v] of Object.entries(ui.opts)) op += `<polygon points="${pts(h,0.9)}" fill="${OPTC[v.how]}" fill-opacity="0.32" stroke="${OPTC[v.how]}" stroke-width="0.5"/>`;
+  for (const [h, v] of Object.entries(ui.opts)) op += `<polygon class="optHex" points="${pts(h,0.9)}" fill="${OPTC[v.how]}" fill-opacity="0.38" stroke="${OPTC[v.how]}" stroke-width="0.6"/>`;
   for (const id of ui.supOpts) { const u = g.unit(id); op += `<polygon points="${pts(u.loc,0.9)}" fill="#e0a21b" fill-opacity="0.32" stroke="#e0a21b" stroke-width="0.5"/>`; }
   const a = actor();
-  if (a && /combat/.test(WH.phaseKind(g.ph)) && !st.pending) for (const h of targets(a)) if (h !== ui.target) op += `<polygon points="${pts(h,0.96)}" fill="none" stroke="#b3261e" stroke-width="0.6" stroke-dasharray="1.6 0.9"/>`;
+  if (a && /combat/.test(WH.phaseKind(g.ph)) && !st.pending) for (const h of targets(a)) if (h !== ui.target) op += `<polygon class="tgtHex" points="${pts(h,0.96)}" fill="#b3261e" fill-opacity="0.08" stroke="#d62c20" stroke-width="0.8" stroke-dasharray="1.6 0.9"/>`;
   $('#lOpt').innerHTML = op;
   // 对方本回合的移动轨迹
   let tr = '';
@@ -278,9 +515,11 @@ function render(){
   for (const [h, list] of Object.entries(byHex)) {
     list.sort((p,q) => ((p.kind==='unit')-(q.kind==='unit')) || (p.id < q.id ? 1 : -1));
     const [x,y] = center(h); const n = list.length;
-    list.forEach((u,i) => { const k = i - (n-1)/2; out += counterSVG(u, x + k*1.5, y + k*1.5, u.id === ui.sel || u.id === ui.selSup); });
+    list.forEach((u,i) => { const k = i - (n-1)/2; const tx = x + k*1.8, ty = y + k*1.8;
+      const p = FX.place(u, tx, ty); out += counterSVG(u, p[0], p[1], u.id === ui.sel || u.id === ui.selSup); });
   }
   $('#lPcs').innerHTML = out;
+  FX.after();
   topbar(); renderPane();
 }
 function topbar(){
@@ -290,7 +529,9 @@ function topbar(){
   const chip = $('#whoChip');
   if (st.result) { chip.className = 'chip'; chip.textContent = '对局结束'; }
   else if (!o) { chip.className = 'chip'; chip.textContent = '自动进行'; }
-  else { chip.className = 'chip ' + o; chip.textContent = a ? `轮到你（${SIDE[o]}）` : (st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下` : `等${SIDE[o]}操作`); }
+  else { chip.className = 'chip ' + o + (a ? ' me' : ''); chip.textContent = a ? `轮到你（${SIDE[o]}）` : (st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下` : `等${SIDE[o]}操作`); }
+  let tk = ''; for (let i = 1; i <= 21; i++) tk += `<i class="${i < st.turn ? 'done' : i === st.turn ? 'now' : ''}${i === st.turn && st.rain ? ' rain' : ''}"></i>`;
+  $('#track').innerHTML = tk;
   $('#btnEnd').disabled = !a || !!st.pending;
   $('#btnUndo').disabled = !a || !ui.undo.length;
 }
@@ -354,6 +595,7 @@ function selectUnit(id){
   clearSel(); const u = g.unit(id); if (!u) return;
   if (u.kind !== 'unit') { ui.selSup = id; ui.supOpts = actor() === 'J' ? g.supportOptions(id) : []; }
   else { ui.sel = id; ui.opts = actor() === u.side ? g.moveOptions(u) : {}; }
+  SND.play('select');
 }
 function targets(side){
   g.index(); const out = new Set();
@@ -366,6 +608,7 @@ function setTarget(h){
   ui.choice = {air: av.air, art: av.art.slice(), tnk: av.tnk.slice(), eng: av.eng.slice(), nav: av.nav};
 }
 function clickHex(h, pid){
+  if (h && g) FX.ripple(h);
   if (!h) { clearSel(); ui.target = null; render(); return; }
   const a = actor(), st = g.st;
   if (a && !st.pending) {
@@ -387,7 +630,7 @@ function act(fn, undoable=false){
   const a = actor(); if (!a) return;
   const before = JSON.stringify(g.st);
   const err = fn();
-  if (err) { toast(err); return; }
+  if (err) { toast(err); SND.play('error'); return; }
   if (undoable) ui.undo.push(before); else ui.undo = [];
   clearSel(); afterAct();
 }
@@ -448,10 +691,10 @@ function startLocal(mode, opts){
   sess = {mode, sides: mode === 'ai' ? [opts.side] : ['J','C']};
   const ctrl = mode === 'ai' ? {[opts.side]:'human', [WH.other(opts.side)]:'ai'} : {J:'human', C:'human'};
   const style = {J:'normal', C:'normal'}; if (mode === 'ai') style[WH.other(opts.side)] = opts.style;
-  makeGame(WH.Game.create({ctrl, style}).st); ui.seen = 0;
+  FX.reset(); makeGame(WH.Game.create({ctrl, style}).st); ui.seen = 0;
   enterGame();
 }
-function focusFront(){ fit(); const [x,y] = center('3124'); const w = geo.w/2.3; const r = svg.getBoundingClientRect(); setView({x:x-w/2, y:y-w*r.height/r.width/2, w, h:w*r.height/r.width}); }
+function focusFront(){ fit(); const [x,y] = center('3124'); const w = geo.w/3; const r = svg.getBoundingClientRect(); setView({x:x-w/2, y:y-w*r.height/r.width/2, w, h:w*r.height/r.width}); }
 function enterGame(){
   $('#lobby').hidden = true; $('#endbox').hidden = true; $('#btnClose').hidden = false;
   ui.tab = 'act'; tabs(); focusFront(); render(); afterAct();
@@ -463,7 +706,7 @@ async function openOnline(gid){
   // 认座位；空座位自动坐下
   let sides = ['J','C'].filter(s => seats[s] === myId);
   if (!sides.length) { const free = ['J','C'].find(s => !seats[s]); if (free) { seats[free] = myId; await db.doc('wh_games/' + gid).update({seats}); sides = [free]; } }
-  sess = {mode:'online', sides, gid, name:m.name};
+  sess = {mode:'online', sides, gid, name:m.name}; FX.reset();
   lsSet('wh-online-last', gid);
   makeGame(m.state); ui.synced = JSON.stringify(Object.assign({}, m.state, {ver: 0}));
   $('#lobby').hidden = true; $('#btnClose').hidden = false; ui.tab = 'act'; tabs(); focusFront(); render();
@@ -488,10 +731,10 @@ async function createOnline(side){
 function tabs(){ document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab)); }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; ui.tab = b.dataset.tab; tabs(); renderPane(); };
 function sw(u){
-  if (u.kind !== 'unit') return `<span class="sw" style="background:#e2c56b">${SUPN[u.kind][0]}</span>`;
-  const bg = u.side === 'J' ? (JBG[u.q]||'#eee') : (CBG[u.q]||'#eee');
-  const stripe = u.side === 'C' ? `border-left:4px solid ${esc(D.factionColor[u.aff]||'#999')}` : '';
-  return `<span class="sw" style="background:${bg};${stripe}">${esc(u.q)}</span>`;
+  if (u.kind !== 'unit') return `<span class="sw" style="background:#2e2a22;color:#ffe7a3;border-radius:50%">${SUPN[u.kind][0]}</span>`;
+  const J = u.side === 'J', bg = J ? (JBG[u.q]||'#eee') : (CBG[u.q]||'#eee');
+  const band = J ? (JBAND[u.army] || '#6b1d12') : CBAND(u.aff);
+  return `<span class="sw" style="background:${bg};color:${J ? JFG : CFG};border-top:5px solid ${band}${!J && !u.active ? ';filter:saturate(.15);opacity:.8' : ''}">${esc(u.q)}</span>`;
 }
 function unitInfo(u){
   if (u.kind !== 'unit') return `支援标记${u.follow ? '·跟随' + short(g.unit(u.follow).name) : ''}${u.used ? '·本回合已用' : ''}`;
@@ -556,7 +799,7 @@ function paneAct(){
   let h = '';
   if (st.result) return endHTML();
   const who = !o ? '自动进行中' : a ? `轮到你：${SIDE[o]}` : st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下……` : `等待${SIDE[o]}${sess.mode==='online' ? '（对方电脑）' : ''}操作`;
-  h += `<div class="who${a?' me':''}"><b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>`;
+  h += `<div class="who ${o||''}${a?' me':''}"><b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>`;
   if (st.pending && a) h += pendingHTML(a);
   else if (st.pending) h += `<p class="mute">${st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
   else if (a) {
@@ -684,7 +927,7 @@ function endHTML(){
   const r = g.st.result, v = g.vpParts();
   return `<h3>对局结束</h3><div class="big">${esc(WH.bandText(r.band))}</div><p>第${r.turn}回合结束，胜利点 ${r.vp}${r.sudden ? '（突然胜利）' : ''}。</p><table><tr><td>胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方损失÷3</td><td class="num">+${v.closs}</td></tr><tr><td>日方损失×2</td><td class="num">${v.jloss}</td></tr><tr><td>预备</td><td class="num">${v.res}</td></tr><tr><td>武汉</td><td class="num">${v.wuhan}</td></tr></table>`;
 }
-function showEnd(){ $('#endcard').innerHTML = endHTML() + '<div class="row" style="margin-top:12px"><button class="p" id="endNew">回到开始页</button><button id="endX">看地图</button></div>'; $('#endbox').hidden = false;
+function showEnd(){ SND.play('win'); $('#endcard').innerHTML = endHTML() + '<div class="row" style="margin-top:12px"><button class="p" id="endNew">回到开始页</button><button id="endX">看地图</button></div>'; $('#endbox').hidden = false;
   $('#endNew').onclick = () => { $('#endbox').hidden = true; showLobby(); }; $('#endX').onclick = () => $('#endbox').hidden = true; }
 
 /* ---------- 开始页 ---------- */
@@ -701,7 +944,7 @@ async function showLobby(){
 $('#resume').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.drop) { if (twice('drop' + b.dataset.drop, '删除这个存档')) { lsDel('wh-play-' + b.dataset.drop); showLobby(); } return; }
-  const o = JSON.parse(lsGet('wh-play-' + b.dataset.resume)); sess = o.sess; makeGame(o.st); enterGame();
+  const o = JSON.parse(lsGet('wh-play-' + b.dataset.resume)); sess = o.sess; FX.reset(); makeGame(o.st); enterGame();
 };
 async function listOnline(){
   if (!db) { $('#lobbyMode').textContent = '这里连不上联机存储（只有在 Claude 里打开时才能联机）。AI模式和同一台电脑照常可用。'; $('#games').innerHTML = ''; $('#btnVsOnline').disabled = true; return; }
@@ -738,6 +981,7 @@ async function boot(){
   } catch(e) { $('#lobbyMode').textContent = '读不到规则数据：' + e; return; }
   const img = $('#mapimg'); img.setAttribute('width', geo.w); img.setAttribute('height', geo.h);
   ui.speed = +(lsGet('wh-speed') || 450);
+  heroPieces(); $('#btnSnd').textContent = SND.on ? '♪ 开' : '♪ 关';
   if (window.claude && window.claude.use) {
     const timeout = new Promise(r => setTimeout(() => r(null), 12000));
     [db, user, room] = await Promise.all(['db','user','room'].map(c => Promise.race([window.claude.use(c), timeout]).catch(() => null)));
@@ -747,7 +991,7 @@ async function boot(){
   if (room) { try { room.onPeers(ch => { const others = (ch.peers||[]).filter(p => !p.isMe && p.kind === 'viewer'); $('#online').textContent = others.length ? `另有${others.length}人在看这个页面` : ''; }, () => {}); } catch(e){} }
   await showLobby();
 }
-window.__whGame = {get g(){ return g; }, get sess(){ return sess; }, ui, actor, clickHex, drive, render, ready: () => !!geo};
+window.__whGame = {FX, get g(){ return g; }, get sess(){ return sess; }, ui, actor, clickHex, drive, render, ready: () => !!geo};
 boot();
 }
 </script>
