@@ -231,12 +231,12 @@ td,th{border-color:#cdbf98}th{background:#e8dcbc}
 .ucard .st b{flex:1;text-align:center;background:#efe6cc;border:1px solid #cdbf98;border-radius:3px;font-size:16px;line-height:1.1;padding:2px 0}
 .ucard .st b small{display:block;font-size:10.5px;font-weight:500;color:var(--mute)}
 .ucard .bar{display:flex;gap:2px}.ucard .bar i{flex:1;height:6px;border-radius:1px;background:#3b6b3a}.ucard .bar i.t{background:#e0503f}.ucard .bar i.x{background:#d6cbb0}
-.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:stretch;margin-top:8px}
-.vs>div{border-radius:4px;padding:4px 8px;text-align:center;color:#fff}
-.vs .a{background:linear-gradient(#8a6a12,#6d520c)}.vs .d{background:linear-gradient(#2d5d9f,#1d3f70)}
-.vs.C .a{background:linear-gradient(#2d5d9f,#1d3f70)}.vs.C .d{background:linear-gradient(#8a6a12,#6d520c)}
-.vs>div b{display:block;font-size:26px;line-height:1.05}.vs>div small{font-size:11px;opacity:.85}
-.vs .x{align-self:center;color:#3a2f1c;font-weight:900;font-size:18px;padding:0}
+.ovs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:stretch;margin-top:8px}
+.ovs>div{border-radius:4px;padding:4px 8px;text-align:center;color:#fff}
+.ovs .a{background:linear-gradient(#8a6a12,#6d520c)}.ovs .d{background:linear-gradient(#2d5d9f,#1d3f70)}
+.ovs.C .a{background:linear-gradient(#2d5d9f,#1d3f70)}.ovs.C .d{background:linear-gradient(#8a6a12,#6d520c)}
+.ovs>div b{display:block;font-size:26px;line-height:1.05}.ovs>div small{font-size:11px;opacity:.85}
+.ovs .x{align-self:center;color:#3a2f1c;font-weight:900;font-size:18px;padding:0}
 .colrow{margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .colrow .fin{background:#3a2f1c;color:#fff4d6;border-radius:3px;padding:1px 8px;font-weight:800;font-size:17px}
 </style>
@@ -286,6 +286,8 @@ td,th{border-color:#cdbf98}th{background:#e8dcbc}
   <div class="card">
     <div class="hero"><div class="seal">一九<br>三八</div><div><h2>武汉会战</h2><div class="sub">1938年6月—10月 · 长江两岸与大别山 · 双人兵棋</div></div><svg id="heroPcs" width="150" height="80" viewBox="-7 -7 30 16"></svg></div>
     <p class="mute" style="margin:0">1938年6月至10月，日军沿长江两岸和大别山北麓进攻武汉，中方层层阻击。21个回合，每回合一周。规则全部由程序执行。</p>
+    <div class="row scen"><label>剧本 <select id="scenSel"><option value="">完整战役 · 21回合（6/12—10/30）</option><option value="jj">马当—九江 · 10回合（6/12—8/14）· 约一小时</option></select></label></div>
+    <p class="mute" id="scenNote" style="margin:2px 0 0"></p>
     <div class="modes">
       <div class="mode ai">
         <h4>AI模式</h4>
@@ -377,13 +379,15 @@ function names(){
   if (ui.lod !== 'far') {   // 放大时：所有城镇名，字号按屏幕像素固定
     const fs = 11.5 / k, sw = 2.6 / k;
     const occ = new Set(); for (const u of (g && g.st ? g.st.units : [])) occ.add(u.loc);
-    for (const [h, nm] of Object.entries(WH.TOWNS)) { const [x, y] = center(h), vp = WH.VPNAME[h];
+    const sc = g && WH.SCN(g.st);
+    for (const [h, nm] of Object.entries(WH.TOWNS)) { const [x, y] = center(h), vp = sc ? (h in sc.vp ? place(h) : '') : WH.VPNAME[h];
       // 有算子时名字挪到格子下沿外，不压住算子数字
       o += `<text class="nm${vp ? ' vp' : ''}" x="${x.toFixed(1)}" y="${(y + (occ.has(h) ? 10.6 : 7.6)).toFixed(1)}" font-size="${(vp ? fs * 1.2 : fs).toFixed(2)}" stroke-width="${sw.toFixed(2)}" text-anchor="middle">${esc(vp || nm)}</text>`; }
   } else {
     const fs = 13 / k, sw = 3 / k;
-    for (const [h, nm] of Object.entries(WH.VPNAME)) { const [x, y] = center(h); o += `<text class="nm vp" x="${x.toFixed(1)}" y="${(y + 9.8).toFixed(1)}" font-size="${fs.toFixed(2)}" stroke-width="${sw.toFixed(2)}" text-anchor="middle">${esc(nm)}</text>`; }
-    for (const [h, nm] of Object.entries(WH.FORT)) if (!WH.VPNAME[h]) { const [x, y] = center(h); o += `<text class="nm" x="${x.toFixed(1)}" y="${(y + 9.8).toFixed(1)}" font-size="${(fs*0.85).toFixed(2)}" stroke-width="${sw.toFixed(2)}" text-anchor="middle">${esc(nm)}</text>`; }
+    const sc = g && WH.SCN(g.st), VN = sc ? Object.fromEntries(Object.keys(sc.vp).map(h => [h, place(h)])) : WH.VPNAME;
+    for (const [h, nm] of Object.entries(VN)) { const [x, y] = center(h); o += `<text class="nm vp" x="${x.toFixed(1)}" y="${(y + 9.8).toFixed(1)}" font-size="${fs.toFixed(2)}" stroke-width="${sw.toFixed(2)}" text-anchor="middle">${esc(nm)}</text>`; }
+    for (const [h, nm] of Object.entries(WH.FORT)) if (!VN[h]) { const [x, y] = center(h); o += `<text class="nm" x="${x.toFixed(1)}" y="${(y + 9.8).toFixed(1)}" font-size="${(fs*0.85).toFixed(2)}" stroke-width="${sw.toFixed(2)}" text-anchor="middle">${esc(nm)}</text>`; }
   }
   $('#lNames').innerHTML = o;
 }
@@ -639,13 +643,13 @@ function render(){
 }
 function topbar(){
   const st = g.st;
-  $('#tinfo').textContent = `第${st.turn}回合 · ${WH.DATES[st.turn-1]} · ${st.rain ? '雨' : '晴'} · ${phaseLabel(g.ph)}`;
+  $('#tinfo').textContent = `${WH.SCN(st) ? WH.SCN(st).name + ' · ' : ''}第${st.turn}回合 · ${WH.DATES[st.turn-1]} · ${st.rain ? '雨' : '晴'} · ${phaseLabel(g.ph)}`;
   const o = g.owner(), a = actor();
   const chip = $('#whoChip');
   if (st.result) { chip.className = 'chip'; chip.textContent = '对局结束'; }
   else if (!o) { chip.className = 'chip'; chip.textContent = '自动进行'; }
   else { chip.className = 'chip ' + o + (a ? ' me' : ''); chip.textContent = a ? `轮到你（${SIDE[o]}）` : (st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下` : `等${SIDE[o]}操作`); }
-  let tk = ''; for (let i = 1; i <= 21; i++) tk += `<i class="${i < st.turn ? 'done' : i === st.turn ? 'now' : ''}${i === st.turn && st.rain ? ' rain' : ''}"></i>`;
+  const sc = WH.SCN(st); let tk = ''; for (let i = 1; i <= (sc ? sc.last : 21); i++) tk += `<i class="${i < st.turn ? 'done' : i === st.turn ? 'now' : ''}${i === st.turn && st.rain ? ' rain' : ''}"></i>`;
   $('#track').innerHTML = tk;
   $('#btnEnd').disabled = !a || !!st.pending;
   $('#btnUndo').disabled = !a || !ui.undo.length;
@@ -813,7 +817,7 @@ function startLocal(mode, opts){
   sess = {mode, sides: mode === 'ai' ? [opts.side] : ['J','C']};
   const ctrl = mode === 'ai' ? {[opts.side]:'human', [WH.other(opts.side)]:'ai'} : {J:'human', C:'human'};
   const style = {J:'normal', C:'normal'}; if (mode === 'ai') style[WH.other(opts.side)] = opts.style;
-  FX.reset(); makeGame(WH.Game.create({ctrl, style}).st); ui.seen = 0;
+  FX.reset(); makeGame(WH.Game.create({ctrl, style, scen: $('#scenSel').value || undefined}).st); ui.seen = 0;
   enterGame();
 }
 function focusFront(){ fit(); const [x,y] = center('3124'); const w = geo.w/3; const r = svg.getBoundingClientRect(); setView({x:x-w/2, y:y-w*r.height/r.width/2, w, h:w*r.height/r.width}); }
@@ -842,8 +846,8 @@ async function openOnline(gid){
 async function createOnline(side){
   if (!db) { toast('这里连不上联机存储，只能用AI模式或同一台电脑'); return; }
   const gid = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-  const game = WH.Game.create({ctrl:{J:'human', C:'human'}});
-  const d = new Date(); const name = `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const scen = $('#scenSel').value || undefined, game = WH.Game.create({ctrl:{J:'human', C:'human'}, scen});
+  const d = new Date(); const name = (scen ? WH.SCENS[scen].name + ' · ' : '') + `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   await db.doc('wh_games/' + gid).set({id:gid, name, created:Date.now(), updated:Date.now(), seats:{J: side==='J'?myId:null, C: side==='C'?myId:null}, state: JSON.parse(JSON.stringify(game.st)), ver:0, turn:1, over:false});
   await openOnline(gid);
   afterAct();
@@ -1023,7 +1027,7 @@ function combatHTML(a){
   if (!sel.length) return h + '<p>至少勾一个部队。</p>';
   const pv = g.preview(a, t, [...ui.atk], ui.choice);
   const da = g.st.air[WH.other(a)] && (a === 'C' || WH.FORT[t] || WH.VP[t] || WH.WUHAN.includes(t)) ? `守方会用${Math.min(g.st.air[WH.other(a)], WH.TERR[t]==='m'?1:2)}个航空点防守（左移）` : '';
-  h += `<div class="vs ${a}"><div class="a"><small>进攻力</small><b>${pv.A}</b></div><div class="x">对</div><div class="d"><small>防御力</small><b>${pv.D}</b></div></div>`
+  h += `<div class="ovs ${a}"><div class="a"><small>进攻力</small><b>${pv.A}</b></div><div class="x">对</div><div class="d"><small>防御力</small><b>${pv.D}</b></div></div>`
     + `<div class="colrow">原始 ${pv.col >= 0 ? WH.COLS[pv.col] : '低于1:2'} → <span class="fin">${pv.fin >= 0 ? WH.COLS[pv.fin] : '不能打'}</span></div>`;
   if (pv.sh.length) h += `<div class="mute">${pv.sh.map(([n,v]) => `${n}${v>0?'右':'左'}${Math.abs(v)}`).join('，')}${pv.capped ? '（右移最多4栏）' : ''}</div>`;
   if (da) h += `<div class="mute">${da}</div>`;
@@ -1061,11 +1065,12 @@ function paneHex(){
   return out;
 }
 function paneVP(){
-  const v = g.vpParts(), st = g.st;
-  let h = `<h3>当前胜利点</h3><div class="big">${v.total} <span style="font-size:15px;font-weight:400">（照现在结束：${WH.bandText(WH.Game.band(v.total))}）</span></div>`;
-  h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方永久损失${st.lossC}步 ÷ ${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${st.lossJ}步 × ${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr><tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr></table>`;
-  const B = WH.CAL.bands; h += `<p class="mute">${B[0]}分以上日方大胜，${B[1]}至${B[0]-1}日方小胜，${B[2]}至${B[1]-1}平局，${B[3]}至${B[2]-1}中方小胜，${B[3]-1}以下中方大胜。突然胜利：日方${WH.CAL.jdeadSudden}个师团被消灭，中方大胜；日方第${WH.CAL.wuhanSudden}回合前（含）拿下武汉三镇，日方大胜。日方已被消灭师团：${st.jDead}。</p>`;
-  h += '<h3>胜利地点</h3><table>' + Object.entries(WH.VP).map(([k,p]) => `<tr><td>${esc(WH.VPNAME[k])} ${k}</td><td class="num">${p}分</td><td>${SIDE[g.control(k)]}</td></tr>`).join('') + '</table>';
+  const v = g.vpParts(), st = g.st, sc = WH.SCN(st), VPT = sc ? sc.vp : WH.VP;
+  let h = `<h3>当前胜利点</h3><div class="big">${v.total} <span style="font-size:15px;font-weight:400">（照现在结束：${WH.bandText(WH.Game.band(v.total, st))}）</span></div>`;
+  h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方永久损失${st.lossC}步 ÷ ${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${st.lossJ}步 × ${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr>${sc ? '' : `<tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr>`}</table>`;
+  const B = sc ? sc.bands : WH.CAL.bands, bd = (a, b) => a === b ? `${a}` : `${a}至${b}`;
+  h += `<p class="mute">${sc ? `第${sc.last}回合结束时计分。` : ''}${B[0]}分以上日方大胜，${bd(B[1], B[0]-1)}日方小胜，${bd(B[2], B[1]-1)}平局，${bd(B[3], B[2]-1)}中方小胜，${B[3]-1}以下中方大胜。突然胜利：日方${sc ? sc.jdeadSudden : WH.CAL.jdeadSudden}个师团被消灭，中方大胜${sc ? '' : `；日方第${WH.CAL.wuhanSudden}回合前（含）拿下武汉三镇，日方大胜`}。日方已被消灭师团：${st.jDead}。</p>`;
+  h += '<h3>胜利地点</h3><table>' + Object.entries(VPT).map(([k,p]) => `<tr><td>${esc(place(k))} ${k}</td><td class="num">${p}分</td><td>${SIDE[g.control(k)]}</td></tr>`).join('') + '</table>';
   h += '<h3>阻塞线</h3><table>' + WH.BLOCKS.map(([n]) => `<tr><td>${n}</td><td>${st.breach[n] !== undefined ? '第'+st.breach[n]+'回合突破' : '未突破'}</td></tr>`).join('') + '</table>';
   const ev = Object.entries(st.events); if (ev.length) h += '<h3>日军占领</h3><p>' + ev.map(([k,t]) => `${k}（${t}）`).join('、') + '</p>';
   return h;
@@ -1076,7 +1081,7 @@ function paneLog(){
 }
 function endHTML(){
   const r = g.st.result, v = g.vpParts();
-  return `<h3>对局结束</h3><div class="big">${esc(WH.bandText(r.band))}</div><p>第${r.turn}回合结束，胜利点 ${r.vp}${r.sudden ? '（突然胜利）' : ''}。</p><table><tr><td>胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方损失÷${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方损失×${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>预备</td><td class="num">${v.res}</td></tr><tr><td>武汉</td><td class="num">${v.wuhan}</td></tr></table>`;
+  return `<h3>对局结束</h3><div class="big">${esc(WH.bandText(r.band))}</div><p>第${r.turn}回合结束，胜利点 ${r.vp}${r.sudden ? '（突然胜利）' : ''}。</p><table><tr><td>胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方损失÷${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方损失×${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>预备</td><td class="num">${v.res}</td></tr>${WH.SCN(g.st) ? '' : `<tr><td>武汉</td><td class="num">${v.wuhan}</td></tr>`}</table>`;
 }
 function showEnd(){ SND.play('win'); $('#endcard').innerHTML = endHTML() + '<div class="row" style="margin-top:12px"><button class="p" id="endNew">回到开始页</button><button id="endX">看地图</button></div>'; $('#endbox').hidden = false;
   $('#endNew').onclick = () => { $('#endbox').hidden = true; showLobby(); }; $('#endX').onclick = () => $('#endbox').hidden = true; }
@@ -1120,6 +1125,7 @@ $('#games').onclick = async e => {
 };
 $('#btnAI').onclick = () => startLocal('ai', {side: $('#aiSide').value, style: $('#aiStyle').value});
 $('#btnHot').onclick = () => startLocal('hot', {});
+$('#scenSel').onchange = () => { const k = $('#scenSel').value; $('#scenNote').textContent = k ? '只打长江沿线：日方要在8月14日前拿下马当、湖口、九江（九江4分），中方守住。参战部队少，增援提前。' : ''; };
 $('#btnVsOnline').onclick = () => createOnline($('#vsSide').value);
 $('#btnMenu').onclick = () => showLobby();
 $('#btnClose').onclick = () => { $('#lobby').hidden = true; };

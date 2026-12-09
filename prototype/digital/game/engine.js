@@ -7,6 +7,8 @@
 
 const NC = 40, NR = 42;
 let TERR, ROAD, RAIL, RIVER, YANGTZE, BANK, TOWNS, UNITS0, VALUES, NORTH;
+let SCENS = {};   // 短剧本：rules.json 的 scen
+const SCN = st => (st && st.scen && SCENS[st.scen]) || null;
 const VP = {'0619': 4, '0721': 3, '0620': 2, '0402': 3, '2441': 3, '2530': 2, '1927': 2, '3721': 2, '3226': 1, '2829': 1};
 const VPNAME = {'0619': '汉口', '0721': '武昌', '0620': '汉阳', '0402': '信阳', '2441': '南昌', '2530': '九江', '1927': '田家镇', '3721': '安庆', '3226': '马当', '2829': '湖口'};
 const WUHAN = ['0619', '0620', '0721'];
@@ -90,7 +92,7 @@ function init(rules) {
   RIVER = new Set(rules.rivers.map(e => { const [a, b] = e.split(','); return ekey(a, b); }));
   YANGTZE = new Map(Object.entries(rules.yangtze).map(([e, s]) => { const [a, b] = e.split(','); return [ekey(a, b), s]; }));
   BANK = {}; for (const [h, v] of Object.entries(rules.bank)) BANK[h] = new Set(v);
-  TOWNS = rules.towns; UNITS0 = rules.units; VALUES = rules.values;
+  TOWNS = rules.towns; UNITS0 = rules.units; VALUES = rules.values; SCENS = rules.scen || {};
   NORTH = new Set(['0402']); const st = ['0402'];
   while (st.length) { const x = st.pop(); for (const y of nbrs(x)) if (!NORTH.has(y) && land(y) && !yz(x, y)) { NORTH.add(y); st.push(y); } }
 }
@@ -128,6 +130,10 @@ class Game {
       ctrl: Object.assign({J: 'human', C: 'human'}, o.ctrl || {}), style: Object.assign({J: 'normal', C: 'normal'}, o.style || {}),
       pending: null, result: null, log: [], moves: [], lastCombat: null, ver: 0};
     JCTRL0.forEach(h => st.ctl[h] = 'J');
+    const sc = o.scen && SCENS[o.scen];
+    if (sc) { st.scen = o.scen; const drop = new Set(sc.drop);   // 短剧本：不参战的部队移出
+      st.units = st.units.filter(u => !drop.has(u.id) && !(u.side === 'C' && u.group && !sc.keepGroups.includes(u.group)));
+      for (const u of st.units) if (sc.turns && u.id in sc.turns) u.turn = sc.turns[u.id]; }   // 增援提前
     const g = new Game(st);
     g.unit('SART1').follow = 'J6'; g.unit('SENG1').follow = 'JHATA';   // 与 ai.py setup 相同
     g.beginTurn(1);
@@ -437,20 +443,23 @@ class Game {
     this.index();
     for (const [nm, hexes] of BLOCKS) if (!(nm in this.st.breach) && hexes.every(h => this.control(h) === 'J')) { this.st.breach[nm] = this.st.turn; this.say(`${nm}阻塞线被突破，第${this.st.turn + 2}回合起上游江段打通`, 'J'); }
     if (!this.st.wuhanTurn && WUHAN.every(h => this.control(h) === 'J')) this.st.wuhanTurn = this.st.turn;
-    if (this.st.jDead >= CAL.jdeadSudden) return 'C大胜（突然胜利）';
+    const sc = SCN(this.st);
+    if (this.st.jDead >= (sc ? sc.jdeadSudden : CAL.jdeadSudden)) return 'C大胜（突然胜利）';
+    if (sc) return null;
     if (this.st.wuhanTurn && this.st.wuhanTurn <= CAL.wuhanSudden) return 'J大胜（突然胜利）';
     return null;
   }
   vpParts() {
     this.index(); const st = this.st;
-    const loc = Object.entries(VP).reduce((s, [h, v]) => s + (this.control(h) === 'J' ? v : 0), 0);
+    const sc = SCN(st);
+    const loc = Object.entries(sc ? sc.vp : VP).reduce((s, [h, v]) => s + (this.control(h) === 'J' ? v : 0), 0);
     const rc = CAL.resCost, res = rc.r116 * st.res.r116 + rc.r18 * st.res.r18 + rc.r15 * st.res.r15;
-    const w = st.wuhanTurn ? (CAL.wuhanPts[st.wuhanTurn] ?? 0) : 0;
+    const w = st.wuhanTurn && !sc ? (CAL.wuhanPts[st.wuhanTurn] ?? 0) : 0;
     const closs = Math.floor(st.lossC / CAL.cdiv), jloss = -Math.round(CAL.jloss * st.lossJ);
     return {loc, closs, jloss, res: -res, wuhan: w, total: loc + closs + jloss - res + w};
   }
   vp() { return this.vpParts().total; }
-  static band(v) { const b = CAL.bands; return v >= b[0] ? 'J大胜' : v >= b[1] ? 'J小胜' : v >= b[2] ? '平局' : v >= b[3] ? 'C小胜' : 'C大胜'; }
+  static band(v, st) { const sc = SCN(st), b = sc ? sc.bands : CAL.bands; return v >= b[0] ? 'J大胜' : v >= b[1] ? 'J小胜' : v >= b[2] ? '平局' : v >= b[3] ? 'C小胜' : 'C大胜'; }
 
   /* ---------------- 回合内的自动步骤 ---------------- */
   disease(m) {
@@ -587,9 +596,9 @@ class Game {
       const u146 = this.unit('C146');
       if (st.turn === 3 && u146 && isHex(u146.loc)) { u146.loc = 'WITHDRAWN'; this.index(); this.say('第146/147师撤出战场', 'C'); }
       const r = this.end_turn_checks();
-      if (r || st.turn >= 21) {
+      if (r || st.turn >= (SCN(st) ? SCN(st).last : 21)) {
         const v = this.vp();
-        st.result = {vp: v, band: r || Game.band(v), sudden: !!r, turn: st.turn};
+        st.result = {vp: v, band: r || Game.band(v, st), sudden: !!r, turn: st.turn};
         this.say(`对局结束：${bandText(st.result.band)}（胜利点${v}）`);
       }
     }
@@ -791,8 +800,8 @@ class Game {
   reserveOptions() {
     const t = this.st.turn, r = this.st.res, o = [];
     if (!r.r116 && this.unit('J116').loc !== 'REIN' && this.unit('J116').loc !== 'DEAD') o.push(['r116', '解除第116师团守备', CAL.resCost.r116]);
-    if (!r.r18 && t >= 9 && t <= 14) o.push(['r18', '调用第18师团', CAL.resCost.r18]);
-    if (!r.r15 && t >= 9) o.push(['r15', '调用第15师团', CAL.resCost.r15]);
+    if (!r.r18 && t >= 9 && t <= 14 && this.unit('J18')) o.push(['r18', '调用第18师团', CAL.resCost.r18]);
+    if (!r.r15 && t >= 9 && this.unit('J15')) o.push(['r15', '调用第15师团', CAL.resCost.r15]);
     return o;
   }
   doRelease(side, key) {
@@ -877,7 +886,7 @@ class Heap {
 function resText(r) { return r.replace(/A(\d)/, '攻损$1 ').replace(/D(\d)/, '守损$1 ').replace(/R(\d)/, '退$1').trim(); }
 function bandText(b) { return b.replace('J', '日方').replace('C', '中方'); }
 
-const WH = {init, Game, get CAL() { return CAL; }, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
+const WH = {init, Game, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
   get TERR() { return TERR; }, get ROAD() { return ROAD; }, get RAIL() { return RAIL; }, get BANK() { return BANK; }, get TOWNS() { return TOWNS; },
   roadOf, railOf, VP, VPNAME, WUHAN, FORT, CITY, BLOCKS, MONTH, DATES, CRT, COLS, PHASE_NAME, C_ENTRY, resText, bandText};
 if (typeof module !== 'undefined' && module.exports) module.exports = WH; else root.WH = WH;
