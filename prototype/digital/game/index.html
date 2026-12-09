@@ -773,6 +773,8 @@ function onDo(k, arg){
   if (k === 'hold') return act(() => g.doHold(a, arg === '1'));
   if (k === 'advance') { const ids = [...ui.adv]; ui.adv = new Set(); return act(() => g.doAdvance(a, ids)); }
   if (k === 'pick') { selectUnit(arg); render(); return; }
+  if (k === 'split') { const id = ui.sel; act(() => g.doSplit(a, id, arg), true); ui.sel = id; selectUnit(id); render(); return; }
+  if (k === 'merge') { const id = ui.sel, o = g.unit(id).par ? arg : id; act(() => g.doMerge(a, id, arg), true); if (g.unit(o)) { selectUnit(o); render(); } return; }
 }
 function endPhase(){
   const a = actor(); if (!a) return;
@@ -788,9 +790,9 @@ $('#btnUndo').onclick = () => { if (!actor() || !ui.undo.length) return; const s
 const HELP = {
   'J-res': '可以调用华中派遣军预备师团（扣胜利点），也可以拿航空点封锁铁路（每点使中方本回合铁路运量−2步）。',
   'C-act': '用调令激活未激活的军。每张激活1个；田家镇要塞（第3组）和武汉卫戍（第9组）的军每个要2张。没用完的作废。日军走到3格以内会自动激活。',
-  'J-move': '点部队，亮起的格都能去：黄色是走过去，青色是江上运输（虚线箭头）。进入中方控制区要停下。支援标记点一下，再点3格内要跟随的本军部队。',
+  'J-move': '点部队，亮起的格都能去：黄色是走过去，青色是江上运输（虚线箭头）。进入中方控制区要停下。支援标记点一下，再点3格内要跟随的本军部队。没动过的师团可以拆成两个旅团，或抽出1步联队支队，同格时再并回。1步的支队没有控制区。',
   'C-react': '日军刚移动完。可以让最多2个军各走3点补强受威胁的格。必须有补给、不在日军控制区、已激活；进日军控制区只能进已有中方部队的格。反应过的军本回合不能进攻。',
-  'C-move': '点部队，黄色格是走过去，紫色格是铁路运输（本回合运量见下）。已反应的军不能再动。',
+  'C-move': '点部队，黄色格是走过去，紫色格是铁路运输（本回合运量见下）。已反应的军不能再动。没动过的军可以抽出1个师单独行动，同格时再并回。1步的师没有控制区。',
   'J-combat': '红色虚线框是能打的中方格。点一个，勾选参战部队和支援，看比例后掷骰。比例低于1:2不能打。',
   'C-combat': '红色虚线框是能打的日军格。点一个，勾选参战部队，看比例后掷骰。已反应的军不能进攻。',
 };
@@ -814,7 +816,13 @@ function paneAct(){
   }
   const lc = st.lastCombat; if (lc && lc.turn === st.turn) h += lastCombatHTML(lc);
   const su = ui.sel ? g.unit(ui.sel) : ui.selSup ? g.unit(ui.selSup) : null;
-  if (su) { h += `<h3>选中</h3>` + itemHTML(su) + `<p class="mute">位置：${esc(locName(su.loc))}${ui.sel && Object.keys(ui.opts).length ? ` · 能去${Object.keys(ui.opts).length}格` : ''}</p>`; }
+  if (su) { h += `<h3>选中</h3>` + itemHTML(su) + `<p class="mute">位置：${esc(locName(su.loc))}${ui.sel && Object.keys(ui.opts).length ? ` · 能去${Object.keys(ui.opts).length}格` : ''}</p>`;
+    if (a && su.kind === 'unit') {
+      const so = g.splitOptions(su), mo = g.mergeOptions(su);
+      if (so.length || mo.length) h += '<div class="row" style="margin:-4px 0 8px">' + so.map(([k, t]) => `<button data-do="split" data-arg="${k}">${esc(t)}</button>`).join('')
+        + mo.map(id => `<button data-do="merge" data-arg="${esc(id)}">并回：${esc(short(g.unit(id).name))}</button>`).join('') + '</div>';
+      else if (su.side === a && (su.size === 'XX' || su.size === 'XXX') && /move/.test(k)) h += '<p class="mute" style="margin-top:-4px">拆分只能在部队还没动、没打过时进行，格里最多3个算子。</p>';
+    } }
   h += `<h3>本回合</h3><table><tr><th>航空点</th><td>日方 ${st.air.J} · 中方 ${st.air.C}</td></tr><tr><th>江段</th><td>已打通第${[...g.segs_open()].join('、')}段</td></tr><tr><th>江上运输</th><td>还剩${st.river_cap}步 · 舰炮${st.fleets_free}次</td></tr></table>`;
   if (sess.mode !== 'online' && sess.mode === 'ai') h += `<div class="row" style="margin-top:8px"><label>电脑速度 <select id="speedSel"><option value="900"${ui.speed==900?' selected':''}>慢</option><option value="450"${ui.speed==450?' selected':''}>中</option><option value="120"${ui.speed==120?' selected':''}>快</option><option value="0"${ui.speed==0?' selected':''}>立刻</option></select></label></div>`;
   return h;

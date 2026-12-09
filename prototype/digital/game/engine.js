@@ -280,10 +280,13 @@ class Game {
     }
     if (u.steps <= 0) {
       if (u.side === 'J') {
-        u.loc = 'DEAD'; if (u.name.includes('师团')) this.st.jDead += 1; this.inc('日方师团被消灭');
+        u.loc = 'DEAD';
+        const root = u.par || u.id, alive = this.st.units.some(x => x !== u && (x.id === root || x.par === root) && x.loc !== 'DEAD');
+        if ((u.name0 || u.name).includes('师团') && !alive) { this.st.jDead += 1; this.inc('日方师团被消灭'); }
         for (const s of this.st.units) if (s.follow === u.id) s.follow = null;
         this.say(`${u.name}被消灭`, 'J');
-      } else { u.loc = 'REBUILD'; this.inc('中方军被消灭'); this.say(`${u.name}被打散，进入重建区`, 'C'); }
+      } else if (u.par) { u.loc = 'DEAD'; this.inc('中方分出的师被消灭'); this.say(`${u.name}被打散`, 'C'); }
+      else { u.loc = 'REBUILD'; this.inc('中方军被消灭'); this.say(`${u.name}被打散，进入重建区`, 'C'); }
       this.index();
     }
   }
@@ -692,6 +695,73 @@ class Game {
     if (o.how === 'rail') { this.move(u, h, 'rail'); this.st.rail_cap -= u.steps; this.inc('铁路运输步', u.steps); this.say(`${u.name}铁路运输到${TOWNS[h] || h}`, 'C'); return null; }
     if (o.how === 'react') { this.move(u, h, 'react'); u.reacted = true; this.st.reactN += 1; this.inc('反应'); this.say(`${u.name}反应移动到${h}`, 'C'); return null; }
     this.move(u, h); return null;
+  }
+
+  /* ---------------- 拆分与合并（第5步部队设计） ----------------
+     自己的移动阶段、部队还没动过也没打过时可以拆：
+     日方师团（满编4步）拆成两个旅团，各一半步数；或任一师团（至少2步）抽出1步联队支队。
+     中方的军（至少2步）抽出1个师（1步）。
+     同一格里拆出来的部队可以随时（自己的移动阶段）并回原部队。拆分不改变总兵力，1步的支队和师没有控制区。 */
+  canReorg(side, u) {
+    if (!u || u.side !== side || !ground(u) || !onMap(u) || this.st.pending || !this.canAct(side)) return false;
+    const k = phaseKind(this.ph);
+    if (side === 'J') return k === 'J-move' && u.army === this.armyOf(this.ph);
+    return k === 'C-move' && u.active && !u.reacted;
+  }
+  splitOptions(u) {
+    if (!this.canReorg(u && u.side, u) || u.moved || u.fought || u.par) return [];
+    if (this.st.units.some(x => x.par === u.id && x.loc !== 'DEAD')) return [];
+    if (u.id === 'J116' && !this.st.res.r116) return [];
+    if (u.id === 'C146') return [];
+    if (!this.stack_ok(u.loc, 0, 1)) return [];
+    const o = [];
+    if (u.side === 'J' && (u.size === 'XX')) {
+      if (u.max >= 4 && u.steps >= 2) o.push(['bde', '拆成两个旅团']);
+      if (u.steps >= 2) o.push(['rgt', '抽出联队支队（1步）']);
+    }
+    if (u.side === 'C' && u.size === 'XXX' && u.steps >= 2) o.push(['div', '抽出1个师（1步）']);
+    return o;
+  }
+  doSplit(side, id, key) {
+    const u = this.unit(id);
+    if (!this.splitOptions(u).some(x => x[0] === key)) return '现在不能拆这个部队';
+    const c = JSON.parse(JSON.stringify(u));
+    c.par = u.id; c.repl = 0; delete c.name0; delete c.size0; delete c.max0;
+    u.name0 = u.name; u.size0 = u.size; u.max0 = u.max;
+    const t = u.temp;
+    if (key === 'bde') {
+      c.id = u.id + '-b'; c.steps = Math.floor(u.steps / 2); c.max = Math.floor(u.max / 2); c.size = 'X'; c.name = u.name + '·二旅';
+      u.steps -= c.steps; u.max -= c.max; u.size = 'X'; u.name = u.name0 + '·一旅';
+    } else {
+      c.id = u.id + (key === 'rgt' ? '-r' : '-d'); c.steps = 1; c.max = 1;
+      c.size = key === 'rgt' ? 'III' : 'XX'; c.name = u.name + (key === 'rgt' ? '·支队' : '·分师');
+      u.steps -= 1; u.max -= 1;
+    }
+    u.temp = Math.min(t, Math.max(0, u.steps - 1)); c.temp = Math.min(t - u.temp, Math.max(0, c.steps - 1));
+    this.st.units.push(c); this.byId[c.id] = c; this.index();
+    this.inc('拆分'); this.say(`${u.name0}${key === 'bde' ? '拆成两个旅团' : key === 'rgt' ? '抽出联队支队' : '抽出1个师'}`, side);
+    return null;
+  }
+  mergeOptions(u) {
+    if (!this.canReorg(u && u.side, u)) return [];
+    const root = u.par || u.id;
+    return this.st.units.filter(x => x !== u && x.loc === u.loc && ground(x) && (x.id === root || x.par === root) && (x.par || u.par)).map(x => x.id);
+  }
+  doMerge(side, id, oid) {
+    const a = this.unit(id), b = this.unit(oid);
+    if (!this.mergeOptions(a).includes(oid)) return '只能和同一格里从同一部队拆出来的部队合并';
+    const p = a.par ? (b.par ? null : b) : a, c = p === a ? b : a;
+    if (!p) return '先并回原部队';
+    p.steps += c.steps; p.max += c.max; p.temp += c.temp; p.repl = (p.repl || 0) + (c.repl || 0);
+    for (const f of ['moved', 'fought', 'reacted']) p[f] = !!(p[f] || c[f]);
+    p.oos = !!(p.oos || c.oos); p.oos_turns = Math.max(p.oos_turns || 0, c.oos_turns || 0);
+    if (!this.st.units.some(x => x !== c && x.par === p.id && x.loc !== 'DEAD')) {
+      p.name = p.name0; p.size = p.size0; p.max = Math.max(p.max, 0); delete p.name0; delete p.size0; delete p.max0;
+    }
+    for (const s of this.st.units) if (s.follow === c.id) s.follow = p.id;
+    this.st.units.splice(this.st.units.indexOf(c), 1); delete this.byId[c.id]; this.index();
+    this.inc('合并'); this.say(`${c.name}并回${p.name}`, side);
+    return null;
   }
   supportOptions(sid) { // 支援标记可以去跟随的部队
     const s = this.unit(sid), ph = this.ph; if (!s || ground(s) || s.used || phaseKind(ph) !== 'J-move' || s.army !== this.armyOf(ph) || this.st.pending) return [];
