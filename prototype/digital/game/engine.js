@@ -78,7 +78,11 @@ const roadOf = h => ROAD[h] || EMPTY;
 const railOf = h => RAIL[h] || EMPTY;
 const EMPTY = new Set();
 
+/* 第12步校准参数：默认值即第11步测试时的规则，rules.json 的 cal 可覆盖 */
+const CAL0 = {jloss: 2, cdiv: 3, disease: 1, nav: 1, fort: 2, landing: 1, wuhanPts: {16: 4, 17: 3, 18: 2, 19: 1, 20: 0, 21: -1}, bands: [21, 15, 7, 1], jdeadSudden: 2, wuhanSudden: 15, cap: 8, cityCap: 10, shiftCap: 4, cnt: 3, rail: 6, resCost: {r116: 2, r18: 5, r15: 4}};
+let CAL = Object.assign({}, CAL0);
 function init(rules) {
+  CAL = Object.assign({}, CAL0, rules.cal || {});
   TERR = rules.terr; ROAD = {}; RAIL = {};
   const add = (M, a, b) => { (M[a] = M[a] || new Set()).add(b); (M[b] = M[b] || new Set()).add(a); };
   rules.roads.forEach(e => { const [a, b] = e.split(','); add(ROAD, a, b); });
@@ -155,8 +159,8 @@ class Game {
     }
     return z;
   }
-  cap(h) { return (CITY.has(h) || h in FORT) ? 10 : 8; }
-  stack_ok(h, es = 0, ec = 0) { const l = this.occ(h); return l.length + ec <= 3 && l.reduce((s, u) => s + u.steps, 0) + es <= this.cap(h); }
+  cap(h) { return (CITY.has(h) || h in FORT) ? CAL.cityCap : CAL.cap; }
+  stack_ok(h, es = 0, ec = 0) { const l = this.occ(h); return l.length + ec <= CAL.cnt && l.reduce((s, u) => s + u.steps, 0) + es <= this.cap(h); }
   segs_open() {
     const o = new Set([1]);
     BLOCKS.forEach(([nm], i) => { const t = this.st.breach[nm]; if (t !== undefined && this.st.turn >= t + 2) o.add(i + 2); });
@@ -304,20 +308,20 @@ class Game {
     if (t === 'm') sh.push(['山地', -2]);
     if (CITY.has(target)) sh.push(['城市', -1]);
     const dside = defs[0].side, aside = attackers[0].side;
-    if (target in FORT && dside === 'C') sh.push(['要塞', -2]);
+    if (target in FORT && dside === 'C' && CAL.fort) sh.push(['要塞', -CAL.fort]);
     if (attackers.every(u => river(u.loc, target)) && !sup.eng) sh.push(['隔河', -1]);
-    if (attackers.some(u => u.landed)) sh.push(['登陆', -1]);
+    if (attackers.some(u => u.landed) && CAL.landing) sh.push(['登陆', -CAL.landing]);
     if (new Set(attackers.map(u => u.loc)).size >= 3 || this.surrounded(target, aside)) sh.push(['3格以上或包围', 1]);
     if (attackers.some(u => u.oos)) sh.push(['攻方断补给', -2]);
     if (defs.every(u => u.oos)) sh.push(['守方断补给', 2]);
     if (aside === 'J' && attackers.some(u => TERR[u.loc] === 'm' && road_dist(u.loc) > 3)) sh.push(['万家岭', -1]);
     if (aside === 'C' && new Set(attackers.map(u => u.fac)).size > 1 && new Set(attackers.map(u => u.group)).size > 1) sh.push(['派系', -1]);
-    for (const [k, nm] of [['air_a', '航空(攻)'], ['art', '重炮'], ['tnk', '战车'], ['nav_a', '舰炮(攻)']]) if (sup[k]) sh.push([nm, sup[k]]);
+    for (const [k, nm] of [['air_a', '航空(攻)'], ['art', '重炮'], ['tnk', '战车'], ['nav_a', '舰炮(攻)']]) if (sup[k]) sh.push([nm, k === 'nav_a' ? sup[k] * CAL.nav : sup[k]]);
     if (sup.eng && target in FORT && dside === 'C') sh.push(['工兵打要塞', 1]);
     for (const [k, nm] of [['air_d', '航空(守)'], ['nav_d', '舰炮(守)']]) if (sup[k]) sh.push([nm, -sup[k]]);
-    const raw = sh.reduce((s, x) => s + x[1], 0), net = Math.min(raw, 4);
+    const raw = sh.reduce((s, x) => s + x[1], 0), net = Math.min(raw, CAL.shiftCap);
     let fin = col >= 0 ? col + net : -1; if (fin < 0) fin = -1;
-    return {col, sh, fin: Math.min(fin, 7), A, D: Dv, capped: raw > 4};
+    return {col, sh, fin: Math.min(fin, 7), A, D: Dv, capped: raw > CAL.shiftCap};
   }
   surrounded(h, aside) {
     const dside = other(aside), z = this.zoc(aside);
@@ -433,26 +437,27 @@ class Game {
     this.index();
     for (const [nm, hexes] of BLOCKS) if (!(nm in this.st.breach) && hexes.every(h => this.control(h) === 'J')) { this.st.breach[nm] = this.st.turn; this.say(`${nm}阻塞线被突破，第${this.st.turn + 2}回合起上游江段打通`, 'J'); }
     if (!this.st.wuhanTurn && WUHAN.every(h => this.control(h) === 'J')) this.st.wuhanTurn = this.st.turn;
-    if (this.st.jDead >= 2) return 'C大胜（突然胜利）';
-    if (this.st.wuhanTurn && this.st.wuhanTurn <= 15) return 'J大胜（突然胜利）';
+    if (this.st.jDead >= CAL.jdeadSudden) return 'C大胜（突然胜利）';
+    if (this.st.wuhanTurn && this.st.wuhanTurn <= CAL.wuhanSudden) return 'J大胜（突然胜利）';
     return null;
   }
   vpParts() {
     this.index(); const st = this.st;
     const loc = Object.entries(VP).reduce((s, [h, v]) => s + (this.control(h) === 'J' ? v : 0), 0);
-    const res = 2 * st.res.r116 + 5 * st.res.r18 + 4 * st.res.r15;
-    const w = st.wuhanTurn ? (WUHAN_PTS[st.wuhanTurn] ?? 0) : 0;
-    return {loc, closs: Math.floor(st.lossC / 3), jloss: -2 * st.lossJ, res: -res, wuhan: w, total: loc + Math.floor(st.lossC / 3) - 2 * st.lossJ - res + w};
+    const rc = CAL.resCost, res = rc.r116 * st.res.r116 + rc.r18 * st.res.r18 + rc.r15 * st.res.r15;
+    const w = st.wuhanTurn ? (CAL.wuhanPts[st.wuhanTurn] ?? 0) : 0;
+    const closs = Math.floor(st.lossC / CAL.cdiv), jloss = -Math.round(CAL.jloss * st.lossJ);
+    return {loc, closs, jloss, res: -res, wuhan: w, total: loc + closs + jloss - res + w};
   }
   vp() { return this.vpParts().total; }
-  static band(v) { return v >= 21 ? 'J大胜' : v >= 15 ? 'J小胜' : v >= 7 ? '平局' : v >= 1 ? 'C小胜' : 'C大胜'; }
+  static band(v) { const b = CAL.bands; return v >= b[0] ? 'J大胜' : v >= b[1] ? 'J小胜' : v >= b[2] ? '平局' : v >= b[3] ? 'C小胜' : 'C大胜'; }
 
   /* ---------------- 回合内的自动步骤 ---------------- */
   disease(m) {
     for (const army of ['11军', '2军']) {
       const us = this.st.units.filter(u => u.side === 'J' && ground(u) && u.army === army && isHex(u.loc));
       if (!us.length) continue;
-      let n = DISEASE[army][m][Math.floor(rnd(this.st) * 6)];
+      let n = DISEASE[army][m][Math.floor(rnd(this.st) * 6)]; if (CAL.disease !== 1) n = Math.round(n * CAL.disease);
       this.inc('日方疾病临时损失', n); if (n) this.say(`日方${army}疾病，临时损失${n}步`, 'J');
       const order = us.filter(u => u.q === '乙').concat(us.filter(u => u.q === '甲'));
       for (const u of order) { if (n <= 0) break; if (eff(u) > 1) { this.lose(u, 1, false); n -= 1; } }
@@ -785,9 +790,9 @@ class Game {
   }
   reserveOptions() {
     const t = this.st.turn, r = this.st.res, o = [];
-    if (!r.r116 && this.unit('J116').loc !== 'REIN' && this.unit('J116').loc !== 'DEAD') o.push(['r116', '解除第116师团守备', 2]);
-    if (!r.r18 && t >= 9 && t <= 14) o.push(['r18', '调用第18师团', 5]);
-    if (!r.r15 && t >= 9) o.push(['r15', '调用第15师团', 4]);
+    if (!r.r116 && this.unit('J116').loc !== 'REIN' && this.unit('J116').loc !== 'DEAD') o.push(['r116', '解除第116师团守备', CAL.resCost.r116]);
+    if (!r.r18 && t >= 9 && t <= 14) o.push(['r18', '调用第18师团', CAL.resCost.r18]);
+    if (!r.r15 && t >= 9) o.push(['r15', '调用第15师团', CAL.resCost.r15]);
     return o;
   }
   doRelease(side, key) {
@@ -795,7 +800,7 @@ class Game {
     if (!this.reserveOptions().some(x => x[0] === key)) return '现在不能调这支部队';
     this.st.res[key] = true;
     if (key === 'r18' || key === 'r15') { const u = this.unit(key === 'r18' ? 'J18' : 'J15'); u.loc = 'D'; this.inc('调用' + u.name); }
-    this.say({r116: '解除第116师团守备（−2分）', r18: '调用第18师团到D框（−5分）', r15: '调用第15师团到D框（−4分）'}[key], 'J');
+    const rc = CAL.resCost; this.say({r116: `解除第116师团守备（−${rc.r116}分）`, r18: `调用第18师团到D框（−${rc.r18}分）`, r15: `调用第15师团到D框（−${rc.r15}分）`}[key], 'J');
     return null;
   }
   doBlockade(side, n) {
@@ -872,7 +877,7 @@ class Heap {
 function resText(r) { return r.replace(/A(\d)/, '攻损$1 ').replace(/D(\d)/, '守损$1 ').replace(/R(\d)/, '退$1').trim(); }
 function bandText(b) { return b.replace('J', '日方').replace('C', '中方'); }
 
-const WH = {init, Game, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
+const WH = {init, Game, get CAL() { return CAL; }, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
   get TERR() { return TERR; }, get ROAD() { return ROAD; }, get RAIL() { return RAIL; }, get BANK() { return BANK; }, get TOWNS() { return TOWNS; },
   roadOf, railOf, VP, VPNAME, WUHAN, FORT, CITY, BLOCKS, MONTH, DATES, CRT, COLS, PHASE_NAME, C_ENTRY, resText, bandText};
 if (typeof module !== 'undefined' && module.exports) module.exports = WH; else root.WH = WH;

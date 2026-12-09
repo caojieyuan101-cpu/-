@@ -122,6 +122,10 @@ def road_dist(h):
     return ROAD_DIST.get(h, 99)
 
 
+
+# 第12步校准（与网页版 rules.json 的 cal 相同）；第11步的值：jloss 2、jdeadSudden 2、resCost 2/5/4、bands 21/15/7/1、波田2步
+CAL = dict(jloss=1, jdeadSudden=3, resCost=dict(r116=1, r18=3, r15=3), bands=[23, 17, 9, 3], hata=3)
+
 class Unit:
     __slots__ = ('id', 'side', 'name', 'q', 'a', 'd', 'm', 'steps', 'max', 'temp', 'loc', 'active', 'army', 'fac', 'group',
                  'kind', 'turn', 'entry', 'moved', 'fought', 'reacted', 'oos', 'oos_turns', 'landed', 'used', 'repl', 'axis', 'follow')
@@ -156,6 +160,7 @@ class Game:
         place = PLACE
         loc0 = {u['name']: u['loc'] for u in place}
         for n, s, q, army, entry in JAPAN:
+            if n == '波田支队': s = CAL['hata']
             a, d, m = VALUES[('日', q)]
             uid = 'J' + (n.replace('第', '').replace('师团', '').split('/')[0] if '师团' in n else 'HATA')
             t = 0; loc = '3721'
@@ -506,20 +511,20 @@ class Game:
             if nm not in self.breach and all(self.control(h) == 'J' for h in hexes):
                 self.breach[nm] = self.turn
         if not self.wuhanTurn and all(self.control(h) == 'J' for h in WUHAN): self.wuhanTurn = self.turn
-        if self.jDead >= 2: return 'C大胜（突然胜利）'
+        if self.jDead >= CAL['jdeadSudden']: return 'C大胜（突然胜利）'
         if self.wuhanTurn and self.wuhanTurn <= 15: return 'J大胜（突然胜利）'
         return None
 
     def vp(self):
         self.index()
         loc = sum(v for h, v in VP.items() if self.control(h) == 'J')
-        res = 2 * self.res['r116'] + 5 * self.res['r18'] + 4 * self.res['r15']
+        rc = CAL['resCost']; res = rc['r116'] * self.res['r116'] + rc['r18'] * self.res['r18'] + rc['r15'] * self.res['r15']
         w = WUHAN_PTS.get(self.wuhanTurn, 0) if self.wuhanTurn else 0
-        return loc + self.lossC // 3 - 2 * self.lossJ - res + w
+        return loc + self.lossC // 3 - CAL['jloss'] * self.lossJ - res + w
 
     @staticmethod
     def band(v):
-        return 'J大胜' if v >= 21 else 'J小胜' if v >= 15 else '平局' if v >= 7 else 'C小胜' if v >= 1 else 'C大胜'
+        b = CAL['bands']; return 'J大胜' if v >= b[0] else 'J小胜' if v >= b[1] else '平局' if v >= b[2] else 'C小胜' if v >= b[3] else 'C大胜'
 
     # ---------------- 回合 ----------------
     def play(self, ai_j, ai_c, turns=21):

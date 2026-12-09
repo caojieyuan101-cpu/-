@@ -684,7 +684,7 @@ async function push(){
 }
 function makeGame(st){
   g = new WH.Game(st);
-  if (sess.mode === 'ai') { const s = st.ctrl.J === 'ai' ? 'J' : 'C'; g.ai[s] = s === 'J' ? new WHAI.JapanAI(st.style.J) : new WHAI.ChinaAI(st.style.C); }
+  if (sess.mode === 'ai') { const s = st.ctrl.J === 'ai' ? 'J' : 'C'; g.ai[s] = s === 'J' ? new WHAI.JapanAI(st.style.J) : new WHAI.ChinaAI(st.style.C); g.ai[s].split = true; }
   ui.seen = st.log.length; clearSel(); ui.target = null; ui.undo = [];
 }
 function startLocal(mode, opts){
@@ -920,8 +920,8 @@ function paneHex(){
 function paneVP(){
   const v = g.vpParts(), st = g.st;
   let h = `<h3>当前胜利点</h3><div class="big">${v.total} <span style="font-size:15px;font-weight:400">（照现在结束：${WH.bandText(WH.Game.band(v.total))}）</span></div>`;
-  h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方永久损失${st.lossC}步 ÷ 3</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${st.lossJ}步 × 2</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr><tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr></table>`;
-  h += `<p class="mute">21分以上日方大胜，15至20日方小胜，7至14平局，1至6中方小胜，0以下中方大胜。突然胜利：日方两个师团被消灭，中方大胜；日方第15回合前拿下武汉三镇，日方大胜。日方已被消灭师团：${st.jDead}。</p>`;
+  h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方永久损失${st.lossC}步 ÷ ${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${st.lossJ}步 × ${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr><tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr></table>`;
+  const B = WH.CAL.bands; h += `<p class="mute">${B[0]}分以上日方大胜，${B[1]}至${B[0]-1}日方小胜，${B[2]}至${B[1]-1}平局，${B[3]}至${B[2]-1}中方小胜，${B[3]-1}以下中方大胜。突然胜利：日方${WH.CAL.jdeadSudden}个师团被消灭，中方大胜；日方第${WH.CAL.wuhanSudden}回合前（含）拿下武汉三镇，日方大胜。日方已被消灭师团：${st.jDead}。</p>`;
   h += '<h3>胜利地点</h3><table>' + Object.entries(WH.VP).map(([k,p]) => `<tr><td>${esc(WH.VPNAME[k])} ${k}</td><td class="num">${p}分</td><td>${SIDE[g.control(k)]}</td></tr>`).join('') + '</table>';
   h += '<h3>阻塞线</h3><table>' + WH.BLOCKS.map(([n]) => `<tr><td>${n}</td><td>${st.breach[n] !== undefined ? '第'+st.breach[n]+'回合突破' : '未突破'}</td></tr>`).join('') + '</table>';
   const ev = Object.entries(st.events); if (ev.length) h += '<h3>日军占领</h3><p>' + ev.map(([k,t]) => `${k}（${t}）`).join('、') + '</p>';
@@ -933,7 +933,7 @@ function paneLog(){
 }
 function endHTML(){
   const r = g.st.result, v = g.vpParts();
-  return `<h3>对局结束</h3><div class="big">${esc(WH.bandText(r.band))}</div><p>第${r.turn}回合结束，胜利点 ${r.vp}${r.sudden ? '（突然胜利）' : ''}。</p><table><tr><td>胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方损失÷3</td><td class="num">+${v.closs}</td></tr><tr><td>日方损失×2</td><td class="num">${v.jloss}</td></tr><tr><td>预备</td><td class="num">${v.res}</td></tr><tr><td>武汉</td><td class="num">${v.wuhan}</td></tr></table>`;
+  return `<h3>对局结束</h3><div class="big">${esc(WH.bandText(r.band))}</div><p>第${r.turn}回合结束，胜利点 ${r.vp}${r.sudden ? '（突然胜利）' : ''}。</p><table><tr><td>胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方损失÷${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方损失×${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>预备</td><td class="num">${v.res}</td></tr><tr><td>武汉</td><td class="num">${v.wuhan}</td></tr></table>`;
 }
 function showEnd(){ SND.play('win'); $('#endcard').innerHTML = endHTML() + '<div class="row" style="margin-top:12px"><button class="p" id="endNew">回到开始页</button><button id="endX">看地图</button></div>'; $('#endbox').hidden = false;
   $('#endNew').onclick = () => { $('#endbox').hidden = true; showLobby(); }; $('#endX').onclick = () => $('#endbox').hidden = true; }

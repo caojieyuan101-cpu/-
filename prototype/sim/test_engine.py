@@ -200,7 +200,7 @@ class Turn(unittest.TestCase):
         v = g.vp(); self.assertEqual(v, 9 + E.WUHAN_PTS[18] + sum(1 for _ in []) + (2 if g.control('3721') == 'J' else 0))
 
     def test_sudden_victory(self):
-        g = empty_game(); g.jDead = 2
+        g = empty_game(); g.jDead = E.CAL['jdeadSudden']
         self.assertIn('C大胜', g.end_turn_checks())
         g = empty_game()
         for h in E.WUHAN: g.ctl[h] = 'J'

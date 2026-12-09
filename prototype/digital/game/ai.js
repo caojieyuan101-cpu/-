@@ -26,7 +26,7 @@ class JapanAI {
     this.style = style; this.reserves_policy = reserves;
     this.att_min = style === 'bold' ? 3 : ATT_MIN;
     this.att_obj = style === 'bold' ? 3 : ATT_MIN_OBJ;
-    this.targets = {};
+    this.targets = {}; this.split = false; this.fear = 2; this.advN = 1; this.supPen = 25;
   }
   reserves(g) {
     const t = g.st.turn, p = this.reserves_policy;
@@ -64,6 +64,11 @@ class JapanAI {
         const obj = this.objective(g, u);
         if (bank_side(obj) !== bank_side(u.loc) && g.bankOpen(u.loc)) this.river(g, u);
       }
+    }
+    if (this.split) {   // 拆分（第12步加）：同格的拆分部队先并回；离开要点时留1步联队支队守着
+      for (const c of g.units.filter(x => x.side === 'J' && x.par && x.army === army && onMap(x))) { const p = g.unit(c.par); if (p && p.loc === c.loc && !(c.loc in VP || c.loc in FORT)) g.doMerge('J', c.id, p.id); }
+      g.index();
+      for (const u of units) if (onMap(u) && !u.moved && u.steps >= 4 && (u.loc in VP || u.loc in FORT) && g.occ(u.loc, 'J').length === 1 && this.objective(g, u) !== u.loc && g.splitOptions(u).some(o => o[0] === 'rgt')) g.doSplit('J', u.id, 'rgt');
     }
     g.index(); ez = g.zoc('C');
     units = units.filter(u => onMap(u) && !u.moved);
@@ -104,10 +109,10 @@ class JapanAI {
       s = !yz(h, tgt) ? 0 : 15;
       if (!g.occ(h, 'J').length) s -= 1;
     }
-    if (!sup.has(h)) s += 25;
+    if (!sup.has(h)) s += this.supPen;
     let foes = 0; for (const n of nbrs(h)) if (!yz(h, n)) for (const x of g.occ(n, 'C')) foes += eff(x) * x.a;
     const mine = g.occ(h, 'J').filter(x => x !== u).reduce((t, x) => t + eff(x) * x.d, 0) + eff(u) * u.d;
-    if (foes >= 2 * mine) s += 12;
+    if (foes >= this.fear * mine) s += 12;
     return s;
   }
   river(g, u) {
@@ -178,7 +183,7 @@ class JapanAI {
   }
   advance(g, att, h) {
     att = att.filter(u => !u.oos).sort((a, b) => eff(b) - eff(a));
-    return (h in VP || h in FORT) ? att.slice(0, 2) : att.slice(0, 1);
+    return (h in VP || h in FORT) ? att.slice(0, Math.max(2, this.advN)) : att.slice(0, this.advN);
   }
   hold() { return false; }
 }
@@ -252,6 +257,13 @@ class ChinaAI {
     const free = units.filter(u => !thr.has(u.loc) && !ez.has(u.loc));
     const key = {}; free.forEach(u => key[u.id] = minDist(u.loc, jh));
     free.sort((a, b) => key[a.id] - key[b.id]);
+    if (this.split) {   // 拆分（第12步加）：没人守的胜利点，从附近3步以上的军抽1个师过去
+      for (const h of Object.keys(VP)) {
+        if (g.control(h) !== 'C' || g.occ(h, 'C').length || minDist(h, jh) > 6) continue;
+        const cand = free.filter(u => !u.moved && u.steps >= 3 && dist(u.loc, h) <= u.m && g.splitOptions(u).some(o => o[0] === 'div')).sort((a, b) => dist(a.loc, h) - dist(b.loc, h));
+        for (const u of cand) { if (!g.reach(u, null, false, ez).has(h)) continue; g.doSplit('C', u.id, 'div'); g.move(g.unit(u.id + '-d'), h); ez = g.zoc('J'); break; }
+      }
+    }
     let rail_left = g.st.rail_cap;
     const thrKeys = [...thr.keys()];
     for (const u of free) {
