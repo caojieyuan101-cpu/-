@@ -428,15 +428,15 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #hand .cards{margin-bottom:-74px;transition:margin .2s}
 #hand:hover .cards,#hand.open .cards{margin-bottom:0}
 #hand{bottom:0;padding-bottom:6px}
-.card{width:96px;height:132px;background:#f3eee2;color:#1d1b16;border:1px solid #8c836c;border-radius:3px;padding:6px 7px;box-shadow:0 2px 4px rgba(0,0,0,.45);cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:3px;overflow:hidden;position:relative}
-.card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:#6f8aa3}
-.card.J::before{background:#a8823a}
-.card:hover,.card.sel{transform:translateY(-10px);box-shadow:0 10px 18px rgba(0,0,0,.5)}
-.card.live{border-color:#1d1b16}
-.card .ct{font-size:11px;color:#6b6350;margin-top:2px}
-.card .cn{font-family:var(--serif);font-weight:900;font-size:16px;line-height:1.15}
-.card .cx{font-size:11.5px;line-height:1.35;color:#2d2a22}
-.card.w-def .ct,.card.w-any .ct{color:#8a2a20}
+.gcard{width:96px;height:132px;background:#f3eee2;color:#1d1b16;border:1px solid #8c836c;border-radius:3px;padding:6px 7px;box-shadow:0 2px 4px rgba(0,0,0,.45);cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:3px;overflow:hidden;position:relative}
+.gcard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:#6f8aa3}
+.gcard.J::before{background:#a8823a}
+.gcard:hover,.gcard.sel{transform:translateY(-10px);box-shadow:0 10px 18px rgba(0,0,0,.5)}
+.gcard.live{border-color:#1d1b16}
+.gcard .ct{font-size:11px;color:#6b6350;margin-top:2px}
+.gcard .cn{font-family:var(--serif);font-weight:900;font-size:16px;line-height:1.15}
+.gcard .cx{font-size:11.5px;line-height:1.35;color:#2d2a22}
+.gcard.w-def .ct,.gcard.w-any .ct{color:#8a2a20}
 .cpop{pointer-events:auto;background:#f6f2e8;color:#1d1b16;border:1px solid #8c836c;padding:10px 12px;max-width:340px;box-shadow:0 8px 20px rgba(0,0,0,.5);font-size:13.5px}
 .cpop b{font-family:var(--serif);font-size:17px}
 .cpop p{margin:4px 0}
@@ -445,13 +445,13 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 .cpop .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
 #cardShow{position:absolute;left:24%;top:46%;transform:translate(-50%,-50%) scale(.9);z-index:5;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
 #cardShow.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.card.big{width:220px;height:auto;min-height:0;padding:14px 16px;gap:8px;cursor:default;box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.card.big::before{height:8px}
-.card.big .cn{font-size:30px}
-.card.big .cx{font-size:14px}
-.card.big .ch{font-size:12.5px;color:#6b6350;border-top:1px solid #c9c0aa;padding-top:8px;margin-top:auto}
+.gcard.big{width:220px;height:auto;min-height:0;padding:14px 16px;gap:8px;cursor:default;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.gcard.big::before{height:8px}
+.gcard.big .cn{font-size:30px}
+.gcard.big .cx{font-size:14px}
+.gcard.big .ch{font-size:12.5px;color:#6b6350;border-top:1px solid #c9c0aa;padding-top:8px;margin-top:auto}
 .cardpick{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 4px}
-@media (max-width:900px){.card{width:78px;height:112px}.card .cx{display:none}#hand{max-width:calc(100% - 20px)}}
+@media (max-width:900px){.gcard{width:78px;height:112px}.gcard .cx{display:none}#hand{max-width:calc(100% - 20px)}}
 /* ===== 代入感（路线B第5步）===== */
 .traits{margin:-2px 0 10px;border-top:1px solid var(--line);padding-top:6px;font-size:13px}
 .traits>div{margin:4px 0}
@@ -1129,7 +1129,7 @@ function renderHand(){
   const s = handSide(); if (!s) { box.innerHTML = ''; return; }
   const hand = g.hand(s), a = actor(), opp = WH.other(s);
   const cardHTML = id => { const c = WH.CARDS[WH.cbase(id)], why = c.win === 'now' && a === s ? g.canPlayNow(s, id) : 'x';
-    return `<div class="card ${c.side} w-${c.win}${ui.cardSel === id ? ' sel' : ''}${!why ? ' live' : ''}" data-card="${esc(id)}"><div class="ct">${esc(CWIN[c.win])}</div><div class="cn">${esc(c.name)}</div><div class="cx">${esc(c.text)}</div></div>`; };
+    return `<div class="gcard ${c.side} w-${c.win}${ui.cardSel === id ? ' sel' : ''}${!why ? ' live' : ''}" data-card="${esc(id)}"><div class="ct">${esc(CWIN[c.win])}</div><div class="cn">${esc(c.name)}</div><div class="cx">${esc(c.text)}</div></div>`; };
   let pop = '';
   if (ui.cardSel && hand.includes(ui.cardSel)) {
     const c = WH.CARDS[WH.cbase(ui.cardSel)], why = a === s ? (c.win === 'now' ? g.canPlayNow(s, ui.cardSel) : (c.win === 'def' ? '反应卡：对方进攻你时会问你要不要打' : '进攻卡：在进攻面板里选用')) : '还没轮到你';
@@ -1145,7 +1145,7 @@ $('#tele').addEventListener('click', () => { $('#tele').className = ''; });
 $('#extra').addEventListener('click', () => { $('#extra').className = ''; });
 $('#hand').addEventListener('click', e => {
   const b = e.target.closest('[data-hand]'); if (b) { const a = actor(); if (a) onDo(b.dataset.hand, b.dataset.arg); return; }
-  const c = e.target.closest('.card'); if (!c) return;
+  const c = e.target.closest('.gcard'); if (!c) return;
   ui.cardSel = ui.cardSel === c.dataset.card ? null : c.dataset.card; SND.play('select'); renderHand();
 });
 // 对方（或电脑）打出的牌，在桌子中间亮一下
@@ -1154,7 +1154,7 @@ function showPlayedCard(){
   const st = g.st, lc = st.cards && st.lastCard; if (!lc) return;
   const k = lc.n; if (_cardSeen === null) { _cardSeen = k; return; } if (k === _cardSeen) return; _cardSeen = k;
   const c = WH.CARDS[WH.cbase(lc.id)], el = $('#cardShow');
-  el.innerHTML = `<div class="card big ${c.side} w-${c.win}"><div class="ct">${SIDE[lc.side]} · ${esc(CWIN[c.win])}</div><div class="cn">${esc(c.name)}</div><div class="cx">${esc(c.text)}</div><div class="ch">${esc(c.hist)}</div></div>`;
+  el.innerHTML = `<div class="gcard big ${c.side} w-${c.win}"><div class="ct">${SIDE[lc.side]} · ${esc(CWIN[c.win])}</div><div class="cn">${esc(c.name)}</div><div class="cx">${esc(c.text)}</div><div class="ch">${esc(c.hist)}</div></div>`;
   el.className = 'show'; SND.play('card'); clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 2600);
 }
 function topbar(){
