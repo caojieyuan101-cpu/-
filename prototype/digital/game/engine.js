@@ -369,17 +369,44 @@ class Game {
     const num = k => res.includes(k) ? +res[res.indexOf(k) + 1] : 0;
     const a = num('A'), d = num('D'), rr = num('R');
     attackers.forEach(u => u.fought = true); defs.forEach(u => u.fought = true);
-    this.alloc(attackers, a, '进攻结果'); this.alloc(defs, d, '防守结果');
     this.say(`${rec.aside === 'J' ? '日方' : '中方'}进攻${VPNAME[target] || FORT[target] || TOWNS[target] || target}：${o.A}对${o.D}，${COLS[o.col] || '—'}移到${COLS[o.fin]}，掷${die}，结果${resText(res)}`, rec.aside);
-    const live = defs.filter(u => u.loc === target);
-    const ctx = {att: rec.A, target, rr, defs: live.map(u => u.id)};
+    // 损失：电脑按固定办法分摊；真人一叠里有多个算子时自己挑扣哪个
+    const ctx = {att: rec.A, target, rr, defs: rec.D, lossQ: [[rec.A, a, '进攻结果'], [rec.D, d, '防守结果']]};
+    this.lossStep(ctx);
+    return rec;
+  }
+  lossStep(ctx) {
+    while (ctx.lossQ.length) {
+      const [ids, n, why] = ctx.lossQ[0];
+      const us = ids.map(i => this.unit(i)).filter(u => u && u.steps > 0 && onMap(u));
+      if (n > 0 && us.length > 1 && this.st.ctrl[us[0].side] !== 'ai' && n < us.reduce((s, u) => s + u.steps, 0)) {
+        this.ask({kind: 'loss', side: us[0].side, ctx, n, why, ids: us.map(u => u.id)}); return;
+      }
+      this.alloc(us, n, why); ctx.lossQ.shift();
+    }
+    delete ctx.lossQ; this.afterLoss(ctx);
+  }
+  resolveLoss(id) {
+    const p = this.st.pending; if (!p || p.kind !== 'loss') return;
+    const u = this.unit(id);
+    if (!u || !p.ids.includes(id) || u.steps <= 0) return;
+    this.lose(u, 1, true, p.why); p.n -= 1;
+    p.ids = p.ids.filter(i => { const x = this.unit(i); return x.steps > 0 && onMap(x); });
+    if (p.n > 0 && p.ids.length > 1 && p.n < p.ids.reduce((s, i) => s + this.unit(i).steps, 0)) return;
+    this.st.pending = null; const c = p.ctx;
+    this.alloc(p.ids.map(i => this.unit(i)), p.n, p.why); c.lossQ.shift();
+    this.lossStep(c);
+  }
+  afterLoss(ctx) {
+    const target = ctx.target, rr = ctx.rr;
+    const live = ctx.defs.map(i => this.unit(i)).filter(u => u.loc === target);
+    ctx.defs = live.map(u => u.id);
     if (rr && live.length) {
       const canHold = (CITY.has(target) || target in FORT || TERR[target] === 'h' || TERR[target] === 'm') && live.every(u => u.q !== '丙');
-      if (canHold) { this.ask({kind: 'hold', side: live[0].side, ctx}); return rec; }
+      if (canHold) { this.ask({kind: 'hold', side: live[0].side, ctx}); return; }
       this.retreat(live, target, rr);
     }
     this.afterRetreat(ctx);
-    return rec;
   }
   ask(p) { this.st.pending = p; }
   resolveHold(yes) {
@@ -627,7 +654,8 @@ class Game {
       const s = st.pending.side;
       if (st.ctrl[s] !== 'ai') return 'wait';
       const ai = this.ai[s], p = st.pending;
-      if (p.kind === 'hold') this.resolveHold(ai ? ai.hold(this, p.ctx.defs.map(i => this.unit(i)), p.ctx.target, p.ctx.rr) : false);
+      if (p.kind === 'loss') { this.st.pending = null; this.alloc(p.ids.map(i => this.unit(i)), p.n, p.why); p.ctx.lossQ.shift(); this.lossStep(p.ctx); }
+      else if (p.kind === 'hold') this.resolveHold(ai ? ai.hold(this, p.ctx.defs.map(i => this.unit(i)), p.ctx.target, p.ctx.rr) : false);
       else this.resolveAdvance(ai ? ai.advance(this, p.can.map(i => this.unit(i)), p.ctx.target).map(u => u.id) : []);
       return 'progress';
     }
@@ -873,6 +901,7 @@ class Game {
     sup.air_d = this.defAir(other(side), target); sup.nav_d = 0;
     this.attack(atk, target, sup); return null;
   }
+  doLoss(side, id) { const p = this.st.pending; if (!p || p.kind !== 'loss' || p.side !== side) return '没有要扣的步数'; if (!p.ids.includes(id)) return '只能从参战的这几个算子里扣'; this.resolveLoss(id); return null; }
   doHold(side, yes) { if (!this.st.pending || this.st.pending.kind !== 'hold' || this.st.pending.side !== side) return '没有要决定的坚守'; this.resolveHold(!!yes); return null; }
   doAdvance(side, ids) { if (!this.st.pending || this.st.pending.kind !== 'advance' || this.st.pending.side !== side) return '没有要决定的推进'; this.resolveAdvance(ids); return null; }
   doEnd(side) {

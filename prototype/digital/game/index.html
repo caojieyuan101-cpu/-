@@ -155,6 +155,10 @@ aside{background:#f4f2e8 repeating-linear-gradient(0deg,rgba(120,100,60,.03) 0 2
 #dice .odds2{font-size:20px;font-weight:800;margin:2px 0 8px}
 #dice .die{width:66px;height:66px;margin:4px auto 8px;background:linear-gradient(145deg,#fff,#ddd6c4);border-radius:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.5);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;gap:2px}
 #dice .die.roll{animation:tumble .12s linear infinite}
+#dice .die.shake{animation:shk .14s ease-in-out infinite alternate}
+@keyframes shk{from{transform:translate(-5px,2px) rotate(-14deg)}to{transform:translate(5px,-2px) rotate(12deg)}}
+#lDrag .dlift{transform:scale(1.14) rotate(-3deg);transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){#dice .die.shake{animation:none}}
 @keyframes tumble{0%{transform:rotate(0) scale(1)}50%{transform:rotate(18deg) scale(.92)}100%{transform:rotate(0) scale(1)}}
 #dice .die.land{animation:land .3s cubic-bezier(.3,1.8,.5,1)}
 @keyframes land{from{transform:scale(1.35) rotate(-12deg)}to{transform:none}}
@@ -442,7 +446,7 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 <radialGradient id="fire"><stop offset="0" stop-color="#fff6c2"/><stop offset="0.35" stop-color="#ffb53b"/><stop offset="0.7" stop-color="#e2461f" stop-opacity="0.8"/><stop offset="1" stop-color="#5a1a0a" stop-opacity="0"/></radialGradient>
 </defs>
         <image id="mapimg" href="map.svg" x="0" y="0"/>
-        <g id="lCtl"></g><g id="lMark"></g><g id="lOver"></g><g id="lOpt"></g><g id="lTrail"></g><g id="lHl"></g><g id="lPcs"></g><g id="lArw" pointer-events="none"></g><g id="lNames"></g><g id="lFan"></g><g id="lFx"></g>
+        <g id="lCtl"></g><g id="lMark"></g><g id="lOver"></g><g id="lOpt"></g><g id="lTrail"></g><g id="lHl"></g><g id="lPcs"></g><g id="lArw" pointer-events="none"></g><g id="lNames"></g><g id="lFan"></g><g id="lDrag" pointer-events="none"></g><g id="lFx"></g>
       </svg>
       <div id="hover">滚轮或双指缩放，拖动移动地图，点部队看它能去哪</div>
       <div class="zoom"><button id="zIn" aria-label="放大">+</button><button id="zOut" aria-label="缩小">−</button><button id="zFit" class="t">全图</button><button id="zZoc" class="t" title="显示对方控制区">控制区</button><button id="zSup" class="t" title="显示己方补给范围">补给</button></div>
@@ -822,19 +826,26 @@ const SND = (() => {
     if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
     const gn = c.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(fl).connect(gn).connect(c.destination); src.start(t); src.stop(t + dur + 0.02); }
+  // 实物质感：全部用滤波噪声做“碰撞声”，不用电子音色。纸板、木桌、骨骰、电报、远处炮声。
+  const knock = (c, f, vol, t0=0, dur=0.05) => { noise(c, dur, vol, f, t0, 'lowpass', 0.9); tone(c, f*0.45, dur*1.4, 'sine', vol*0.5, f*0.3, t0); };
+  const tick = (c, f, vol, t0=0) => noise(c, 0.018, vol, f, t0, 'bandpass', 4);
   const lib = {
-    click: c => tone(c, 1500, 0.035, 'square', 0.04),
-    select: c => { tone(c, 620, 0.07, 'triangle', 0.13); tone(c, 930, 0.09, 'triangle', 0.09, null, 0.05); },
-    move: c => { noise(c, 0.09, 0.35, 260); noise(c, 0.09, 0.3, 230, 0.13); tone(c, 110, 0.08, 'sine', 0.15, 70); },
-    rail: c => { for (let i=0;i<4;i++) noise(c, 0.07, 0.25, 900, i*0.11, 'bandpass', 2); tone(c, 740, 0.25, 'square', 0.03, null, 0.45); },
-    river: c => { noise(c, 0.6, 0.22, 300, 0, 'bandpass', 1.2, 1400); },
-    dice: c => { for (let i=0;i<7;i++) noise(c, 0.03, 0.3, 2600 + Math.random()*1500, i*0.075 + Math.random()*0.03, 'bandpass', 3); },
-    boom: c => { noise(c, 1.1, 0.7, 700, 0, 'lowpass', 0.7, 80); tone(c, 95, 0.6, 'sine', 0.45, 32); },
-    hit: c => { noise(c, 0.35, 0.4, 1200, 0, 'lowpass', 1, 200); },
-    phase: c => { tone(c, 523, 0.5, 'sine', 0.12); tone(c, 784, 0.6, 'sine', 0.09, null, 0.12); },
-    turn: c => { [392, 523, 659].forEach((f,i) => tone(c, f, 0.45, 'triangle', 0.1, null, i*0.12)); },
-    win: c => { [523, 659, 784, 1046].forEach((f,i) => tone(c, f, 0.6, 'triangle', 0.13, null, i*0.15)); },
-    error: c => tone(c, 180, 0.16, 'square', 0.06, 140),
+    click: c => tick(c, 2400, 0.12),                                                  // 木质按钮轻叩
+    select: c => noise(c, 0.09, 0.10, 900, 0, 'bandpass', 1.2, 2600),                 // 纸板在桌上滑一下
+    pick: c => { noise(c, 0.06, 0.12, 1400, 0, 'bandpass', 1.5, 3000); tick(c, 3200, 0.05, 0.01); },   // 从桌上拿起
+    move: c => { knock(c, 380, 0.42); tick(c, 2800, 0.10, 0.004); noise(c, 0.05, 0.08, 1600, 0.02, 'bandpass', 1.4); },  // 厚纸板落在木桌上
+    flip: c => { noise(c, 0.07, 0.14, 2000, 0, 'bandpass', 1.1, 900); knock(c, 420, 0.25, 0.07); },  // 翻面
+    rail: c => { for (let i=0;i<6;i++) knock(c, 260, 0.20, i*0.16 + (i%2)*0.05, 0.04); noise(c, 0.9, 0.05, 500, 0, 'lowpass', 0.7); },
+    river: c => { noise(c, 0.7, 0.16, 350, 0, 'bandpass', 1.0, 900); noise(c, 0.5, 0.08, 600, 0.3, 'bandpass', 1.0, 300); },
+    rattle: c => { for (let i=0;i<3;i++) tick(c, 1800 + Math.random()*1600, 0.16, Math.random()*0.09); },   // 骰子在手心里碰撞
+    throw: c => { for (let i=0;i<6;i++) { const t = 0.02 + i*0.07 + i*i*0.012; tick(c, 2000 + Math.random()*1400, 0.24*(1 - i*0.12), t); } knock(c, 300, 0.30, 0.0); knock(c, 260, 0.18, 0.2); },  // 掷到木托盘里
+    dice: c => { for (let i=0;i<6;i++) { const t = 0.02 + i*0.07 + i*i*0.012; tick(c, 2000 + Math.random()*1400, 0.20*(1 - i*0.12), t); } knock(c, 300, 0.22, 0.0); },
+    boom: c => { noise(c, 1.6, 0.55, 260, 0, 'lowpass', 0.6, 50); noise(c, 1.2, 0.30, 180, 0.35, 'lowpass', 0.6, 40); },   // 远处重炮，压得很低
+    hit: c => { for (let i=0;i<3;i++) noise(c, 0.25, 0.22, 500, i*0.18 + Math.random()*0.06, 'lowpass', 0.8, 120); },     // 远处枪炮零星
+    phase: c => { knock(c, 300, 0.35); noise(c, 0.12, 0.08, 1800, 0.05, 'bandpass', 1); },      // 盖章
+    turn: c => { [0, 0.16, 0.24, 0.48].forEach((t, i) => tone(c, 760, i === 2 ? 0.18 : 0.07, 'sine', 0.05, null, t)); noise(c, 0.18, 0.08, 1400, 0.7, 'bandpass', 1.2, 2400); },  // 电报嘀嗒，翻卷宗
+    win: c => { knock(c, 260, 0.5); knock(c, 240, 0.35, 0.5); [0.9, 1.06, 1.14, 1.4].forEach((t, i) => tone(c, 760, i === 2 ? 0.18 : 0.07, 'sine', 0.05, null, t)); },
+    error: c => { knock(c, 200, 0.25); knock(c, 190, 0.18, 0.09); },                     // 闷闷两下
   };
   return {play(k){ if (!on) return; const now = performance.now(); if (last[k] && now - last[k] < 90) return; last[k] = now; const c = ctx(); if (!c) return; try { lib[k](c); } catch(e){} },
     get on(){ return on; }, set on(v){ on = v; lsSet('wh-snd', v ? '1' : '0'); }};
@@ -854,7 +865,7 @@ const FX = (() => {
     if (p && (Math.abs(p[0]-tx) > 0.5 || Math.abs(p[1]-ty) > 0.5)) {
       const a = anim[u.id]; const from = a ? posOf(a, performance.now()) : p;
       const d = Math.hypot(tx-from[0], ty-from[1]);
-      anim[u.id] = {fx: from[0], fy: from[1], tx, ty, t0: performance.now(), dur: Math.min(900, 260 + d*6)};
+      anim[u.id] = {fx: from[0], fy: from[1], tx, ty, t0: performance.now(), dur: d < 14 ? 160 : Math.min(900, 260 + d*6)};
     }
     const a = anim[u.id]; if (a && a.tx === tx && a.ty === ty) return posOf(a, performance.now());
     if (a) delete anim[u.id];
@@ -891,23 +902,36 @@ const FX = (() => {
   }
   const FACES = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
   function face(n){ $('#dice .die').querySelectorAll('b').forEach((b,i) => b.classList.toggle('on', FACES[n].includes(i))); }
-  let diceT = [];
+  let diceT = [], shaking = null, hand = false;
+  function shake(on){
+    const box = $('#dice'), die = box.querySelector('.die');
+    if (on && !shaking) {
+      diceT.forEach(clearTimeout); diceT = [];
+      box.querySelector('.hd').textContent = '骰子在手里……'; box.querySelector('.odds2').textContent = '松手掷出';
+      const res = box.querySelector('.res2'); res.className = 'res2'; res.textContent = '';
+      box.className = 'show'; die.className = 'die shake';
+      shaking = setInterval(() => { face(1 + Math.floor(Math.random()*6)); SND.play('rattle'); }, 140); SND.play('rattle');
+    } else if (!on && shaking) { clearInterval(shaking); shaking = null; if (!hand) box.className = ''; }
+  }
+  function handRoll(){ hand = true; }
   function combat(c){
     diceT.forEach(clearTimeout); diceT = [];
+    if (shaking) { clearInterval(shaking); shaking = null; }
+    const mine = hand; hand = false;
     const box = $('#dice'), die = box.querySelector('.die'), res = box.querySelector('.res2');
     box.querySelector('.hd').textContent = `${c.aside === 'J' ? '日方' : '中方'}进攻 ${place(c.target)}`;
     box.querySelector('.odds2').textContent = `${c.Av} : ${c.Dv}  →  ${WH.COLS[c.fin]}`;
     res.className = 'res2'; res.textContent = '';
-    box.className = 'show'; die.className = 'die roll'; SND.play('dice');
-    const quick = ui.speed === 0;
+    box.className = 'show'; die.className = 'die roll'; SND.play(mine ? 'throw' : 'dice');
+    const quick = ui.speed === 0 || mine;
     const spin = setInterval(() => face(1 + Math.floor(Math.random()*6)), 70); diceT.push(spin);
     diceT.push(setTimeout(() => {
       clearInterval(spin); face(c.die); die.className = 'die land';
       res.textContent = WH.resText(c.res) + (c.hold ? '（坚守）' : ''); res.className = 'res2 on';
       boom(c.target, c.res); SND.play(/D/.test(c.res) ? 'boom' : 'hit');
-    }, quick ? 250 : 750));
-    diceT.push(setTimeout(() => { box.className = 'show out'; }, quick ? 900 : 2600));
-    diceT.push(setTimeout(() => { box.className = ''; }, quick ? 1300 : 3000));
+    }, mine ? 520 : quick ? 250 : 750));
+    diceT.push(setTimeout(() => { box.className = 'show out'; }, mine ? 2400 : quick ? 900 : 2600));
+    diceT.push(setTimeout(() => { box.className = ''; }, mine ? 2800 : quick ? 1300 : 3000));
   }
   function boom(h, res){
     const [x, y] = center(h), L = $('#lFx');
@@ -926,7 +950,8 @@ const FX = (() => {
     c.setAttribute('points', pts(h, 0.95)); c.setAttribute('class', 'fx rip'); c.setAttribute('fill', '#fff'); c.setAttribute('fill-opacity', '0.35'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '0.6');
     $('#lFx').appendChild(c); setTimeout(() => c.remove(), 500);
   }
-  return {place: placePc, after, reset(){ prev = null; cur = {}; for (const k in anim) delete anim[k]; }, ripple, banner, combat};
+  function dropAt(id, x, y){ if (prev) prev.pos[id] = [x, y]; delete anim[id]; }
+  return {place: placePc, after, dropAt, reset(){ prev = null; cur = {}; for (const k in anim) delete anim[k]; }, ripple, banner, combat, shake, handRoll};
 })();
 function heroPieces(){
   const j = {id:'hj', kind:'unit', side:'J', name:'第6师团', size:'XX', q:'甲', max:4, steps:4, temp:0, a:4, d:3, m:8, army:'11军'};
@@ -977,6 +1002,7 @@ function render(){
       const ang = Math.atan2(ey - cy, ex - cx), ah = 2.2, a1 = ang + 2.6, a2 = ang - 2.6;
       arw += `<g class="pencil" opacity="0.78"><path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="#a8352a" stroke-width="1.5" stroke-linecap="round" pathLength="100"/><path d="M${(ex + Math.cos(a1) * ah).toFixed(2)},${(ey + Math.sin(a1) * ah).toFixed(2)} L${ex.toFixed(2)},${ey.toFixed(2)} L${(ex + Math.cos(a2) * ah).toFixed(2)},${(ey + Math.sin(a2) * ah).toFixed(2)}" fill="none" stroke="#a8352a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>`; } }
   if (st.pending) hl += `<polygon points="${pts(st.pending.ctx.target,1.02)}" fill="none" stroke="#a8352a" stroke-width="1.2"/>`;
+  if (st.pending && st.pending.kind === 'loss') for (const hx of new Set(st.pending.ids.map(i => g.unit(i).loc))) hl += `<polygon points="${pts(hx,0.9)}" fill="#a8352a" fill-opacity="0.12" stroke="#a8352a" stroke-width="0.5" stroke-dasharray="1.2 0.8"/>`;
   const su = ui.sel && g.unit(ui.sel); if (su && isHex(su.loc)) hl += `<polygon points="${pts(su.loc)}" fill="none" stroke="#d8b865" stroke-width="0.8"/><polygon points="${pts(su.loc,0.88)}" fill="none" stroke="#b8913a" stroke-width="0.3"/>`;
   $('#lHl').innerHTML = hl; $('#lArw').innerHTML = arw;
   // 算子
@@ -1025,8 +1051,30 @@ svg.addEventListener('pointerdown', e => {
   if (!geo) return; svg.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]);
   if (pointers.size === 2) { const [p,q] = [...pointers.values()]; drag = {pinch: Math.hypot(p[0]-q[0], p[1]-q[1]), view:{...view}}; return; }
   const pc = e.target.closest('.pc');
-  drag = {sx:e.clientX, sy:e.clientY, view:{...view}, pid: pc ? pc.dataset.id : null, moved:false};
+  drag = {sx:e.clientX, sy:e.clientY, view:{...view}, pid: pc ? pc.dataset.id : null, moved:false, piece: pc && canLift(pc.dataset.id) ? pc.dataset.id : null};
 });
+// 能拿起来拖的算子：轮到自己、本阶段能动的己方部队或支援标记
+function canLift(id){
+  const a = actor(), u = g && g.unit(id); if (!a || !u || u.side !== a || g.st.pending || !isHex(u.loc)) return false;
+  const k = WH.phaseKind(g.ph);
+  if (u.kind === 'unit') return /move|react/.test(k) && Object.keys(g.moveOptions(u)).length > 0;
+  return a === 'J' && g.supportOptions(id).length > 0;
+}
+function liftStart(id){
+  if (ui.sel !== id && ui.selSup !== id) { selectUnit(id); render(); }
+  SND.play('pick');
+  const u = g.unit(id), src = document.querySelector(`#lPcs .pc[data-id="${CSS.escape(id)}"],#lFan .pc[data-id="${CSS.escape(id)}"]`);
+  if (src) src.style.opacity = '0.25';
+  $('#lDrag').innerHTML = `<g id="dragPc"><ellipse class="dsh" cx="1.6" cy="3.2" rx="7.5" ry="6.5" fill="#000" opacity="0.28" filter="url(#csh)"/><g class="dlift">${counterSVG(u, 0, 0, true)}</g></g>`;
+}
+function liftMove(e){ const [mx,my] = toMap(e); const d = $('#dragPc'); if (d) d.setAttribute('transform', `translate(${mx.toFixed(2)} ${(my-2).toFixed(2)})`); }
+function liftEnd(e, id){
+  const [mx,my] = toMap(e); $('#lDrag').innerHTML = '';
+  const h = hexAt(mx,my), u = g.unit(id);
+  const ok = h && h !== u.loc && (u.kind === 'unit' ? !!ui.opts[h] : ui.supOpts.some(i => g.unit(i).loc === h));
+  if (!ok) { if (h && h !== u.loc) { SND.play('error'); toast(u.kind === 'unit' ? '这一格去不了：只能放在亮起的格里' : '只能放到可以配属的部队上'); } render(); return; }
+  FX.dropAt(id, mx, my); clickHex(h);
+}
 svg.addEventListener('pointermove', e => {
   if (!geo) return;
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -1036,19 +1084,21 @@ svg.addEventListener('pointermove', e => {
   if (drag.pinch) { if (pointers.size < 2) return; const [p,q] = [...pointers.values()]; const d = Math.hypot(p[0]-q[0], p[1]-q[1]);
     const r = svg.getBoundingClientRect(); const cx = drag.view.x + (((p[0]+q[0])/2 - r.left)/r.width)*drag.view.w, cy = drag.view.y + (((p[1]+q[1])/2 - r.top)/r.height)*drag.view.h;
     setView(drag.view); zoom(drag.pinch/d, cx, cy); return; }
-  if (Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy) > 5) drag.moved = true;
+  if (Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy) > 5 && !drag.moved) { drag.moved = true; if (drag.piece) liftStart(drag.piece); }
   if (!drag.moved) return;
+  if (drag.piece) { liftMove(e); return; }
   const r = svg.getBoundingClientRect(); svg.classList.add('drag');
   setView({...drag.view, x: drag.view.x - (e.clientX-drag.sx)/r.width*drag.view.w, y: drag.view.y - (e.clientY-drag.sy)/r.height*drag.view.h});
 });
 svg.addEventListener('pointerup', e => {
   pointers.delete(e.pointerId); svg.classList.remove('drag');
   if (!drag) return; const d = drag; drag = null;
+  if (d.piece && d.moved && !d.pinch && g) { svg.classList.remove('drag'); liftEnd(e, d.piece); return; }
   if (d.pinch || d.moved || !g) return;
   const [mx,my] = toMap(e); const pu = d.pid && g.unit(d.pid);
   clickHex(pu && isHex(pu.loc) ? pu.loc : hexAt(mx,my), d.pid);
 });
-svg.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); drag = null; });
+svg.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); if (drag && drag.piece && drag.moved) { $('#lDrag').innerHTML = ''; render(); } drag = null; });
 svg.addEventListener('pointerleave', e => { if (ui.peek && !drag) { ui.peek = null; render(); } });
 svg.addEventListener('wheel', e => { e.preventDefault(); if (!geo) return; const [mx,my] = toMap(e); zoom(e.deltaY > 0 ? 1.15 : 1/1.15, mx, my); }, {passive:false});
 $('#zIn').onclick = () => zoom(1/1.4); $('#zOut').onclick = () => zoom(1.4); $('#zFit').onclick = fit;
@@ -1117,6 +1167,10 @@ function clickHex(h, pid){
   if (h && g) FX.ripple(h);
   if (!h) { clearSel(); ui.target = null; render(); return; }
   const a = actor(), st = g.st;
+  if (st.pending && st.pending.kind === 'loss' && st.pending.side === a) {
+    const id = pid && st.pending.ids.includes(pid) ? pid : st.pending.ids.find(i => g.unit(i).loc === h && !pid);
+    if (id) { SND.play('flip'); act(() => g.doLoss(a, id)); return; }
+  }
   if (a && !st.pending) {
     if (ui.sel && ui.opts[h]) { act(() => g.doMove(a, ui.sel, h), true); return; }
     if (ui.sel && /move|react/.test(WH.phaseKind(g.ph)) && !st.units.some(x => x.loc === h)) { const su = g.unit(ui.sel); if (su && su.side === a) { toast(Object.keys(ui.opts).length ? '这一格去不了：只能去亮起的格（移动力、控制区、叠放限制）' : '走不了：' + whyStuck(su)); return; } }
@@ -1261,6 +1315,9 @@ function renderPane(){
   const p = $('#pane');
   p.innerHTML = ui.tab === 'act' ? paneAct() : ui.tab === 'hex' ? paneHex() : ui.tab === 'vp' ? paneVP() : paneLog();
 }
+// 按住“掷骰”按钮时骰子在手里摇，松手（click）才真正掷出
+$('#pane').addEventListener('pointerdown', e => { const b = e.target.closest('button.roll'); if (b && !b.disabled) FX.shake(true); });
+for (const ev of ['pointerleave', 'pointercancel']) $('#pane').addEventListener(ev, e => { if (ev === 'pointercancel' || !e.relatedTarget || !$('#pane').contains(e.relatedTarget)) FX.shake(false); });
 $('#pane').addEventListener('click', e => {
   const b = e.target.closest('[data-do]');
   if (b) { onDo(b.dataset.do, b.dataset.arg, b); return; }
@@ -1335,7 +1392,8 @@ function onDo(k, arg){
   if (k === 'release') return act(() => g.doRelease(a, arg), true);
   if (k === 'activate') return act(() => g.doActivate(a, arg), true);
   if (k === 'target') { clearSel(); setTarget(arg); centerOn(arg); render(); return; }
-  if (k === 'attack') { const tgt = ui.target; act(() => g.doAttack(a, tgt, [...ui.atk], ui.choice)); ui.target = null; return; }
+  if (k === 'attack') { const tgt = ui.target; FX.handRoll(); act(() => g.doAttack(a, tgt, [...ui.atk], ui.choice)); ui.target = null; return; }
+  if (k === 'loss') { SND.play('flip'); return act(() => g.doLoss(a, arg)); }
   if (k === 'hold') return act(() => g.doHold(a, arg === '1'));
   if (k === 'advance') { const ids = [...ui.adv]; ui.adv = new Set(); return act(() => g.doAdvance(a, ids)); }
   if (k === 'pick') { selectUnit(arg); render(); return; }
@@ -1371,7 +1429,7 @@ function paneAct(){
   const wk = st.turn + g.ph + !!a, fresh = ui._who !== wk; ui._who = wk;
   h += `<div class="who ${o||''}${a?' me':''}${fresh?' new':''}" data-stamp="${o ? SIDE[o] : '公共'}"><b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>` + stepsHTML();
   if (st.pending && a) h += pendingHTML(a);
-  else if (st.pending) h += `<p class="mute">${st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
+  else if (st.pending) h += `<p class="mute">${st.pending.kind === 'loss' ? '对方正在挑选扣步的算子' : st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
   else if (a) {
     h += `<p class="mute">${esc(HELP[k] || '')}</p>`;
     if (k === 'J-res') h += resHTML();
@@ -1478,7 +1536,7 @@ function combatHTML(a){
   if (pv.sh.length) h += `<div class="mute">${pv.sh.map(([n,v]) => `${n}${v>0?'右':'左'}${Math.abs(v)}`).join('，')}${pv.capped ? `（右移最多${WH.CAL.shiftCap}栏）` : ''}</div>`;
   if (da) h += `<div class="mute">${da}</div>`;
   if (pv.fin >= 0) h += crtHTML(pv.fin);
-  h += `<div class="row" style="margin-top:8px"><button class="p" data-do="attack"${pv.fin < 0 ? ' disabled' : ''}>掷骰进攻</button></div>`;
+  h += `<div class="row" style="margin-top:8px"><button class="p roll" data-do="attack"${pv.fin < 0 ? ' disabled' : ''}>按住摇骰，松手掷出</button></div>`;
   return h;
 }
 function crtHTML(col, die){
@@ -1491,6 +1549,10 @@ function lastCombatHTML(c){
 }
 function pendingHTML(a){
   const p = g.st.pending, c = p.ctx;
+  if (p.kind === 'loss') {
+    const us = p.ids.map(i => g.unit(i));
+    return `<h3>扣步：还要扣${p.n}步</h3><p>${p.why === '进攻结果' ? '进攻' : '防守'}一方损失。由你决定扣哪个算子：每点一次扣1步（满编翻到背面，背面再扣就拿下地图）。也可以直接点地图上的算子。</p><div class="list">${us.map(u => `<div class="it">${sw(u)}<span>${esc(u.name)}</span><span class="r">${esc(unitInfo(u))}</span><button class="p" data-do="loss" data-arg="${esc(u.id)}" style="margin-left:8px">扣1步</button></div>`).join('')}</div>`;
+  }
   if (p.kind === 'hold') {
     const defs = c.defs.map(i => g.unit(i));
     return `<h3>坚守还是撤退？</h3><p>${esc(locName(c.target))}的守军要撤退${c.rr}格。这里可以坚守：不退，改为每退1格多损失1步（共${c.rr}步）。</p><div class="list">${defs.map(u => itemHTML(u)).join('')}</div><div class="row" style="margin-top:8px"><button class="p" data-do="hold" data-arg="1">坚守（再损${c.rr}步）</button><button data-do="hold" data-arg="0">撤退${c.rr}格</button></div>`;
