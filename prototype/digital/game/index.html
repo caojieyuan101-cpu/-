@@ -1264,8 +1264,9 @@ function render(){
   FX.after();
   topbar(); renderPane(); renderHand(); showPlayedCard();
   // 轮到你的阶段一开始，镜头自动移到要操作的部队
-  const fk = st.turn + '|' + g.ph + '|' + (actor() || '');
-  if (fk !== ui._fk) { ui._fk = fk; if (actor() && !st.result) setTimeout(autoFocus, 60); }
+  // 战斗中扣步/撤退/推进轮流让双方表态时不算换阶段，不然每打一仗镜头都会被拽走
+  if (!st.pending) { const fk = st.turn + '|' + g.ph + '|' + (actor() || '');
+    if (fk !== ui._fk) { ui._fk = fk; if (actor() && !st.result) setTimeout(autoFocus, 60); } }
 }
 /* ---------- 手牌托盘：像桌上一排纸牌 ---------- */
 // 阵营徽记：中方青天白日满地红，日方日章旗；做旧、小尺寸
@@ -1654,7 +1655,7 @@ function readyUnits(a){ const k = WH.phaseKind(g.ph);
   if (k === 'J-move') return g.units.filter(u => u.side === 'J' && u.army === g.armyOf(g.ph) && u.kind === 'unit' && isHex(u.loc) && !u.moved);
   if (k === 'C-move' || k === 'C-react') { const near = new Set(frontHexes('C')); return g.units.filter(u => u.side === 'C' && u.kind === 'unit' && isHex(u.loc) && u.active && !u.moved && !u.reacted && (k === 'C-move' || near.has(u.loc)) && Object.keys(g.moveOptions(u)).length); }
   return []; }
-function autoFocus(){ const a = actor(); if (!a || !g || lsGet('wh-cam') === '0') return; const k = WH.phaseKind(g.ph); let hx = [];
+function autoFocus(){ const a = actor(); if (!a || !g || drag || lsGet('wh-cam') === '0') return; const k = WH.phaseKind(g.ph); let hx = [];
   if (k === 'J-move' || k === 'C-move' || k === 'C-react') { hx = [...new Set(readyUnits(a).map(u => u.loc))]; if (k === 'C-move') { const fr = new Set(frontHexes('C')); const f = hx.filter(h => fr.has(h)); if (f.length) hx = f; } }
   else if (/combat/.test(k)) { const tg = targets(a); hx = tg.slice(); for (const h of tg) for (const u of g.attackers(a, h)) hx.push(u.loc); }
   if (!hx.length) hx = frontHexes(a);

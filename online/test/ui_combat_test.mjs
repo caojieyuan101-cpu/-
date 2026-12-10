@@ -38,6 +38,8 @@ ok('到日方战斗', /J-combat/.test((await st(p1)).ph), (await st(p1)).ph);
 await W(p1, T => __whGame.clickHex(T), TGT); await wait(500);
 let btn = await pane(p1); const atk = btn.find(x => x.startsWith('attack:'));
 ok('出现进攻按钮', !!atk, JSON.stringify(btn));
+const vb = p => W(p, () => document.querySelector('#map').getAttribute('viewBox'));
+await wait(400); const vb1 = await vb(p1), vb2 = await vb(p2);
 if (atk) await W(p1, () => document.querySelector('#pane [data-do="attack"]').click());
 // 处理所有待决：每步都用界面
 const seen = [];
@@ -61,6 +63,7 @@ for (let i = 0; i < 20; i++) {
   seen.push(k); if (!moved) break;
 }
 ok('这一仗出现过待决步骤', seen.length > 0, seen.join(','));
+await wait(500); ok('打一仗双方镜头都不被拽走', (await vb(p1)) === vb1 && (await vb(p2)) === vb2, [vb1, await vb(p1), vb2, await vb(p2)].join(' / '));
 const log = await W(p1, () => __whGame.g.st.log.slice(-6).map(e => e.text)); console.log(log.join('\n'));
 for (const [n, p] of [['日方', p1], ['中方', p2]]) ok(n + '无脚本错误', !p.errs.length, p.errs.slice(0, 3).join(' | '));
 await p2.screenshot({path: '/tmp/shots/uic.png'});
