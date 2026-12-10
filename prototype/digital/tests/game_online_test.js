@@ -66,7 +66,7 @@ const results = []; const ok = (n, c, i='') => results.push([c ? 'PASS' : 'FAIL'
     for (const P of [A, B]) {
       const st = await P.evaluate(() => ({a: window.__whGame.actor(), p: window.__whGame.g.st.pending}));
       if (!st.a) continue;
-      if (st.p) await P.click(st.p.kind === 'loss' ? 'button[data-do="loss"]' : st.p.kind === 'hold' ? 'button[data-do="hold"][data-arg="0"]' : 'button[data-do="advance"]').catch(() => {});
+      if (st.p) await P.click(st.p.kind === 'react' ? 'button[data-do="react"][data-arg=""]' : st.p.kind === 'loss' ? 'button[data-do="loss"]' : st.p.kind === 'hold' ? 'button[data-do="hold"][data-arg="0"]' : 'button[data-do="advance"]').catch(() => {});
       else await P.click('#btnEnd').catch(() => {});
       await P.waitForTimeout(250);
     }

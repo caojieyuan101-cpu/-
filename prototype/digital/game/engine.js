@@ -97,6 +97,42 @@ function init(rules) {
   while (st.length) { const x = st.pop(); for (const y of nbrs(x)) if (!NORTH.has(y) && land(y) && !yz(x, y)) { NORTH.add(y); st.push(y); } }
 }
 
+/* ---------- 卡牌（路线B）：每方18张。win: att 进攻时用 / def 被攻击时用 / any 两者皆可 / now 自己的阶段打出 ----------
+   sh(g, atk, target, defs, sup) 返回移栏（不受净右移上限限制）；ok(...) 判断能不能用；xa / xd 战斗后攻方/守方多损步数。 */
+const SIDE_NAME = {J: '日方', C: '中方'};
+const AFTER_AIR = ['J-move', 'J-combat', 'C-react', 'C-move', 'C-combat'];
+const anyFac = (us, f) => us.some(u => u.fac === f || u.aff === f);
+const CARDS = {
+  c_hold:    {side: 'C', name: '坚守令', n: 2, win: 'def', text: '本次战斗左移1栏。', hist: '1938年6月起，军委会对马当、田家镇等要塞一再严令死守。', sh: () => -1},
+  c_bridge:  {side: 'C', name: '炸毁桥梁', n: 2, win: 'def', text: '攻方全部隔河进攻时才能打：左移2栏。', hist: '中方撤退时常炸桥毁路，迟滞日军机械化部队。', ok: (g, atk, t) => atk.every(u => river(u.loc, t)), sh: () => -2},
+  c_mine:    {side: 'C', name: '长江布雷', n: 1, win: 'def', text: '攻方有登陆部队或舰炮支援时才能打：舰炮支援作废，再左移1栏。', hist: '马当一线江面布设水雷、沉船，日舰溯江受阻。', ok: (g, atk, t, d, sup) => atk.some(u => u.landed) || !!sup.nav_a, sh: () => -1, nullA: ['nav_a']},
+  c_ambush:  {side: 'C', name: '伏击', n: 1, win: 'def', text: '守方在丘陵或山地时才能打：攻方多损1步。', hist: '赣北、鄂东山地中，中方部队多次设伏打击日军行军纵队。', ok: (g, atk, t) => TERR[t] === 'h' || TERR[t] === 'm', sh: () => 0, xa: 1},
+  c_german:  {side: 'C', name: '德械整理师', n: 2, win: 'any', text: '参战中方有中央军部队时才能打：中方进攻右移1栏，或防守左移1栏。', hist: '战前按德国顾问方案整编的调整师，是中方火力最强的部队。', ok: (g, atk, t, d) => anyFac(atk[0].side === 'C' ? atk : d, '中央军'), sh: (g, atk) => atk[0].side === 'C' ? 1 : -1},
+  c_taier:   {side: 'C', name: '台儿庄余威', n: 1, win: 'att', text: '中方进攻右移2栏。', hist: '1938年4月台儿庄大捷，中方士气为之一振。', sh: () => 2},
+  c_wanjia:  {side: 'C', name: '万家岭', n: 1, win: 'att', text: '目标日军在丘陵或山地时才能打：右移1栏，且守方多损1步。', hist: '1938年10月，薛岳在万家岭合围日军第106师团，几近全歼。', ok: (g, atk, t) => TERR[t] === 'h' || TERR[t] === 'm', sh: () => 1, xd: 1},
+  c_soviet:  {side: 'C', name: '苏联志愿航空队', n: 2, win: 'now', when: AFTER_AIR, text: '本回合中方航空点+1。', hist: '苏联援华航空志愿队参加了武汉上空的多次空战。', play(g) { g.st.air.C += 1; }},
+  c_guer:    {side: 'C', name: '游击袭扰', n: 2, win: 'now', when: AFTER_AIR, target: 'J', text: '选一个日军部队：临时损失1步（回合结束可恢复）。', hist: '日军后方交通线屡遭游击队破袭。', play(g, u) { g.lose(u, 1, false, '游击'); }},
+  c_orders:  {side: 'C', name: '调兵遣将', n: 2, win: 'now', when: ['C-act'], text: '只能在中方调令阶段打：本回合调令+1。', hist: '第五、第九战区之间频繁抽调部队增援。', play(g) { g.st.orders += 1; }},
+  j_gas:     {side: 'J', name: '毒气', n: 2, win: 'att', text: '右移2栏，但日方胜利点−1（国际舆论）。', hist: '武汉会战期间日军多次使用毒气，遭国际谴责。', sh: () => 2, vp: -1},
+  j_air:     {side: 'J', name: '航空集中', n: 2, win: 'now', when: AFTER_AIR, text: '本回合日方航空点+2。', hist: '日本陆海军航空兵集中轰炸前线与武汉。', play(g) { g.st.air.J += 2; }},
+  j_flank:   {side: 'J', name: '迂回包抄', n: 2, win: 'att', text: '从2格以上进攻时才能打：右移1栏。', hist: '日军惯用迂回侧击，切断中方退路。', ok: (g, atk) => new Set(atk.map(u => u.loc)).size >= 2, sh: () => 1},
+  j_navy:    {side: 'J', name: '舰队集中', n: 1, win: 'att', text: '目标在长江沿岸时才能打：右移2栏。', hist: '海军第三舰队溯江支援陆军，炮击沿岸要塞。', ok: (g, atk, t) => !!BANK[t], sh: () => 2},
+  j_tank:    {side: 'J', name: '战车突击', n: 1, win: 'att', text: '目标在平地时才能打：右移2栏。', hist: '日军战车部队在平原地带突击效果显著。', ok: (g, atk, t) => TERR[t] === 'p', sh: () => 2},
+  j_night:   {side: 'J', name: '夜袭', n: 2, win: 'att', text: '守方航空和舰炮支援作废。', hist: '日军常以夜间突袭避开中方炮火与空袭。', sh: () => 0, nullD: ['air_d', 'nav_d']},
+  j_elite:   {side: 'J', name: '精锐突击', n: 2, win: 'att', text: '参战有甲种部队时才能打：右移1栏，且攻方少损1步。', hist: '常设师团的老兵是日军进攻的骨干。', ok: (g, atk) => atk.some(u => u.q === '甲'), sh: () => 1, xa: -1},
+  j_dig:     {side: 'J', name: '坚守阵地', n: 2, win: 'def', text: '日方防守左移1栏。', hist: '日军占领要点后迅速构筑工事。', sh: () => -1},
+  j_repl:    {side: 'J', name: '补充兵员', n: 2, win: 'now', when: AFTER_AIR, target: 'Jown', text: '选一个日军部队恢复1步（不超过满编）。', hist: '国内补充兵源源源而来，但越来越多是后备役。', play(g, u) { if (u.temp > 0) u.temp -= 1; else if (u.steps < u.max) u.steps += 1; }},
+  j_spy:     {side: 'J', name: '汉奸情报', n: 1, win: 'now', when: AFTER_AIR, text: '中方随机弃掉1张手牌。', hist: '日军利用汉奸刺探中方部署。', play(g) { const h = g.st.cards.hand.C; if (h.length) { const i = Math.floor(crnd(g.st) * h.length); g.st.cards.disc.C.push(h.splice(i, 1)[0]); } }},
+  j_bomb:    {side: 'J', name: '轰炸机场', n: 1, win: 'now', when: AFTER_AIR, text: '本回合中方航空点归零。', hist: '日机反复轰炸汉口、南昌等地机场。', play(g) { g.st.air.C = 0; }},
+};
+const cbase = id => id.split('#')[0];
+function shuffle(st, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(crnd(st) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
+function crnd(st) {   // 卡牌用另一条随机数，不打乱掷骰顺序
+  let t = (st.crng = (st.crng + 0x6D2B79F5) >>> 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
 /* ---------- 随机数：状态存进 st，联机双方算出同样的骰子 ---------- */
 function rnd(st) {
   let t = (st.rng = (st.rng + 0x6D2B79F5) >>> 0);
@@ -143,6 +179,12 @@ class Game {
         u.steps -= c.steps; u.max -= c.max; u.size = 'X'; u.name = u.name0 + '·一旅'; add.push([u, c]);
       }
       for (const [u, c] of add) st.units.splice(st.units.indexOf(u) + 1, 0, c);
+    }
+    if (CAL.cards !== false) {
+      st.crng = (seed ^ 0x5bd1e995) >>> 0; st.cardVP = 0;
+      st.cards = {deck: {J: [], C: []}, hand: {J: [], C: []}, disc: {J: [], C: []}};
+      for (const [id, c] of Object.entries(CARDS)) for (let i = 1; i <= c.n; i++) st.cards.deck[c.side].push(id + '#' + i);
+      for (const s of ['J', 'C']) shuffle(st, st.cards.deck[s]);
     }
     const g = new Game(st);
     g.unit('SART1').follow = 'J6'; g.unit('SENG1').follow = 'JHATA';   // 与 ai.py setup 相同
@@ -335,7 +377,10 @@ class Game {
     for (const [k, nm] of [['air_a', '航空(攻)'], ['art', '重炮'], ['tnk', '战车'], ['nav_a', '舰炮(攻)']]) if (sup[k]) sh.push([nm, k === 'nav_a' ? sup[k] * CAL.nav : sup[k]]);
     if (sup.eng && target in FORT && dside === 'C') sh.push(['工兵打要塞', 1]);
     for (const [k, nm] of [['air_d', '航空(守)'], ['nav_d', '舰炮(守)']]) if (sup[k]) sh.push([nm, -sup[k]]);
-    const raw = sh.reduce((s, x) => s + x[1], 0), net = Math.min(raw, CAL.shiftCap);
+    const raw = sh.reduce((s, x) => s + x[1], 0);
+    let csum = 0;
+    for (const id of [sup.cardA, sup.cardD]) if (id) { const c = CARDS[cbase(id)], v = c.sh(this, attackers, target, defs, sup); if (v) { sh.push(['卡：' + c.name, v]); csum += v; } }
+    const net = Math.min(raw, CAL.shiftCap) + csum;
     let fin = col >= 0 ? col + net : -1; if (fin < 0) fin = -1;
     return {col, sh, fin: Math.min(fin, 7), A, D: Dv, capped: raw > CAL.shiftCap};
   }
@@ -358,6 +403,26 @@ class Game {
   }
   /* 进攻第一段：掷骰、扣损失；需要坚守/推进决定时停在 st.pending */
   attack(attackers, target, sup = {}) {
+    const st = this.st, aside = attackers[0].side, dside = other(aside);
+    if (st.cards && !sup._cards) {
+      sup._cards = true;
+      if (!sup.cardA && st.ctrl[aside] === 'ai') { const c = this.aiAttCard(aside, attackers, target, sup); if (c) this.useCard(aside, c, sup, 'cardA'); }
+      const opts = this.cardOptions(dside, 'def', attackers, target, sup);
+      if (opts.length) {
+        if (st.ctrl[dside] === 'ai') { const c = this.aiDefCard(dside, opts, attackers, target, sup); if (c) this.useCard(dside, c, sup, 'cardD'); }
+        else { this.ask({kind: 'react', side: dside, att: attackers.map(u => u.id), target, sup, opts}); return null; }
+      }
+    }
+    return this.roll(attackers, target, sup);
+  }
+  resolveReact(id) {
+    const p = this.st.pending; if (!p || p.kind !== 'react') return;
+    this.st.pending = null;
+    if (id && p.opts.includes(id)) this.useCard(p.side, id, p.sup, 'cardD');
+    this.roll(p.att.map(i => this.unit(i)), p.target, p.sup);
+  }
+  roll(attackers, target, sup) {
+    for (const id of [sup.cardA, sup.cardD]) if (id) { const c = CARDS[cbase(id)]; for (const k of (c.nullA || []).concat(c.nullD || [])) delete sup[k]; }
     const o = this.odds(attackers, target, sup);
     if (o.capped) this.inc('移栏封顶');
     if (o.fin < 0) return null;
@@ -367,7 +432,9 @@ class Game {
       An: attackers.map(u => u.name), Dn: defs.map(u => u.name), col: o.col, fin: o.fin, die, res, shifts: o.sh, sup: Object.assign({}, sup), Av: o.A, Dv: o.D};
     this.st.lastCombat = rec; this.inc('战斗');
     const num = k => res.includes(k) ? +res[res.indexOf(k) + 1] : 0;
-    const a = num('A'), d = num('D'), rr = num('R');
+    let a = num('A'), d = num('D'); const rr = num('R');
+    for (const id of [sup.cardA, sup.cardD]) if (id) { const c = CARDS[cbase(id)]; if (c.xa) a = Math.max(0, a + c.xa); if (c.xd) d += c.xd; }
+    if (sup.cardA) rec.cardA = sup.cardA; if (sup.cardD) rec.cardD = sup.cardD;
     attackers.forEach(u => u.fought = true); defs.forEach(u => u.fought = true);
     this.say(`${rec.aside === 'J' ? '日方' : '中方'}进攻${VPNAME[target] || FORT[target] || TOWNS[target] || target}：${o.A}对${o.D}，${COLS[o.col] || '—'}移到${COLS[o.fin]}，掷${die}，结果${resText(res)}`, rec.aside);
     // 损失：电脑按固定办法分摊；真人一叠里有多个算子时自己挑扣哪个
@@ -409,6 +476,92 @@ class Game {
     this.afterRetreat(ctx);
   }
   ask(p) { this.st.pending = p; }
+  /* ---------- 卡牌 ---------- */
+  draw(side, n) {
+    const C = this.st.cards, lim = CAL.handMax ?? 5;
+    for (let i = 0; i < n && C.hand[side].length < lim; i++) {
+      if (!C.deck[side].length) { if (!C.disc[side].length) break; C.deck[side] = C.disc[side]; C.disc[side] = []; shuffle(this.st, C.deck[side]); }
+      C.hand[side].push(C.deck[side].pop());
+    }
+  }
+  hand(side) { return this.st.cards ? this.st.cards.hand[side] : []; }
+  discard(side, id) { const h = this.st.cards.hand[side], i = h.indexOf(id); if (i >= 0) { h.splice(i, 1); this.st.cards.disc[side].push(id); } }
+  useCard(side, id, sup, key) {
+    const c = CARDS[cbase(id)]; sup[key] = id; this.discard(side, id); this.inc('出牌:' + c.name);
+    if (c.vp) this.st.cardVP = (this.st.cardVP || 0) + c.vp;
+    this.say(`${SIDE_NAME[side]}打出【${c.name}】`, side); this.markCard(side, id);
+  }
+  markCard(side, id) { this.st.lastCard = {side, id, n: ((this.st.lastCard && this.st.lastCard.n) || 0) + 1}; }
+  // 某一方在这场战斗里能打的卡（att / def）
+  cardOptions(side, role, atk, target, sup = {}) {
+    if (!this.st.cards || !atk.length) return [];
+    const defs = this.occ(target); if (!defs.length) return [];
+    return this.hand(side).filter(id => { const c = CARDS[cbase(id)]; return c.side === side && (c.win === role || c.win === 'any') && (!c.ok || c.ok(this, atk, target, defs, sup)); });
+  }
+  canPlayNow(side, id) {
+    if (!this.st.cards || !this.canAct(side) || this.st.pending) return '现在不能出牌';
+    if (!this.hand(side).includes(id)) return '手里没有这张牌';
+    const c = CARDS[cbase(id)];
+    if (c.win !== 'now') return c.win === 'def' ? '这是反应卡：对方进攻你时才能打' : '这是进攻卡：在进攻面板里选用';
+    if (!c.when.includes(phaseKind(this.ph))) return c.when.includes('C-act') ? '只能在中方调令阶段打' : '要等航空点分配之后，在自己的移动或战斗阶段打';
+    return null;
+  }
+  cardTargets(side, id) {
+    const c = CARDS[cbase(id)]; if (!c.target) return [];
+    if (c.target === 'J') return this.st.units.filter(u => u.side === 'J' && ground(u) && isHex(u.loc) && eff(u) > 0);
+    return this.st.units.filter(u => u.side === 'J' && ground(u) && isHex(u.loc) && (u.temp > 0 || u.steps < u.max));
+  }
+  doPlay(side, id, arg) {
+    const why = this.canPlayNow(side, id); if (why) return why;
+    const c = CARDS[cbase(id)]; let u = null;
+    if (c.target) { u = this.unit(arg); if (!u || !this.cardTargets(side, id).includes(u)) return '先选一个目标部队'; }
+    this.discard(side, id); this.inc('出牌:' + c.name); c.play(this, u);
+    this.say(`${SIDE_NAME[side]}打出【${c.name}】${u ? '：' + u.name : ''}`, side); this.markCard(side, id); return null;
+  }
+  doAirCard(side, id) {   // 任何一张牌都可以弃掉换1个航空点
+    if (!this.st.cards || !this.canAct(side) || this.st.pending) return '现在不能出牌';
+    if (!AFTER_AIR.includes(phaseKind(this.ph))) return '要等航空点分配之后';
+    if (!this.hand(side).includes(id)) return '手里没有这张牌';
+    this.discard(side, id); this.st.air[side] += 1; this.inc('弃牌换航空');
+    this.say(`${SIDE_NAME[side]}弃掉一张牌，换1个航空点`, side); return null;
+  }
+  doReact(side, id) { const p = this.st.pending; if (!p || p.kind !== 'react' || p.side !== side) return '现在不用决定'; if (id && !p.opts.includes(id)) return '这张牌不能用在这场战斗'; this.resolveReact(id || null); return null; }
+  /* 电脑出牌：简单的规矩 */
+  aiAttCard(side, atk, target, sup) {
+    const opts = this.cardOptions(side, 'att', atk, target, sup); if (!opts.length) return null;
+    const o = this.odds(atk, target, sup); if (o.fin >= 6) return null;
+    const key = (target in VP) || (target in FORT);
+    let best = null, bv = 0.5;
+    for (const id of opts) { const c = CARDS[cbase(id)]; if (c.vp && !key) continue; const v = c.sh(this, atk, target, this.occ(target), sup) + (c.xd || 0) + (c.nullD ? (sup.air_d || 0) + (sup.nav_d || 0) : 0) - (c.xa || 0) * 0.5 + (c.vp || 0) * 0.8;
+      if (v > bv) { bv = v; best = id; } }
+    return best;
+  }
+  aiDefCard(side, opts, atk, target, sup) {
+    const o = this.odds(atk, target, sup);
+    const key = (target in VP) || (target in FORT);
+    if (o.fin < (key ? 2 : 4)) return null;
+    let best = null, bv = 0;
+    for (const id of opts) { const c = CARDS[cbase(id)]; const v = -c.sh(this, atk, target, this.occ(target), sup) + (c.xa || 0) + (c.nullA ? (sup.nav_a || 0) : 0); if (v > bv) { bv = v; best = id; } }
+    return best;
+  }
+  aiNowCards(side) {
+    const k = phaseKind(this.ph), st = this.st;
+    for (const id of this.hand(side).slice()) {
+      const c = CARDS[cbase(id)]; if (c.win !== 'now' || !c.when.includes(k)) continue;
+      // 航空类在战斗阶段前打；目标类挑最合适的部队
+      if ((c.name.includes('航空') || id.startsWith('j_bomb')) && !/combat|move/.test(k)) continue;
+      let arg = null;
+      if (c.target) { const ts = this.cardTargets(side, id); if (!ts.length) continue;
+        ts.sort((x, y) => c.target === 'J' ? eff(y) - eff(x) : (y.max - y.steps + y.temp) - (x.max - x.steps + x.temp)); arg = ts[0].id; }
+      if (id.startsWith('j_bomb') && st.air.C <= 0) continue;
+      this.doPlay(side, id, arg);
+    }
+    // 手牌太多时，把用不上的反应卡换成航空点
+    if (/combat/.test(k)) while (this.hand(side).length > 4) {
+      const h = this.hand(side), rank = id => { const w = CARDS[cbase(id)].win; return w === (side === 'J' ? 'def' : 'att') ? 0 : w === 'now' ? 1 : 2; };
+      this.doAirCard(side, h.slice().sort((x, y) => rank(x) - rank(y))[0]);
+    }
+  }
   resolveHold(yes) {
     const p = this.st.pending; if (!p || p.kind !== 'hold') return;
     this.st.pending = null; const c = p.ctx, defs = c.defs.map(i => this.unit(i)).filter(u => u.loc === c.target);
@@ -493,7 +646,8 @@ class Game {
     const rc = CAL.resCost, res = rc.r116 * st.res.r116 + rc.r18 * st.res.r18 + rc.r15 * st.res.r15;
     const w = st.wuhanTurn && !sc ? (CAL.wuhanPts[st.wuhanTurn] ?? 0) : 0;
     const closs = Math.floor(st.lossC / CAL.cdiv), jloss = -Math.round(CAL.jloss * st.lossJ);
-    return {loc, closs, jloss, res: -res, wuhan: w, total: loc + closs + jloss - res + w};
+    const card = st.cardVP || 0;
+    return {loc, closs, jloss, res: -res, wuhan: w, card, total: loc + closs + jloss - res + w + card};
   }
   vp() { return this.vpParts().total; }
   static band(v, st) { const sc = SCN(st), b = sc ? sc.bands : CAL.bands; return v >= b[0] ? 'J大胜' : v >= b[1] ? 'J小胜' : v >= b[2] ? '平局' : v >= b[3] ? 'C小胜' : 'C大胜'; }
@@ -601,6 +755,7 @@ class Game {
       this.say(`第${st.turn}回合（${DATES[st.turn - 1]}）开始，${st.rain ? '雨天' : '晴天'}`);
       this.update_supply(); this.disease(m); this.reinforce();
       st.blk = 0;
+      if (st.cards) for (const s of ['J', 'C']) this.draw(s, st.turn === 1 ? (CAL.hand0 ?? 3) : (CAL.draw ?? 2));
     } else if (k === 'J-res') {
       st.phase = 'J-res';
     } else if (k === 'C-act') {
@@ -654,7 +809,8 @@ class Game {
       const s = st.pending.side;
       if (st.ctrl[s] !== 'ai') return 'wait';
       const ai = this.ai[s], p = st.pending;
-      if (p.kind === 'loss') { this.st.pending = null; this.alloc(p.ids.map(i => this.unit(i)), p.n, p.why); p.ctx.lossQ.shift(); this.lossStep(p.ctx); }
+      if (p.kind === 'react') { const c = this.aiDefCard(s, p.opts, p.att.map(i => this.unit(i)), p.target, p.sup); this.resolveReact(c); }
+      else if (p.kind === 'loss') { this.st.pending = null; this.alloc(p.ids.map(i => this.unit(i)), p.n, p.why); p.ctx.lossQ.shift(); this.lossStep(p.ctx); }
       else if (p.kind === 'hold') this.resolveHold(ai ? ai.hold(this, p.ctx.defs.map(i => this.unit(i)), p.ctx.target, p.ctx.rr) : false);
       else this.resolveAdvance(ai ? ai.advance(this, p.can.map(i => this.unit(i)), p.ctx.target).map(u => u.id) : []);
       return 'progress';
@@ -664,6 +820,7 @@ class Game {
     const o = phaseOwner(ph);
     if (!o) { this.next(); return 'progress'; }
     if (st.ctrl[o] !== 'ai') return 'wait';
+    if (st.cards && st.aiCardPh !== st.turn + ph) { st.aiCardPh = st.turn + ph; this.aiNowCards(o); }
     const ai = this.ai[o]; const k = phaseKind(ph); this.index();
     if (k === 'J-res') ai.reserves(this);
     else if (k === 'C-act') ai.activate(this, st.orders);
@@ -888,6 +1045,7 @@ class Game {
     const all = this.attackers(side, target), atk = all.filter(u => ids.includes(u.id));
     if (!atk.length) return null;
     const {sup} = this.buildSup(side, atk, target, choice);
+    if (choice.card) sup.cardA = choice.card;
     return Object.assign(this.odds(atk, target, sup), {sup});
   }
   doAttack(side, target, ids, choice = {}) {
@@ -899,6 +1057,7 @@ class Game {
     this.st.air[side] -= sup.air_a || 0; if (sup.nav_a) this.st.fleets_free -= 1;
     used.forEach(i => this.unit(i).used = true);
     sup.air_d = this.defAir(other(side), target); sup.nav_d = 0;
+    if (choice.card) { if (!this.cardOptions(side, 'att', atk, target, sup).includes(choice.card)) return '这张牌不能用在这场战斗'; this.useCard(side, choice.card, sup, 'cardA'); }
     this.attack(atk, target, sup); return null;
   }
   doLoss(side, id) { const p = this.st.pending; if (!p || p.kind !== 'loss' || p.side !== side) return '没有要扣的步数'; if (!p.ids.includes(id)) return '只能从参战的这几个算子里扣'; this.resolveLoss(id); return null; }
@@ -927,7 +1086,7 @@ class Heap {
 function resText(r) { return r.replace(/A(\d)/, '攻损$1 ').replace(/D(\d)/, '守损$1 ').replace(/R(\d)/, '退$1').trim(); }
 function bandText(b) { return b.replace('J', '日方').replace('C', '中方'); }
 
-const WH = {init, Game, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, rootId, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
+const WH = {init, Game, CARDS, cbase, AFTER_AIR, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, rootId, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
   get TERR() { return TERR; }, get ROAD() { return ROAD; }, get RAIL() { return RAIL; }, get BANK() { return BANK; }, get TOWNS() { return TOWNS; },
   roadOf, railOf, VP, VPNAME, WUHAN, FORT, CITY, BLOCKS, MONTH, DATES, CRT, COLS, PHASE_NAME, C_ENTRY, resText, bandText};
 if (typeof module !== 'undefined' && module.exports) module.exports = WH; else root.WH = WH;

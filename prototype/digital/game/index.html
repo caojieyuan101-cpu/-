@@ -421,6 +421,37 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 .flow li span{color:var(--ink2)}
 @media (max-width:600px){.flow li{grid-template-columns:22px 1fr}.flow li span{grid-column:2}}
 
+/* ===== 卡牌（路线B第4步）===== */
+#hand{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;max-width:calc(100% - 140px)}
+#hand .cards{display:flex;gap:6px;pointer-events:auto;align-items:flex-end}
+#hand .hn{font-size:12px;color:#e8dfc8;background:rgba(20,22,18,.78);padding:1px 10px;border-radius:2px;pointer-events:none}
+#hand .cards{margin-bottom:-74px;transition:margin .2s}
+#hand:hover .cards,#hand.open .cards{margin-bottom:0}
+#hand{bottom:0;padding-bottom:6px}
+.card{width:96px;height:132px;background:#f3eee2;color:#1d1b16;border:1px solid #8c836c;border-radius:3px;padding:6px 7px;box-shadow:0 2px 4px rgba(0,0,0,.45);cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:3px;overflow:hidden;position:relative}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:#6f8aa3}
+.card.J::before{background:#a8823a}
+.card:hover,.card.sel{transform:translateY(-10px);box-shadow:0 10px 18px rgba(0,0,0,.5)}
+.card.live{border-color:#1d1b16}
+.card .ct{font-size:11px;color:#6b6350;margin-top:2px}
+.card .cn{font-family:var(--serif);font-weight:900;font-size:16px;line-height:1.15}
+.card .cx{font-size:11.5px;line-height:1.35;color:#2d2a22}
+.card.w-def .ct,.card.w-any .ct{color:#8a2a20}
+.cpop{pointer-events:auto;background:#f6f2e8;color:#1d1b16;border:1px solid #8c836c;padding:10px 12px;max-width:340px;box-shadow:0 8px 20px rgba(0,0,0,.5);font-size:13.5px}
+.cpop b{font-family:var(--serif);font-size:17px}
+.cpop p{margin:4px 0}
+.cpop .h{color:#6b6350;font-size:12.5px}
+.cpop button,.it button{white-space:nowrap}
+.cpop .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#cardShow{position:absolute;left:24%;top:46%;transform:translate(-50%,-50%) scale(.9);z-index:5;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
+#cardShow.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.card.big{width:220px;height:auto;min-height:0;padding:14px 16px;gap:8px;cursor:default;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.card.big::before{height:8px}
+.card.big .cn{font-size:30px}
+.card.big .cx{font-size:14px}
+.card.big .ch{font-size:12.5px;color:#6b6350;border-top:1px solid #c9c0aa;padding-top:8px;margin-top:auto}
+.cardpick{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 4px}
+@media (max-width:900px){.card{width:78px;height:112px}.card .cx{display:none}#hand{max-width:calc(100% - 20px)}}
 /* ===== 留白：先删再留白（路线B第3步）===== */
 #track{display:none}
 #mapbox::after{box-shadow:inset 0 0 0 1px #0b0d0c}
@@ -461,7 +492,7 @@ details.help p{margin:6px 0 0}
         <image id="mapimg" href="map.svg" x="0" y="0"/><rect id="wash" x="0" y="0" fill="#ece3cc" opacity="0.26" pointer-events="none"/>
         <g id="lCtl"></g><g id="lMark"></g><g id="lOver"></g><g id="lOpt"></g><g id="lTrail"></g><g id="lHl"></g><g id="lPcs"></g><g id="lArw" pointer-events="none"></g><g id="lNames"></g><g id="lFan"></g><g id="lDrag" pointer-events="none"></g><g id="lFx"></g>
       </svg>
-      <div id="hover">滚轮或双指缩放，拖动移动地图，点部队看它能去哪</div>
+      <div id="hand"></div><div id="cardShow"></div><div id="hover">滚轮或双指缩放，拖动移动地图，点部队看它能去哪</div>
       <div class="zoom"><button id="zIn" aria-label="放大">+</button><button id="zOut" aria-label="缩小">−</button><button id="zFit" class="t">全图</button><button id="zZoc" class="t" title="显示对方控制区">控制区</button><button id="zSup" class="t" title="显示己方补给范围">补给</button></div>
       <div id="ticker"><span class="tx" id="tkText">战报</span><span class="n" id="tkN"></span><button id="tkLog" title="打开全部记录">记录</button></div>
       <div id="toasts" aria-live="polite"></div>
@@ -858,7 +889,8 @@ const SND = (() => {
     phase: c => { knock(c, 300, 0.35); noise(c, 0.12, 0.08, 1800, 0.05, 'bandpass', 1); },      // 盖章
     turn: c => { [0, 0.16, 0.24, 0.48].forEach((t, i) => tone(c, 760, i === 2 ? 0.18 : 0.07, 'sine', 0.05, null, t)); noise(c, 0.18, 0.08, 1400, 0.7, 'bandpass', 1.2, 2400); },  // 电报嘀嗒，翻卷宗
     win: c => { knock(c, 260, 0.5); knock(c, 240, 0.35, 0.5); [0.9, 1.06, 1.14, 1.4].forEach((t, i) => tone(c, 760, i === 2 ? 0.18 : 0.07, 'sine', 0.05, null, t)); },
-    error: c => { knock(c, 200, 0.25); knock(c, 190, 0.18, 0.09); },                     // 闷闷两下
+    error: c => { knock(c, 200, 0.25); knock(c, 190, 0.18, 0.09); },
+    card: c => { noise(c, 0.12, 0.16, 1200, 0, 'bandpass', 0.9, 3200); knock(c, 520, 0.22, 0.1, 0.04); },      // 纸牌滑出、拍在桌上                     // 闷闷两下
   };
   return {play(k){ if (!on) return; const now = performance.now(); if (last[k] && now - last[k] < 90) return; last[k] = now; const c = ctx(); if (!c) return; try { lib[k](c); } catch(e){} },
     get on(){ return on; }, set on(v){ on = v; lsSet('wh-snd', v ? '1' : '0'); }};
@@ -1014,7 +1046,8 @@ function render(){
       const sx = fx + ux * 1.5, sy = fy + uy * 1.5, ex = tx - ux * 2.2, ey = ty - uy * 2.2, cx = (sx + ex) / 2 - uy * 1.8, cy = (sy + ey) / 2 + ux * 1.8;
       const ang = Math.atan2(ey - cy, ex - cx), ah = 2.2, a1 = ang + 2.6, a2 = ang - 2.6;
       arw += `<g class="pencil" opacity="0.78"><path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="#a8352a" stroke-width="1.5" stroke-linecap="round" pathLength="100"/><path d="M${(ex + Math.cos(a1) * ah).toFixed(2)},${(ey + Math.sin(a1) * ah).toFixed(2)} L${ex.toFixed(2)},${ey.toFixed(2)} L${(ex + Math.cos(a2) * ah).toFixed(2)},${(ey + Math.sin(a2) * ah).toFixed(2)}" fill="none" stroke="#a8352a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>`; } }
-  if (st.pending) hl += `<polygon points="${pts(st.pending.ctx.target,1.02)}" fill="none" stroke="#a8352a" stroke-width="1.2"/>`;
+  if (st.pending) hl += `<polygon points="${pts(st.pending.ctx ? st.pending.ctx.target : st.pending.target,1.02)}" fill="none" stroke="#a8352a" stroke-width="1.2"/>`;
+  if (ui.cardTgt && actor()) for (const hx of new Set(g.cardTargets(actor(), ui.cardTgt).map(u => u.loc))) hl += `<polygon points="${pts(hx,0.92)}" fill="#d8b865" fill-opacity="0.18" stroke="#b8913a" stroke-width="0.6"/>`;
   if (st.pending && st.pending.kind === 'loss') for (const hx of new Set(st.pending.ids.map(i => g.unit(i).loc))) hl += `<polygon points="${pts(hx,0.9)}" fill="#a8352a" fill-opacity="0.12" stroke="#a8352a" stroke-width="0.5" stroke-dasharray="1.2 0.8"/>`;
   const su = ui.sel && g.unit(ui.sel); if (su && isHex(su.loc)) hl += `<polygon points="${pts(su.loc)}" fill="none" stroke="#d8b865" stroke-width="0.8"/><polygon points="${pts(su.loc,0.88)}" fill="none" stroke="#b8913a" stroke-width="0.3"/>`;
   $('#lHl').innerHTML = hl; $('#lArw').innerHTML = arw;
@@ -1039,10 +1072,44 @@ function render(){
   $('#lPcs').innerHTML = out; $('#lFan').innerHTML = fanOut;
   names();
   FX.after();
-  topbar(); renderPane();
+  topbar(); renderPane(); renderHand(); showPlayedCard();
   // 轮到你的阶段一开始，镜头自动移到要操作的部队
   const fk = st.turn + '|' + g.ph + '|' + (actor() || '');
   if (fk !== ui._fk) { ui._fk = fk; if (actor() && !st.result) setTimeout(autoFocus, 60); }
+}
+/* ---------- 手牌托盘：像桌上一排纸牌 ---------- */
+const CWIN = {att: '进攻', def: '反应', any: '攻守两用', now: '事件'};
+function handSide(){ const a = actor(); if (a) return a; const hs = sess.sides.filter(s => g.st.ctrl[s] !== 'ai'); return hs.length === 1 ? hs[0] : null; }
+function renderHand(){
+  const box = $('#hand'); if (!g || !g.st.cards || g.st.result) { box.innerHTML = ''; return; }
+  const s = handSide(); if (!s) { box.innerHTML = ''; return; }
+  const hand = g.hand(s), a = actor(), opp = WH.other(s);
+  const cardHTML = id => { const c = WH.CARDS[WH.cbase(id)], why = c.win === 'now' && a === s ? g.canPlayNow(s, id) : 'x';
+    return `<div class="card ${c.side} w-${c.win}${ui.cardSel === id ? ' sel' : ''}${!why ? ' live' : ''}" data-card="${esc(id)}"><div class="ct">${esc(CWIN[c.win])}</div><div class="cn">${esc(c.name)}</div><div class="cx">${esc(c.text)}</div></div>`; };
+  let pop = '';
+  if (ui.cardSel && hand.includes(ui.cardSel)) {
+    const c = WH.CARDS[WH.cbase(ui.cardSel)], why = a === s ? (c.win === 'now' ? g.canPlayNow(s, ui.cardSel) : (c.win === 'def' ? '反应卡：对方进攻你时会问你要不要打' : '进攻卡：在进攻面板里选用')) : '还没轮到你';
+    const air = a === s && !g.st.pending && WH.AFTER_AIR.includes(WH.phaseKind(g.ph));
+    pop = `<div class="cpop"><b>${esc(c.name)}</b><p>${esc(c.text)}</p><p class="h">${esc(c.hist)}</p>`
+      + `<div class="row">${!why ? `<button class="p" data-hand="play" data-arg="${esc(ui.cardSel)}">打出</button>` : `<span class="mute">${esc(why)}</span>`}`
+      + `${air ? `<button data-hand="aircard" data-arg="${esc(ui.cardSel)}">弃掉换1个航空点</button>` : ''}</div></div>`;
+  }
+  box.classList.toggle('open', !!pop);
+  box.innerHTML = pop + `<div class="hn">${SIDE[s]}手牌 ${hand.length}　·　${SIDE[opp]}手牌 ${g.hand(opp).length}　·　牌堆 ${g.st.cards.deck[s].length}　·　点牌看详情</div><div class="cards">${hand.map(cardHTML).join('') || '<span class="mute">没有手牌</span>'}</div>`;
+}
+$('#hand').addEventListener('click', e => {
+  const b = e.target.closest('[data-hand]'); if (b) { const a = actor(); if (a) onDo(b.dataset.hand, b.dataset.arg); return; }
+  const c = e.target.closest('.card'); if (!c) return;
+  ui.cardSel = ui.cardSel === c.dataset.card ? null : c.dataset.card; SND.play('select'); renderHand();
+});
+// 对方（或电脑）打出的牌，在桌子中间亮一下
+let _cardSeen = null;
+function showPlayedCard(){
+  const st = g.st, lc = st.cards && st.lastCard; if (!lc) return;
+  const k = lc.n; if (_cardSeen === null) { _cardSeen = k; return; } if (k === _cardSeen) return; _cardSeen = k;
+  const c = WH.CARDS[WH.cbase(lc.id)], el = $('#cardShow');
+  el.innerHTML = `<div class="card big ${c.side} w-${c.win}"><div class="ct">${SIDE[lc.side]} · ${esc(CWIN[c.win])}</div><div class="cn">${esc(c.name)}</div><div class="cx">${esc(c.text)}</div><div class="ch">${esc(c.hist)}</div></div>`;
+  el.className = 'show'; SND.play('card'); clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 2600);
 }
 function topbar(){
   const st = g.st;
@@ -1118,6 +1185,7 @@ $('#zIn').onclick = () => zoom(1/1.4); $('#zOut').onclick = () => zoom(1.4); $('
 $('#zZoc').onclick = () => { ui.zoc = !ui.zoc; $('#zZoc').classList.toggle('on', ui.zoc); render(); };
 $('#zSup').onclick = () => { ui.sup = !ui.sup; $('#zSup').classList.toggle('on', ui.sup); render(); };
 document.addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,select,textarea')) return;
+  if (e.key === 'Escape' && (ui.cardTgt || ui.cardSel)) { ui.cardTgt = null; ui.cardSel = null; render(); return; }
   if (e.key === 'Escape') { if (!$('#refbox').hidden) { $('#refbox').hidden = true; return; } clearSel(); render(); }
   else if ((e.key === 'n' || e.key === 'N') && g && actor()) nextUnit();
   else if (e.key === '?' ) $('#refbox').hidden = !$('#refbox').hidden; });
@@ -1166,7 +1234,7 @@ function targets(side){
 function setTarget(h){
   const a = actor(); ui.target = h; ui.atk = new Set(g.attackers(a, h).map(u => u.id));
   const av = g.supportAvail(a, g.attackers(a, h), h);
-  ui.choice = {air: av.air, art: av.art.slice(), tnk: av.tnk.slice(), eng: av.eng.slice(), nav: av.nav};
+  ui.choice = {air: av.air, art: av.art.slice(), tnk: av.tnk.slice(), eng: av.eng.slice(), nav: av.nav, card: null};
 }
 // 鼠标停在叠放上就预览摊开；指针在摊开的算子上时保持不收
 function peekStack(e, h){
@@ -1180,6 +1248,12 @@ function clickHex(h, pid){
   if (h && g) FX.ripple(h);
   if (!h) { clearSel(); ui.target = null; render(); return; }
   const a = actor(), st = g.st;
+  if (ui.cardTgt && a) {
+    const ts = g.cardTargets(a, ui.cardTgt), u = (pid && ts.find(x => x.id === pid)) || ts.find(x => x.loc === h);
+    const id = ui.cardTgt; ui.cardTgt = null;
+    if (u) { SND.play('card'); act(() => g.doPlay(a, id, u.id)); } else { toast('这里没有可选的目标，已取消'); render(); }
+    return;
+  }
   if (st.pending && st.pending.kind === 'loss' && st.pending.side === a) {
     const id = pid && st.pending.ids.includes(pid) ? pid : st.pending.ids.find(i => g.unit(i).loc === h && !pid);
     if (id) { SND.play('flip'); act(() => g.doLoss(a, id)); return; }
@@ -1342,6 +1416,7 @@ $('#pane').addEventListener('change', e => {
   if (t.dataset.atk) { t.checked ? ui.atk.add(t.dataset.atk) : ui.atk.delete(t.dataset.atk); renderPane(); }
   else if (t.dataset.sup) { const k = t.dataset.sup, id = t.dataset.id; if (k === 'nav') ui.choice.nav = t.checked; else { const L = ui.choice[k]; if (t.checked) L.push(id); else ui.choice[k] = L.filter(x => x !== id); } renderPane(); }
   else if (t.id === 'airSel') { ui.choice.air = +t.value; renderPane(); }
+  else if (t.dataset.card !== undefined && t.name === 'acard') { ui.choice.card = t.dataset.card || null; renderPane(); }
   else if (t.id === 'blkSel') { act(() => g.doBlockade('J', +t.value), true); }
   else if (t.dataset.adv) { t.checked ? ui.adv.add(t.dataset.adv) : ui.adv.delete(t.dataset.adv); }
   else if (t.id === 'speedSel') { ui.speed = +t.value; lsSet('wh-speed', t.value); }
@@ -1406,6 +1481,9 @@ function onDo(k, arg){
   if (k === 'activate') return act(() => g.doActivate(a, arg), true);
   if (k === 'target') { clearSel(); setTarget(arg); centerOn(arg); render(); return; }
   if (k === 'attack') { const tgt = ui.target; FX.handRoll(); act(() => g.doAttack(a, tgt, [...ui.atk], ui.choice)); ui.target = null; return; }
+  if (k === 'react') { SND.play(arg ? 'card' : 'click'); return act(() => g.doReact(a, arg || null)); }
+  if (k === 'play') { const c = WH.CARDS[WH.cbase(arg)]; if (c.target) { ui.cardTgt = arg; ui.cardSel = null; toast(`点地图上的${c.target === 'J' ? '日军' : '己方'}部队作为【${c.name}】的目标（Esc 取消）`); render(); return; } ui.cardSel = null; SND.play('card'); return act(() => g.doPlay(a, arg)); }
+  if (k === 'aircard') { ui.cardSel = null; SND.play('card'); return act(() => g.doAirCard(a, arg)); }
   if (k === 'loss') { SND.play('flip'); return act(() => g.doLoss(a, arg)); }
   if (k === 'hold') return act(() => g.doHold(a, arg === '1'));
   if (k === 'advance') { const ids = [...ui.adv]; ui.adv = new Set(); return act(() => g.doAdvance(a, ids)); }
@@ -1442,7 +1520,7 @@ function paneAct(){
   const wk = st.turn + g.ph + !!a, fresh = ui._who !== wk; ui._who = wk;
   h += `<div class="who ${o||''}${a?' me':''}${fresh?' new':''}" data-stamp="${o ? SIDE[o] : '公共'}"><b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>`;
   if (st.pending && a) h += pendingHTML(a);
-  else if (st.pending) h += `<p class="mute">${st.pending.kind === 'loss' ? '对方正在挑选扣步的算子' : st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
+  else if (st.pending) h += `<p class="mute">${st.pending.kind === 'react' ? '对方在考虑要不要打反应卡' : st.pending.kind === 'loss' ? '对方正在挑选扣步的算子' : st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
   else if (a) {
     if (HELP[k]) h += `<details class="help"${st.turn === 1 ? ' open' : ''}><summary>这一阶段怎么做</summary><p class="mute">${esc(HELP[k])}</p></details>`;
     if (k === 'J-res') h += resHTML();
@@ -1542,6 +1620,12 @@ function combatHTML(a){
   if (av.nav) h += `<label class="ck"><input type="checkbox" data-sup="nav"${ui.choice.nav?' checked':''}>舰炮</label>`;
   h += '</div>';
   if (!sel.length) return h + '<p>至少勾一个部队。</p>';
+  { const pv0 = g.preview(a, t, [...ui.atk], Object.assign({}, ui.choice, {card: null}));
+    const co = pv0 ? g.cardOptions(a, 'att', sel, t, pv0.sup) : [];
+    if (ui.choice.card && !co.includes(ui.choice.card)) ui.choice.card = null;
+    if (co.length) h += '<div class="mute" style="margin-top:6px">打一张进攻卡（每场战斗最多1张）</div><div class="cardpick">'
+      + `<label class="ck"><input type="radio" name="acard" data-card=""${!ui.choice.card?' checked':''}>不用</label>`
+      + co.map(id => { const c = WH.CARDS[WH.cbase(id)]; return `<label class="ck" title="${esc(c.text)}"><input type="radio" name="acard" data-card="${esc(id)}"${ui.choice.card===id?' checked':''}>${esc(c.name)}</label>`; }).join('') + '</div>'; }
   const pv = g.preview(a, t, [...ui.atk], ui.choice);
   const da = g.st.air[WH.other(a)] && (a === 'C' || WH.FORT[t] || WH.VP[t] || WH.WUHAN.includes(t)) ? `守方会用${Math.min(g.st.air[WH.other(a)], WH.TERR[t]==='m'?1:2)}个航空点防守（左移）` : '';
   h += `<div class="ovs ${a}"><div class="a"><small>进攻力</small><b>${pv.A}</b></div><div class="x">对</div><div class="d"><small>防御力</small><b>${pv.D}</b></div></div>`
@@ -1562,6 +1646,10 @@ function lastCombatHTML(c){
 }
 function pendingHTML(a){
   const p = g.st.pending, c = p.ctx;
+  if (p.kind === 'react') {
+    const atk = p.att.map(i => g.unit(i)), o = g.odds(atk, p.target, p.sup);
+    return `<h3>对方进攻${esc(locName(p.target))}</h3><p>${atk.map(u => esc(short(u.name))).join('、')}来攻，现在是 <b>${o.fin >= 0 ? WH.COLS[o.fin] : '—'}</b>。要不要打一张反应卡？</p><div class="list">${p.opts.map(id => { const c = WH.CARDS[WH.cbase(id)]; return `<div class="it"><span><b>${esc(c.name)}</b>　<span class="mute">${esc(c.text)}</span></span><button class="p" data-do="react" data-arg="${esc(id)}" style="margin-left:auto">打出</button></div>`; }).join('')}</div><div class="row" style="margin-top:8px"><button data-do="react" data-arg="">不打，让他掷骰</button></div>`;
+  }
   if (p.kind === 'loss') {
     const us = p.ids.map(i => g.unit(i));
     return `<h3>扣步：还要扣${p.n}步</h3><p>${p.why === '进攻结果' ? '进攻' : '防守'}一方损失。由你决定扣哪个算子：每点一次扣1步（满编翻到背面，背面再扣就拿下地图）。也可以直接点地图上的算子。</p><div class="list">${us.map(u => `<div class="it">${sw(u)}<span>${esc(u.name)}</span><span class="r">${esc(unitInfo(u))}</span><button class="p" data-do="loss" data-arg="${esc(u.id)}" style="margin-left:8px">扣1步</button></div>`).join('')}</div>`;

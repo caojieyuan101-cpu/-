@@ -9,8 +9,8 @@ t('完整战役不受影响', !full.st.scen && full.st.units.length === 81, full
 t('短剧本去掉第2军和远处中方部队', !sc.st.units.some(u => u.aff === '2军') && !sc.st.units.some(u => u.side === 'C' && [3,5,7,8,9,10].includes(u.group)), sc.st.units.length);
 t('日方师团开局拆成旅团', full.unit('J6').size === 'X' && full.unit('J6-b') && full.splitOptions(full.unit('J6')).length === 0);
 t('增援提前', sc.unit('J106').turn === 3 && sc.unit('J9').turn === 5 && sc.unit('J27').turn === 7);
-t('短剧本的胜负线', WH.Game.band(17, sc.st) === 'J大胜' && WH.Game.band(13, sc.st) === 'J小胜' && WH.Game.band(12, sc.st) === '平局' && WH.Game.band(10, sc.st) === 'C小胜' && WH.Game.band(9, sc.st) === 'C大胜');
-t('完整战役的胜负线', WH.Game.band(29) === 'J大胜' && WH.Game.band(23) === 'J小胜' && WH.Game.band(22) === '平局' && WH.Game.band(21) === 'C小胜' && WH.Game.band(13) === 'C大胜');
+t('短剧本的胜负线', WH.Game.band(16, sc.st) === 'J大胜' && WH.Game.band(12, sc.st) === 'J小胜' && WH.Game.band(11, sc.st) === '平局' && WH.Game.band(9, sc.st) === 'C小胜' && WH.Game.band(8, sc.st) === 'C大胜');
+t('完整战役的胜负线', WH.Game.band(24) === 'J大胜' && WH.Game.band(17) === 'J小胜' && WH.Game.band(15) === '平局' && WH.Game.band(14) === 'C小胜' && WH.Game.band(5) === 'C大胜');
 sc.ai.J = new WHAI.JapanAI('normal'); sc.ai.C = new WHAI.ChinaAI('normal'); sc.st.ctrl = {J: 'ai', C: 'ai'};
 let k = 0; while (!sc.st.result && k++ < 200000) if (sc.step() === 'wait') break;
 t('电脑对打能打完，第10回合结束', sc.st.result && sc.st.result.turn === 10, JSON.stringify(sc.st.result));

@@ -49,14 +49,14 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   await page.click('button[data-do="attack"]');
   await page.waitForTimeout(300);
   // 可能要决定推进
-  for (let k = 0; k < 3; k++) { const p = await page.evaluate(() => window.__whGame.g.st.pending && window.__whGame.g.st.pending.kind); if (p === 'advance') await page.click('button[data-do="advance"]'); else if (p === 'loss') await page.click('button[data-do="loss"]'); else break; await page.waitForTimeout(200); }
+  for (let k = 0; k < 3; k++) { const p = await page.evaluate(() => window.__whGame.g.st.pending && window.__whGame.g.st.pending.kind); if (p === 'advance') await page.click('button[data-do="advance"]'); else if (p === 'loss') await page.click('button[data-do="loss"]'); else if (p === 'react') await page.click('button[data-do="react"][data-arg=""]'); else break; await page.waitForTimeout(200); }
   const lc = await page.evaluate(() => window.__whGame.g.st.lastCombat);
   ok('掷骰出结果', lc && lc.target === '3226' && lc.die >= 1, lc && lc.res);
   // 连续结束阶段，打到第4回合
   for (let i = 0; i < 40; i++) {
     const st = await page.evaluate(() => ({a: window.__whGame.actor(), turn: window.__whGame.g.st.turn, p: window.__whGame.g.st.pending}));
     if (st.turn >= 4) break;
-    if (st.p) { await page.click(st.p.kind === 'loss' ? 'button[data-do="loss"]' : st.p.kind === 'hold' ? 'button[data-do="hold"][data-arg="0"]' : 'button[data-do="advance"]'); }
+    if (st.p) { await page.click(st.p.kind === 'react' ? 'button[data-do="react"][data-arg=""]' : st.p.kind === 'loss' ? 'button[data-do="loss"]' : st.p.kind === 'hold' ? 'button[data-do="hold"][data-arg="0"]' : 'button[data-do="advance"]'); }
     else if (st.a) await page.click('#btnEnd', {timeout: 5000}).catch(() => {});
     await page.waitForFunction(() => !window.__whGame.ui.driving, null, {timeout: 20000});
     await page.waitForTimeout(50);
@@ -87,7 +87,7 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   for (let i = 0; i < 400; i++) {
     const st = await page.evaluate(() => ({a: window.__whGame.actor(), r: window.__whGame.g.st.result, p: window.__whGame.g.st.pending}));
     if (st.r) break;
-    if (st.p) await page.click(st.p.kind === 'loss' ? 'button[data-do="loss"]' : st.p.kind === 'hold' ? 'button[data-do="hold"][data-arg="1"]' : 'button[data-do="advance"]').catch(() => {});
+    if (st.p) await page.click(st.p.kind === 'react' ? 'button[data-do="react"][data-arg=""]' : st.p.kind === 'loss' ? 'button[data-do="loss"]' : st.p.kind === 'hold' ? 'button[data-do="hold"][data-arg="1"]' : 'button[data-do="advance"]').catch(() => {});
     else if (st.a) await page.click('#btnEnd').catch(() => {});
     await page.waitForFunction(() => !window.__whGame.ui.driving, null, {timeout: 30000});
   }
