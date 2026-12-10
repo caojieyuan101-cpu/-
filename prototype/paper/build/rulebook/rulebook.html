@@ -1,30 +1,37 @@
 <!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>武汉会战1938 · 规则书</title><style>
-@font-face{font-family:"WK";src:url("LXGWWenKai-Medium.ttf")}
-@font-face{font-family:"WKR";src:url("LXGWWenKai-Regular.ttf")}
+@font-face{font-family:"RS";font-weight:400;src:url("fonts/f4.ttf")}
+@font-face{font-family:"RS";font-weight:600;src:url("fonts/f5.ttf")}
+@font-face{font-family:"RS";font-weight:900;src:url("fonts/f6.ttf")}
+@font-face{font-family:"RH";font-weight:400;src:url("fonts/f2.ttf")}
+@font-face{font-family:"RH";font-weight:700;src:url("fonts/f3.ttf")}
+@font-face{font-family:"BN";font-weight:500;src:url("fonts/f0.ttf")}
+@font-face{font-family:"BN";font-weight:700;src:url("fonts/f1.ttf")}
 @page{size:A4;margin:17mm 16mm 18mm;background:#f3ecd8}
-@page:first{margin:0}
 *{box-sizing:border-box}
 html{background:#f3ecd8}
-body{margin:0;font-family:"WenQuanYi Zen Hei",sans-serif;font-size:9.6pt;line-height:1.62;color:#24201a;counter-reset:ch}
-h1,h2,h3,.lg,figcaption,.vp,.ft,.tw{font-family:"WK",serif}
+body{margin:0;font-family:"RS",serif;font-size:9.4pt;line-height:1.62;color:#24201a;counter-reset:ch}
+h1,h2,h3,.lg,.vp,.ft,.tw{font-family:"RS",serif;font-weight:900}
+figcaption{font-family:"RS",serif}
+table{font-family:"RH",sans-serif}
+th{font-weight:700}
 section{margin-top:9mm}
 section.pb{break-before:page;margin-top:0}
-section.cover{break-before:auto;height:297mm;width:210mm;position:relative;overflow:hidden;background:#1d2a20}
-.cv-map{position:absolute;inset:0}
-.cv-tint{position:absolute;inset:0;background:rgba(24,34,26,.5)}
-.cv-map svg{width:100%;height:100%}
-.cv-in{position:absolute;left:18mm;right:18mm;top:48mm;bottom:20mm;color:#f6e7c1;text-align:center}
-.cv-in .seal{width:30mm;height:30mm;margin:0 auto 10mm;border:2.4mm solid #b3261e;border-radius:3mm;color:#d23a2c;font-family:"WK";font-size:21pt;line-height:1.05;display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);background:rgba(246,231,193,.88)}
-.cv-in h1{font-size:62pt;letter-spacing:14pt;margin:0;text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.6);padding-left:14pt}
-.cv-sub{font-family:"WK";font-size:15pt;letter-spacing:3pt;margin-top:4mm;text-shadow:0 1px 3px #000}
-.cv-line{width:60mm;height:0;border-top:.6mm solid #e0b43a;margin:9mm auto}
-.cv-what{font-family:"WK";font-size:22pt;letter-spacing:6pt;color:#fff4d6;text-shadow:0 1px 4px #000}
-.cv-ctr{margin-top:22mm;display:flex;justify-content:center}
-.cv-ctr svg{filter:drop-shadow(0 2mm 2mm rgba(0,0,0,.5))}
-.cv-foot{position:absolute;bottom:0;left:0;right:0;font-size:9pt;letter-spacing:2pt;opacity:.85}
+section.cover{margin-top:0;break-before:auto;height:297mm;width:210mm;position:relative;overflow:hidden;background:#191816}
+.cv-desk{position:absolute;inset:0;background:radial-gradient(ellipse at 38% 45%,#2b2924 0%,#191816 70%)}
+.cv-print{position:absolute;left:16mm;top:24mm;width:118mm;padding:3.2mm;background:#efe6cf;box-shadow:0 3mm 8mm rgba(0,0,0,.6);transform:rotate(-1.2deg)}
+.cv-print img{display:block;width:100%}
+.cv-side{position:absolute;left:146mm;right:12mm;top:30mm;bottom:22mm;color:#e9dfc6}
+.cv-k{font-family:"RS";font-size:11pt;letter-spacing:4pt;color:#c2a25a}
+.cv-t{font-family:"RS";font-weight:900;font-size:40pt;line-height:1.2;writing-mode:vertical-rl;letter-spacing:10pt;margin:8mm 0 0 2mm;height:72mm}
+.cv-line{width:30mm;border-top:.5mm solid #b3261e;margin:6mm 0}
+.cv-what{font-family:"RS";font-weight:600;font-size:15pt;line-height:1.6;letter-spacing:3pt}
+.cv-meta{font-family:"RS";font-size:10pt;line-height:1.8;color:#b9ad92;margin-top:6mm}
+.cv-ctr{margin-top:10mm}
+.cv-ctr svg{filter:drop-shadow(0 1mm 1mm rgba(0,0,0,.6))}
+.cv-foot{position:absolute;bottom:0;left:0;font-family:"RS";font-size:9pt;line-height:1.7;color:#8f866f;letter-spacing:1pt}
 h2{font-size:22pt;margin:0 0 5mm;padding-bottom:2mm;border-bottom:.5mm solid #3a2f1c;position:relative;letter-spacing:2pt}
 h2:not(.nonum){counter-increment:ch}
-h2:not(.nonum)::before{content:counter(ch);display:inline-block;min-width:10mm;height:10mm;line-height:10mm;margin-right:4mm;text-align:center;background:#9a2a17;color:#fff4d6;font-size:15pt;border-radius:1mm;vertical-align:3pt}
+h2:not(.nonum)::before{content:counter(ch);font-family:"BN";font-weight:700;display:inline-block;min-width:10mm;height:10mm;line-height:10mm;margin-right:4mm;text-align:center;background:#9a2a17;color:#fff4d6;font-size:15pt;border-radius:1mm;vertical-align:3pt}
 h2::after{content:"";position:absolute;left:0;right:0;bottom:-1.6mm;border-bottom:.2mm solid #3a2f1c}
 h3{font-size:13pt;margin:5mm 0 2mm;color:#3a2f1c;break-after:avoid}
 h3::before{content:"";display:inline-block;width:1.2mm;height:4mm;background:#9a2a17;margin-right:2mm;vertical-align:-.6mm}
@@ -52,7 +59,7 @@ svg.map{background:#e4d8b4}
 svg.map .vp{fill:#9a2a17;font-weight:700;paint-order:stroke;stroke:#fff8e6;stroke-width:2.2}
 svg.map .ft{fill:#2b2a26;paint-order:stroke;stroke:#fff8e6;stroke-width:2}
 svg.map .tw{fill:#3a2f1c;paint-order:stroke;stroke:#fff8e6;stroke-width:1.8}
-svg text{font-family:"WK","WenQuanYi Zen Hei"}
+svg text{font-family:"RS",serif;font-weight:600}
 .terr{display:flex;gap:4mm;margin:1mm 0 2mm}
 .terr>div{text-align:center;font-size:8.6pt}.terr svg{width:20mm;height:20mm;display:block}
 .gallery{display:flex;gap:5mm;align-items:flex-end;margin:1mm 0 3mm;flex-wrap:wrap}
@@ -60,15 +67,15 @@ svg text{font-family:"WK","WenQuanYi Zen Hei"}
 .gallery svg{display:block;margin:0 auto}
 .flow{display:flex;flex-direction:column;gap:2mm;margin:3mm 0}
 .flow .ph{display:grid;grid-template-columns:34mm 1fr;border:.3mm solid #8a7a55;border-radius:1.2mm;overflow:hidden;background:#fbf6e8}
-.flow .ph b{font-family:"WK";font-size:11pt;padding:3mm;color:#fff4d6;display:flex;align-items:center}
+.flow .ph b{font-family:"RS";font-size:11pt;padding:3mm;color:#fff4d6;display:flex;align-items:center}
 .flow .ph span{padding:3mm 4mm;line-height:1.9}
-.flow .b b{background:#6b5d3e}.flow .j b{background:#9a7414}.flow .c b{background:#2d5d9f}
+.flow .b b{background:#5d5442}.flow .j b{background:#a8823a}.flow .c b{background:#4f6c87}
 .flow em{font-style:normal;background:#f1d98e;padding:.3mm 1.5mm;border-radius:.8mm}
 .flow em.c{background:#c9d8ef}
 .note,.warn,.ex,.scen{padding:3mm 4mm;margin:3mm 0;border-radius:1mm;break-inside:avoid}
 .note{background:#e9dfc2;border-left:1.4mm solid #6b5d3e}
 .warn{background:#fbf3e6;border:.35mm solid #b3261e}
-.warn b,.note b,.ex>b{font-family:"WK";font-size:10.5pt}
+.warn b,.note b,.ex>b{font-family:"RS";font-size:10.5pt}
 .ex{background:#e6dcc0;border:.25mm solid #a8956a}
 .ex svg.map{width:100%;border:.3mm solid #3a2f1c}
 .scen{background:#ece2c6;border:.4mm double #6b5d3e;margin-top:6mm}
@@ -76,152 +83,153 @@ svg text{font-family:"WK","WenQuanYi Zen Hei"}
 svg.hx{width:100%}
 .split{display:flex;flex-direction:column;gap:3mm;margin:2mm 0 3mm}
 .split>div{display:flex;align-items:center;gap:4mm;background:#fbf6e8;border:.25mm solid #b8a77d;border-radius:1mm;padding:2mm 3mm}
-.sp-t{width:48mm;font-family:"WK";font-size:10.5pt}
+.sp-t{width:48mm;font-family:"RS";font-size:10.5pt}
 .arr{font-size:16pt;color:#9a2a17}
 .sp-n{font-size:9pt;color:#5a4c30}
 .bands{display:grid;grid-template-columns:repeat(5,1fr);margin:3mm 0 4mm;text-align:center;font-size:8.6pt;break-inside:avoid}
-.bands>div{padding:2.5mm 1mm;color:#fff}.bands b{font-family:"WK";font-size:11.5pt}
-.cb2{background:#1d3f70}.cb1{background:#4777b8}.dr{background:#8a7a55}.jb1{background:#c8961a}.jb2{background:#8a5a08}
-.toc ol{font-family:"WK";font-size:14pt;line-height:2.15;columns:2;column-gap:12mm;padding-left:10mm;margin:6mm 0 10mm}
+.bands>div{padding:2.5mm 1mm;color:#fff}.bands b{font-family:"RS";font-size:11.5pt}
+.cb2{background:#2f4a63}.cb1{background:#6f8aa3}.dr{background:#8a7f68}.jb1{background:#c2a25a}.jb2{background:#86642a}
+.toc ol{font-family:"RS";font-size:14pt;line-height:2.15;columns:2;column-gap:12mm;padding-left:10mm;margin:6mm 0 10mm}
 .toc li::marker{color:#9a2a17;font-weight:700}
 .legend{break-inside:avoid;display:grid;grid-template-columns:1fr 1fr;gap:1.4mm 6mm;margin:1mm 0 3mm;font-size:8.6pt}
 .legend>div{display:flex;align-items:center;gap:3mm}.legend svg{width:16mm;height:8mm;flex:none}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:4mm 0}
 .sides>div{border-radius:1.2mm;padding:3mm 4mm;break-inside:avoid}
-.sides b{font-family:"WK";font-size:12pt;display:block;margin-bottom:1.5mm}
-.sj{background:#f4e3b0;border-top:1.6mm solid #9a7414}.sc{background:#d9e3f2;border-top:1.6mm solid #2d5d9f}
+.sides b{font-family:"RS";font-size:12pt;display:block;margin-bottom:1.5mm}
+.sj{background:#f1e6c4;border-top:1.6mm solid #b08d3e}.sc{background:#dde4ea;border-top:1.6mm solid #4f6c87}
 .sides ul{padding-left:4.5mm;margin:0}.sides p{margin:0}
 .tl{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm;margin:2mm 0 4mm}
 .tl>div{background:#fbf6e8;border:.25mm solid #b8a77d;border-left:1.2mm solid #9a2a17;padding:1.5mm 2mm;font-size:8pt;line-height:1.35}
-.tl b{font-family:"WK";font-size:10.5pt;color:#9a2a17;margin-right:1.5mm}.tl i{font-style:normal;color:#6b5d3e;font-size:7.5pt}.tl span{display:block}
+.tl b{font-family:"RS";font-size:10.5pt;color:#9a2a17;margin-right:1.5mm}.tl i{font-style:normal;color:#6b5d3e;font-size:7.5pt}.tl span{display:block}
 table.gloss th{width:20mm;background:#e4d6ae}
 .quick table{font-size:8pt}.quick table.crt td,.quick table.crt th{font-size:7.2pt;padding:.6mm .4mm}
 ol.steps.small li{font-size:8.8pt}
-svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;stroke-width:1.6}
-.end{text-align:center;font-family:"WK";color:#6b5d3e;margin-top:10mm;letter-spacing:4pt}
+svg .num{font-family:"RH";paint-order:stroke;stroke:#fff8e6;stroke-width:1.6}
+.end{text-align:center;font-family:"RS";color:#6b5d3e;margin-top:10mm;letter-spacing:4pt}
+
+.toc2{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin-top:4mm}
+.toc2 ol{font-family:"RS";font-weight:600;font-size:12.5pt;line-height:2;padding-left:9mm;margin:1mm 0 4mm}
+.toc2 li::marker{color:#9a2a17;font-family:"BN";font-weight:700}
+.tp{font-family:"RS";font-size:12pt;color:#9a2a17;letter-spacing:2pt;border-bottom:.3mm solid #b8a77d;padding-bottom:1mm;margin-top:2mm}
+.pstrow{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin:5mm 0 2mm}
+.pstrow.two2{grid-template-columns:1fr 1fr;gap:6mm;width:52%;margin-left:auto;margin-right:auto}
+figure.pst{margin:0;break-inside:avoid}
+figure.pst img{display:block;width:100%;box-shadow:0 .8mm 2mm rgba(0,0,0,.35);border:.2mm solid #6b5d3e}
+figure.pst figcaption{font-size:8pt}
+figure.pst.fr{float:right;width:44mm;margin:1mm 0 3mm 6mm}
+figure.shot{margin:2mm 0 3mm;break-inside:avoid}
+figure.shot img{display:block;width:100%;border:.3mm solid #3a2f1c;box-shadow:0 .8mm 2mm rgba(0,0,0,.3)}
+figure.shot figcaption{font-size:8.2pt;text-align:left}
+table.vers th:first-child{width:22mm}
+table.tr td:first-child{width:30mm;white-space:nowrap}table.tr td:nth-child(3){width:58mm;font-size:8pt}
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:2mm 0 4mm}
+.kinds>div{background:#fbf6e8;border:.25mm solid #b8a77d;border-top:1.4mm solid #5d5442;padding:2mm 2.5mm;font-size:8.6pt;line-height:1.5}
+.kinds b{font-family:"RS";font-weight:900;font-size:11pt;display:block;margin-bottom:1mm}
+.kinds .k-att{border-top-color:#9a2a17}.kinds .k-def{border-top-color:#4f6c87}.kinds .k-any{border-top-color:#86642a}
+.kinds p{margin:0}
+.gcs{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.gc{background:#f6f1e3;border:.3mm solid #8c836c;border-radius:1.2mm;padding:0 3mm 2.6mm;position:relative;break-inside:avoid;box-shadow:0 .6mm 1.4mm rgba(0,0,0,.25);display:flex;flex-direction:column;min-height:46mm}
+.gc::before{content:"";display:block;height:2.2mm;margin:0 -3mm 2mm;border-radius:1.2mm 1.2mm 0 0;background:#6f8aa3}
+.gc.J::before{background:#a8823a}
+.gc-t{display:flex;justify-content:space-between;font-family:"RH";font-size:7.6pt;color:#6b6350}
+.gc-t i{font-style:normal;font-family:"BN";font-weight:700;font-size:10pt;color:#3a2f1c}
+.gc.w-def .gc-t span,.gc.w-any .gc-t span{color:#8a2a20}
+.gc-n{font-family:"RS";font-weight:900;font-size:15pt;line-height:1.25;margin:.6mm 0 1.6mm;color:#1d1b16}
+.gc-x{font-family:"RH";font-size:8.8pt;line-height:1.5;color:#24201a}
+.gc-w{font-family:"RH";font-size:7.4pt;color:#8a2a20;margin-top:1mm}
+.gc-h{margin-top:auto;padding-top:2mm;border-top:.2mm dashed #b8a77d;font-family:"RS";font-size:7.8pt;line-height:1.5;color:#5d5442}
+section.part{height:263mm;display:flex;align-items:center;justify-content:center;text-align:center}
+.part-k{font-family:"RS";font-size:14pt;letter-spacing:6pt;color:#9a2a17}
+.part-t{font-family:"RS";font-weight:900;font-size:48pt;letter-spacing:12pt;margin:4mm 0 2mm;padding-left:12pt}
+.part-s{font-family:"RS";font-size:12pt;color:#5d5442;letter-spacing:2pt;margin-bottom:8mm}
+section.part .pstrow.two2{width:120mm}
 </style></head><body><svg width="0" height="0" style="position:absolute"><defs>
 <filter id="csh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0.5" dy="0.8" stdDeviation="0.45" flood-color="#000" flood-opacity="0.55"></feDropShadow></filter>
-<filter id="gray"><feColorMatrix type="saturate" values="0.15"></feColorMatrix></filter>
+<filter id="gray"><feColorMatrix type="saturate" values="0.12"></feColorMatrix></filter>
+<pattern id="zhatch" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="0.4" height="1.6" fill="#a8352a" fill-opacity="0.35"></rect></pattern>
+<pattern id="hatch" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.35" height="1.2" fill="#24201a" fill-opacity="0.22"></rect></pattern>
 <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"></stop><stop offset="0.5" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity="0.12"></stop></linearGradient>
 <radialGradient id="fire"><stop offset="0" stop-color="#fff6c2"></stop><stop offset="0.35" stop-color="#ffb53b"></stop><stop offset="0.7" stop-color="#e2461f" stop-opacity="0.8"></stop><stop offset="1" stop-color="#5a1a0a" stop-opacity="0"></stop></radialGradient>
 <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9a2a17"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2d5d9f"/></marker></defs></svg>
 <section class="cover">
-  <div class="cv-map"><svg class="map" viewBox="250 300 330 260" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg"><image href="map.jpg" x="0" y="0" width="580.88" height="790.0"/></svg></div>
-  <div class="cv-tint"></div>
-  <div class="cv-in">
-    <div class="seal">一九<br>三八</div>
-    <h1>武汉会战</h1>
-    <div class="cv-sub">1938年6月—10月 · 长江两岸与大别山</div>
+  <div class="cv-desk"></div>
+  <div class="cv-print"><img src="img/poster_Main.jpg"></div>
+  <div class="cv-side">
+    <div class="cv-k">参谋本部 · 典藏</div>
+    <div class="cv-t">规则书</div>
     <div class="cv-line"></div>
-    <div class="cv-what">双人兵棋 · 规则书</div>
-    <div class="cv-ctr"><svg viewBox="-8 -8 96 16" style="width:149mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
+    <div class="cv-what">经典版<br>卡牌版</div>
+    <div class="cv-meta">双人兵棋<br>1938年6月—10月<br>长江两岸与大别山北麓</div>
+    <div class="cv-ctr"><svg viewBox="-8 -8 48 16" style="width:43mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="1.7" text-anchor="middle" font-weight="800" fill="#2b1d00">6师团·一旅</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.75" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="1.45" text-anchor="middle" font-weight="800" fill="#24201a">6师团·一旅</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
-</g></g></g><g transform="translate(16.00 0.00) scale(1.0)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
+</g></g></g><g transform="translate(16.00 0.00) scale(1.0)"><g class="pc" data-id="C12" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5a5040"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5a5040"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="1.7" text-anchor="middle" font-weight="800" fill="#2b1d00">6师团·二旅</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.75" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">西北</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-0.43" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">12军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
-</g></g></g><g transform="translate(32.00 0.00) scale(1.0)"><g class="pc" data-id="JHATA" transform="translate(0.00 0.00)"><g class="lift">
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
+</g></g></g><g transform="translate(32.00 0.00) scale(1.0)"><g class="pc" data-id="C13" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#22324a"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#22324a"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#2b1d00">波田支队</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.00" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="1.50" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">中央</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-0.43" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">13军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
-</g></g></g><g transform="translate(48.00 0.00) scale(1.0)"><g class="pc" data-id="C12" transform="translate(0.00 0.00)"><g class="lift">
-<g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#8b5a2b"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#8b5a2b"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">西北</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#8b5a2b">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">12军</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.00" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="1.50" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
-
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
-</g></g></g><g transform="translate(64.00 0.00) scale(1.0)"><g class="pc" data-id="C13" transform="translate(0.00 0.00)"><g class="lift">
-<g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#0f2347"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#0f2347"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
-
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">中央</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#0f2347">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">13军</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.00" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="1.50" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
-
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
-</g></g></g><g transform="translate(80.00 0.00) scale(1.0)"><g class="pc" data-id="C72" transform="translate(0.00 0.00)"><g class="lift">
-<g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#5f86bf"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#7b4ea3"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#7b4ea3"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
-<rect x="-6" y="-3.1" width="12" height="9.1" fill="#000" opacity="0.13"/>
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">川</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#7b4ea3">丙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">72军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.48" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.18"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-1-7</text>
-<path d="M6 2.6V5A1 1 0 0 1 5 6H2.6Z" fill="#c62a1f"/>
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g></svg></div>
-    <div class="cv-foot">数字版与实体版通用 · 第1版 · 2026年12月</div>
+    <div class="cv-foot">第2版 · 2026年12月<br>数字版与实体版通用</div>
   </div>
 </section>
 
 <section class="toc pb">
 <h2 class="nonum">目录</h2>
+<div class="toc2">
+<div><div class="tp">第一部　通用规则（经典版）</div>
 <ol>
 <li>概述</li><li>地图</li><li>算子</li><li>回合流程</li><li>移动</li><li>中方反应</li><li>战斗</li><li>补给</li><li>要塞与长江</li>
-<li>天气、疾病、恢复与补充</li><li>部队编制</li><li>激活、增援与预备</li><li>胜利</li><li>剧本</li><li>给新手的建议</li><li>术语表</li><li>设计笔记</li><li>数字版怎么玩</li>
-</ol>
-<div class="note"><b>怎么读这本书</b>　第1至4章是基础，读完就能开局；第5至13章是具体规则，打到哪里查哪里。数字版里所有规则都由程序执行，先读第1、4、13章和第15章就能上手。灰底方框是例子，红线方框是容易弄错的地方。</div>
+<li>天气、疾病、恢复与补充</li><li>部队编制</li><li>激活、增援与预备</li><li>胜利</li><li>剧本</li>
+</ol></div>
+<div><div class="tp">第二部　卡牌版</div>
+<ol start="15"><li>卡牌版规则</li><li>中方卡牌</li><li>日方卡牌</li><li>部队特性与将领</li></ol>
+<div class="tp">第三部　其他</div>
+<ol start="19"><li>给新手的建议</li><li>术语表</li><li>设计笔记</li><li>数字版怎么玩</li></ol>
+<p class="mute" style="margin-top:3mm">书末附速查一页。</p></div>
+</div>
+<div class="note"><b>怎么读这本书</b>　第一部是两种玩法共用的基础规则，单独用它就是<b>经典版</b>：纯粹的兵力、地形与补给推演。<b>卡牌版</b>在经典版上加两样东西：一副史实卡牌和部队特性，规则全在第二部，读完第一部再看。数字版里所有规则都由程序执行，先读第1、4、13章和第22章就能上手。灰底方框是例子，红线方框是容易弄错的地方。</div>
+<div class="pstrow"><figure class="pst"><img src="img/poster_Defend.jpg"></figure><figure class="pst"><img src="img/poster_Four.jpg"></figure><figure class="pst"><img src="img/poster_JpRiver.jpg"></figure><figure class="pst"><img src="img/poster_JpMount.jpg"></figure></div>
+<p class="mute" style="text-align:center">书中插图取自游戏内的木刻与石印海报，仿1938年前后的战时宣传画绘制。</p>
 </section>
 
 <section class="pb">
@@ -241,8 +249,15 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <h3>史实进程</h3>
 <p class="mute">游戏里的时间和真实战役一一对应，可以拿来比较自己打得快还是慢。</p>
 <div class="tl"><div><b>6/12</b><i>第1回合</i><span>日军占安庆</span></div><div><b>6/26</b><i>第3回合</i><span>马当要塞失守</span></div><div><b>7/4</b><i>第4回合</i><span>湖口失守</span></div><div><b>7/26</b><i>第7回合</i><span>九江失守</span></div><div><b>8/24</b><i>第11回合</i><span>瑞昌失守</span></div><div><b>9/6</b><i>第13回合</i><span>广济失守</span></div><div><b>9/29</b><i>第16回合</i><span>田家镇失守</span></div><div><b>10/10</b><i>第18回合</i><span>万家岭大捷</span></div><div><b>10/12</b><i>第18回合</i><span>信阳失守</span></div><div><b>10/26</b><i>第20回合</i><span>武汉三镇失守</span></div></div>
-<h3>两种版本</h3>
-<p><b>数字版</b>在浏览器里打开就能玩，可以和电脑对打，也可以两个人联机或在同一台电脑上轮流下。移动范围、战斗比例、补给、胜利点都由程序算好。<b>实体版</b>用打印的地图、算子和速查卡，规则完全相同，需要玩家自己计算和记录。</p>
+<h3>两种规则</h3>
+<table class="vers"><tr><th></th><th>经典版</th><th>卡牌版</th></tr>
+<tr><th>用到的规则</th><td>第1至14章</td><td>第1至14章，再加第15至18章</td></tr>
+<tr><th>特点</th><td>没有随机事件，胜负全看兵力调度、地形和补给</td><td>双方各有一副史实卡（中方16张、日方18张），有进攻卡、反应卡和事件卡；部队带特性和将领。防守方在对方回合也能出手</td></tr>
+<tr><th>胜负线</th><td>第13章“经典版”一栏</td><td>第13章“卡牌版”一栏（数值不同）</td></tr>
+<tr><th>适合</th><td>熟悉兵棋、想要纯推演的玩家</td><td>第一次玩、想要更多选择和故事感的玩家</td></tr>
+</table>
+<h3>数字版与实体版</h3>
+<p><b>数字版</b>在浏览器里打开就能玩，可以和电脑对打，也可以两个人联机或在同一台电脑上轮流下。移动范围、战斗比例、补给、胜利点都由程序算好（第22章）。<b>实体版</b>用打印的地图、算子和速查卡，规则完全相同，需要玩家自己计算和记录。</p>
 <h3>实体版组件</h3>
 <table class="kv">
 <tr><th>地图</th><td>1张（A1整张，或A4纸16张拼接）</td></tr>
@@ -250,6 +265,7 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <tr><th>支援标记</th><td>日方重炮、战车、工兵共8个</td></tr>
 <tr><th>状态标记</th><td>未激活、已动、已反应、已战斗、断补给、破路、控制、回合、阻塞线突破</td></tr>
 <tr><th>速查卡</th><td>回合记录卡、回合流程卡、战斗卡、移动与补给卡、胜利卡、开局部署卡、部队登记表</td></tr>
+<tr><th>卡牌（卡牌版）</th><td>中方16张、日方18张，牌面见第16、17章，可按牌面自行打印</td></tr>
 <tr><th>其他</th><td>六面骰1颗、铅笔</td></tr>
 </table>
 </section>
@@ -288,104 +304,104 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <h2>算子</h2>
 <figure><svg viewBox="-78 -16 156 32" style="width:100%"><g transform="translate(0.00 0.00) scale(1.7)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
-<rect x="-6" y="-3.1" width="12" height="9.1" fill="#000" opacity="0.13"/>
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#2b1d00">6师团</text><circle cx="-2.25" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="-0.75" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.75" cy="3.35" r="0.5" fill="#ff5a4e" stroke="#7a0f08" stroke-width="0.15"/><circle cx="2.25" cy="3.35" r="0.48" fill="none" stroke="#2b1d00" stroke-opacity="0.45" stroke-width="0.18"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
-<path d="M6 2.6V5A1 1 0 0 1 5 6H2.6Z" fill="#c62a1f"/>
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
+<path d="M-6 6 L-6 2.6 L-2.6 6 Z" fill="#24201a" fill-opacity="0.28"/><path d="M-6 2.6 L-2.6 6" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.7"/>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="0.88" height="0.88" fill="#24201a"/><rect x="2.45" y="-1.81" width="0.88" height="0.88" fill="#24201a"/><rect x="2.45" y="-0.67" width="0.88" height="0.88" fill="#c23a2b"/><rect x="2.6" y="0.62" width="0.5800000000000001" height="0.5800000000000001" fill="none" stroke="#24201a" stroke-opacity="0.6" stroke-width="0.2"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#24201a">6师团</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
+
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><polyline points="-7.819999999999999,-7.48 -16.9,-11.700000000000001 -24.3,-11.700000000000001" fill="none" stroke="#6b5d3e" stroke-width="0.25"/><circle cx="-7.819999999999999" cy="-7.48" r="0.45" fill="#b3261e"/><text x="-27.3" y="-10.8" font-size="2.4" text-anchor="end" fill="#2a2416">部队级别：XX 师团 · X 旅团 · XXX 军</text><polyline points="2.55,-7.48 14.5,-12.35 24.3,-12.35" fill="none" stroke="#6b5d3e" stroke-width="0.25"/><circle cx="2.55" cy="-7.48" r="0.45" fill="#b3261e"/><text x="27.3" y="-11.45" font-size="2.4" text-anchor="start" fill="#2a2416">所属：日方写军，中方写派系</text><polyline points="7.734999999999999,-7.734999999999999 16.8,-5.8500000000000005 24.3,-5.8500000000000005" fill="none" stroke="#6b5d3e" stroke-width="0.25"/><circle cx="7.734999999999999" cy="-7.734999999999999" r="0.45" fill="#b3261e"/><text x="27.3" y="-4.95" font-size="2.4" text-anchor="start" fill="#2a2416">素质：甲 · 乙 · 丙</text><polyline points="0.0,-3.06 -13.4,-2.6 -24.3,-2.6" fill="none" stroke="#6b5d3e" stroke-width="0.25"/><circle cx="0.0" cy="-3.06" r="0.45" fill="#b3261e"/><text x="-27.3" y="-1.7000000000000002" font-size="2.4" text-anchor="end" fill="#2a2416">兵种符号（步兵）</text><polyline points="0.0,2.38 -13.4,5.2 -24.3,5.2" fill="none" stroke="#6b5d3e" stroke-width="0.25"/><circle cx="0.0" cy="2.38" r="0.45" fill="#b3261e"/><text x="-27.3" y="6.1000000000000005" font-size="2.4" text-anchor="end" fill="#2a2416">部队名</text><polyline points="2.72,5.695 14.6,4.55 24.3,4.55" fill="none" stroke="#6b5d3e" stroke-width="0.25"/><circle cx="2.72" cy="5.695" r="0.45" fill="#b3261e"/><text x="27.3" y="5.45" font-size="2.4" text-anchor="start" fill="#2a2416">步数：实心＝现有，红＝临时损失</text><polyline points="-3.4,9.18 -14.9,13.0 -24.3,13.0" fill="none" stroke="#6b5d3e" stroke-width="0.25"/><circle cx="-3.4" cy="9.18" r="0.45" fill="#b3261e"/><text x="-27.3" y="13.9" font-size="2.4" text-anchor="end" fill="#2a2416">攻击-防御-移动（每步数值）</text><text x="10.5" y="9.5" font-size="2.3" fill="#b3261e">← 减员红角</text></svg><figcaption>图2　算子各部分的意思（这是减员1步、另有1步临时损失的第6师团）</figcaption></figure>
 <h3>颜色</h3>
 <div class="gallery">
 <div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="1.7" text-anchor="middle" font-weight="800" fill="#2b1d00">6师团·一旅</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.75" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="1.45" text-anchor="middle" font-weight="800" fill="#24201a">6师团·一旅</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g></svg><span>日方 甲（旅团）</span></div><div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="JHATA" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#2b1d00">波田支队</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.00" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="1.50" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-0.43" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="2" text-anchor="middle" font-weight="800" fill="#24201a">波田支队</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g></svg><span>日方支队</span></div>
 <div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="C54" transform="translate(0.00 0.00)"><g class="lift">
-<g filter="url(#gray)" opacity="0.82">
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#2d5d9f"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#0f2347"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#0f2347"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<g filter="url(#gray)">
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#56728c"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#22324a"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#22324a"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">未激活</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#0f2347">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">54军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">2-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">未激活</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">54军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">2-2-7</text>
+<rect x="-6" y="-3.7" width="12" height="9.7" fill="url(#hatch)"/>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g></svg><span>中方 甲（未激活）</span></div><div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="C13" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#0f2347"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#0f2347"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#22324a"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#22324a"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">中央</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#0f2347">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">13军</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.00" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="1.50" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">中央</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-0.43" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">13军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g></svg><span>中方 乙</span></div><div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="C72" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#5f86bf"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#7b4ea3"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#7b4ea3"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
-<rect x="-6" y="-3.1" width="12" height="9.1" fill="#000" opacity="0.13"/>
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">川</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#7b4ea3">丙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">72军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.48" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.18"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-1-7</text>
-<path d="M6 2.6V5A1 1 0 0 1 5 6H2.6Z" fill="#c62a1f"/>
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#7890a6"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#6a4a2e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#6a4a2e"/>
+<path d="M-6 6 L-6 2.6 L-2.6 6 Z" fill="#24201a" fill-opacity="0.28"/><path d="M-6 2.6 L-2.6 6" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.7"/>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">川</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">丙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.6" y="-1.54" width="0.7" height="0.7" fill="none" stroke="#f4eedd" stroke-opacity="0.6" stroke-width="0.2"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">72军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-1-7</text>
+
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g></svg><span>中方 丙（减员）</span></div>
 </div>
 <p>日方是黄色，顶部色带按军区分（第11军深红、第2军深褐）。中方是蓝色，甲级最深、丙级最浅，顶部色带按派系区分（中央军、桂军、川军、粤军、东北军、西北军、滇军等）。</p>
@@ -399,7 +415,7 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <h3>未激活</h3>
 <p>开局时很多中方军是<b>未激活</b>的（灰色，色带写“未激活”）：不能移动、进攻、反应、乘铁路，只能原地防守。用调令或日军靠近时激活（第12章）。</p>
 <h3>支援标记</h3>
-<div class="gallery"><div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="SART1" transform="translate(0.00 0.00)"><g class="lift" opacity="1"><circle r="4.6" fill="#2e2a22" stroke="#e2b23c" stroke-width="0.7" filter="url(#csh)"/><circle r="3.7" fill="none" stroke="#e2b23c" stroke-width="0.25"/><text y="0.95" font-size="2.6" text-anchor="middle" font-weight="800" fill="#ffe7a3">重炮</text></g></g></g></svg><span>重炮</span></div><div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="STNK1" transform="translate(0.00 0.00)"><g class="lift" opacity="1"><circle r="4.6" fill="#2e2a22" stroke="#e2b23c" stroke-width="0.7" filter="url(#csh)"/><circle r="3.7" fill="none" stroke="#e2b23c" stroke-width="0.25"/><text y="0.95" font-size="2.6" text-anchor="middle" font-weight="800" fill="#ffe7a3">战车</text></g></g></g></svg><span>战车</span></div><div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="SENG1" transform="translate(0.00 0.00)"><g class="lift" opacity="1"><circle r="4.6" fill="#2e2a22" stroke="#e2b23c" stroke-width="0.7" filter="url(#csh)"/><circle r="3.7" fill="none" stroke="#e2b23c" stroke-width="0.25"/><text y="0.95" font-size="2.6" text-anchor="middle" font-weight="800" fill="#ffe7a3">工兵</text></g></g></g></svg><span>工兵</span></div></div>
+<div class="gallery"><div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="SART1" transform="translate(0.00 0.00)"><g class="lift" opacity="1"><circle r="4.6" fill="#171a18" stroke="#b8913a" stroke-width="0.55" filter="url(#csh)"/><circle r="3.85" fill="none" stroke="#d8b865" stroke-width="0.2"/><text y="0.95" font-size="2.5" text-anchor="middle" font-weight="900" fill="#f4eedd" class="cs">重炮</text></g></g></g></svg><span>重炮</span></div><div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="STNK1" transform="translate(0.00 0.00)"><g class="lift" opacity="1"><circle r="4.6" fill="#171a18" stroke="#b8913a" stroke-width="0.55" filter="url(#csh)"/><circle r="3.85" fill="none" stroke="#d8b865" stroke-width="0.2"/><text y="0.95" font-size="2.5" text-anchor="middle" font-weight="900" fill="#f4eedd" class="cs">战车</text></g></g></g></svg><span>战车</span></div><div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="SENG1" transform="translate(0.00 0.00)"><g class="lift" opacity="1"><circle r="4.6" fill="#171a18" stroke="#b8913a" stroke-width="0.55" filter="url(#csh)"/><circle r="3.85" fill="none" stroke="#d8b865" stroke-width="0.2"/><text y="0.95" font-size="2.5" text-anchor="middle" font-weight="900" fill="#f4eedd" class="cs">工兵</text></g></g></g></svg><span>工兵</span></div></div>
 <p>日方的重炮、战车、工兵是圆形标记，不占堆叠、没有步数。移动阶段先点标记，再点3格内要跟随的本军部队，它就和那支部队一起行动，在战斗中提供栏数移动（第7章）。每个标记每回合只能在一次战斗中使用。舰队、航空点不放在地图上，数字版在面板里显示。</p>
 </section>
 
@@ -423,196 +439,196 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <div class="ex"><b>例子　第1回合第6师团·一旅从安庆出发</b>
 <div class="two"><div><svg class="map" viewBox="437.06823688687075 298.0 120 90" style="width:100%;" xmlns="http://www.w3.org/2000/svg"><image href="map.jpg" x="0" y="0" width="580.88" height="790.0"/><polygon points="444.61,438.00 440.27,445.52 431.59,445.52 427.25,438.00 431.59,430.48 440.27,430.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="444.61,454.00 440.27,461.52 431.59,461.52 427.25,454.00 431.59,446.48 440.27,446.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="458.47,302.00 454.13,309.52 445.44,309.52 441.10,302.00 445.44,294.48 454.13,294.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="449.8" y="304.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="458.47,318.00 454.13,325.52 445.44,325.52 441.10,318.00 445.44,310.48 454.13,310.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="449.8" y="320.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="458.47,350.00 454.13,357.52 445.44,357.52 441.10,350.00 445.44,342.48 454.13,342.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="449.8" y="352.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="458.47,366.00 454.13,373.52 445.44,373.52 441.10,366.00 445.44,358.48 454.13,358.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="449.8" y="368.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">8</text><polygon points="458.47,430.00 454.13,437.52 445.44,437.52 441.10,430.00 445.44,422.48 454.13,422.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="458.47,462.00 454.13,469.52 445.44,469.52 441.10,462.00 445.44,454.48 454.13,454.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="472.33,294.00 467.98,301.52 459.30,301.52 454.96,294.00 459.30,286.48 467.98,286.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="463.6" y="296.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="472.33,310.00 467.98,317.52 459.30,317.52 454.96,310.00 459.30,302.48 467.98,302.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="463.6" y="312.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">5</text><polygon points="472.33,326.00 467.98,333.52 459.30,333.52 454.96,326.00 459.30,318.48 467.98,318.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="463.6" y="328.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">5</text><polygon points="472.33,342.00 467.98,349.52 459.30,349.52 454.96,342.00 459.30,334.48 467.98,334.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="463.6" y="344.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">5</text><polygon points="472.33,358.00 467.98,365.52 459.30,365.52 454.96,358.00 459.30,350.48 467.98,350.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="463.6" y="360.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">6</text><polygon points="472.33,374.00 467.98,381.52 459.30,381.52 454.96,374.00 459.30,366.48 467.98,366.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="463.6" y="376.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="472.33,422.00 467.98,429.52 459.30,429.52 454.96,422.00 459.30,414.48 467.98,414.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="472.33,438.00 467.98,445.52 459.30,445.52 454.96,438.00 459.30,430.48 467.98,430.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="486.18,286.00 481.84,293.52 473.16,293.52 468.82,286.00 473.16,278.48 481.84,278.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="477.5" y="288.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">8</text><polygon points="486.18,302.00 481.84,309.52 473.16,309.52 468.82,302.00 473.16,294.48 481.84,294.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="477.5" y="304.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">6</text><polygon points="486.18,318.00 481.84,325.52 473.16,325.52 468.82,318.00 473.16,310.48 481.84,310.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="477.5" y="320.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">4</text><polygon points="486.18,334.00 481.84,341.52 473.16,341.52 468.82,334.00 473.16,326.48 481.84,326.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="477.5" y="336.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">4</text><polygon points="486.18,350.00 481.84,357.52 473.16,357.52 468.82,350.00 473.16,342.48 481.84,342.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="477.5" y="352.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">5</text><polygon points="486.18,366.00 481.84,373.52 473.16,373.52 468.82,366.00 473.16,358.48 481.84,358.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="477.5" y="368.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">5</text><polygon points="486.18,382.00 481.84,389.52 473.16,389.52 468.82,382.00 473.16,374.48 481.84,374.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="477.5" y="384.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="486.18,414.00 481.84,421.52 473.16,421.52 468.82,414.00 473.16,406.48 481.84,406.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="486.18,430.00 481.84,437.52 473.16,437.52 468.82,430.00 473.16,422.48 481.84,422.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="500.04,294.00 495.70,301.52 487.01,301.52 482.67,294.00 487.01,286.48 495.70,286.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="491.4" y="296.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="500.04,310.00 495.70,317.52 487.01,317.52 482.67,310.00 487.01,302.48 495.70,302.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="491.4" y="312.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">5</text><polygon points="500.04,326.00 495.70,333.52 487.01,333.52 482.67,326.00 487.01,318.48 495.70,318.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="491.4" y="328.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">3</text><polygon points="500.04,342.00 495.70,349.52 487.01,349.52 482.67,342.00 487.01,334.48 495.70,334.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="491.4" y="344.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">3</text><polygon points="500.04,358.00 495.70,365.52 487.01,365.52 482.67,358.00 487.01,350.48 495.70,350.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="491.4" y="360.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">4</text><polygon points="500.04,374.00 495.70,381.52 487.01,381.52 482.67,374.00 487.01,366.48 495.70,366.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="491.4" y="376.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">5</text><polygon points="500.04,390.00 495.70,397.52 487.01,397.52 482.67,390.00 487.01,382.48 495.70,382.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="491.4" y="392.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="500.04,406.00 495.70,413.52 487.01,413.52 482.67,406.00 487.01,398.48 495.70,398.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="500.04,422.00 495.70,429.52 487.01,429.52 482.67,422.00 487.01,414.48 495.70,414.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="513.90,318.00 509.55,325.52 500.87,325.52 496.53,318.00 500.87,310.48 509.55,310.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="505.2" y="320.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">4</text><polygon points="513.90,334.00 509.55,341.52 500.87,341.52 496.53,334.00 500.87,326.48 509.55,326.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="505.2" y="336.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">2</text><polygon points="513.90,350.00 509.55,357.52 500.87,357.52 496.53,350.00 500.87,342.48 509.55,342.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="505.2" y="352.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">1</text><polygon points="513.90,366.00 509.55,373.52 500.87,373.52 496.53,366.00 500.87,358.48 509.55,358.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="513.90,382.00 509.55,389.52 500.87,389.52 496.53,382.00 500.87,374.48 509.55,374.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="513.90,398.00 509.55,405.52 500.87,405.52 496.53,398.00 500.87,390.48 509.55,390.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="513.90,414.00 509.55,421.52 500.87,421.52 496.53,414.00 500.87,406.48 509.55,406.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="527.75,326.00 523.41,333.52 514.73,333.52 510.38,326.00 514.73,318.48 523.41,318.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="519.1" y="328.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">3</text><polygon points="527.75,342.00 523.41,349.52 514.73,349.52 510.38,342.00 514.73,334.48 523.41,334.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="519.1" y="344.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">1</text><polygon points="541.61,302.00 537.27,309.52 528.58,309.52 524.24,302.00 528.58,294.48 537.27,294.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="532.9" y="304.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="541.61,318.00 537.27,325.52 528.58,325.52 524.24,318.00 528.58,310.48 537.27,310.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="532.9" y="320.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">5</text><polygon points="541.61,350.00 537.27,357.52 528.58,357.52 524.24,350.00 528.58,342.48 537.27,342.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="532.9" y="352.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">1</text><polygon points="541.61,366.00 537.27,373.52 528.58,373.52 524.24,366.00 528.58,358.48 537.27,358.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="555.46,310.00 551.12,317.52 542.44,317.52 538.10,310.00 542.44,302.48 551.12,302.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="546.8" y="312.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="555.46,326.00 551.12,333.52 542.44,333.52 538.10,326.00 542.44,318.48 551.12,318.48" fill="#e0a21b" fill-opacity=".38" stroke="#e0a21b" stroke-width=".5"/><text x="546.8" y="328.4" font-size="7" text-anchor="middle" font-weight="700" fill="#2b1d00" class="num">7</text><polygon points="555.46,342.00 551.12,349.52 542.44,349.52 538.10,342.00 542.44,334.48 551.12,334.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="555.46,358.00 551.12,365.52 542.44,365.52 538.10,358.00 542.44,350.48 551.12,350.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="569.32,318.00 564.98,325.52 556.30,325.52 551.95,318.00 556.30,310.48 564.98,310.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><polygon points="569.32,334.00 564.98,341.52 556.30,341.52 551.95,334.00 556.30,326.48 564.98,326.48" fill="#2a9d8f" fill-opacity=".38" stroke="#2a9d8f" stroke-width=".5"/><g transform="translate(519.07 358.00) scale(0.8)"><g class="pc" data-id="JHATA" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#2b1d00">波田支队</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.00" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="1.50" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-0.43" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="2" text-anchor="middle" font-weight="800" fill="#24201a">波田支队</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(520.67 359.60) scale(0.8)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="1.7" text-anchor="middle" font-weight="800" fill="#2b1d00">6师团·一旅</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.75" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="1.45" text-anchor="middle" font-weight="800" fill="#24201a">6师团·一旅</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(522.27 361.20) scale(0.8)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="1.7" text-anchor="middle" font-weight="800" fill="#2b1d00">6师团·二旅</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.75" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="1.45" text-anchor="middle" font-weight="800" fill="#24201a">6师团·二旅</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(449.79 334.00) scale(0.8)"><g class="pc" data-id="C20" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#7b4ea3"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#7b4ea3"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#6a4a2e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#6a4a2e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">川</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#7b4ea3">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">20军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">川</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">20军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(451.39 335.60) scale(0.8)"><g class="pc" data-id="C72" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#5f86bf"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#7b4ea3"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#7b4ea3"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
-<rect x="-6" y="-3.1" width="12" height="9.1" fill="#000" opacity="0.13"/>
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">川</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#7b4ea3">丙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">72军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.48" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.18"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-1-7</text>
-<path d="M6 2.6V5A1 1 0 0 1 5 6H2.6Z" fill="#c62a1f"/>
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#7890a6"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#6a4a2e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#6a4a2e"/>
+<path d="M-6 6 L-6 2.6 L-2.6 6 Z" fill="#24201a" fill-opacity="0.28"/><path d="M-6 2.6 L-2.6 6" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.7"/>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">川</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">丙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.6" y="-1.54" width="0.7" height="0.7" fill="none" stroke="#f4eedd" stroke-opacity="0.6" stroke-width="0.2"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">72军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-1-7</text>
+
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(394.36 366.00) scale(0.8)"><g class="pc" data-id="C44" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#7b4ea3"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#7b4ea3"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#6a4a2e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#6a4a2e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">川</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#7b4ea3">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">44军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">川</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">44军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(380.50 422.00) scale(0.8)"><g class="pc" data-id="C44" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#7b4ea3"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#7b4ea3"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#6a4a2e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#6a4a2e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">川</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#7b4ea3">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">44军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">川</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">44军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(395.96 367.60) scale(0.8)"><g class="pc" data-id="C44" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#7b4ea3"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#7b4ea3"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#6a4a2e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#6a4a2e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">川</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#7b4ea3">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">44军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">川</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">44军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(449.79 446.00) scale(0.8)"><g class="pc" data-id="C72" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#5f86bf"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#7b4ea3"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#7b4ea3"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
-<rect x="-6" y="-3.1" width="12" height="9.1" fill="#000" opacity="0.13"/>
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">川</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#7b4ea3">丙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">72军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.48" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.18"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-1-7</text>
-<path d="M6 2.6V5A1 1 0 0 1 5 6H2.6Z" fill="#c62a1f"/>
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#7890a6"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#6a4a2e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#6a4a2e"/>
+<path d="M-6 6 L-6 2.6 L-2.6 6 Z" fill="#24201a" fill-opacity="0.28"/><path d="M-6 2.6 L-2.6 6" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.7"/>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">川</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">丙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.6" y="-1.54" width="0.7" height="0.7" fill="none" stroke="#f4eedd" stroke-opacity="0.6" stroke-width="0.2"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">72军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-1-7</text>
+
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(435.93 470.00) scale(0.8)"><g class="pc" data-id="C72" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#5f86bf"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#7b4ea3"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#7b4ea3"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
-<rect x="-6" y="-3.1" width="12" height="9.1" fill="#000" opacity="0.13"/>
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">川</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#7b4ea3">丙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">72军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.48" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.18"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-1-7</text>
-<path d="M6 2.6V5A1 1 0 0 1 5 6H2.6Z" fill="#c62a1f"/>
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#7890a6"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#6a4a2e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#6a4a2e"/>
+<path d="M-6 6 L-6 2.6 L-2.6 6 Z" fill="#24201a" fill-opacity="0.28"/><path d="M-6 2.6 L-2.6 6" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.7"/>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">川</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">丙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.6" y="-1.54" width="0.7" height="0.7" fill="none" stroke="#f4eedd" stroke-opacity="0.6" stroke-width="0.2"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">72军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-1-7</text>
+
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(394.36 494.00) scale(0.8)"><g class="pc" data-id="C12" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#8b5a2b"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#8b5a2b"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5a5040"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5a5040"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">西北</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#8b5a2b">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">12军</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.00" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="1.50" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">西北</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-0.43" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">12军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(352.79 502.00) scale(0.8)"><g class="pc" data-id="C13" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#0f2347"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#0f2347"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#22324a"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#22324a"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">中央</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#0f2347">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">13军</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.00" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="1.50" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">中央</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-0.43" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">13军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><polygon points="528.49,358.00 523.78,366.16 514.36,366.16 509.65,358.00 514.36,349.84 523.78,349.84" fill="none" stroke="#f0b429" stroke-width="1.4"/></svg></div><div>
 <p>黄色格是走得到的格，数字是到达该格最少要花的移动点（满8点为止）。沿公路往潜山方向走得最远；进丘陵、山地每格要2到3点，过河再加1。</p>
 <p>青色格是江上运输能到的沿江格：已打通的第1江段两岸，不花移动点，但运完不能再动，占用江上运输8步中的2步。</p>
@@ -648,9 +664,9 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <h3>步骤</h3>
 <ol class="steps">
 <li>进攻方指定一个<b>目标格</b>，格里所有敌方部队一起防守。参战部队必须与目标格相邻。每个部队每个战斗阶段只打一次，每个目标格每个阶段只被打一次。</li>
-<li>进攻方先宣布支援，防守方再宣布。</li>
+<li>进攻方先宣布支援，防守方再宣布。卡牌版：进攻方同时可选1张进攻卡，防守方看到后可打1张反应卡。</li>
 <li>算比例：攻方战斗力 ÷ 守方战斗力，向下取到表中的栏。低于1:2不能打。</li>
-<li>把所有栏数修正加起来，<b>净右移最多4栏</b>，左移不限。移到1:2以左不能打，移到6:1以右按6:1。</li>
+<li>把所有栏数修正加起来，<b>净右移最多2栏</b>，左移不限。卡牌版里，卡牌带来的移栏另算，不受这个上限（第15章）。移到1:2以左不能打，移到6:1以右按6:1。</li>
 <li>掷骰查战斗结果表。先扣损失，再撤退，最后推进。</li>
 </ol>
 <h3>战斗结果表</h3>
@@ -676,7 +692,7 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 </table>
 <h3>损失、撤退、坚守、推进</h3>
 <ul>
-<li><b>损失</b>由各方自己分配，但每个参战部队都先损失1步，才轮到同一部队损失第2步。战斗损失是永久损失。</li>
+<li><b>损失</b>由受损的一方自己决定扣哪个参战算子，一步一步扣（数字版会请你逐步点选；和电脑对打时电脑按“先平摊、再扣素质低的”自动分配）。战斗损失是永久损失。</li>
 <li><b>撤退</b>（见右下图）：防守方全部部队一起后退，路线由防守方选；不能进入敌方部队格、水域，不能越过长江。退进敌方控制区每格多损失1步（丙级2步）；无路可退时每少退1格多损失1步。</li>
 <li><b>坚守</b>：防守方在城市、要塞、丘陵或山地时，可以每“退1”多损失1步，留在原地。丙级不能坚守。</li>
 <li><b>推进</b>：目标格空出后，参战部队可以进入，最多1格，不受控制区限制；断补给的不能推进。</li>
@@ -685,68 +701,68 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <div class="ex"><b>例子　攻打湖口</b>
 <div class="two"><div><svg class="map" viewBox="358.3605787419116 472.0 76 54" style="width:100%;" xmlns="http://www.w3.org/2000/svg"><image href="map.jpg" x="0" y="0" width="580.88" height="790.0"/><polygon points="403.60,494.00 398.98,502.00 389.74,502.00 385.12,494.00 389.74,486.00 398.98,486.00" fill="none" stroke="#b3261e" stroke-width="1.1" stroke-dasharray="2 1.2"/><g transform="translate(394.36 494.00) scale(0.78)"><g class="pc" data-id="C12" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#8b5a2b"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#8b5a2b"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5a5040"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5a5040"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">西北</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#8b5a2b">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">12军</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.00" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="1.50" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">西北</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-0.43" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">12军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(409.82 503.60) scale(0.78)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="1.7" text-anchor="middle" font-weight="800" fill="#2b1d00">6师团·二旅</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.75" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="1.45" text-anchor="middle" font-weight="800" fill="#24201a">6师团·二旅</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(408.22 502.00) scale(0.78)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="1.7" text-anchor="middle" font-weight="800" fill="#2b1d00">6师团·一旅</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.75" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="1.45" text-anchor="middle" font-weight="800" fill="#24201a">6师团·一旅</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(394.36 510.00) scale(0.78)"><g class="pc" data-id="JHATA" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#2b1d00">波田支队</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.00" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="1.50" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-0.43" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="2" text-anchor="middle" font-weight="800" fill="#24201a">波田支队</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><line x1="404.1" y1="499.6" x2="399.6" y2="497.0" stroke="#b3261e" stroke-width="1.3" marker-end="url(#ah)"/><line x1="394.4" y1="505.2" x2="394.4" y2="500.1" stroke="#b3261e" stroke-width="1.3" marker-end="url(#ah)"/><text class="vp" x="394.4" y="484.5" font-size="3.6" text-anchor="middle">湖口（要塞）</text></svg></div><div>
 <p>第6师团的两个旅团（同在一格，各2步）和波田支队（3步）进攻湖口的第12军（乙，3步）。</p>
 <p>攻方：4×2＋4×2＋4×3＝<b>28</b>；守方：2×3＝<b>6</b>。28÷6＝4.67，取 <b>4:1</b>。</p>
@@ -769,6 +785,7 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 
 <section>
 <h2>要塞与长江</h2>
+<figure class="pst fr"><img src="img/poster_Ochre.jpg"></figure>
 <p>长江上有四道<b>阻塞线</b>：马当（3226）、湖口（2829）、田家镇（田家镇1927和富池口1928都要拿下）、黄鄂（1322）。</p>
 <ol class="steps">
 <li>一道阻塞线的所有要塞格都被日方控制，就算<b>突破</b>。</li>
@@ -808,36 +825,36 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <div class="split">
 <div><div class="sp-t">日方师团＝两个旅团</div><svg viewBox="-8 -8 32 16" style="width:42mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="1.7" text-anchor="middle" font-weight="800" fill="#2b1d00">6师团·一旅</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.75" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="1.45" text-anchor="middle" font-weight="800" fill="#24201a">6师团·一旅</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(16.00 0.00) scale(1.0)"><g class="pc" data-id="J6" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#e0b43a"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#6b1d12"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#6b1d12"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#8a6e2e" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#cdae62"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#5b2a1e"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#5b2a1e"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">X</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">11军</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#6b1d12">甲</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#2b1d00" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#2b1d00" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="1.7" text-anchor="middle" font-weight="800" fill="#2b1d00">6师团·二旅</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#2b1d00"/><circle cx="0.75" cy="3.35" r="0.58" fill="#2b1d00"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#2b1d00" letter-spacing="0.1">4-3-8</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">X</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">11军</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">甲</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#24201a" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#24201a" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#24201a"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#24201a"/>
+<text x="0" y="2.85" font-size="1.45" text-anchor="middle" font-weight="800" fill="#24201a">6师团·二旅</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#24201a" class="cn" letter-spacing="0.08">4-3-8</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g></svg><span class="sp-n">第6师团在地图上一直是“一旅”“二旅”两个算子，各2步</span></div>
 </div>
 <table class="kv">
@@ -849,52 +866,52 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <div class="split">
 <div><div class="sp-t">中方：抽出1个师</div><svg viewBox="-8 -8 16 16" style="width:21mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="C13" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#0f2347"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#0f2347"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#22324a"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#22324a"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">中央</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#0f2347">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">13军</text><circle cx="-1.50" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.00" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="1.50" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">中央</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-0.43" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">13军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g></svg><span class="arr">→</span><svg viewBox="-8 -8 32 16" style="width:42mm"><g transform="translate(0.00 0.00) scale(1.0)"><g class="pc" data-id="C13" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#0f2347"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#0f2347"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#22324a"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#22324a"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XXX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">中央</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#0f2347">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="2.3" text-anchor="middle" font-weight="800" fill="#ffffff">13军</text><circle cx="-0.75" cy="3.35" r="0.58" fill="#ffffff"/><circle cx="0.75" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XXX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">中央</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/><rect x="2.45" y="-1.69" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="2.15" text-anchor="middle" font-weight="800" fill="#f4eedd">13军</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g><g transform="translate(16.00 0.00) scale(1.0)"><g class="pc" data-id="C13" transform="translate(0.00 0.00)"><g class="lift">
 <g>
-<rect x="-5.6" y="-5.6" width="12" height="12" rx="1" fill="#6b5a3e" filter="url(#csh)"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#4777b8"/>
-<rect x="-6" y="-6" width="12" height="2.9" rx="1" fill="#0f2347"/><rect x="-6" y="-4.2" width="12" height="1.1" fill="#0f2347"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="url(#gloss)"/>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="#3a5368" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="#66819a"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="#22324a"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="#22324a"/>
 
-<text x="-5.3" y="-3.95" font-size="1.75" font-weight="700" fill="#fff">XX</text>
-<text x="3.1" y="-3.95" font-size="1.7" text-anchor="end" font-weight="700" fill="#fff">中央</text>
-<circle cx="4.55" cy="-4.55" r="1.15" fill="#fff"/><text x="4.55" y="-3.95" font-size="1.6" text-anchor="middle" font-weight="800" fill="#0f2347">乙</text>
-<rect x="-1.9" y="-2.8" width="3.8" height="2" fill="none" stroke="#ffffff" stroke-width="0.3"/><path d="M-1.9 -2.8L1.9 -0.8M1.9 -2.8L-1.9 -0.8" stroke="#ffffff" stroke-width="0.26"/>
-<text x="0" y="1.95" font-size="1.7" text-anchor="middle" font-weight="800" fill="#ffffff">13军·分师</text><circle cx="0.00" cy="3.35" r="0.58" fill="#ffffff"/>
-<text x="0" y="5.6" font-size="2.2" text-anchor="middle" font-weight="800" fill="#ffffff" letter-spacing="0.1">1-2-7</text>
+<text x="-5.25" y="-4.15" font-size="1.65" font-weight="700" fill="#f4eedd" class="cn">XX</text>
+<text x="3.35" y="-4.2" font-size="1.4" text-anchor="end" font-weight="700" fill="#f4eedd">中央</text>
+<rect x="3.75" y="-5.6" width="1.75" height="1.6" fill="none" stroke="#f4eedd" stroke-width="0.18" stroke-opacity="0.8"/><text x="4.62" y="-4.32" font-size="1.25" text-anchor="middle" font-weight="700" fill="#f4eedd">乙</text>
+<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="#f4eedd" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="#f4eedd" stroke-width="0.26"/><rect x="2.45" y="-2.95" width="1" height="1" fill="#f4eedd"/>
+<text x="0" y="2.85" font-size="1.45" text-anchor="middle" font-weight="800" fill="#f4eedd">13军·分师</text>
+<text x="0" y="5.55" font-size="2.75" text-anchor="middle" font-weight="700" fill="#f4eedd" class="cn" letter-spacing="0.08">1-2-7</text>
 
-<rect x="-5.75" y="-5.75" width="11.5" height="11.5" rx="0.8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.25"/>
-<rect x="-6" y="-6" width="12" height="12" rx="1" fill="none" stroke="#1a1408" stroke-width="0.3"/></g>
+
+<rect x="-5.78" y="-5.78" width="11.56" height="11.56" rx="0.55" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="0.2"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
 </g></g></g></svg></div>
 </div>
 <p>中方的军仍是一个算子。中方移动阶段，已激活、本回合没反应、没动过也没打过的军可以抽出1步的师，单独去守空着的要点；两者回到同一格时可以并回。格里要放得下多一个算子（最多3个）；第146/147师不能抽。抽出的师只有1步，没有控制区，被消灭后不能重建。</p>
@@ -902,6 +919,7 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 
 <section class="pb">
 <h2>激活、增援与预备</h2>
+<figure class="pst fr"><img src="img/poster_Green.jpg"></figure>
 <h3>调令与自动激活</h3>
 <p>中方每回合有调令：第1至4回合2张，第5回合起3张。每张激活1个军；田家镇要塞（第3组）和武汉卫戍（第9组）每个军要2张。没用完作废。</p>
 <p>自动激活：日方部队进入未激活算子3格以内，该算子立即激活；日方部队进入武汉三镇5格以内，武汉卫戍全部激活。</p>
@@ -925,15 +943,16 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <tr><td>中方永久损失</td><td>每3步1分（向下取整）</td><td class="n">＋</td></tr>
 <tr><td>日方永久损失</td><td>每步1分</td><td class="n">−</td></tr>
 <tr><td>调用预备</td><td>见第12章</td><td class="n">−</td></tr>
+<tr><td>卡牌版：毒气</td><td>日方每打一次【毒气】</td><td class="n">−1</td></tr>
 <tr><td>武汉失守时间</td><td>日方第一次在回合结束时同时控制三镇：第16回合＋4、17＋3、18＋2、19＋1、20＋0、21回合-1</td><td class="n">±</td></tr>
 </table>
 <p>控制：格里有哪方部队就归哪方；没有部队时归最后进入或经过的一方。</p>
-<div class="bands">
-<div class="cb2">15及以下<br><b>中方大胜</b></div><div class="cb1">16—23<br><b>中方小胜</b></div><div class="dr">24—25<br><b>平局</b></div><div class="jb1">26—31<br><b>日方小胜</b></div><div class="jb2">32及以上<br><b>日方大胜</b></div>
-</div>
+<div class="two"><div><h3>经典版胜负线</h3><div class="bands"><div class="cb2">13及以下<br><b>中方大胜</b></div><div class="cb1">14—21<br><b>中方小胜</b></div><div class="dr">22—22<br><b>平局</b></div><div class="jb1">23—28<br><b>日方小胜</b></div><div class="jb2">29及以上<br><b>日方大胜</b></div></div></div><div><h3>卡牌版胜负线</h3><div class="bands"><div class="cb2">3及以下<br><b>中方大胜</b></div><div class="cb1">4—12<br><b>中方小胜</b></div><div class="dr">13—14<br><b>平局</b></div><div class="jb1">15—21<br><b>日方小胜</b></div><div class="jb2">22及以上<br><b>日方大胜</b></div></div></div></div>
+<p class="mute">两套线不同，是因为卡牌和特性改变了双方的平均得分：两台电脑对打时，卡牌版日方的得分普遍比经典版低，所以线也相应调低，让两种玩法都接近五五开。</p>
 <h3>突然胜利（任何回合结束时检查）</h3>
 <ul><li>日方累计3个师团被消灭（两个旅团都没了才算一个师团）：<b>中方大胜</b>。</li><li>日方在第15回合或更早控制汉口、汉阳、武昌：<b>日方大胜</b>。</li><li>同时出现时中方优先。</li></ul>
-<p class="mute">平衡：按以上数值，两台电脑对打600局，日方胜48%，平局9%，中方胜43%。</p>
+<p class="mute">平衡：按以上数值两台电脑对打，经典版日方胜47%、平局6%、中方胜47%；卡牌版日方胜44%、平局9%、中方胜48%。</p>
+<div class="pstrow two2"><figure class="pst"><img src="img/poster_EndCN.jpg"><figcaption>结局海报·中方胜</figcaption></figure><figure class="pst"><img src="img/poster_EndJP.jpg"><figcaption>结局海报·日方胜</figcaption></figure></div>
 </section>
 
 <section class="pb">
@@ -946,16 +965,84 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <h3>回合表</h3>
 <table class="small"><tr><th>回合</th><th>日期</th><th>雨天</th><th>日航</th><th>中航</th><th>调令</th><th>日方增援</th><th>中方增援</th><th>补充</th><th>武汉分</th></tr><tr><td>1</td><td>6/12</td><td>1–3</td><td>3</td><td>1</td><td>2</td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td>6/19</td><td>1–3</td><td>3</td><td>1</td><td>2</td><td></td><td></td><td>日+1</td><td></td></tr><tr><td>3</td><td>6/26</td><td>1–3</td><td>3</td><td>1</td><td>2</td><td></td><td>回合结束：146/147师撤出</td><td></td><td></td></tr><tr><td>4</td><td>7/3</td><td>1–2</td><td>3</td><td>1</td><td>2</td><td>第116师团（安庆，守备）；第106师团（D）</td><td></td><td>日+1</td><td></td></tr><tr><td>5</td><td>7/10</td><td>1–2</td><td>3</td><td>1</td><td>3</td><td></td><td></td><td></td><td></td></tr><tr><td>6</td><td>7/17</td><td>1–2</td><td>3</td><td>1</td><td>3</td><td>第9师团（D）</td><td></td><td>日+1</td><td></td></tr><tr><td>7</td><td>7/24</td><td>1–2</td><td>3</td><td>1</td><td>3</td><td>第27师团（D）；重炮1（D）</td><td></td><td></td><td></td></tr><tr><td>8</td><td>7/31</td><td>1–2</td><td>3</td><td>1</td><td>3</td><td></td><td></td><td>日+1</td><td></td></tr><tr><td>9</td><td>8/7</td><td>1</td><td>4</td><td>1</td><td>3</td><td>重炮1、战车1（D）</td><td></td><td></td><td></td></tr><tr><td>10</td><td>8/14</td><td>1</td><td>4</td><td>—</td><td>3</td><td>第101师团（D）</td><td></td><td>日+1</td><td></td></tr><tr><td>11</td><td>8/21</td><td>1</td><td>4</td><td>1</td><td>3</td><td>第10、13师团（C）；重炮1、战车1、工兵1（C）</td><td></td><td></td><td></td></tr><tr><td>12</td><td>8/28</td><td>1</td><td>4</td><td>—</td><td>3</td><td></td><td></td><td>日+1</td><td></td></tr><tr><td>13</td><td>9/4</td><td>1</td><td>4</td><td>1</td><td>3</td><td></td><td>第56军（咸宁0628）</td><td></td><td></td></tr><tr><td>14</td><td>9/11</td><td>1</td><td>4</td><td>—</td><td>3</td><td>第16、3师团（C）</td><td></td><td>日+1</td><td></td></tr><tr><td>15</td><td>9/18</td><td>1</td><td>4</td><td>1</td><td>3</td><td></td><td></td><td></td><td></td></tr><tr><td>16</td><td>9/25</td><td>1</td><td>4</td><td>—</td><td>3</td><td></td><td></td><td>日+1</td><td>+4</td></tr><tr><td>17</td><td>10/2</td><td>1–2</td><td>4</td><td>1</td><td>3</td><td></td><td>第58军（南缘05–08列）</td><td></td><td>+3</td></tr><tr><td>18</td><td>10/9</td><td>1–2</td><td>4</td><td>—</td><td>3</td><td></td><td></td><td>日+1</td><td>+2</td></tr><tr><td>19</td><td>10/16</td><td>1–2</td><td>4</td><td>1</td><td>3</td><td></td><td></td><td></td><td>+1</td></tr><tr><td>20</td><td>10/23</td><td>1–2</td><td>4</td><td>—</td><td>3</td><td></td><td></td><td>日+1</td><td>0</td></tr><tr><td>21</td><td>10/30</td><td>1–2</td><td>4</td><td>1</td><td>3</td><td></td><td></td><td></td><td>−1</td></tr></table>
 <div class="scen">
+<figure class="pst fr"><img src="img/poster_Madang.jpg"></figure>
 <h3>短剧本：马当—九江（约一小时）</h3>
 <p>10回合（6月12日—8月14日），只打长江沿线。日方要在8月14日前拿下马当、湖口和九江；中方要守住。</p>
 <table class="kv">
 <tr><th>部队</th><td>中方只用第1、2、4、6组；日方只有第11军。第2军、第101师团、预备师团、第56和58军都不上场</td></tr>
 <tr><th>增援提前</th><td>第106师团第3回合、第9师团（连同重炮、战车）第5回合、第27师团第7回合到D框</td></tr>
 <tr><th>胜利地点</th><td>马当1、彭泽1、湖口2、九江4、太湖1、黄梅1、安庆2</td></tr>
-<tr><th>胜负</th><td>第10回合结束时计分，不算武汉分。19分及以上日方大胜，16—18日方小胜，15—15平局，12—14中方小胜，11及以下中方大胜。日方2个师团被消灭则中方突然大胜</td></tr>
+<tr><th>计分</th><td>第10回合结束时计分，不算武汉分。日方2个师团被消灭则中方突然大胜</td></tr>
+<tr><th>经典版胜负线</th><td>17+ 日大胜 · 13—16 日小胜 · 12—12 平 · 10—11 中小胜 · ≤9 中大胜</td></tr>
+<tr><th>卡牌版胜负线</th><td>17+ 日大胜 · 13—16 日小胜 · 12—12 平 · 9—11 中小胜 · ≤8 中大胜</td></tr>
 </table>
-<p class="mute">两台电脑对打600局：日方胜42%，平局14%，中方胜45%。</p>
+<p class="mute">两台电脑对打：经典版日方胜51%、平局8%、中方胜41%。短剧本节奏快，适合先学规则。</p>
 </div>
+</section>
+
+
+<section class="pb part">
+<div class="part-in">
+<div class="part-k">第二部</div>
+<div class="part-t">卡牌版</div>
+<div class="part-s">一副史实卡牌 · 部队特性与将领</div>
+<div class="pstrow two2"><figure class="pst"><img src="img/poster_Hatch.jpg"></figure><figure class="pst"><img src="img/poster_Cover.jpg"></figure></div>
+</div>
+</section>
+
+<section class="pb">
+<h2>卡牌版规则</h2>
+<p class="lead">卡牌版用第一部的全部规则，再加一副史实卡牌和部队特性。卡牌让双方都有“在关键时刻出手”的机会：中方在日军进攻时可以打出反应卡顽强抵抗，日方可以集中航空、舰队或毒气打开缺口。每张牌都写着它背后的史实。</p>
+<h3>牌堆与手牌</h3>
+<table class="kv">
+<tr><th>牌堆</th><td>中方16张、日方18张，各自洗匀，背面朝上</td></tr>
+<tr><th>抽牌</th><td>每回合开始时双方各抽2张；第1回合抽3张</td></tr>
+<tr><th>手牌上限</th><td>5张；日方6张（将领特性“畑俊六·统筹”）。到上限就不再抽</td></tr>
+<tr><th>洗牌</th><td>牌堆抽完时，把自己的弃牌堆洗匀成新牌堆</td></tr>
+<tr><th>保密</th><td>手牌不给对方看。用过的牌放进弃牌堆，正面朝上</td></tr>
+</table>
+<h3>四种牌</h3>
+<div class="kinds">
+<div class="k-att"><b>进攻卡</b><p>自己进攻时，在宣布支援时选用。每场战斗最多1张。</p></div>
+<div class="k-def"><b>反应卡</b><p>对方进攻你、掷骰之前，可以打1张。数字版会停下来问你。</p></div>
+<div class="k-any"><b>攻防卡</b><p>进攻或防守都能用，按当时的身份算。</p></div>
+<div class="k-now"><b>事件卡</b><p>在自己的移动或战斗阶段直接打出（航空点分配之后）。“调兵遣将”只在中方调令阶段打。</p></div>
+</div>
+<h3>出牌的细节</h3>
+<ul>
+<li>牌上的条件（“守方在丘陵或山地时才能打”等）不满足就不能打。</li>
+<li>卡牌的移栏<b>不受净右移2栏的上限</b>：先把地形、支援、特性等修正相加并封顶，再加上卡牌的移栏。</li>
+<li>“多损1步”“少损1步”在查表之后调整损失；“支援作废”在算比例之前取消对应支援。</li>
+<li><b>弃牌换航空</b>：任何一张牌都可以在航空点分配之后、自己的阶段里弃掉，换1个航空点，当回合有效。</li>
+<li>【毒气】每用一次，日方胜利点−1。</li>
+</ul>
+<div class="ex"><b>例子　湖口再战</b>
+<p>还是第7章的湖口之战（为简单起见不计部队特性）：基础4:1，普通修正合计右1，到5:1。日方再打进攻卡【舰队集中】（目标在长江沿岸，右2），卡牌移栏另算，到6:1（最右一栏）。中方手里有反应卡【长江布雷】：攻方有舰炮支援，可以打。舰炮作废，普通修正从右1变成0；卡牌合计右2左1，净右1。最后是<b>5:1</b>。</p></div>
+<h3>部队特性与将领</h3>
+<p>卡牌版里，一些部队和整条战线有<b>特性</b>（第18章），多数以当时的指挥官命名。特性自动生效，它的移栏算在普通修正里，受净右移2栏的上限。数字版点部队就能在部队卡下方看到它的特性。</p>
+<h3>胜负</h3>
+<p>卡牌版用第13章“卡牌版胜负线”；短剧本见第14章。其余计分与经典版相同，另加【毒气】的扣分。</p>
+</section>
+
+<section class="pb">
+<h2>中方卡牌</h2>
+<p class="mute">共16张，“×2”表示同样的牌有2张。牌面左上角的颜色条：灰蓝＝中方。</p>
+<div class="gcs"><div class="gc C w-att"><div class="gc-t"><span>进攻卡</span><i>×1</i></div><div class="gc-n">台儿庄余威</div><div class="gc-x">中方进攻右移2栏。</div><div class="gc-h">1938年4月台儿庄大捷，中方士气为之一振。</div></div><div class="gc C w-att"><div class="gc-t"><span>进攻卡</span><i>×1</i></div><div class="gc-n">万家岭</div><div class="gc-x">目标日军在丘陵或山地时才能打：右移1栏，且守方多损1步。</div><div class="gc-h">1938年10月，薛岳在万家岭合围日军第106师团，几近全歼。</div></div><div class="gc C w-any"><div class="gc-t"><span>攻防卡</span><i>×2</i></div><div class="gc-n">德械整理师</div><div class="gc-x">参战中方有中央军部队时才能打：中方进攻右移1栏，或防守左移1栏。</div><div class="gc-h">战前按德国顾问方案整编的调整师，是中方火力最强的部队。</div></div><div class="gc C w-def"><div class="gc-t"><span>反应卡</span><i>×2</i></div><div class="gc-n">坚守令</div><div class="gc-x">本次战斗左移1栏。</div><div class="gc-h">1938年6月起，军委会对马当、田家镇等要塞一再严令死守。</div></div><div class="gc C w-def"><div class="gc-t"><span>反应卡</span><i>×2</i></div><div class="gc-n">炸毁桥梁</div><div class="gc-x">攻方全部隔河进攻时才能打：左移2栏。</div><div class="gc-h">中方撤退时常炸桥毁路，迟滞日军机械化部队。</div></div><div class="gc C w-def"><div class="gc-t"><span>反应卡</span><i>×1</i></div><div class="gc-n">长江布雷</div><div class="gc-x">攻方有登陆部队或舰炮支援时才能打：舰炮支援作废，再左移1栏。</div><div class="gc-h">马当一线江面布设水雷、沉船，日舰溯江受阻。</div></div><div class="gc C w-def"><div class="gc-t"><span>反应卡</span><i>×1</i></div><div class="gc-n">伏击</div><div class="gc-x">守方在丘陵或山地时才能打：攻方多损1步。</div><div class="gc-h">赣北、鄂东山地中，中方部队多次设伏打击日军行军纵队。</div></div><div class="gc C w-now"><div class="gc-t"><span>事件卡</span><i>×2</i></div><div class="gc-n">苏联志愿航空队</div><div class="gc-x">本回合中方航空点+1。</div><div class="gc-w">航空分配之后，己方阶段</div><div class="gc-h">苏联援华航空志愿队参加了武汉上空的多次空战。</div></div><div class="gc C w-now"><div class="gc-t"><span>事件卡</span><i>×2</i></div><div class="gc-n">游击袭扰</div><div class="gc-x">选一个日军部队：临时损失1步（回合结束可恢复）。</div><div class="gc-w">航空分配之后，己方阶段</div><div class="gc-h">日军后方交通线屡遭游击队破袭。</div></div><div class="gc C w-now"><div class="gc-t"><span>事件卡</span><i>×2</i></div><div class="gc-n">调兵遣将</div><div class="gc-x">只能在中方调令阶段打：本回合调令+1。</div><div class="gc-w">只在中方调令阶段</div><div class="gc-h">第五、第九战区之间频繁抽调部队增援。</div></div></div>
+</section>
+
+<section class="pb">
+<h2>日方卡牌</h2>
+<p class="mute">共18张。牌面左上角的颜色条：土黄＝日方。</p>
+<div class="gcs"><div class="gc J w-att"><div class="gc-t"><span>进攻卡</span><i>×2</i></div><div class="gc-n">毒气</div><div class="gc-x">右移2栏，但日方胜利点−1（国际舆论）。</div><div class="gc-h">武汉会战期间日军多次使用毒气，遭国际谴责。</div></div><div class="gc J w-att"><div class="gc-t"><span>进攻卡</span><i>×2</i></div><div class="gc-n">迂回包抄</div><div class="gc-x">从2格以上进攻时才能打：右移1栏。</div><div class="gc-h">日军惯用迂回侧击，切断中方退路。</div></div><div class="gc J w-att"><div class="gc-t"><span>进攻卡</span><i>×1</i></div><div class="gc-n">舰队集中</div><div class="gc-x">目标在长江沿岸时才能打：右移2栏。</div><div class="gc-h">海军第三舰队溯江支援陆军，炮击沿岸要塞。</div></div><div class="gc J w-att"><div class="gc-t"><span>进攻卡</span><i>×1</i></div><div class="gc-n">战车突击</div><div class="gc-x">目标在平地时才能打：右移2栏。</div><div class="gc-h">日军战车部队在平原地带突击效果显著。</div></div><div class="gc J w-att"><div class="gc-t"><span>进攻卡</span><i>×2</i></div><div class="gc-n">夜袭</div><div class="gc-x">守方航空和舰炮支援作废。</div><div class="gc-h">日军常以夜间突袭避开中方炮火与空袭。</div></div><div class="gc J w-att"><div class="gc-t"><span>进攻卡</span><i>×2</i></div><div class="gc-n">精锐突击</div><div class="gc-x">参战有甲种部队时才能打：右移1栏，且攻方少损1步。</div><div class="gc-h">常设师团的老兵是日军进攻的骨干。</div></div><div class="gc J w-def"><div class="gc-t"><span>反应卡</span><i>×2</i></div><div class="gc-n">坚守阵地</div><div class="gc-x">日方防守左移1栏。</div><div class="gc-h">日军占领要点后迅速构筑工事。</div></div><div class="gc J w-now"><div class="gc-t"><span>事件卡</span><i>×2</i></div><div class="gc-n">航空集中</div><div class="gc-x">本回合日方航空点+2。</div><div class="gc-w">航空分配之后，己方阶段</div><div class="gc-h">日本陆海军航空兵集中轰炸前线与武汉。</div></div><div class="gc J w-now"><div class="gc-t"><span>事件卡</span><i>×2</i></div><div class="gc-n">补充兵员</div><div class="gc-x">选一个日军部队恢复1步（不超过满编）。</div><div class="gc-w">航空分配之后，己方阶段</div><div class="gc-h">国内补充兵源源源而来，但越来越多是后备役。</div></div><div class="gc J w-now"><div class="gc-t"><span>事件卡</span><i>×1</i></div><div class="gc-n">汉奸情报</div><div class="gc-x">中方随机弃掉1张手牌。</div><div class="gc-w">航空分配之后，己方阶段</div><div class="gc-h">日军利用汉奸刺探中方部署。</div></div><div class="gc J w-now"><div class="gc-t"><span>事件卡</span><i>×1</i></div><div class="gc-n">轰炸机场</div><div class="gc-x">本回合中方航空点归零。</div><div class="gc-w">航空分配之后，己方阶段</div><div class="gc-h">日机反复轰炸汉口、南昌等地机场。</div></div></div>
+</section>
+
+<section class="pb">
+<h2>部队特性与将领</h2>
+<h3>日方</h3>
+<table class="tr"><tr><th>特性</th><th>效果</th><th>史实</th></tr><tr><td><b>熊本精兵</b></td><td>第6师团参战进攻时右移1栏。</td><td class="mute">师团长稻叶四郎。九州熊本的常设师团，以剽悍著称。</td></tr><tr><td><b>冈村宁次·迂回</b></td><td>第11军从3格以上或包围进攻时再右移1栏。</td><td class="mute">第11军司令官冈村宁次，惯用迂回包抄。</td></tr><tr><td><b>东久迩宫·补给优先</b></td><td>第2军部队断补给时进攻不左移。</td><td class="mute">第2军司令官东久迩宫稔彦王是皇族，补给向其倾斜。</td></tr><tr><td><b>畑俊六·统筹</b></td><td>日方手牌上限+1。</td><td class="mute">华中派遣军司令官畑俊六统筹两路进攻。</td></tr><tr><td><b>波田重一·两栖</b></td><td>波田支队登陆进攻不左移。</td><td class="mute">支队长波田重一，以台湾兵编成，专事溯江登陆。</td></tr><tr><td><b>特设师团</b></td><td>断补给时防守再右移1栏（对日方不利）。</td><td class="mute">由后备役兵员临时编成，战力和士气都弱于常设师团。</td></tr><tr><td><b>松浦淳六郎·冒进</b></td><td>第106师团移动力+1。</td><td class="mute">师团长松浦淳六郎。1938年10月冒进万家岭，被中方合围。</td></tr></table>
+<h3>中方</h3>
+<table class="tr"><tr><th>特性</th><th>效果</th><th>史实</th></tr><tr><td><b>薛岳·天炉</b></td><td>第1兵团（第6组）在丘陵、山地防守时左移1栏。</td><td class="mute">第1兵团总司令薛岳，在南浔线以山地节节阻击。</td></tr><tr><td><b>张发奎·守要地</b></td><td>第2兵团（第4组）在胜利点或要塞格防守时左移1栏。</td><td class="mute">第2兵团总司令张发奎，负责长江南岸湖口、九江一线。</td></tr><tr><td><b>陈诚·卫戍</b></td><td>武汉卫戍部队（第9组）防守时左移1栏。</td><td class="mute">武汉卫戍总司令兼第九战区司令长官陈诚。</td></tr><tr><td><b>李宗仁·反击</b></td><td>第五战区大别山部队（第10组）进攻断补给的日军时右移1栏。</td><td class="mute">第五战区司令长官李宗仁，台儿庄战役的指挥者。</td></tr><tr><td><b>抗日铁军</b></td><td>第74军防守时左移1栏。</td><td class="mute">第74军在万家岭等役中屡立战功，后有“抗日铁军”之称。</td></tr><tr><td><b>德械整理师</b></td><td>对方用重炮或战车支援时，防守左移1栏。</td><td class="mute">战前按德国顾问方案整编，配有德制武器。</td></tr><tr><td><b>川军·坚韧</b></td><td>在山地防守时左移1栏。</td><td class="mute">川军装备最差，却以吃苦耐战闻名。</td></tr><tr><td><b>桂军·善走</b></td><td>移动力+1。</td><td class="mute">广西部队行军迅速，以机动见长。</td></tr><tr><td><b>粤军·敢战</b></td><td>在山地进攻时右移1栏。</td><td class="mute">第4军、第66军等粤籍部队是万家岭反击的主力。</td></tr><tr><td><b>杂牌</b></td><td>与他派部队联合进攻时左移1栏（派系规则）。</td><td class="mute">非中央嫡系，补充和指挥上多受掣肘。</td></tr></table>
+<p class="mute">同一场战斗里，中方的兵团将领特性（薛岳、张发奎、陈诚）只算一条：优先薛岳（丘陵、山地），其次张发奎（胜利点或要塞），再次陈诚。</p>
 </section>
 
 
@@ -973,6 +1060,13 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <li>调令先激活离日军近、又守着要点的部队；日军靠近3格以内会自动激活，不必浪费调令。</li>
 <li>日军的单个旅团只有2步。找机会从几个方向围住它，右移加断补给，比例会很好看。</li>
 <li>损失按每3步给日方1分，打不过就撤，把兵力留到田家镇和武汉外围。</li></ul></div></div>
+<h3>卡牌版的窍门</h3>
+<table class="kv">
+<tr><th>留一张反应卡</th><td>中方手里总留一张【坚守令】这类反应卡，等日方打要塞、九江这样的硬仗时再用</td></tr>
+<tr><th>卡牌突破封顶</th><td>普通修正已经右2栏时，进攻卡的移栏照样生效，是日方打硬点的关键</td></tr>
+<tr><th>没用的牌换航空</th><td>条件凑不齐的牌，弃掉换1个航空点；攻方每战只能用1点，多出来的留着防守</td></tr>
+<tr><th>毒气要算账</th><td>右2栏很诱人，但每次−1分；只在拿下高分地点时用</td></tr>
+</table>
 <h3>常见的误会</h3>
 <table class="kv">
 <tr><th>控制区</th><td>1步的算子（日方支队、中方抽出的师）没有控制区，挡不住敌人</td></tr>
@@ -983,11 +1077,11 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 </table>
 </section>
 
-<section>
+<section class="pb">
 <h2>术语表</h2>
 <table class="gloss">
 <tr><th>步</th><td>兵力单位。损失按步计</td><th>控制区</th><td>2步以上算子相邻的6格</td></tr>
-<tr><th>栏 / 移栏</th><td>战斗结果表的列；修正让比例左右移动</td><th>净移栏</th><td>所有修正相加，右移最多4栏</td></tr>
+<tr><th>栏 / 移栏</th><td>战斗结果表的列；修正让比例左右移动</td><th>净移栏</th><td>所有修正相加，右移最多2栏</td></tr>
 <tr><th>永久损失</th><td>战斗、断补给造成，计入胜利点</td><th>临时损失</th><td>疾病造成，可以恢复</td></tr>
 <tr><th>激活</th><td>中方部队可以行动的状态</td><th>调令</th><td>中方用来激活部队的点数</td></tr>
 <tr><th>反应</th><td>日方移动后中方的3点补强移动</td><th>坚守</th><td>多损失步数换取不后退</td></tr>
@@ -997,6 +1091,9 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <tr><th>补给源</th><td>补给线的终点：方框、港口、三镇等</td><th>断补给</th><td>找不到补给线；进攻左2</td></tr>
 <tr><th>旅团</th><td>日方师团的一半，2步</td><th>抽师</th><td>中方军临时分出1步的师</td></tr>
 <tr><th>守备</th><td>第116师团入场后只能在安庆附近，解除要扣分</td><th>突然胜利</th><td>回合结束时立即判定的胜负</td></tr>
+<tr><th>经典版</th><td>只用第一部规则的玩法</td><th>卡牌版</th><td>加上卡牌和部队特性的玩法</td></tr>
+<tr><th>进攻卡 / 反应卡</th><td>进攻时用 / 被进攻时用的卡</td><th>事件卡</th><td>自己阶段直接打出的卡</td></tr>
+<tr><th>弃牌换航空</th><td>任一张牌弃掉换1个航空点</td><th>特性</th><td>部队或将领自带的修正，卡牌版才有</td></tr>
 </table>
 </section>
 
@@ -1004,22 +1101,42 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <h2>设计笔记</h2>
 <p>武汉会战是抗战中规模最大的会战之一，但在兵棋里很少被单独做成一款游戏。这个设计想抓住三件事：长江是日军的命脉，每打通一段江，日军的运输和补给就往上游延伸一截；中方兵力多但素质参差，派系复杂，调令和激活体现了指挥上的迟缓；时间对日方不利：疾病在8、9月最严重，武汉拿得越晚，日方得分越少，拖到第21回合还要倒扣。</p>
 <p>胜利点的设计让双方都有取舍：日方要快，又不能伤亡太大；中方要拖，又不能把部队打光。平局区间故意很窄，两台电脑对打的平局率在一成左右，大多数对局都会分出胜负。</p>
+<p>第2版加了卡牌版。经典版好推演，但试玩时大家觉得中方“只能等着挨打”，决策太少；卡牌给了防守方在对方回合出手的机会，也把马当布雷、万家岭、苏联志愿航空队这些史实故事带上了桌面。为了不让卡牌压过兵力和地形，普通修正封顶右2栏，只有卡牌能越过这条线，而且每战每方只有一张。</p>
 <p>规则里有些地方为了好玩做了简化：中方的“军”通常包含2到3个师，游戏里按步数表示；日方师团在1938年多数是两旅团四联队的编制，所以默认分成两个旅团。部队数值、增援时间和部署位置都参考了公开的战史资料，数据缺口按合理推断补齐。</p>
 </section>
 
 <section class="pb">
 <h2>数字版怎么玩</h2>
-<figure class="full"><img src="ui.jpg" style="width:100%;border:1px solid #6b5d3e"><figcaption>图3　数字版界面。左边是地图，右边是卷宗面板。</figcaption></figure>
+<p style="text-align:left">数字版是一个网页，电脑浏览器打开就能玩（手机也能看，但电脑上最舒服）。联机正式版地址：<b>wuhan1938.caojieyuan101.workers.dev</b>。</p>
+<div class="two"><figure class="shot"><img src="img/ui_title.jpg"><figcaption>图　标题画面：开始作战、设置、音效、规则速查、继续存档</figcaption></figure><figure class="shot"><img src="img/ui_scn.jpg"><figcaption>图　选剧本：全役21回合，或马当—九江短剧本</figcaption></figure></div>
+<h3>开一局</h3>
 <table class="kv">
-<tr><th>开始</th><td>开始页先选剧本，再选“AI模式”（和电脑对打）或“对抗模式”（联机或同一台电脑轮流）</td></tr>
-<tr><th>地图</th><td>滚轮或双指缩放，拖动平移。缩小时每格显示一个色块（数字是总步数），放大后显示完整算子</td></tr>
-<tr><th>移动</th><td>点自己的部队，亮起的格都能去：黄色走过去，青色江上运输，紫色铁路。点目标格即可</td></tr>
-<tr><th>叠放</th><td>点叠在一起的算子，整叠会横着摊开，再点要选的那个</td></tr>
-<tr><th>战斗</th><td>红色虚线框是能打的格。点目标，勾选参战部队和支援，面板显示进攻力、防御力和最终比例，再按“掷骰进攻”</td></tr>
-<tr><th>抽师</th><td>中方选中军后，面板“选中”里有抽师、并回按钮；日方没有这类按钮</td></tr>
-<tr><th>结束阶段</th><td>右上角“结束阶段”。“撤销”可以取消本阶段刚做的移动</td></tr>
-<tr><th>查看</th><td>面板四个页签：行动、格子（地形与堆叠）、胜负（当前胜利点）、记录（全部战报）。“控制区”“补给”按钮在地图上显示对应范围</td></tr>
+<tr><th>选剧本</th><td>武汉会战全役（21回合，约三小时）或马当—九江（10回合，约一小时）</td></tr>
+<tr><th>选规则</th><td>经典版或卡牌版（第1章）</td></tr>
+<tr><th>选对手</th><td><b>AI模式</b>：和电脑对打，可选执日方或中方、电脑风格稳健或积极。<b>对抗模式</b>：两个人对打，可新建联机对局（发房间码或邀请链接给对手，断线可重连，也能观战），或在同一台电脑上轮流下</td></tr>
+<tr><th>设置</th><td>电脑速度、回合过场日历、每回合战报与号外、轮到你时自动移镜头；音效里可调总音量和炮声</td></tr>
 </table>
+<figure class="shot"><img src="img/ui_cards.jpg"><figcaption>图　卡牌版对局：左边地图，右边卷宗面板，底部是手牌。选中的部队会列出能去的格和它的特性</figcaption></figure>
+<h3>基本操作</h3>
+<table class="kv">
+<tr><th>地图</th><td>滚轮或双指缩放，拖动平移。“全图”看整个战场，缩小时每格显示一个色块（数字是总步数）</td></tr>
+<tr><th>移动</th><td>点自己的部队，亮起的格都能去：黄色走过去，青色江上运输，紫色铁路。点目标格，或直接把算子拖过去</td></tr>
+<tr><th>叠放</th><td>点叠在一起的算子，整叠横着摊开，再点要选的那个；鼠标停在上面会预先摊开</td></tr>
+<tr><th>下一支</th><td>中方部队多，面板里有“还没动的部队”列表，按 N 跳到下一支</td></tr>
+<tr><th>战斗</th><td>红色虚线框是能打的格。点目标，勾选参战部队、支援和进攻卡，面板显示最终比例；按住骰子摇一摇，松手掷出</td></tr>
+<tr><th>扣步</th><td>一叠里有几个算子要损失时，会请你逐步点选扣哪个</td></tr>
+<tr><th>出牌</th><td>点手牌看详情；事件卡点“打出”，任何牌都可以“换航空”。对方进攻你时，若有能用的反应卡，会弹出来问你</td></tr>
+<tr><th>撤销与结束</th><td>“撤销”取消本阶段刚做的移动；“结束阶段”进入下一阶段</td></tr>
+<tr><th>查看</th><td>面板四个页签：行动、格子、胜负（当前胜利点）、记录（全部战报）。“控制区”“补给”按钮在地图上显示范围；“速查”是游戏内的规则摘要</td></tr>
+</table>
+<h3>代入感</h3>
+<div class="two"><figure class="shot"><img src="img/ui_alm.jpg"><figcaption>图　回合过场：每回合翻一页日历，配当周史实战事</figcaption></figure><figure class="shot"><img src="img/ui_doss.jpg"><figcaption>图　部队档案与阶段电令：点部队看它的来历和本局战历</figcaption></figure></div>
+<p>每回合开始有<b>战报电报</b>，重大战果出<b>号外</b>；每个阶段上方是<b>阶段电令</b>（如“军事委员会：着各部即行进入阵地”）。地图放在木桌上，配题签、图例、比例尺（1格约10公里）。</p>
+<div class="two"><figure class="shot"><img src="img/ui_end.jpg"><figcaption>图　结局：胜负电报、计分和“本局对史实”，看你比历史快了还是慢了</figcaption></figure><div>
+<p><b>结局</b>：按胜方配结局海报，电报写明各项得分，并把每个要地的失守日期和史实对照（晚几周、早几周）。</p>
+<p><b>和电脑对打</b>：电脑执日方时会按史实路线分配目标、守住要地、凑够比例再打，节奏接近1938年的进程；执中方时会反应补强、守要塞和山地。</p>
+<p><b>存档</b>：单机对局自动保存，标题画面“继续存档”接着打。</p>
+</div></div>
 <div class="end">— 规则书完 —</div>
 </section>
 
@@ -1031,13 +1148,18 @@ svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;strok
 <h3>移动消耗</h3>
 <table><tr><th></th><th>日</th><th>中</th></tr><tr><td>平原 / 公路</td><td>1</td><td>1</td></tr><tr><td>丘陵、湖沼</td><td>2</td><td>2</td></tr><tr><td>山地</td><td>3</td><td>2</td></tr><tr><td>过河 / 雨天离路进丘陵山地</td><td>+1</td><td>+1</td></tr><tr><td>离开敌方控制区第一格</td><td>+2</td><td>+2</td></tr></table>
 <h3>胜负线</h3>
-<table><tr><td>日方大胜</td><td>32+</td><td>日方小胜</td><td>26—31</td></tr><tr><td>平局</td><td>24—25</td><td>中方小胜</td><td>16—23</td></tr><tr><td>中方大胜</td><td>15及以下</td><td colspan="2">日方3个师团被灭 → 中方大胜</td></tr></table>
+<table><tr><th></th><th>日大胜</th><th>日小胜</th><th>平局</th><th>中小胜</th><th>中大胜</th></tr>
+<tr><td>经典版</td><td>29+</td><td>23—28</td><td>22—22</td><td>14—21</td><td>≤13</td></tr>
+<tr><td>卡牌版</td><td>22+</td><td>15—21</td><td>13—14</td><td>4—12</td><td>≤3</td></tr></table>
+<p class="mute">日方3个师团被灭 → 中方大胜；第15回合前拿下三镇 → 日方大胜。</p>
+<h3>卡牌版</h3>
+<table><tr><td>抽牌</td><td>每回合2张（第1回合3张），上限5（日6）</td></tr><tr><td>每战</td><td>攻方1张进攻卡，守方1张反应卡</td></tr><tr><td>卡牌移栏</td><td>不受右2栏上限</td></tr><tr><td>弃1张</td><td>换1个航空点</td></tr></table>
 </div>
 <div><h3>战斗结果表</h3>
 <table class="crt"><tr><th>骰</th><th>1:2</th><th>1:1</th><th>3:2</th><th>2:1</th><th>3:1</th><th>4:1</th><th>5:1</th><th>6:1</th></tr><tr><th>1</th><td>攻2</td><td>攻2</td><td>攻1</td><td>攻1</td><td>攻1 守1</td><td>攻1 守1</td><td>攻1 守1 退1</td><td>守1 退1</td></tr><tr><th>2</th><td>攻2</td><td>攻1</td><td>攻1</td><td>攻1 守1</td><td>攻1 守1</td><td>攻1 守1 退1</td><td>守1 退1</td><td>守2 退1</td></tr><tr><th>3</th><td>攻1</td><td>攻1</td><td>攻1 守1</td><td>攻1 守1</td><td>攻1 守1 退1</td><td>守1 退1</td><td>守2 退1</td><td>守2 退2</td></tr><tr><th>4</th><td>攻1</td><td>攻1 守1</td><td>攻1 守1</td><td>攻1 守1 退1</td><td>守1 退1</td><td>守2 退1</td><td>守2 退2</td><td>守2 退2</td></tr><tr><th>5</th><td>攻1 守1</td><td>攻1 守1</td><td>攻1 守1 退1</td><td>守1 退1</td><td>守2 退1</td><td>守2 退2</td><td>守2 退2</td><td>守3 退2</td></tr><tr><th>6</th><td>攻1 守1</td><td>攻1 守1 退1</td><td>守1 退1</td><td>守2 退1</td><td>守2 退2</td><td>守2 退2</td><td>守3 退2</td><td>守3 退2</td></tr></table>
 <h3>常用修正</h3>
 <table class="mods"><tr><td>丘陵、湖沼、城市</td><td>左1</td><td>山地</td><td>左2</td></tr><tr><td>要塞</td><td>左2</td><td>隔河 / 登陆</td><td>左1</td></tr><tr><td>攻方断补给</td><td>左2</td><td>守方断补给</td><td>右2</td></tr><tr><td>3格以上 / 包围</td><td>右1</td><td>每项支援</td><td>右1</td></tr></table>
-<p class="mute">净右移最多4栏。损失→撤退→推进。</p>
+<p class="mute">净右移最多2栏。损失→撤退→推进。</p>
 </div></div>
 </section>
 
