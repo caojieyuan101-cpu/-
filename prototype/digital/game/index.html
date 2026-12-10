@@ -1318,7 +1318,7 @@ function topbar(){
   const sc = WH.SCN(st); let tk = ''; for (let i = 1; i <= (sc ? sc.last : 21); i++) tk += `<i class="${i < st.turn ? 'done' : i === st.turn ? 'now' : ''}${i === st.turn && st.rain ? ' rain' : ''}"></i>`;
   $('#track').innerHTML = tk;
   $('#btnEnd').disabled = !a || !!st.pending;
-  $('#btnUndo').disabled = !a || !ui.undo.length;
+  $('#btnUndo').disabled = !a || !(sess && sess.mode === 'ws' ? net.undo : ui.undo.length);
 }
 
 /* 指针：拖地图、点选 */
@@ -1489,6 +1489,7 @@ async function afterAct(){
 }
 /* 让程序往下走：自动阶段、电脑的阶段，一直到需要人操作 */
 async function drive(){
+  if (sess && sess.mode === 'ws') { render(); return; }
   if (ui.driving) return; ui.driving = true;
   try {
     for (let i = 0; i < 5000; i++) {
@@ -1513,22 +1514,24 @@ function showNewLog(){
 function save(){
   if (!g || !sess) return;
   if (sess.mode === 'online') { push(); return; }
+  if (sess.mode === 'ws') return;
   lsSet('wh-play-' + sess.mode, JSON.stringify({sess, st:g.st}));
 }
 let pushing = false, pushAgain = false;
 async function push(){
   if (!db || !sess.gid) return;
-  const cur = JSON.stringify(Object.assign({}, g.st, {ver: 0}));
+  const cur = JSON.stringify(Object.assign({}, g.st, {sync: 0}));
   if (cur === ui.synced) return;   // 没有变化就不写，免得版本号白涨
   if (pushing) { pushAgain = true; return; }
   pushing = true;
-  try { do { pushAgain = false; g.st.ver = (g.st.ver||0) + 1; const v = g.st.ver; ui.synced = JSON.stringify(Object.assign({}, g.st, {ver: 0}));
+  try { do { pushAgain = false; g.st.sync = (g.st.sync||0) + 1; const v = g.st.sync; ui.synced = JSON.stringify(Object.assign({}, g.st, {sync: 0}));
       await db.doc('wh_games/' + sess.gid).update({state: JSON.parse(JSON.stringify(g.st)), ver: v, updated: Date.now(), turn: g.st.turn, over: !!g.st.result}); } while (pushAgain);
   } catch(e) { toast('保存到联机对局失败：' + (e.message || e)); }
   finally { pushing = false; }
 }
 function makeGame(st){
   g = new WH.Game(st);
+  if (sess && sess.mode === 'ws') wsWrap(g);
   if (sess.mode === 'ai') { const s = st.ctrl.J === 'ai' ? 'J' : 'C'; g.ai[s] = s === 'J' ? new WHAI.JapanAI(st.style.J) : new WHAI.ChinaAI(st.style.C); g.ai[s].split = true; }
   ui.seen = st.log.length; clearSel(); ui.target = null; ui.undo = [];
 }
@@ -1556,12 +1559,12 @@ async function openOnline(gid){
   if (!sides.length) { const free = ['J','C'].find(s => !seats[s]); if (free) { seats[free] = myId; await db.doc('wh_games/' + gid).update({seats}); sides = [free]; } }
   sess = {mode:'online', sides, gid, name:m.name}; FX.reset();
   lsSet('wh-online-last', gid);
-  makeGame(m.state); ui.synced = JSON.stringify(Object.assign({}, m.state, {ver: 0}));
+  makeGame(m.state); ui.synced = JSON.stringify(Object.assign({}, m.state, {sync: 0}));
   $('#lobby').hidden = true; $('#btnClose').hidden = false; ui.tab = 'act'; tabs(); focusFront(); render();
   if (!sides.length) toast('两个座位都有人了，你在旁观');
   ui.unsub = db.doc('wh_games/' + gid).onSnapshot(s => {
     if (!s.exists) return; const d = s.data();
-    if (d.state && (d.state.ver||0) > (g.st.ver||0) && !pushing) { const sel = ui.sel; makeGame(d.state); ui.synced = JSON.stringify(Object.assign({}, d.state, {ver: 0})); if (sel) selectUnit(sel); render(); if (g.st.result) showEnd(); }
+    if (d.state && (d.state.sync||0) > (g.st.sync||0) && !pushing) { const sel = ui.sel; makeGame(d.state); ui.synced = JSON.stringify(Object.assign({}, d.state, {sync: 0})); if (sel) selectUnit(sel); render(); if (g.st.result) showEnd(); }
     sess.seats = d.seats || {}; render();
   }, e => toast('联机读取失败：' + (e.message||e)));
 }
@@ -1697,7 +1700,7 @@ function endPhase(){
   ui.target = null; act(() => g.doEnd(a));
 }
 $('#btnEnd').onclick = endPhase;
-$('#btnUndo').onclick = () => { if (!actor() || !ui.undo.length) return; const s = JSON.parse(ui.undo.pop()); const u = ui.undo; makeGame(s); ui.undo = u; save(); render(); };
+$('#btnUndo').onclick = () => { if (sess && sess.mode === 'ws') { if (actor() && net.undo) netSend({t: 'cmd', op: 'undo', id: ++net.n}); return; } if (!actor() || !ui.undo.length) return; const s = JSON.parse(ui.undo.pop()); const u = ui.undo; makeGame(s); ui.undo = u; save(); render(); };
 
 const HELP = {
   'J-res': '可以调用华中派遣军预备师团（扣胜利点），也可以拿航空点封锁铁路（每点使中方本回合铁路运量−2步）。',
@@ -1712,7 +1715,7 @@ function paneAct(){
   const st = g.st, a = actor(), o = g.owner(), k = WH.phaseKind(g.ph);
   let h = '';
   if (st.result) return endHTML();
-  const who = !o ? '自动进行中' : a ? `轮到你：${SIDE[o]}` : st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下……` : `等待${SIDE[o]}${sess.mode==='online' ? '（对方电脑）' : ''}操作`;
+  const who = !o ? '自动进行中' : a ? `轮到你：${SIDE[o]}` : st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下……` : `等待${SIDE[o]}${sess.mode==='online' || sess.mode==='ws' ? '（对方电脑）' : ''}操作`;
   const wk = st.turn + g.ph + !!a, fresh = ui._who !== wk; ui._who = wk;
   const flag = o === 'C' ? FLAG_C : o === 'J' ? FLAG_J : '';
   h += `<div class="who ${o||''}${a?' me':''}${fresh?' new':''}" data-stamp="${o ? SIDE[o] : '公共'}">${flag}<b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>`;
@@ -2010,6 +2013,7 @@ function endPoster(){
 
 /* ---------- 开始页 ---------- */
 async function showLobby(){
+  if (sess && sess.mode === 'ws') { netClose(); $('#online').textContent = ''; if (location.search) history.replaceState(null, '', location.pathname); }
   $('#lobby').hidden = false; goScr('title');
   let r = '';
   for (const [m, label] of [['ai','AI模式'],['hot','同一台电脑']]) {
@@ -2025,6 +2029,16 @@ $('#resume').onclick = e => {
   const o = JSON.parse(lsGet('wh-play-' + b.dataset.resume)); sess = o.sess; FX.reset(); makeGame(o.st); enterGame();
 };
 async function listOnline(){
+  if (SRV) {
+    $('#btnVsOnline').disabled = false;
+    $('#lobbyMode').innerHTML = '新建对局会得到一个6位房间码和邀请链接，发给对手即可。也可以输入对手给你的房间码：';
+    const codes = myRooms(), infos = await Promise.all(codes.map(c => fetch('/api/rooms/' + c).then(r => r.ok ? r.json() : null).catch(() => null)));
+    const seat = (i, s) => i.seats[s] ? (i.seats[s].name || '有人') + (i.seats[s].online ? '（在线）' : '') : '空';
+    $('#games').innerHTML = `<div class="game"><span class="grow"><input id="roomCode" maxlength="6" placeholder="房间码" style="width:120px;text-transform:uppercase;letter-spacing:.2em"></span><button class="p" data-room="?">加入</button></div>`
+      + infos.map((i, k) => { if (!i) return ''; let me = {}; try { me = JSON.parse(lsGet(roomKey(i.code)) || '{}'); } catch(e) {}
+        return `<div class="game"><span class="grow"><b>房间 ${esc(i.code)}</b> · ${i.rules === 'classic' ? '经典版' : '卡牌版'}${i.scen ? ' · 短剧本' : ''} · 第${i.turn||1}回合${i.over ? ' · 已结束' : ''}${me.side ? ' · 你执' + SIDE[me.side] : ''}<br><span class="mute">日方：${esc(seat(i, 'J'))} · 中方：${esc(seat(i, 'C'))}</span></span><button data-copy="${esc(i.code)}">复制邀请链接</button><button class="p" data-room="${esc(i.code)}">进入</button></div>`; }).join('');
+    return;
+  }
   if (!db) { $('#lobbyMode').textContent = '这里连不上联机存储（只有在 Claude 里打开时才能联机）。AI模式和同一台电脑照常可用。'; $('#games').innerHTML = ''; $('#btnVsOnline').disabled = true; return; }
   $('#btnVsOnline').disabled = false;
   try {
@@ -2041,6 +2055,9 @@ async function listOnline(){
   } catch(e) { $('#lobbyMode').textContent = '读取联机对局失败：' + (e.message||e); }
 }
 $('#games').onclick = async e => {
+  const rb = e.target.closest('[data-room],[data-copy]');
+  if (rb && rb.dataset.copy) { const u = location.origin + location.pathname + '?room=' + rb.dataset.copy; try { await navigator.clipboard.writeText(u); toast('邀请链接已复制：' + u); } catch(x) { toast(u); } return; }
+  if (rb) { srvJoin(rb.dataset.room === '?' ? $('#roomCode').value : rb.dataset.room); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.del) { if (twice('del' + b.dataset.del, '删除后双方都看不到这局')) { await db.doc('wh_games/' + b.dataset.del).delete(); listOnline(); } return; }
   await openOnline(b.dataset.open); afterAct();
@@ -2081,7 +2098,7 @@ $('#optBoom').oninput = e => { SND.boom = +e.target.value / 100; $('#optBoomN').
 $('#optBoom').onchange = () => { const was = SND.on; SND.on = true; SND.play('boom'); SND.on = was; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#lobby').hidden) { if (document.querySelector('#lobby .sheet:not([hidden])')) closeSheets(); else if (!$('#lobby [data-scr="title"]').hidden) {} else goScr($('#lobby [data-scr="setup"]').hidden ? 'title' : 'scn'); } });
 $('#scenSel').onchange = () => { const k = $('#scenSel').value; $('#scenNote').textContent = k ? '只打长江沿线：日方要在8月14日前拿下马当、湖口、九江（九江4分），中方守住。参战部队少，增援提前。' : ''; };
-$('#btnVsOnline').onclick = () => createOnline($('#vsSide').value);
+$('#btnVsOnline').onclick = () => SRV ? srvCreate($('#vsSide').value) : createOnline($('#vsSide').value);
 $('#btnMenu').onclick = () => showLobby();
 $('#btnClose').onclick = () => { $('#lobby').hidden = true; };
 
@@ -2118,6 +2135,64 @@ function deskSVG(){
     + `<text x="37" y="1.8" font-size="4" fill="#f3e6c8" text-anchor="middle" letter-spacing="1">红 蓝 铅 笔</text></g>`;
   return mapSh + `<g transform="rotate(-1.2 ${cx + cw / 2} ${cy + ch / 2})">${card}</g>` + pen;
 }
+/* ---------- 联机服务器（Cloudflare 房间）：页面从我们的服务器打开时启用 ---------- */
+let SRV = false;   // /api/ping 通了才是服务器版
+const WS_OPS = ['doMove','doAttach','doBlockade','doRelease','doActivate','doSplit','doMerge','doAttack','doLoss','doHold','doAdvance','doEnd','doPlay','doAirCard','doReact'];
+const net = {ws: null, code: '', token: '', tries: 0, timer: 0, ping: 0, info: null, undo: false, up: false, n: 0};
+const roomKey = c => 'wh-room-' + c;
+function myRooms(){ try { return JSON.parse(lsGet('wh-rooms') || '[]'); } catch(e) { return []; } }
+function rememberRoom(code){ const L = myRooms().filter(c => c !== code); L.unshift(code); lsSet('wh-rooms', JSON.stringify(L.slice(0, 8))); }
+async function srvCreate(side){
+  const r = await fetch('/api/rooms', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({side, scen: $('#scenSel').value || '', ver: $('#verSel').value, name: lsGet('wh-name') || ''})}).then(r => r.json()).catch(() => ({err: '连不上服务器'}));
+  if (r.err) { toast(r.err); return; }
+  lsSet(roomKey(r.code), JSON.stringify({token: r.token, side: r.side})); rememberRoom(r.code);
+  srvJoin(r.code, true);
+}
+async function srvJoin(code, fresh){
+  code = String(code || '').trim().toUpperCase(); if (!/^[2-9A-HJKMNP-Z]{6}$/.test(code)) { toast('房间码是6位字母和数字'); return; }
+  const info = await fetch('/api/rooms/' + code).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!info) { toast('找不到这个房间'); return; }
+  let me = {}; try { me = JSON.parse(lsGet(roomKey(code)) || '{}'); } catch(e) {}
+  net.want = me.token ? '' : (['J','C'].find(s => !info.seats[s]) || '');
+  if (!me.token && !net.want && !fresh) toast('两个座位都有人了，你进去观战');
+  rememberRoom(code);
+  if (location.search !== '?room=' + code) history.replaceState(null, '', '?room=' + code);
+  netClose(); net.code = code; net.token = me.token || ''; net.tries = 0; net.first = true;
+  sess = {mode: 'ws', sides: me.side && me.token ? [me.side] : [], code};
+  netOpen();
+}
+function netOpen(){
+  const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/rooms/' + net.code + '/ws');
+  net.ws = ws; netStatus('正在连接房间……');
+  ws.onopen = () => { net.tries = 0; net.up = true; ws.send(JSON.stringify({t: 'hello', token: net.token, want: net.want, name: lsGet('wh-name') || ''}));
+    net.pong = Date.now(); clearInterval(net.ping); net.ping = setInterval(() => { if (ws.readyState === 1) ws.send('{"t":"ping"}'); if (Date.now() - net.pong > 70000) { try { ws.close(); } catch(e) {} ws.onclose(); } }, 25000); };
+  ws.onmessage = e => { net.pong = Date.now(); let m; try { m = JSON.parse(e.data); } catch(x) { return; } netMsg(m); };
+  ws.onclose = () => { if (net.ws !== ws || ws._gone) return; ws._gone = true; net.up = false; clearInterval(net.ping);
+    const wait = Math.min(10000, 800 * 2 ** net.tries++); netStatus(`连接断开，${Math.round(wait/1000)}秒后重连……`); clearTimeout(net.timer); net.timer = setTimeout(netOpen, wait); };
+}
+function netClose(){ clearTimeout(net.timer); clearInterval(net.ping); const ws = net.ws; net.ws = null; if (ws) try { ws.close(); } catch(e) {} }
+function netSend(o){ if (net.ws && net.ws.readyState === 1) { net.ws.send(JSON.stringify(o)); return true; } toast('还没连上房间，稍等再试'); return false; }
+function netMsg(m){
+  if (m.t === 'welcome') { if (m.token) { net.token = m.token; lsSet(roomKey(m.code), JSON.stringify({token: m.token, side: m.side})); } sess.sides = m.side ? [m.side] : []; net.want = ''; return; }
+  if (m.t === 'err') { toast(m.msg); SND.play('error'); return; }
+  if (m.t === 'room') { net.info = m.info; netStatus(); return; }
+  if (m.t === 'state') {
+    net.undo = !!m.undo; const sel = ui.sel, seen = ui.seen, first = net.first || !g;
+    makeGame(m.st); ui.seen = first ? m.st.log.length : Math.min(seen, m.st.log.length);
+    if (first) { net.first = false; FX.reset(); $('#lobby').hidden = true; $('#endbox').hidden = true; $('#btnClose').hidden = false; ui.tab = 'act'; tabs(); focusFront(); }
+    showNewLog(); if (sel && g.unit(sel)) selectUnit(sel); render();
+    if (g.st.result) showEnd();
+  }
+}
+function netStatus(t){
+  const el = $('#online'); if (!el) return;
+  if (t) { el.textContent = t; return; }
+  const i = net.info; if (!i) return;
+  const me = sess.sides[0], opp = me ? WH.other(me) : null, seat = s => i.seats[s] ? (i.seats[s].online ? '在线' : '离线') : '空位';
+  el.textContent = `房间 ${i.code}` + (me ? ` · 对手${SIDE[opp]}：${seat(opp)}` : ' · 观战中') + (i.watchers ? ` · ${i.watchers}人观战` : '');
+}
+// 联机时引擎的操作改成发给服务器，由服务器结算后把新局面推回来
+function wsWrap(gm){ for (const op of WS_OPS) gm[op] = (side, ...args) => { netSend({t: 'cmd', op, args, id: ++net.n}); return null; }; }
 /* ---------- 启动 ---------- */
 async function boot(){
   try {
@@ -2134,9 +2209,11 @@ async function boot(){
   if (user) { try { myId = await user.id(); } catch(e){} }
   if (!myId) { myId = lsGet('wh-me') || ('local-' + Math.random().toString(36).slice(2,8)); lsSet('wh-me', myId); }
   if (room) { try { room.onPeers(ch => { const others = (ch.peers||[]).filter(p => !p.isMe && p.kind === 'viewer'); $('#online').textContent = others.length ? `另有${others.length}人在看这个页面` : ''; }, () => {}); } catch(e){} }
+  SRV = !!window.WH_SERVER;   // 联机服务器部署时由 online/build.mjs 注入
   await showLobby();
+  const rq = new URLSearchParams(location.search).get('room'); if (SRV && rq) srvJoin(rq);
 }
-window.__whGame = {FX, get g(){ return g; }, get sess(){ return sess; }, ui, actor, clickHex, drive, render, center, setView, fit, showEnd, ready: () => !!geo};
+window.__whGame = {FX, srvCreate, srvJoin, net, get g(){ return g; }, get sess(){ return sess; }, ui, actor, clickHex, drive, render, center, setView, fit, showEnd, ready: () => !!geo};
 boot();
 }
 </script>

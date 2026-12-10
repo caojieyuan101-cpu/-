@@ -1,0 +1,17 @@
+# 武汉会战1938 联机服务器：Cloudflare Worker + Durable Objects（每局一个房间）
+name = "wuhan1938"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+# 对战页静态文件（node build.mjs 从 prototype/digital/game 复制过来）
+[assets]
+directory = "./public"
+not_found_handling = "none"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
