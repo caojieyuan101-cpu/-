@@ -584,6 +584,20 @@ details.help p{margin:6px 0 0}
   #lobby .menu{width:min(92vw,360px)}
   #lobby .scards{grid-template-columns:minmax(0,420px)}
 }
+
+/* 海报画廊 / 号外 / 结局海报 */
+#lobby .title .poster{aspect-ratio:auto;height:auto;width:min(calc((86vh - 76px) * 600 / 860 + 28px),628px);display:flex;flex-direction:column;gap:10px}
+#lobby .title .poster .pgv{cursor:pointer}
+#lobby .pgbar{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 14px/1 var(--serif);color:var(--ink);letter-spacing:.12em}
+#lobby .pgbar button{all:unset;cursor:pointer;width:44px;height:34px;display:grid;place-items:center;font:700 26px/1 var(--serif);color:var(--ink);border:1.5px solid var(--ink)}
+#lobby .pgbar button:hover,#lobby .pgbar button:focus-visible{background:var(--ink);color:var(--paper)}
+#lobby .pgbar span{flex:1;text-align:center}
+#extra .np2{width:min(440px,86vw,calc(84vh * 600 / 860));box-shadow:0 20px 50px rgba(0,0,0,.6);transform:rotate(-1.2deg)}
+#extra .np2 .whp{display:block}
+#endbox .endwrap{display:flex;gap:26px;align-items:center;width:min(1000px,100%);box-sizing:border-box;max-height:100%;overflow:auto;padding:10px}
+#endbox .endwrap .card{flex:1 1 520px;width:auto;min-width:min(480px,100%)}
+#endbox .endpst{flex:none;width:min(400px,36vw,calc(86vh * 600 / 860));box-shadow:0 20px 50px rgba(0,0,0,.6);transform:rotate(-1deg)}
+@media(max-width:860px){#endbox .endwrap{flex-direction:column}#endbox .endpst{width:min(320px,80vw)}#lobby .title .poster{width:min(92vw,520px)}}
 </style>
 </head>
 <body>
@@ -632,101 +646,7 @@ details.help p{margin:6px 0 0}
 <div class="overlay" id="lobby">
   <!-- 标题画面：海报 + 菜单 -->
   <section class="scr title" data-scr="title">
-    <div class="poster"><svg role="img" aria-label="武汉会战 海报" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 844">
-<defs>
-  <clipPath id="ti-clip"><rect x="26" y="26" width="772" height="792"></rect></clipPath>
-  <clipPath id="ti-sunclip"><circle cx="500" cy="360" r="150"></circle></clipPath>
-  <pattern id="ti-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#24201A" stroke-width="0.9"></line></pattern>
-  <pattern id="ti-hatch-blue" width="3.5" height="3.5" patternUnits="userSpaceOnUse"><line x1="0" y1="0.5" x2="3.5" y2="0.5" stroke="#5E87A0" stroke-width="0.7"></line></pattern>
-  <pattern id="ti-hatch-paper" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="3" stroke="#AFC3C6" stroke-width="0.6"></line></pattern>
-  <filter id="ti-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.14  0 0 0 0 0.12  0 0 0 0 0.1  0 0 0 1.2 -0.35"></feColorMatrix></filter>
-  <g id="ti-tower"><polygon points="414,560 446,538 554,538 586,560"></polygon><rect x="450" y="526" width="100" height="13"></rect><rect x="466" y="492" width="68" height="35"></rect><polygon points="440,488 452,496 548,496 560,488 532,481 468,481"></polygon><rect x="470" y="451" width="60" height="31"></rect><polygon points="444,447 456,455 544,455 556,447 528,440 472,440"></polygon><rect x="474" y="413" width="52" height="28"></rect><polygon points="448,409 460,417 540,417 552,409 524,402 476,402"></polygon><rect x="478" y="377" width="44" height="26"></rect><polygon points="452,373 464,381 536,381 548,373 520,366 480,366"></polygon><rect x="482" y="344" width="36" height="23"></rect><polygon points="456,340 468,348 532,348 544,340 516,333 484,333"></polygon><polygon points="466,337 480,327 500,303 520,327 534,337 518,331 500,315 482,331"></polygon><rect x="498.5" y="271" width="3" height="36"></rect><circle cx="500" cy="293" r="4.5"></circle><circle cx="500" cy="281" r="3.2"></circle></g>
-  <g id="ti-boat"><path d="M0,0 L176,0 L168,13 L16,13 Z"></path><rect x="58" y="-13" width="58" height="14"></rect><rect x="70" y="-25" width="28" height="13"></rect><polygon points="104,-12 106,-38 117,-38 116,-12"></polygon><rect x="83" y="-56" width="2" height="32"></rect><rect x="62" y="-50" width="44" height="1.6"></rect><rect x="28" y="-8" width="18" height="9"></rect><rect x="8" y="-7" width="22" height="2.4"></rect><rect x="132" y="-8" width="16" height="9"></rect><rect x="146" y="-7" width="20" height="2.4"></rect></g>
-  <g id="ti-plane"><ellipse cx="0" cy="0" rx="3.4" ry="17"></ellipse><polygon points="-24,-3 24,-3 21,4 -21,4"></polygon><polygon points="-8,12 8,12 7,16 -7,16"></polygon><rect x="-13" y="-7" width="4" height="9"></rect><rect x="9" y="-7" width="4" height="9"></rect></g>
-  <g id="ti-sky"><rect x="190" y="522" width="30" height="40"></rect><rect x="222" y="506" width="22" height="56"></rect><polygon points="222,506 233,496 244,506"></polygon><rect x="246" y="530" width="44" height="32"></rect><rect x="292" y="472" width="44" height="90"></rect><rect x="300" y="430" width="28" height="44"></rect><polygon points="296,432 314,402 332,432"></polygon><rect x="312.5" y="386" width="3" height="18"></rect><rect x="338" y="514" width="34" height="48"></rect><rect x="374" y="532" width="34" height="30"></rect></g>
-</defs>
-<rect x="0" y="0" width="824" height="844" fill="#F4EEDD"></rect>
-<g clip-path="url(#ti-clip)">
-  <rect x="26" y="26" width="772" height="792" fill="#EFE6CE"></rect>
-  <!-- 去掉同心圆放射纹（像旭日） -->
-  <!-- searchlights -->
-  <polygon points="735,562 556,26 612,26" fill="#F6F0E0" opacity="0.85"></polygon>
-  <line x1="735" y1="562" x2="556" y2="26" stroke="#8C8270" stroke-width="0.6"></line><line x1="735" y1="562" x2="612" y2="26" stroke="#8C8270" stroke-width="0.6"></line>
-  <polygon points="262,562 292,26 338,26" fill="#F6F0E0" opacity="0.85"></polygon>
-  <line x1="262" y1="562" x2="292" y2="26" stroke="#8C8270" stroke-width="0.6"></line><line x1="262" y1="562" x2="338" y2="26" stroke="#8C8270" stroke-width="0.6"></line>
-  <!-- sun -->
-  <circle cx="500" cy="300" r="78" fill="#F7F1E1" stroke="#B8913A" stroke-width="1"></circle>
-  <circle cx="500" cy="300" r="78" fill="url(#ti-hatch)" opacity="0.06"></circle>
-  <!-- planes -->
-  <g fill="#A8352A" transform="translate(1.8,1.2)" opacity="0.8"><use href="#ti-plane" transform="translate(612,156) rotate(-128) scale(1.15)"></use><use href="#ti-plane" transform="translate(654,128) rotate(-128) scale(1)"></use><use href="#ti-plane" transform="translate(640,196) rotate(-128) scale(1)"></use><use href="#ti-plane" transform="translate(696,100) rotate(-128) scale(0.9)"></use><use href="#ti-plane" transform="translate(668,236) rotate(-128) scale(0.9)"></use></g>
-  <g fill="#24201A"><use href="#ti-plane" transform="translate(612,156) rotate(-128) scale(1.15)"></use><use href="#ti-plane" transform="translate(654,128) rotate(-128) scale(1)"></use><use href="#ti-plane" transform="translate(640,196) rotate(-128) scale(1)"></use><use href="#ti-plane" transform="translate(696,100) rotate(-128) scale(0.9)"></use><use href="#ti-plane" transform="translate(668,236) rotate(-128) scale(0.9)"></use></g>
-  <!-- far mountains -->
-  <polygon points="26,500 96,440 150,478 236,414 312,476 372,452 430,500 470,520 540,520 590,478 664,410 724,456 798,424 798,562 26,562" fill="#AFC3C6"></polygon>
-  <polygon points="26,500 96,440 150,478 236,414 312,476 372,452 430,500 470,520 540,520 590,478 664,410 724,456 798,424 798,562 26,562" fill="url(#ti-hatch-blue)"></polygon>
-  <polyline points="26,500 96,440 150,478 236,414 312,476 372,452 430,500 470,520 540,520 590,478 664,410 724,456 798,424" fill="none" stroke="#3C6684" stroke-width="1"></polyline>
-  <!-- mid mountains: lit + shaded facets -->
-  <polygon points="40,562 150,468 168,562" fill="#5E87A0"></polygon>
-  <polygon points="150,468 268,562 168,562" fill="#3C6684"></polygon>
-  <polygon points="150,468 268,562 168,562" fill="url(#ti-hatch)" opacity="0.55"></polygon>
-  <polygon points="300,562 360,512 370,562" fill="#5E87A0"></polygon>
-  <polygon points="360,512 430,562 370,562" fill="#3C6684"></polygon>
-  <polygon points="360,512 430,562 370,562" fill="url(#ti-hatch)" opacity="0.55"></polygon>
-  <polygon points="590,562 708,452 720,562" fill="#5E87A0"></polygon>
-  <polygon points="708,452 798,520 798,562 720,562" fill="#3C6684"></polygon>
-  <polygon points="708,452 798,520 798,562 720,562" fill="url(#ti-hatch)" opacity="0.55"></polygon>
-  <!-- hanyang works -->
-  <path d="M640.5,462 C654.5,432 694.5,428 754.5,402" fill="none" stroke="#24201A" stroke-width="0.8" opacity="0.55"></path><path d="M644.5,462 C658.5,432 694.5,424 754.5,396" fill="none" stroke="#24201A" stroke-width="0.8" opacity="0.55"></path><path d="M648.5,462 C662.5,432 694.5,420 754.5,390" fill="none" stroke="#24201A" stroke-width="0.8" opacity="0.55"></path><path d="M665,440 C679,410 719,406 769,380" fill="none" stroke="#24201A" stroke-width="0.8" opacity="0.55"></path><path d="M669,440 C683,410 719,402 769,374" fill="none" stroke="#24201A" stroke-width="0.8" opacity="0.55"></path><path d="M673,440 C687,410 719,398 769,368" fill="none" stroke="#24201A" stroke-width="0.8" opacity="0.55"></path><path d="M690.5,474 C704.5,444 744.5,440 784.5,414" fill="none" stroke="#24201A" stroke-width="0.8" opacity="0.55"></path><path d="M694.5,474 C708.5,444 744.5,436 784.5,408" fill="none" stroke="#24201A" stroke-width="0.8" opacity="0.55"></path><path d="M698.5,474 C712.5,444 744.5,432 784.5,402" fill="none" stroke="#24201A" stroke-width="0.8" opacity="0.55"></path>
-  <g fill="#A8352A" transform="translate(2,1.5)" opacity="0.75"><polygon points="600,562 600,530 628,516 628,530 656,516 656,530 684,516 684,530 712,516 712,530 740,516 740,562"></polygon><rect x="640" y="462" width="9" height="60"></rect><rect x="664" y="440" width="10" height="80"></rect><rect x="690" y="474" width="9" height="46"></rect><rect x="752" y="500" width="40" height="62"></rect></g>
-  <g fill="#24201A"><polygon points="600,562 600,530 628,516 628,530 656,516 656,530 684,516 684,530 712,516 712,530 740,516 740,562"></polygon><rect x="640" y="462" width="9" height="60"></rect><rect x="664" y="440" width="10" height="80"></rect><rect x="690" y="474" width="9" height="46"></rect><rect x="752" y="500" width="40" height="62"></rect></g>
-  <!-- hankou skyline -->
-  <use href="#ti-sky" fill="#A8352A" transform="translate(2,1.5)" opacity="0.75"></use>
-  <use href="#ti-sky" fill="#24201A"></use>
-  <g fill="#B8913A"><circle cx="314" cy="446" r="7"></circle><rect x="298" y="482" width="3" height="70"></rect><rect x="312" y="482" width="3" height="70"></rect><rect x="326" y="482" width="3" height="70"></rect><rect x="228" y="516" width="2.5" height="40"></rect><rect x="236" y="516" width="2.5" height="40"></rect></g>
-  <!-- tower -->
-  <use href="#ti-tower" fill="#A8352A" transform="translate(2.4,1.6)" opacity="0.8"></use>
-  <use href="#ti-tower" fill="#24201A"></use>
-  <g fill="#D8B865"><rect x="475.8" y="498" width="3" height="22"></rect><rect x="487.2" y="498" width="3" height="22"></rect><rect x="498.5" y="498" width="3" height="22"></rect><rect x="509.8" y="498" width="3" height="22"></rect><rect x="521.2" y="498" width="3" height="22"></rect><rect x="478.5" y="457" width="3" height="18"></rect><rect x="488.5" y="457" width="3" height="18"></rect><rect x="498.5" y="457" width="3" height="18"></rect><rect x="508.5" y="457" width="3" height="18"></rect><rect x="518.5" y="457" width="3" height="18"></rect><rect x="485.5" y="419" width="3" height="15"></rect><rect x="498.5" y="419" width="3" height="15"></rect><rect x="511.5" y="419" width="3" height="15"></rect><rect x="487.5" y="383" width="3" height="13"></rect><rect x="498.5" y="383" width="3" height="13"></rect><rect x="509.5" y="383" width="3" height="13"></rect><rect x="489.5" y="350" width="3" height="10"></rect><rect x="498.5" y="350" width="3" height="10"></rect><rect x="507.5" y="350" width="3" height="10"></rect></g>
-  <!-- river -->
-  <rect x="26" y="560" width="772" height="194" fill="#3C6684"></rect>
-  <rect x="26" y="560" width="772" height="194" fill="url(#ti-hatch-paper)" opacity="0.35"></rect>
-  <line x1="26" y1="561" x2="798" y2="561" stroke="#F4EEDD" stroke-width="1.4"></line>
-  <line x1="26" y1="565" x2="798" y2="565" stroke="#AFC3C6" stroke-width="0.6"></line>
-  <g stroke="#AFC3C6" fill="none" opacity="0.9"><line x1="26" y1="572" x2="798" y2="572" stroke-width="0.7" stroke-dasharray="6 10" stroke-dashoffset="39.2"></line><line x1="26" y1="574.8" x2="798" y2="574.8" stroke-width="0.8" stroke-dasharray="7.4 11.2" stroke-dashoffset="44.9"></line><line x1="26" y1="579.1" x2="798" y2="579.1" stroke-width="0.8" stroke-dasharray="8.9 12.5" stroke-dashoffset="9.2"></line><line x1="26" y1="584.3" x2="798" y2="584.3" stroke-width="0.9" stroke-dasharray="10.3 13.7" stroke-dashoffset="19.5"></line><line x1="26" y1="590.1" x2="798" y2="590.1" stroke-width="0.9" stroke-dasharray="11.7 15" stroke-dashoffset="35.5"></line><line x1="26" y1="596.5" x2="798" y2="596.5" stroke-width="1" stroke-dasharray="13.1 16.2" stroke-dashoffset="40.5"></line><line x1="26" y1="603.3" x2="798" y2="603.3" stroke-width="1.1" stroke-dasharray="14.6 17.4" stroke-dashoffset="6.3"></line><line x1="26" y1="610.6" x2="798" y2="610.6" stroke-width="1.1" stroke-dasharray="16 18.7" stroke-dashoffset="70.3"></line><line x1="26" y1="618.2" x2="798" y2="618.2" stroke-width="1.2" stroke-dasharray="17.4 19.9" stroke-dashoffset="47.2"></line><line x1="26" y1="626.2" x2="798" y2="626.2" stroke-width="1.3" stroke-dasharray="18.9 21.1" stroke-dashoffset="32.9"></line><line x1="26" y1="634.4" x2="798" y2="634.4" stroke-width="1.3" stroke-dasharray="20.3 22.4" stroke-dashoffset="22.8"></line><line x1="26" y1="643" x2="798" y2="643" stroke-width="1.4" stroke-dasharray="21.7 23.6" stroke-dashoffset="62.5"></line><line x1="26" y1="651.9" x2="798" y2="651.9" stroke-width="1.4" stroke-dasharray="23.1 24.9" stroke-dashoffset="52.6"></line><line x1="26" y1="661" x2="798" y2="661" stroke-width="1.5" stroke-dasharray="24.6 26.1" stroke-dashoffset="6.1"></line><line x1="26" y1="670.3" x2="798" y2="670.3" stroke-width="1.6" stroke-dasharray="26 27.3" stroke-dashoffset="39.9"></line><line x1="26" y1="679.9" x2="798" y2="679.9" stroke-width="1.6" stroke-dasharray="27.4 28.6" stroke-dashoffset="18.8"></line><line x1="26" y1="689.8" x2="798" y2="689.8" stroke-width="1.7" stroke-dasharray="28.9 29.8" stroke-dashoffset="53.8"></line><line x1="26" y1="699.8" x2="798" y2="699.8" stroke-width="1.8" stroke-dasharray="30.3 31" stroke-dashoffset="12.6"></line><line x1="26" y1="710.1" x2="798" y2="710.1" stroke-width="1.8" stroke-dasharray="31.7 32.3" stroke-dashoffset="44.8"></line><line x1="26" y1="720.5" x2="798" y2="720.5" stroke-width="1.9" stroke-dasharray="33.1 33.5" stroke-dashoffset="39"></line><line x1="26" y1="731.2" x2="798" y2="731.2" stroke-width="1.9" stroke-dasharray="34.6 34.8" stroke-dashoffset="14.1"></line><line x1="26" y1="742" x2="798" y2="742" stroke-width="2" stroke-dasharray="36 36" stroke-dashoffset="4"></line></g>
-  <g fill="#D8B865" opacity="0.9"><rect x="434" y="568" width="126" height="2"></rect><rect x="444" y="575" width="118" height="2.1"></rect><rect x="442.2" y="582.5" width="109.6" height="2.2"></rect><rect x="452.5" y="590.5" width="100.9" height="2.4"></rect><rect x="451" y="599" width="92" height="2.5"></rect><rect x="461.5" y="608" width="83" height="2.6"></rect><rect x="460.1" y="617.5" width="73.8" height="2.7"></rect><rect x="470.7" y="627.5" width="64.7" height="2.8"></rect><rect x="469.2" y="638" width="55.6" height="3"></rect><rect x="479.6" y="649" width="46.7" height="3.1"></rect><rect x="477.9" y="660.5" width="38.2" height="3.2"></rect><rect x="488" y="672.5" width="30.1" height="3.3"></rect><rect x="485.7" y="685" width="22.6" height="3.4"></rect><rect x="495" y="698" width="16" height="3.6"></rect><rect x="491.7" y="711.5" width="10.6" height="3.7"></rect></g>
-  <!-- gunboats -->
-  <g transform="translate(612,628) scale(0.62)">
-    <path d="M118,-38 C150,-56 190,-52 240,-74 M118,-34 C156,-48 196,-42 250,-62 M118,-30 C160,-38 204,-30 258,-48" fill="none" stroke="#24201A" stroke-width="1.2" opacity="0.55"></path>
-    <use href="#ti-boat" fill="#A8352A" transform="translate(3,2)" opacity="0.8"></use><use href="#ti-boat" fill="#24201A"></use>
-  </g>
-  <g transform="translate(150,708)">
-    <path d="M116,-38 C150,-60 200,-56 260,-82 M116,-34 C156,-52 206,-46 270,-68 M116,-30 C162,-42 214,-34 280,-52" fill="none" stroke="#24201A" stroke-width="1.2" opacity="0.6"></path>
-    <use href="#ti-boat" fill="#A8352A" transform="translate(3,2)" opacity="0.8"></use><use href="#ti-boat" fill="#24201A"></use>
-    <path d="M-10,16 L-46,22 M2,18 L-30,27 M180,15 L240,20 M176,18 L250,26" stroke="#F4EEDD" stroke-width="1.2" opacity="0.8"></path>
-  </g>
-  <!-- banner -->
-  <polygon points="62,26 186,26 186,486 124,520 62,486" fill="#24201A" transform="translate(-2.2,1.8)" opacity="0.85"></polygon>
-  <polygon points="62,26 186,26 186,486 124,520 62,486" fill="#A8352A"></polygon>
-  <polyline points="70,26 70,481 124,511 178,481 178,26" fill="none" stroke="#F4EEDD" stroke-width="1" opacity="0.8"></polyline>
-  <polyline points="74,26 74,478 124,506 174,478 174,26" fill="none" stroke="#F4EEDD" stroke-width="0.5" opacity="0.6"></polyline>
-  <rect x="119" y="486" width="10" height="10" fill="#D8B865" transform="rotate(45 124 491)"></rect>
-  <!-- caption band -->
-  <rect x="26" y="754" width="772" height="64" fill="#24201A"></rect>
-  <line x1="26" y1="758" x2="798" y2="758" stroke="#B8913A" stroke-width="0.6"></line>
-  <!-- grain -->
-  <rect x="26" y="26" width="772" height="792" filter="url(#ti-grain)" opacity="0.55" style="mix-blend-mode: multiply;"></rect>
-</g>
-<!-- frame -->
-<rect x="13" y="13" width="798" height="818" fill="none" stroke="#24201A" stroke-width="1.6"></rect>
-<rect x="20" y="20" width="784" height="804" fill="none" stroke="#24201A" stroke-width="0.6"></rect>
-<g fill="#24201A">
-  <rect x="9" y="9" width="12" height="12"></rect><rect x="803" y="9" width="12" height="12"></rect><rect x="9" y="823" width="12" height="12"></rect><rect x="803" y="823" width="12" height="12"></rect>
-</g>
-<g fill="#B8913A">
-  <rect x="12" y="12" width="6" height="6"></rect><rect x="806" y="12" width="6" height="6"></rect><rect x="12" y="826" width="6" height="6"></rect><rect x="806" y="826" width="6" height="6"></rect>
-</g>
-<g font-family="WHSerif,'Noto Serif SC',serif" font-weight="900"><text x="128" y="74" font-size="94" fill="#24201a" opacity=".55" style="writing-mode:tb" letter-spacing="10">武汉会战</text><text x="124" y="70" font-size="94" fill="#f4eedd" style="writing-mode:tb" letter-spacing="10">武汉会战</text>
-<text x="50" y="792" font-size="26" fill="#f4eedd" letter-spacing="4">一九三八 · 六月至十月</text></g>
-<text x="774" y="792" text-anchor="end" font-family="WHNum,'Barlow Condensed',sans-serif" font-weight="700" font-size="26" fill="#d8b865" letter-spacing="10">WUHAN 1938</text></svg></div>
+    <div class="poster" id="pGal"><div class="pgv" id="pgView"></div><div class="pgbar"><button type="button" id="pgPrev" aria-label="上一张海报">‹</button><span id="pgCap"></span><button type="button" id="pgNext" aria-label="下一张海报">›</button></div></div>
     <nav class="menu" aria-label="主菜单">
       <div class="mtag">参谋本部 · 作战室</div>
       <button class="mi big" data-go="scn">开始作战</button>
@@ -836,9 +756,10 @@ details.help p{margin:6px 0 0}
   </div>
 </div>
 <div class="overlay" id="endbox" hidden>
-  <div class="card" id="endcard"></div>
+  <div class="endwrap"><div class="endpst" id="endPst"></div><div class="card" id="endcard"></div></div>
 </div>
 
+<script src="posters.js"></script>
 <script src="engine.js"></script>
 <script src="ai.js"></script>
 <script>
@@ -1171,11 +1092,16 @@ const FX = (() => {
   function extra(k){
     if (lsGet('wh-news') === '0') return;
     let h, sub, red = false;
-    if (k === null) { h = '敌师团被歼'; sub = `日军已有${g.st.jDead}个师团被消灭`; red = true; }
+    if (k === null) { h = '敌师团被歼'; sub = `日军已有${g.st.jDead}个师团被消灭，守军士气大振`; red = true; }
     else if (HEAD[k]) [h, sub] = HEAD[k]; else return;
+    const st = g.st, t = st.turn, last = WH.SCN(st) ? WH.SCN(st).last : 21, cn = WH_CN;
+    const L = st.log.filter(e => e.turn === t && /占领|打散|消灭|坚守|打出【|撤出|重建|突然/.test(e.text)).map(e => e.text).slice(-3);
+    const B = (L.length ? L : ['前线急报：' + sub, '各部奉令向下一道防线转移，沿途节节阻击，迟滞敌军西进']).map((x, i) => `<p style="margin: 0 0 6px">${i ? '' : '【本报讯】'}${esc(x)}。</p>`).join('');
     const el = $('#extra');
-    el.innerHTML = `<div class="np${red ? ' win' : ''}"><div class="mast">號　外</div><div class="nd">江城晚報 · 中華民國二十七年 · 第${g.st.turn}回合（${esc(WH.DATES[g.st.turn-1])}）</div><div class="hl">${esc(h)}</div><div class="sub">${esc(sub)}</div><div class="cols"></div><div class="mute">点击关闭</div></div>`;
-    el.className = 'show'; SND.play('turn'); clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 6500);
+    el.innerHTML = '<div class="np2"></div>';
+    el.firstChild.appendChild(WHP.node('Extra', {H: esc(h), D: `第${cn(t)}回合 · ${WH_DT(WH.DATES[t-1])}`, S: esc(sub), B, V: `日方胜利点 ${g.vp()}`, T: `第${cn(t)}回合 / 共${cn(last)}回合`}));
+    if (red) el.firstChild.querySelector('.whp-in > div').style.background = '#efe2c4';
+    el.className = 'show'; SND.play('turn'); clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 8000);
   }
   function boom(h, res){
     const [x, y] = center(h), L = $('#lFx');
@@ -1905,8 +1831,29 @@ function endHTML(){
   const w = r.band[0] === 'J' ? 'J' : r.band[0] === 'C' ? 'C' : '', seal = w ? `<div class="endseal ${w}">${w === 'J' ? '日方<br>胜' : '中方<br>胜'}</div>` : '<div class="endseal P">和</div>';
   return `${seal}<div class="tghead">急电 · 参谋本部 · 第${r.turn}回合</div><h3>对局结束</h3><div class="big">${esc(WH.bandText(r.band))}</div><p>第${r.turn}回合结束，胜利点 ${r.vp}${r.sudden ? '（突然胜利）' : ''}。</p><table><tr><td>胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方损失÷${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方损失×${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>预备</td><td class="num">${v.res}</td></tr>${WH.SCN(g.st) ? '' : `<tr><td>武汉</td><td class="num">${v.wuhan}</td></tr>`}</table>`;
 }
-function showEnd(){ SND.play('win'); $('#endcard').innerHTML = endHTML() + '<div class="row" style="margin-top:12px"><button class="p" id="endNew">回到开始页</button><button id="endX">看地图</button></div>'; $('#endbox').hidden = false;
+function showEnd(){ SND.play('win'); $('#endcard').innerHTML = endHTML() + '<div class="row" style="margin-top:12px"><button class="p" id="endNew">回到开始页</button><button id="endX">看地图</button></div>'; $('#endPst').replaceChildren(endPoster()); $('#endbox').hidden = false;
   $('#endNew').onclick = () => { $('#endbox').hidden = true; showLobby(); }; $('#endX').onclick = () => $('#endbox').hidden = true; }
+
+/* ---------- 海报 ---------- */
+function WH_DT(x){ const [m, d] = String(x).split('/'); return `${WH_CN(m)}月${WH_CN(d)}日`; }
+function WH_CN(n){ const d = '〇一二三四五六七八九'; n = +n; if (n < 10) return d[n]; if (n < 20) return '十' + (n % 10 ? d[n % 10] : ''); return d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : ''); }
+const PG = {i: 0, keys: WHP.order.filter(o => o[2] !== 'N' || o[0] === 'Extra' || /^End/.test(o[0])).map(o => o[0])};
+function pgShow(d){
+  PG.i = (PG.i + (d || 0) + PG.keys.length) % PG.keys.length;
+  const k = PG.keys[PG.i], o = WHP.order.find(x => x[0] === k), v = $('#pgView');
+  const vals = k === 'Extra' ? {H: '九江失守', D: '第十三回合 · 七月二十六日', S: '敌军合围九江，守军血战三昼夜后奉令转移', B: '<p style="margin: 0 0 6px">【本报讯】敌舰二十余艘溯江而上，以飞机掩护，于九江东郊强行登陆。我守城部队逐屋抵抗，予敌重创。</p><p style="margin: 0 0 6px">第九战区长官部令各部向庐山、瑞昌一线集结，阻敌西进。</p>', V: '日方胜利点 十八', T: '第十三回合 / 共二十一回合'}
+    : k === 'EndCN' ? {W: '中方胜利 · 战局终', T: '第二十一回合', S: '大胜'} : k === 'EndJP' ? {D: '昭和十三年十月二十五日 · 戰局終'} : null;
+  v.replaceChildren(WHP.node(k, vals)); v.title = '点击看下一张';
+  $('#pgCap').textContent = `${o[1]}　${WH_CN(PG.i + 1)} / ${WH_CN(PG.keys.length)}`;
+}
+$('#pgPrev').onclick = () => pgShow(-1); $('#pgNext').onclick = () => pgShow(1); $('#pgView').onclick = () => pgShow(1);
+pgShow(0);
+function endPoster(){
+  const r = g.st.result, w = r.band[0], t = WH_CN(r.turn);
+  if (w === 'J') return WHP.node('EndJP', {D: `昭和十三年${WH_DT(WH.DATES[r.turn-1])} · 戰局終`});
+  if (w === 'C') return WHP.node('EndCN', {W: `${esc(WH.bandText(r.band))} · 战局终`, T: `第${t}回合`, S: /大/.test(WH.bandText(r.band)) ? '大胜' : '胜利'});
+  return WHP.node('Main');
+}
 
 /* ---------- 开始页 ---------- */
 async function showLobby(){
