@@ -12,7 +12,7 @@ const UNDO_MAX = 40;
 
 export function newRoom({code, scen, ver, seed}) {
   const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' ? 'cards' : 'classic', seed}).st;
-  const g = new WH.Game(st); settle(g);
+  const g = new WH.Game(st); g.index(); settle(g);
   return {code, st: g.st, ver: 1, seats: {J: null, C: null}, undo: {J: [], C: []}, created: Date.now(), updated: Date.now()};
 }
 
@@ -29,17 +29,17 @@ export function apply(room, side, msg) {
   }
   if (!Object.hasOwn(OPS, msg.op)) return {err: '未知操作'};
   const args = Array.isArray(msg.args) ? msg.args.slice(0, 4) : [];
-  const g = new WH.Game(room.st);
+  const g = new WH.Game(room.st); g.index();   // 新建的 Game 没有位置索引，结算撤退/推进会用到
   if (msg.op === 'doSplit' || msg.op === 'doMerge') {   // 引擎里这两个不查阵营，这里补上
     const u = g.unit(args[0]); if (!u || u.side !== side || !g.canAct(side)) return {err: '现在不能拆分或合并这个部队'};
     if (msg.op === 'doMerge') { const o = g.unit(args[1]); if (!o || o.side !== side) return {err: '不能这样合并'}; }
   }
-  const before = OPS[msg.op] ? JSON.stringify(room.st) : null;
+  const snap = JSON.stringify(room.st), before = OPS[msg.op] ? snap : null;
   const ph0 = g.ph, t0 = room.st.turn;
   let err;
-  try { err = g[msg.op](side, ...args); } catch (e) { room.st = JSON.parse(before || JSON.stringify(room.st)); return {err: '操作无效'}; }
-  if (err) { if (before) room.st = JSON.parse(before); return {err}; }
-  settle(g); room.st = g.st;
+  try { err = g[msg.op](side, ...args); if (!err) settle(g); } catch (e) { room.st = JSON.parse(snap); console.error('apply', msg.op, e && e.stack); return {err: '操作无效'}; }
+  if (err) { room.st = JSON.parse(snap); return {err}; }
+  room.st = g.st;
   if (g.ph !== ph0 || room.st.turn !== t0) room.undo = {J: [], C: []};
   else if (before) { room.undo[side].push(before); if (room.undo[side].length > UNDO_MAX) room.undo[side].shift(); }
   else room.undo[side] = [];
