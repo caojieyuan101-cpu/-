@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>美术方案总览</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=ZCOOL+XiaoWei&amp;family=Barlow+Condensed:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mn-h{font-family:'Noto Serif SC',serif;font-weight:700;font-size:20px;color:#24201A;margin:0;padding-bottom:6px;border-bottom:3px double #24201A;display:flex;align-items:baseline;gap:10px}
+.mn-no{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A8352A;font-weight:500}
+.mn-p{font-family:'Noto Sans SC',sans-serif;font-size:13.5px;line-height:1.7;color:#24201A;margin:0}
+.mn-s{font-family:'Noto Sans SC',sans-serif;font-size:12px;line-height:1.6;color:#5C5446;margin:0}
+.mn-sw{display:flex;flex-direction:column;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#5C5446}
+.mn-chip{height:44px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(36,32,26,.18)}
+.mn-sn{font-family:'Noto Sans SC',sans-serif;font-size:12px;color:#24201A;font-weight:500}
+</style>
+</helmet>
+<div style="width: 1600px; height: 1000px; box-sizing: border-box; background: #F4EEDD; padding: 40px 48px; display: flex; flex-direction: column; gap: 22px; font-family: 'Noto Sans SC', sans-serif; color: #24201A; position: relative; border: 10px solid #171A18">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 1px solid #24201A; padding-bottom: 14px">
+    <div style="display: flex; align-items: center; gap: 20px">
+      <div style="width: 64px; height: 64px; background: #A8352A; color: #F4EEDD; display: grid; place-items: center; font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 22px; line-height: 1.05; text-align: center; transform: rotate(-3deg); box-shadow: inset 0 0 0 3px #A8352A, inset 0 0 0 5px #F4EEDD">武<br>汉</div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5C5446; letter-spacing: .12em">武汉会战1938 · 美术升级方案 · 总览</div>
+        <h1 style="margin: 0; font-family: 'ZCOOL XiaoWei', serif; font-weight: 400; font-size: 46px; letter-spacing: .12em; line-height: 1.1">参谋本部 · 典藏版</h1>
+      </div>
+    </div>
+    <p class="mn-p" style="max-width: 620px; font-size: 15px; text-align: right">像一套 1938 年参谋本部的精装作战档案：<b>地图是真正的民国测绘地形图，算子是印刷精良的模切纸板，界面是深色作战室里摊开的卷宗。</b></p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 520px 1fr 400px; gap: 36px; flex: 1; min-height: 0">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <h2 class="mn-h"><span class="mn-no">01</span>为什么现在显得土</h2>
+      <img src="/_blob/0b9c20603f54e581f044bd3672694da4" alt="现状对局画面截图" style="width: 520px; height: 292px; object-fit: cover; display: block; box-shadow: 0 0 0 1px #24201A, 0 6px 16px rgba(0,0,0,.25); filter: saturate(.95)">
+      <div class="mn-s" style="font-family: 'IBM Plex Mono', monospace">现状 · 对局画面</div>
+      <div style="display: grid; grid-template-columns: 22px 1fr; row-gap: 8px; column-gap: 6px">
+        <span class="mn-no">1</span><p class="mn-p"><b>地形按格整块涂色</b>，芥末黄、亮蓝色块，像生成器，不像地图。</p>
+        <span class="mn-no">2</span><p class="mn-p"><b>颜色又多又艳</b>：紫、亮蓝、金、正红、亮绿，没有主次。</p>
+        <span class="mn-no">3</span><p class="mn-p"><b>楷体加系统黑体</b>，数字没有专用字体，显得业余。</p>
+        <span class="mn-no">4</span><p class="mn-p"><b>浏览器原生控件</b>：系统下拉框、默认红按钮。</p>
+        <span class="mn-no">5</span><p class="mn-p"><b>信息不分层</b>：格号、标签到处都是，同样醒目。</p>
+        <span class="mn-no">6</span><p class="mn-p"><b>缺成品细节</b>：纸张印刷感、统一图标、光影层次。</p>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <h2 class="mn-h"><span class="mn-no">02</span>方向：保留"参谋地图"，往"典藏版"拉满</h2>
+      <p class="mn-p">不换方向，而是把它做到位。三个参照：<b>民国陆地测量局地形图</b>（墨线、棕色等高线、普鲁士蓝水系）定地图；<b>高端实体兵棋</b>（连续地形 + 淡叠印六角格、模切纸板算子）定棋盘；<b>1930 年代上海出版物的装饰艺术排版</b>定开始页、结束页和盒面。</p>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <div style="border: 1px solid #24201A; padding: 12px; background: #E9DFC4; display: flex; flex-direction: column; gap: 6px">
+          <div style="font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 15px">✓ 选用 · 典藏版</div>
+          <p class="mn-s">历史感最强，地图好读，和实体版一套美术通用。</p>
+        </div>
+        <div style="border: 1px dashed #8C8270; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+          <div style="font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 15px; color: #5C5446">备选 · 全海报风</div>
+          <p class="mn-s">冲击力大，但满屏几何色块会让地图难读。只用在开始页和盒面。</p>
+        </div>
+        <div style="border: 1px dashed #8C8270; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+          <div style="font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 15px; color: #5C5446">备选 · 现代极简</div>
+          <p class="mn-s">最清楚，但像管理软件，丢了 1938 的味道。不选。</p>
+        </div>
+      </div>
+
+      <h2 class="mn-h" style="margin-top: 6px"><span class="mn-no">03</span>色板：只用这些</h2>
+      <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px">
+        <div class="mn-sw"><div class="mn-chip" style="background: #E9DFC4"></div><span class="mn-sn">地图纸</span>#E9DFC4</div>
+        <div class="mn-sw"><div class="mn-chip" style="background: #F4EEDD"></div><span class="mn-sn">卡片纸</span>#F4EEDD</div>
+        <div class="mn-sw"><div class="mn-chip" style="background: #24201A"></div><span class="mn-sn">墨</span>#24201A</div>
+        <div class="mn-sw"><div class="mn-chip" style="background: #171A18"></div><span class="mn-sn">作战室</span>#171A18</div>
+        <div class="mn-sw"><div class="mn-chip" style="background: #A8352A"></div><span class="mn-sn">朱红</span>#A8352A</div>
+        <div class="mn-sw"><div class="mn-chip" style="background: #B8913A"></div><span class="mn-sn">黄铜</span>#B8913A</div>
+        <div class="mn-sw"><div class="mn-chip" style="background: #3C6684"></div><span class="mn-sn">普鲁士蓝</span>#3C6684</div>
+        <div class="mn-sw"><div class="mn-chip" style="background: #8E6038"></div><span class="mn-sn">等高线赭</span>#8E6038</div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+        <div style="display: flex; gap: 10px; align-items: center">
+          <div style="width: 54px; height: 54px; background: #CDAE62; border-radius: 3px; box-shadow: 2px 2px 0 #8A6E2E, 0 3px 4px rgba(0,0,0,.3); position: relative; overflow: hidden"><div style="height: 10px; background: #5B2A1E"></div></div>
+          <p class="mn-s"><b style="color: #24201A">日方 昭五式土黄</b> #CDAE62，色带深栗。依据日军土黄色军服。</p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center">
+          <div style="width: 54px; height: 54px; background: #6F8AA3; border-radius: 3px; box-shadow: 2px 2px 0 #3A5368, 0 3px 4px rgba(0,0,0,.3); position: relative; overflow: hidden"><div style="height: 10px; background: #22324A"></div></div>
+          <p class="mn-s"><b style="color: #24201A">中方 国军灰蓝</b> #6F8AA3，派系只改顶部色带。依据国军灰蓝军服。</p>
+        </div>
+      </div>
+      <p class="mn-s">规矩：朱红只给主操作、敌方和损失；黄铜只给选中和可达范围；其余全靠纸和墨。</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <h2 class="mn-h"><span class="mn-no">04</span>字体：取消楷体</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dotted #8C8270; padding-bottom: 6px"><span style="font-family: 'ZCOOL XiaoWei', serif; font-size: 30px; letter-spacing: .1em">武汉会战</span><span class="mn-s">展示 · 站酷小薇</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dotted #8C8270; padding-bottom: 6px"><span style="font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 22px">战斗预览</span><span class="mn-s">标题 · 思源宋体</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dotted #8C8270; padding-bottom: 6px"><span style="font-size: 15px">进攻方需相邻目标格</span><span class="mn-s">正文 · 思源黑体</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dotted #8C8270; padding-bottom: 6px"><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; line-height: 1">4-3-8 · 3:1</span><span class="mn-s">数字 · Barlow 压缩体</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px">1938.07.31 No.0147</span><span class="mn-s">档案号 · 打字机体</span></div>
+      </div>
+
+      <h2 class="mn-h" style="margin-top: 6px"><span class="mn-no">05</span>落地顺序</h2>
+      <div style="display: grid; grid-template-columns: 26px 1fr; row-gap: 9px; column-gap: 6px">
+        <span class="mn-no">一</span><p class="mn-p"><b>界面换皮</b>：色板、字体（嵌入页面，不靠外网）、卷宗面板、自绘控件、印章、图标。</p>
+        <span class="mn-no">二</span><p class="mn-p"><b>算子第四版</b>：按规范重画，网页和实体算子板同步。</p>
+        <span class="mn-no">三</span><p class="mn-p"><b>地图重绘</b>：用现有地形数据生成连续等高线、林地、水系，再手工修饰，六角格改淡。工作量最大。</p>
+        <span class="mn-no">四</span><p class="mn-p"><b>开始页、结束页、动效音效</b>。</p>
+        <span class="mn-no">五</span><p class="mn-p"><b>实体版</b>：规则书改版、盒面。</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #24201A; padding-top: 10px">
+    <span class="mn-s" style="font-family: 'IBM Plex Mono', monospace">本画布另有：地图 · 算子 · 对局界面 · 组件库 · 开始页 · 结束页 · 动效音效 · 实体版</span>
+    <span class="mn-s">样稿中的攻防移数值、战报和胜利点走势都是示意，不是游戏实际数据</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
