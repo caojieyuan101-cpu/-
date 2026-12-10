@@ -1,0 +1,13 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-10T03:15:00Z"},"title":"武汉会战1938 · 整套美术方案","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1600,"h":1000,"title":"总览：诊断、方向、色板、字体、落地顺序"},
+"Title.dc.html":{"x":1680,"y":0,"w":1600,"h":900,"title":"开始页 / 大厅"},
+"End.dc.html":{"x":3360,"y":0,"w":1600,"h":900,"title":"结束页（胜负结算）"},
+"Game.dc.html":{"x":0,"y":1120,"w":1600,"h":900,"title":"对局主界面"},
+"UIKit.dc.html":{"x":1680,"y":1120,"w":1400,"h":900,"title":"界面组件库"},
+"Map.dc.html":{"x":0,"y":2140,"w":1600,"h":1000,"title":"地图样稿"},
+"Counters.dc.html":{"x":1680,"y":2140,"w":1400,"h":1000,"title":"算子设计规范"},
+"Motion.dc.html":{"x":0,"y":3260,"w":1400,"h":1000,"title":"动效与音效"},
+"Physical.dc.html":{"x":1480,"y":3260,"w":1600,"h":1000,"title":"实体版延伸"}},
+"order":["Main.dc.html","Title.dc.html","End.dc.html","Game.dc.html","UIKit.dc.html","Map.dc.html","Counters.dc.html","Motion.dc.html","Physical.dc.html"],
+"notes":{},"designSystems":[]}
