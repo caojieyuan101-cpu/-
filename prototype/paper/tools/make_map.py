@@ -157,19 +157,19 @@ def build(digital=False):
                           stroke_width=px(0.75), stroke_linejoin='round'))
     # 阻塞线
     bl = ''.join("<line x1='%s' y1='%s' x2='%s' y2='%s'/>" % (a[0], a[1], b[0], b[1]) for a, b, _ in BLOCK)
-    o.append(widget_layer(bl, stroke=INK, stroke_width=px(1.3), stroke_linecap='round'))
+    if not digital: o.append(widget_layer(bl, stroke=INK, stroke_width=px(1.3), stroke_linecap='round'))  # 电子版由网页画（带突破状态）
     # 城镇点
     towns = jsx2svg(group('towns'))
     towns = re.sub(r"<rect [^>]*/>", '', towns)          # 要塞方块由下面统一画
     o.append(widget_layer(towns))
     # 要塞
-    for h, name in FORTRESS.items():
+    for h, name in ({} if digital else FORTRESS).items():   # 电子版要塞、胜利地点由网页画
         x, yy = hex_center(*hid(h)); s = 2.6
         o.append("<g><rect x='%.2f' y='%.2f' width='%.2f' height='%.2f' "
                  "fill='%s'/><rect x='%.2f' y='%.2f' width='%.2f' height='%.2f' fill='white'/></g>"
                  % (x + 3.0, yy - 1.3, s, s, INK, x + 3.6, yy - 0.7, s - 1.2, s - 1.2))
     # 胜利地点
-    for h, (name, v) in VP.items():
+    for h, (name, v) in ({} if digital else VP).items():
         c, r = hid(h); x, yy = hex_center(c, r)
         o.append("<polygon points='%s' fill='none' stroke='%s' stroke-width='0.9'/>"
                  % (hex_points(c, r), '#b03a2e' if h in ('0619', '0620', '0721') else INK))
@@ -182,17 +182,18 @@ def build(digital=False):
     if lab: o.append(widget_layer(lab, paint_order='stroke', stroke='#fbf8e6', stroke_width=px(0.8 if PAINTED else 0.6)))
     feat = jsx2svg(group('feature-labels'))
     feat = re.sub(r"font-size='[0-9.]+'", "font-size='%s'" % px(4.5), feat)
-    o.append(widget_layer(feat, fill_opacity='0.75'))
+    if not digital: o.append(widget_layer(feat, fill_opacity='0.75'))   # 电子版：山名水名由网页按缩放另画
     seg = jsx2svg(group('river-segments'))
     seg = re.sub(r"font-size='[0-9.]+'", "font-size='%s'" % px(3.0), seg)
-    o.append(widget_layer(seg, paint_order='stroke', stroke='white', stroke_width=px(0.7)))
+    if not digital: o.append(widget_layer(seg, paint_order='stroke', stroke='white', stroke_width=px(0.7)))
     # 格号（每格上方）
-    o.append("<g font-size='%s' fill='%s' text-anchor='middle'%s>" % ('1.3' if digital else '1.55', '#3b4536' if PAINTED else '#555', " fill-opacity='0.45'" if digital else ''))
-    for c in range(NC):
-        for r in range(NR):
-            x, yy = hex_center(c, r)
-            o.append("<text x='%.2f' y='%.2f'>%02d%02d</text>" % (x, yy - 5.3, c + 1, r + 1))
-    o.append('</g>')
+    if not digital:   # 电子版：格号由网页在放大时另画
+        o.append("<g font-size='1.55' fill='%s' text-anchor='middle'>" % ('#3b4536' if PAINTED else '#555'))
+        for c in range(NC):
+            for r in range(NR):
+                x, yy = hex_center(c, r)
+                o.append("<text x='%.2f' y='%.2f'>%02d%02d</text>" % (x, yy - 5.3, c + 1, r + 1))
+        o.append('</g>')
     # 列号、行号
     o.append("<g font-size='3' fill='%s' text-anchor='middle'>" % QUIET)
     for c in range(NC):
