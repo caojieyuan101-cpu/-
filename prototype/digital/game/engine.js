@@ -204,7 +204,8 @@ class Game {
       }
       for (const [u, c] of add) st.units.splice(st.units.indexOf(u) + 1, 0, c);
     }
-    if (CAL.cards !== false) {
+    st.ver = o.ver === 'classic' ? 'classic' : 'cards';   // 两个版本：经典版（无卡牌、无特性）/ 卡牌版
+    if (CAL.cards !== false && st.ver === 'cards') {
       st.crng = (seed ^ 0x5bd1e995) >>> 0; st.cardVP = 0;
       st.cards = {deck: {J: [], C: []}, hand: {J: [], C: []}, disc: {J: [], C: []}};
       for (const [id, c] of Object.entries(CARDS)) for (let i = 1; i <= c.n; i++) st.cards.deck[c.side].push(id + '#' + i);
@@ -260,7 +261,7 @@ class Game {
     return c;
   }
   reach(u, mp, react = false, ezoc = null) {
-    mp = mp ?? (u.m + (CAL.traits !== false && ground(u) && (hasT([u], 'gui') || hasT([u], 'matsuura')) ? 1 : 0)); const side = u.side, foe = other(side);
+    mp = mp ?? (u.m + (this.trOn() && ground(u) && (hasT([u], 'gui') || hasT([u], 'matsuura')) ? 1 : 0)); const side = u.side, foe = other(side);
     if (!ezoc) ezoc = this.zoc(foe);
     const start = u.loc, best = new Map([[start, 0]]); const pq = new Heap(); pq.push(0, start);
     const startIn = ezoc.has(start);
@@ -392,7 +393,7 @@ class Game {
     const dside = defs[0].side, aside = attackers[0].side;
     if (target in FORT && dside === 'C' && CAL.fort) sh.push(['要塞', -CAL.fort]);
     if (attackers.every(u => river(u.loc, target)) && !sup.eng) sh.push(['隔河', -1]);
-    const TR = CAL.traits !== false;
+    const TR = this.trOn();
     if (attackers.some(u => u.landed && !(TR && hasT([u], 'hatasd'))) && CAL.landing) sh.push(['登陆', -CAL.landing]);
     if (new Set(attackers.map(u => u.loc)).size >= 3 || this.surrounded(target, aside)) sh.push(['3格以上或包围', 1]);
     if (attackers.some(u => u.oos && !(TR && hasT([u], 'higashikuni')))) sh.push(['攻方断补给', -2]);
@@ -517,9 +518,10 @@ class Game {
     this.afterRetreat(ctx);
   }
   ask(p) { this.st.pending = p; }
+  trOn() { return CAL.traits !== false && this.st.ver !== 'classic'; }
   /* ---------- 卡牌 ---------- */
   draw(side, n) {
-    const C = this.st.cards, lim = (CAL.handMax ?? 5) + (side === 'J' && CAL.traits !== false ? 1 : 0);
+    const C = this.st.cards, lim = (CAL.handMax ?? 5) + (side === 'J' && this.trOn() ? 1 : 0);
     for (let i = 0; i < n && C.hand[side].length < lim; i++) {
       if (!C.deck[side].length) { if (!C.disc[side].length) break; C.deck[side] = C.disc[side]; C.disc[side] = []; shuffle(this.st, C.deck[side]); }
       C.hand[side].push(C.deck[side].pop());
@@ -691,7 +693,8 @@ class Game {
     return {loc, closs, jloss, res: -res, wuhan: w, card, total: loc + closs + jloss - res + w + card};
   }
   vp() { return this.vpParts().total; }
-  static band(v, st) { const sc = SCN(st), b = sc ? sc.bands : CAL.bands; return v >= b[0] ? 'J大胜' : v >= b[1] ? 'J小胜' : v >= b[2] ? '平局' : v >= b[3] ? 'C小胜' : 'C大胜'; }
+  static bandsOf(st) { const sc = SCN(st), cl = st && st.ver === 'classic'; return sc ? (cl && sc.bandsClassic || sc.bands) : (cl && CAL.bandsClassic || CAL.bands); }
+  static band(v, st) { const b = Game.bandsOf(st); return v >= b[0] ? 'J大胜' : v >= b[1] ? 'J小胜' : v >= b[2] ? '平局' : v >= b[3] ? 'C小胜' : 'C大胜'; }
 
   /* ---------------- 回合内的自动步骤 ---------------- */
   disease(m) {

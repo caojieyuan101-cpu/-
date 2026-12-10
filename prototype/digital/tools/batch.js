@@ -13,7 +13,7 @@ WH.init(R);
 const HIST = {'马当': 3, '湖口': 4, '九江': 7, '瑞昌': 11, '广济': 13, '田家镇': 16, '六安': 12, '信阳': 18, '武汉': 20};
 const out = [];
 for (let i = 0; i < N; i++) {
-  const g = WH.Game.create({seed: 1000 + i, ctrl: {J: 'ai', C: 'ai'}, style: {J: V.jstyle || 'normal', C: V.cstyle || 'normal'}, opts: V.opts, scen: V.scen});
+  const g = WH.Game.create({seed: 1000 + i, ctrl: {J: 'ai', C: 'ai'}, style: {J: V.jstyle || 'normal', C: V.cstyle || 'normal'}, opts: V.opts, scen: V.scen, ver: V.ver});
   g.ai.J = new WHAI.JapanAI(V.jstyle || 'normal', V.reserves || 'auto'); g.ai.C = new WHAI.ChinaAI(V.cstyle || 'normal');
   if (V.jai) Object.assign(g.ai.J, V.jai); if (V.cai) Object.assign(g.ai.C, V.cai);
   if (V.split) { g.ai.J.split = V.split; g.ai.C.split = V.split; }

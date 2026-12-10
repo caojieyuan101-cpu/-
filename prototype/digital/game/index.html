@@ -474,6 +474,21 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #extra .hl{font-family:var(--serif);font-weight:900;font-size:clamp(30px,6vw,48px);line-height:1.1}
 #extra .sub{font-size:16px;margin:8px 0 10px}
 #extra .cols{height:56px;background:repeating-linear-gradient(90deg,#1d1b16 0 1px,transparent 1px 18px),repeating-linear-gradient(0deg,rgba(29,27,22,.25) 0 2px,transparent 2px 6px);opacity:.5;margin-bottom:8px}
+/* ===== 主页面：选规则、剧本、对手 ===== */
+#lobby .lede{margin:0 0 4px;color:var(--ink2);font-size:14.5px}
+#lobby .step{display:flex;align-items:center;gap:10px;margin:16px 0 8px;font:900 15px/1 var(--serif);letter-spacing:.12em;color:var(--ink)}
+#lobby .step .no{display:inline-grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--red);color:var(--red);font-size:13px;letter-spacing:0;transform:rotate(-4deg)}
+#lobby .step::after{content:"";flex:1;border-bottom:1px solid var(--line)}
+#lobby .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#lobby .opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fbf7ea;color:var(--ink);border:1px solid var(--line);border-radius:1px;padding:12px 14px 10px;min-height:0;cursor:pointer;font:inherit;position:relative;transition:box-shadow .15s}
+#lobby .opt:hover{box-shadow:0 0 0 1px var(--ink)}
+#lobby .opt b{font:900 18px/1.2 var(--serif);letter-spacing:.06em}
+#lobby .opt span{font-size:13px;line-height:1.5;color:var(--ink2)}
+#lobby .opt i{font-style:normal;font-size:12px;color:var(--ink3);margin-top:2px}
+#lobby .opt.on{background:var(--paper);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#lobby .opt.on::after{content:"选定";position:absolute;right:10px;top:10px;border:1.5px solid var(--red);color:var(--red);font:900 12px/1 var(--serif);padding:3px 5px;transform:rotate(6deg);letter-spacing:.1em}
+#lobby .modes{margin-top:0}
+@media (max-width:600px){#lobby .pick{grid-template-columns:minmax(0,1fr)}}
 /* ===== 留白：先删再留白（路线B第3步）===== */
 #track{display:none}
 #mapbox::after{box-shadow:inset 0 0 0 1px #0b0d0c}
@@ -632,9 +647,20 @@ details.help p{margin:6px 0 0}
     <div class="dhead"><b>参谋本部 · 作战室</b><span>双人兵棋 · 1938年6月—10月 · 长江两岸与大别山</span></div>
     <div class="folder">
     <div class="hero"><div class="seal">一九<br>三八</div><div><h2>武汉会战</h2><div class="sub">1938年6月—10月 · 长江两岸与大别山 · 双人兵棋</div></div><svg id="heroPcs" width="150" height="80" viewBox="-7 -7 30 16"></svg></div>
-    <p class="mute" style="margin:0">1938年6月至10月，日军沿长江两岸和大别山北麓进攻武汉，中方层层阻击。21个回合，每回合一周。规则全部由程序执行。</p>
-    <div class="row scen"><label>剧本 <select id="scenSel"><option value="">完整战役 · 21回合（6/12—10/30）</option><option value="jj">马当—九江 · 10回合（6/12—8/14）· 约一小时</option></select></label></div>
-    <p class="mute" id="scenNote" style="margin:2px 0 0"></p>
+    <p class="lede">1938年夏，日军沿长江两岸和大别山北麓进逼武汉，中方层层阻击。一回合一周，共21周。</p>
+    <div class="step"><span class="no">壹</span>选规则</div>
+    <div class="pick ver" role="radiogroup" aria-label="版本">
+      <button type="button" class="opt" data-ver="classic" role="radio"><b>经典版</b><span>纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和兵力。</span><i>无卡牌 · 无将领特性</i></button>
+      <button type="button" class="opt" data-ver="cards" role="radio"><b>卡牌版</b><span>双方各有一副史实卡，有进攻卡、反应卡和事件卡，再加上12位将领和部队特性。防守方在对方回合也能出手。</span><i>中方16张 · 日方18张</i></button>
+    </div>
+    <div class="step"><span class="no">贰</span>选剧本</div>
+    <div class="pick scn" role="radiogroup" aria-label="剧本">
+      <button type="button" class="opt" data-scn="" role="radio"><b>完整战役</b><span>6月12日至10月30日，长江两岸加大别山北麓，打到武汉。</span><i>21回合 · 约三小时</i></button>
+      <button type="button" class="opt" data-scn="jj" role="radio"><b>马当—九江</b><span>只打长江沿线：日方要在8月14日前拿下马当、湖口、九江，中方要守住。</span><i>10回合 · 约一小时</i></button>
+    </div>
+    <select id="scenSel" hidden><option value=""></option><option value="jj"></option></select><select id="verSel" hidden><option value="cards"></option><option value="classic"></option></select>
+    <p class="mute" id="scenNote" hidden></p>
+    <div class="step"><span class="no">叁</span>选对手</div>
     <div class="modes">
       <div class="mode ai">
         <h4>AI模式</h4>
@@ -1159,7 +1185,7 @@ function showPlayedCard(){
 }
 function topbar(){
   const st = g.st;
-  $('#tinfo').textContent = `${WH.SCN(st) ? WH.SCN(st).name + ' · ' : ''}第${st.turn}回合 · ${WH.DATES[st.turn-1]} · ${st.rain ? '雨' : '晴'} · ${phaseLabel(g.ph)}`;
+  $('#tinfo').textContent = `${st.ver === 'classic' ? '经典版' : '卡牌版'} · ${WH.SCN(st) ? WH.SCN(st).name + ' · ' : ''}第${st.turn}回合 · ${WH.DATES[st.turn-1]} · ${st.rain ? '雨' : '晴'} · ${phaseLabel(g.ph)}`;
   const o = g.owner(), a = actor();
   const chip = $('#whoChip');
   if (st.result) { chip.className = 'chip'; chip.textContent = '对局结束'; }
@@ -1386,7 +1412,7 @@ function startLocal(mode, opts){
   sess = {mode, sides: mode === 'ai' ? [opts.side] : ['J','C']};
   const ctrl = mode === 'ai' ? {[opts.side]:'human', [WH.other(opts.side)]:'ai'} : {J:'human', C:'human'};
   const style = {J:'normal', C:'normal'}; if (mode === 'ai') style[WH.other(opts.side)] = opts.style;
-  FX.reset(); makeGame(WH.Game.create({ctrl, style, scen: $('#scenSel').value || undefined}).st); ui.seen = 0;
+  FX.reset(); makeGame(WH.Game.create({ctrl, style, scen: $('#scenSel').value || undefined, ver: $('#verSel').value}).st); ui.seen = 0;
   enterGame();
 }
 function focusFront(){ fit(); const [x,y] = center('3124'); const w = geo.w/3; const r = svg.getBoundingClientRect(); setView({x:x-w/2, y:y-w*r.height/r.width/2, w, h:w*r.height/r.width});
@@ -1418,8 +1444,8 @@ async function openOnline(gid){
 async function createOnline(side){
   if (!db) { toast('这里连不上联机存储，只能用AI模式或同一台电脑'); return; }
   const gid = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-  const scen = $('#scenSel').value || undefined, game = WH.Game.create({ctrl:{J:'human', C:'human'}, scen});
-  const d = new Date(); const name = (scen ? WH.SCENS[scen].name + ' · ' : '') + `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const scen = $('#scenSel').value || undefined, ver = $('#verSel').value, game = WH.Game.create({ctrl:{J:'human', C:'human'}, scen, ver});
+  const d = new Date(); const name = (ver === 'classic' ? '经典版 · ' : '卡牌版 · ') + (scen ? WH.SCENS[scen].name + ' · ' : '') + `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   await db.doc('wh_games/' + gid).set({id:gid, name, created:Date.now(), updated:Date.now(), seats:{J: side==='J'?myId:null, C: side==='C'?myId:null}, state: JSON.parse(JSON.stringify(game.st)), ver:0, turn:1, over:false});
   await openOnline(gid);
   afterAct();
@@ -1637,7 +1663,7 @@ function stepsHTML(){
 const UNOTE = {J9: '金泽的常设师团，参加过上海、南京作战。', J27: '由中国驻屯军扩编，1938年调入华中。', J10: '姬路的常设师团，台儿庄一役受挫。', J13: '仙台的常设师团，沿大别山北麓西进。', J16: '京都的常设师团，参加过南京作战。', J3: '名古屋的常设师团，从上海一路打来。', J18: '久留米的常设师团，10月转用于广州作战。', J15: '第15、17、22师团的部分兵力，担任后方警备。'};
 function traitHTML(u){
   if (u.kind !== 'unit') return '';
-  const ts = WH.traitsOf(u), note = UNOTE[u.par || u.id];
+  const ts = g && g.st.ver === 'classic' ? [] : WH.traitsOf(u), note = UNOTE[u.par || u.id];
   if (!ts.length && !note) return '';
   return '<div class="traits">' + ts.map(t => `<div><b>${esc(t.name)}</b>　${esc(t.text)}<div class="h">${esc(t.hist)}</div></div>`).join('') + (note ? `<div class="h">${esc(note)}</div>` : '') + '</div>';
 }
@@ -1731,7 +1757,7 @@ function paneVP(){
   const v = g.vpParts(), st = g.st, sc = WH.SCN(st), VPT = sc ? sc.vp : WH.VP;
   let h = `<h3>当前胜利点</h3><div class="big">${v.total} <span style="font-size:15px;font-weight:400">（照现在结束：${WH.bandText(WH.Game.band(v.total, st))}）</span></div>`;
   h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方永久损失${st.lossC}步 ÷ ${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${st.lossJ}步 × ${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr>${sc ? '' : `<tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr>`}</table>`;
-  const B = sc ? sc.bands : WH.CAL.bands, bd = (a, b) => a === b ? `${a}` : `${a}至${b}`;
+  const B = WH.Game.bandsOf(st), bd = (a, b) => a === b ? `${a}` : `${a}至${b}`;
   h += `<p class="mute">${sc ? `第${sc.last}回合结束时计分。` : ''}${B[0]}分以上日方大胜，${bd(B[1], B[0]-1)}日方小胜，${bd(B[2], B[1]-1)}平局，${bd(B[3], B[2]-1)}中方小胜，${B[3]-1}以下中方大胜。突然胜利：日方${sc ? sc.jdeadSudden : WH.CAL.jdeadSudden}个师团被消灭，中方大胜${sc ? '' : `；日方第${WH.CAL.wuhanSudden}回合前（含）拿下武汉三镇，日方大胜`}。日方已被消灭师团：${st.jDead}。</p>`;
   h += '<h3>胜利地点</h3><table>' + Object.entries(VPT).map(([k,p]) => `<tr><td>${esc(place(k))} ${k}</td><td class="num">${p}分</td><td>${SIDE[g.control(k)]}</td></tr>`).join('') + '</table>';
   h += '<h3>阻塞线</h3><table>' + WH.BLOCKS.map(([n]) => `<tr><td>${n}</td><td>${st.breach[n] !== undefined ? '第'+st.breach[n]+'回合突破' : '未突破'}</td></tr>`).join('') + '</table>';
@@ -1789,6 +1815,11 @@ $('#games').onclick = async e => {
 };
 $('#btnAI').onclick = () => startLocal('ai', {side: $('#aiSide').value, style: $('#aiStyle').value});
 $('#btnHot').onclick = () => startLocal('hot', {});
+// 主页面的选项卡片：记住上次的选择
+{ const pick = (sel, attr, v) => { $(sel).value = v; document.querySelectorAll(`[data-${attr}]`).forEach(b => { const on = b.dataset[attr] === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
+  pick('#verSel', 'ver', lsGet('wh-ver') || 'cards'); pick('#scenSel', 'scn', lsGet('wh-scn') || '');
+  document.querySelector('.pick.ver').onclick = e => { const b = e.target.closest('[data-ver]'); if (b) { pick('#verSel', 'ver', b.dataset.ver); lsSet('wh-ver', b.dataset.ver); SND.play('select'); } };
+  document.querySelector('.pick.scn').onclick = e => { const b = e.target.closest('[data-scn]'); if (b) { pick('#scenSel', 'scn', b.dataset.scn); lsSet('wh-scn', b.dataset.scn); SND.play('select'); } }; }
 $('#scenSel').onchange = () => { const k = $('#scenSel').value; $('#scenNote').textContent = k ? '只打长江沿线：日方要在8月14日前拿下马当、湖口、九江（九江4分），中方守住。参战部队少，增援提前。' : ''; };
 $('#btnVsOnline').onclick = () => createOnline($('#vsSide').value);
 $('#btnMenu').onclick = () => showLobby();
