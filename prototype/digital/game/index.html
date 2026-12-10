@@ -452,6 +452,28 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 .card.big .ch{font-size:12.5px;color:#6b6350;border-top:1px solid #c9c0aa;padding-top:8px;margin-top:auto}
 .cardpick{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 4px}
 @media (max-width:900px){.card{width:78px;height:112px}.card .cx{display:none}#hand{max-width:calc(100% - 20px)}}
+/* ===== 代入感（路线B第5步）===== */
+.traits{margin:-2px 0 10px;border-top:1px solid var(--line);padding-top:6px;font-size:13px}
+.traits>div{margin:4px 0}
+.traits b{font-family:var(--serif)}
+.traits .h{color:var(--ink3);font-size:12px}
+.who .flag{width:30px;height:20px;float:right;margin:2px 64px 0 0;opacity:.85;filter:sepia(.35);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#tele{position:absolute;left:12px;top:100px;z-index:4;opacity:0;transform:translateX(-20px);transition:opacity .4s,transform .4s;pointer-events:none}
+#tele.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+#tele .tg{background:#e4e3d4;color:#1d1b16;border:1px solid #9a9680;width:300px;padding:12px 16px 14px;box-shadow:0 8px 20px rgba(0,0,0,.45);position:relative;font-size:13.5px}
+#tele .th{font-family:var(--serif);font-weight:900;font-size:17px}
+#tele .tm{font-size:12px;color:#5f5a4d;border-bottom:1px solid #1d1b16;padding-bottom:4px;margin-bottom:6px}
+#tele p{margin:3px 0}
+#tele .seal{position:absolute;right:12px;bottom:10px;border:2px solid #a8352a;color:#a8352a;font-family:var(--serif);font-weight:900;font-size:13px;line-height:1.2;padding:3px 5px;transform:rotate(-8deg);opacity:.85;text-align:center}
+#extra{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(10,10,8,.35);opacity:0;pointer-events:none;transition:opacity .3s}
+#extra.show{opacity:1;pointer-events:auto;cursor:pointer}
+#extra .np{background:#efe9da;color:#1d1b16;width:min(420px,86%);padding:16px 20px 14px;box-shadow:0 20px 50px rgba(0,0,0,.6);transform:rotate(-1.2deg);text-align:center}
+#extra .mast{background:#1d1b16;color:#efe9da;font-family:var(--serif);font-weight:900;font-size:40px;letter-spacing:.2em;padding:2px 0}
+#extra .np.win .mast{background:#a8352a}
+#extra .nd{font-size:12px;color:#5f5a4d;border-bottom:2px solid #1d1b16;padding:6px 0;margin-bottom:10px}
+#extra .hl{font-family:var(--serif);font-weight:900;font-size:clamp(30px,6vw,48px);line-height:1.1}
+#extra .sub{font-size:16px;margin:8px 0 10px}
+#extra .cols{height:56px;background:repeating-linear-gradient(90deg,#1d1b16 0 1px,transparent 1px 18px),repeating-linear-gradient(0deg,rgba(29,27,22,.25) 0 2px,transparent 2px 6px);opacity:.5;margin-bottom:8px}
 /* ===== 留白：先删再留白（路线B第3步）===== */
 #track{display:none}
 #mapbox::after{box-shadow:inset 0 0 0 1px #0b0d0c}
@@ -492,7 +514,7 @@ details.help p{margin:6px 0 0}
         <image id="mapimg" href="map.svg" x="0" y="0"/><rect id="wash" x="0" y="0" fill="#ece3cc" opacity="0.26" pointer-events="none"/>
         <g id="lCtl"></g><g id="lMark"></g><g id="lOver"></g><g id="lOpt"></g><g id="lTrail"></g><g id="lHl"></g><g id="lPcs"></g><g id="lArw" pointer-events="none"></g><g id="lNames"></g><g id="lFan"></g><g id="lDrag" pointer-events="none"></g><g id="lFx"></g>
       </svg>
-      <div id="hand"></div><div id="cardShow"></div><div id="hover">滚轮或双指缩放，拖动移动地图，点部队看它能去哪</div>
+      <div id="hand"></div><div id="cardShow"></div><div id="tele"></div><div id="extra"></div><div id="hover">滚轮或双指缩放，拖动移动地图，点部队看它能去哪</div>
       <div class="zoom"><button id="zIn" aria-label="放大">+</button><button id="zOut" aria-label="缩小">−</button><button id="zFit" class="t">全图</button><button id="zZoc" class="t" title="显示对方控制区">控制区</button><button id="zSup" class="t" title="显示己方补给范围">补给</button></div>
       <div id="ticker"><span class="tx" id="tkText">战报</span><span class="n" id="tkN"></span><button id="tkLog" title="打开全部记录">记录</button></div>
       <div id="toasts" aria-live="polite"></div>
@@ -527,19 +549,15 @@ details.help p{margin:6px 0 0}
 <rect x="0" y="0" width="824" height="844" fill="#F4EEDD"></rect>
 <g clip-path="url(#ti-clip)">
   <rect x="26" y="26" width="772" height="792" fill="#EFE6CE"></rect>
-  <g fill="none" stroke="#E4D7B5"><circle cx="500" cy="360" r="200" stroke-width="4"></circle><circle cx="500" cy="360" r="214" stroke-width="5.4"></circle><circle cx="500" cy="360" r="231.6" stroke-width="6.8"></circle><circle cx="500" cy="360" r="252.8" stroke-width="8.2"></circle><circle cx="500" cy="360" r="277.6" stroke-width="9.6"></circle><circle cx="500" cy="360" r="306" stroke-width="11"></circle><circle cx="500" cy="360" r="338" stroke-width="12.4"></circle><circle cx="500" cy="360" r="373.6" stroke-width="13.8"></circle><circle cx="500" cy="360" r="412.8" stroke-width="15.2"></circle><circle cx="500" cy="360" r="455.6" stroke-width="16.6"></circle><circle cx="500" cy="360" r="502" stroke-width="18"></circle><circle cx="500" cy="360" r="552" stroke-width="19.4"></circle><circle cx="500" cy="360" r="605.6" stroke-width="20.8"></circle><circle cx="500" cy="360" r="662.8" stroke-width="22.2"></circle><circle cx="500" cy="360" r="723.6" stroke-width="23.6"></circle></g>
+  <!-- 去掉同心圆放射纹（像旭日） -->
   <!-- searchlights -->
   <polygon points="735,562 556,26 612,26" fill="#F6F0E0" opacity="0.85"></polygon>
   <line x1="735" y1="562" x2="556" y2="26" stroke="#8C8270" stroke-width="0.6"></line><line x1="735" y1="562" x2="612" y2="26" stroke="#8C8270" stroke-width="0.6"></line>
   <polygon points="262,562 292,26 338,26" fill="#F6F0E0" opacity="0.85"></polygon>
   <line x1="262" y1="562" x2="292" y2="26" stroke="#8C8270" stroke-width="0.6"></line><line x1="262" y1="562" x2="338" y2="26" stroke="#8C8270" stroke-width="0.6"></line>
   <!-- sun -->
-  <circle cx="500" cy="360" r="182" fill="none" stroke="#B8913A" stroke-width="0.7"></circle>
-  <circle cx="500" cy="360" r="171" fill="none" stroke="#B8913A" stroke-width="2"></circle>
-  <circle cx="502" cy="361.5" r="150" fill="#A8352A" opacity="0.18"></circle>
-  <circle cx="500" cy="360" r="150" fill="#B8913A"></circle>
-  <g clip-path="url(#ti-sunclip)" fill="#EFE6CE"><rect x="340" y="372" width="320" height="2.2"></rect><rect x="340" y="381.9" width="320" height="3.7"></rect><rect x="340" y="392.4" width="320" height="5.2"></rect><rect x="340" y="403.4" width="320" height="6.7"></rect><rect x="340" y="415.1" width="320" height="8.2"></rect><rect x="340" y="427.4" width="320" height="9.7"></rect><rect x="340" y="440.3" width="320" height="11.2"></rect><rect x="340" y="453.8" width="320" height="12.7"></rect><rect x="340" y="467.8" width="320" height="14.2"></rect><rect x="340" y="482.5" width="320" height="15.7"></rect><rect x="340" y="497.8" width="320" height="17.2"></rect><rect x="340" y="513.7" width="320" height="18.7"></rect></g>
-  <circle cx="500" cy="360" r="150" fill="url(#ti-hatch)" opacity="0.12"></circle>
+  <circle cx="500" cy="300" r="78" fill="#F7F1E1" stroke="#B8913A" stroke-width="1"></circle>
+  <circle cx="500" cy="300" r="78" fill="url(#ti-hatch)" opacity="0.06"></circle>
   <!-- planes -->
   <g fill="#A8352A" transform="translate(1.8,1.2)" opacity="0.8"><use href="#ti-plane" transform="translate(612,156) rotate(-128) scale(1.15)"></use><use href="#ti-plane" transform="translate(654,128) rotate(-128) scale(1)"></use><use href="#ti-plane" transform="translate(640,196) rotate(-128) scale(1)"></use><use href="#ti-plane" transform="translate(696,100) rotate(-128) scale(0.9)"></use><use href="#ti-plane" transform="translate(668,236) rotate(-128) scale(0.9)"></use></g>
   <g fill="#24201A"><use href="#ti-plane" transform="translate(612,156) rotate(-128) scale(1.15)"></use><use href="#ti-plane" transform="translate(654,128) rotate(-128) scale(1)"></use><use href="#ti-plane" transform="translate(640,196) rotate(-128) scale(1)"></use><use href="#ti-plane" transform="translate(696,100) rotate(-128) scale(0.9)"></use><use href="#ti-plane" transform="translate(668,236) rotate(-128) scale(0.9)"></use></g>
@@ -930,11 +948,14 @@ const FX = (() => {
   function after(){
     const st = g.st;
     const lc = st.lastCombat; const ck = lc ? [lc.turn, lc.target, lc.die, lc.An.join(), lc.res].join('|') : '';
-    const snap = {pos: cur, nMoves: (st.moves||[]).length, combat: ck, ph: g.ph, turn: st.turn, result: !!st.result};
+    const snap = {pos: cur, nMoves: (st.moves||[]).length, combat: ck, ph: g.ph, turn: st.turn, result: !!st.result, ev: Object.keys(st.events || {}).length, jDead: st.jDead};
+    if (prev && (snap.ev > prev.ev || snap.jDead > prev.jDead)) extra(snap.jDead > prev.jDead ? null : Object.keys(st.events).find(k => st.events[k] === st.turn && !prev.evk.includes(k)));
+    snap.evk = Object.keys(st.events || {});
     cur = {};
     if (prev) {
       if (snap.nMoves > prev.nMoves) { const m = st.moves[st.moves.length-1]; SND.play(m[3] === 'rail' ? 'rail' : m[3] === 'river' ? 'river' : 'move'); }
       if (ck && ck !== prev.combat) combat(lc);
+      if (snap.turn !== prev.turn && prev.turn) telegram(prev.turn);
       if (snap.turn !== prev.turn && !snap.result) { banner(`第${st.turn}回合`, `${WH.DATES[st.turn-1]} · ${st.rain ? '雨天' : '晴天'}`, ''); SND.play('turn'); }
       else if (snap.ph !== prev.ph && g.owner() && !snap.result) { const o = g.owner(); const mine = sess.sides.includes(o) && st.ctrl[o] !== 'ai'; banner(phaseLabel(g.ph), mine ? '轮到你' : (st.ctrl[o] === 'ai' ? '电脑行动' : `等${SIDE[o]}`), o); if (mine) SND.play('phase'); }
     }
@@ -978,6 +999,26 @@ const FX = (() => {
     diceT.push(setTimeout(() => { box.className = 'show out'; }, mine ? 2400 : quick ? 900 : 2600));
     diceT.push(setTimeout(() => { box.className = ''; }, mine ? 2800 : quick ? 1300 : 3000));
   }
+  // 每回合结束：一张电报体战报
+  function telegram(t){
+    const L = g.st.log.filter(e => e.turn === t && /占领|打散|消灭|坚守|打出【|撤出|重建|突然/.test(e.text)).map(e => e.text);
+    if (!L.length) return;
+    const me = handSide() || 'C', hq = me === 'C' ? ['第九战区司令长官部', '陈诚'] : ['第十一军司令部', '冈村'];
+    const num = '一二三四五六七八九十';
+    const el = $('#tele');
+    el.innerHTML = `<div class="tg"><div class="th">${hq[0]}　急电</div><div class="tm">第${t}回合 · ${esc(WH.DATES[t-1])}</div>${L.slice(-6).map((x, i) => `<p>${num[i]}、${esc(x)}。</p>`).join('')}<div class="seal">${esc(hq[1])}<br>之印</div></div>`;
+    el.className = 'show'; SND.play('turn'); clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 7000);
+  }
+  // 大事：号外
+  const HEAD = {'马当': ['马当要塞失守', '敌舰溯江，长江门户洞开'], '湖口': ['湖口陷落', '鄱阳湖口落入敌手'], '九江': ['九江失守', '赣北门户告急'], '瑞昌': ['瑞昌失陷', '敌军西犯阳新'], '广济': ['广济失守', '鄂东形势危急'], '田家镇': ['田家镇要塞陷落', '武汉东大门洞开'], '六安': ['六安失陷', '大别山北麓告急'], '信阳': ['信阳失守', '平汉路被截断'], '武汉': ['武汉三镇弃守', '国军转进，长期抗战']};
+  function extra(k){
+    let h, sub, red = false;
+    if (k === null) { h = '敌师团被歼'; sub = `日军已有${g.st.jDead}个师团被消灭`; red = true; }
+    else if (HEAD[k]) [h, sub] = HEAD[k]; else return;
+    const el = $('#extra');
+    el.innerHTML = `<div class="np${red ? ' win' : ''}"><div class="mast">號　外</div><div class="nd">江城晚報 · 中華民國二十七年 · 第${g.st.turn}回合（${esc(WH.DATES[g.st.turn-1])}）</div><div class="hl">${esc(h)}</div><div class="sub">${esc(sub)}</div><div class="cols"></div><div class="mute">点击关闭</div></div>`;
+    el.className = 'show'; SND.play('turn'); clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 6500);
+  }
   function boom(h, res){
     const [x, y] = center(h), L = $('#lFx');
     const big = /D/.test(res);
@@ -996,7 +1037,7 @@ const FX = (() => {
     $('#lFx').appendChild(c); setTimeout(() => c.remove(), 500);
   }
   function dropAt(id, x, y){ if (prev) prev.pos[id] = [x, y]; delete anim[id]; }
-  return {place: placePc, after, dropAt, reset(){ prev = null; cur = {}; for (const k in anim) delete anim[k]; }, ripple, banner, combat, shake, handRoll};
+  return {place: placePc, after, dropAt, telegram, extra, reset(){ prev = null; cur = {}; for (const k in anim) delete anim[k]; }, ripple, banner, combat, shake, handRoll};
 })();
 function heroPieces(){
   const j = {id:'hj', kind:'unit', side:'J', name:'第6师团', size:'XX', q:'甲', max:4, steps:4, temp:0, a:4, d:3, m:8, army:'11军'};
@@ -1078,6 +1119,9 @@ function render(){
   if (fk !== ui._fk) { ui._fk = fk; if (actor() && !st.result) setTimeout(autoFocus, 60); }
 }
 /* ---------- 手牌托盘：像桌上一排纸牌 ---------- */
+// 阵营徽记：中方青天白日满地红，日方日章旗；做旧、小尺寸
+const FLAG_C = `<svg class="flag" viewBox="0 0 30 20" aria-label="中方"><rect width="30" height="20" fill="#a8352a"/><rect width="15" height="10" fill="#22324a"/><g transform="translate(7.5 5)"><g fill="#efe6ce">${[...Array(12)].map((_, i) => `<polygon points="0,-4.2 0.9,-1.6 -0.9,-1.6" transform="rotate(${i*30})"/>`).join('')}</g><circle r="1.9" fill="#22324a"/><circle r="1.55" fill="#efe6ce"/></g></svg>`;
+const FLAG_J = `<svg class="flag" viewBox="0 0 30 20" aria-label="日方"><rect width="30" height="20" fill="#efe6ce"/><circle cx="15" cy="10" r="6" fill="#a8352a"/></svg>`;
 const CWIN = {att: '进攻', def: '反应', any: '攻守两用', now: '事件'};
 function handSide(){ const a = actor(); if (a) return a; const hs = sess.sides.filter(s => g.st.ctrl[s] !== 'ai'); return hs.length === 1 ? hs[0] : null; }
 function renderHand(){
@@ -1097,6 +1141,8 @@ function renderHand(){
   box.classList.toggle('open', !!pop);
   box.innerHTML = pop + `<div class="hn">${SIDE[s]}手牌 ${hand.length}　·　${SIDE[opp]}手牌 ${g.hand(opp).length}　·　牌堆 ${g.st.cards.deck[s].length}　·　点牌看详情</div><div class="cards">${hand.map(cardHTML).join('') || '<span class="mute">没有手牌</span>'}</div>`;
 }
+$('#tele').addEventListener('click', () => { $('#tele').className = ''; });
+$('#extra').addEventListener('click', () => { $('#extra').className = ''; });
 $('#hand').addEventListener('click', e => {
   const b = e.target.closest('[data-hand]'); if (b) { const a = actor(); if (a) onDo(b.dataset.hand, b.dataset.arg); return; }
   const c = e.target.closest('.card'); if (!c) return;
@@ -1518,7 +1564,8 @@ function paneAct(){
   if (st.result) return endHTML();
   const who = !o ? '自动进行中' : a ? `轮到你：${SIDE[o]}` : st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下……` : `等待${SIDE[o]}${sess.mode==='online' ? '（对方电脑）' : ''}操作`;
   const wk = st.turn + g.ph + !!a, fresh = ui._who !== wk; ui._who = wk;
-  h += `<div class="who ${o||''}${a?' me':''}${fresh?' new':''}" data-stamp="${o ? SIDE[o] : '公共'}"><b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>`;
+  const flag = o === 'C' ? FLAG_C : o === 'J' ? FLAG_J : '';
+  h += `<div class="who ${o||''}${a?' me':''}${fresh?' new':''}" data-stamp="${o ? SIDE[o] : '公共'}">${flag}<b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>`;
   if (st.pending && a) h += pendingHTML(a);
   else if (st.pending) h += `<p class="mute">${st.pending.kind === 'react' ? '对方在考虑要不要打反应卡' : st.pending.kind === 'loss' ? '对方正在挑选扣步的算子' : st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
   else if (a) {
@@ -1587,6 +1634,13 @@ function stepsHTML(){
   return '<div class="steps">' + seq.map((ph, i) => { const k = WH.phaseKind(ph), a = ph.split('|')[1], o = k === 'start' || k === 'air' || k === 'end' ? '' : k[0];
     return `<span class="${o}${i < st.pi ? ' done' : i === st.pi ? ' now' : ''}">${a && k === 'J-move' ? a.replace('军','') + '军' : ''}${STEPN[k] || k}</span>`; }).join('') + '</div>';
 }
+const UNOTE = {J9: '金泽的常设师团，参加过上海、南京作战。', J27: '由中国驻屯军扩编，1938年调入华中。', J10: '姬路的常设师团，台儿庄一役受挫。', J13: '仙台的常设师团，沿大别山北麓西进。', J16: '京都的常设师团，参加过南京作战。', J3: '名古屋的常设师团，从上海一路打来。', J18: '久留米的常设师团，10月转用于广州作战。', J15: '第15、17、22师团的部分兵力，担任后方警备。'};
+function traitHTML(u){
+  if (u.kind !== 'unit') return '';
+  const ts = WH.traitsOf(u), note = UNOTE[u.par || u.id];
+  if (!ts.length && !note) return '';
+  return '<div class="traits">' + ts.map(t => `<div><b>${esc(t.name)}</b>　${esc(t.text)}<div class="h">${esc(t.hist)}</div></div>`).join('') + (note ? `<div class="h">${esc(note)}</div>` : '') + '</div>';
+}
 function ucardHTML(u){
   const mv = ui.sel && Object.keys(ui.opts).length ? ` · 能去${Object.keys(ui.opts).length}格` : '';
   const pic = `<svg viewBox="-7.5 -7.5 15 15">${counterSVG(u, 0, 0, false).replace(/class="pc[^"]*"/, '')}</svg>`;
@@ -1595,7 +1649,7 @@ function ucardHTML(u){
   const f = []; if (u.side === 'C' && !u.active) f.push('未激活'); if (u.moved) f.push('已动'); if (u.reacted) f.push('已反应'); if (u.fought) f.push('已战斗'); if (u.oos) f.push('断补给'); if (u.temp) f.push('临时−' + u.temp);
   return `<div class="ucard">${pic}<div><div class="nm">${esc(u.name)}</div>
 <div class="st"><b>${u.a}<small>攻</small></b><b>${u.d}<small>防</small></b><b>${u.m}<small>移</small></b><b>${eff(u)}/${u.max}<small>步</small></b></div>
-<div class="bar">${bar}</div><div class="mute" style="margin-top:3px">${esc(locName(u.loc))}${mv}${f.length ? ' · ' + f.join('、') : ''}</div></div></div>`;
+<div class="bar">${bar}</div><div class="mute" style="margin-top:3px">${esc(locName(u.loc))}${mv}${f.length ? ' · ' + f.join('、') : ''}</div></div></div>` + traitHTML(u);
 }
 function combatHTML(a){
   let h = '';

@@ -126,6 +126,30 @@ const CARDS = {
   j_bomb:    {side: 'J', name: '轰炸机场', n: 1, win: 'now', when: AFTER_AIR, text: '本回合中方航空点归零。', hist: '日机反复轰炸汉口、南昌等地机场。', play(g) { g.st.air.C = 0; }},
 };
 const cbase = id => id.split('#')[0];
+/* ---------- 部队特性与将领（路线B第5步）：每条都有史实出处，部分带效果 ----------
+   who(u) 判断这支部队有没有这条；效果写在 odds / reach / draw 里。 */
+const rootOf = u => u.par || u.id;
+const TRAITS = [
+  {k: 'kumamoto', name: '熊本精兵', who: u => rootOf(u) === 'J6', text: '第6师团参战进攻时右移1栏。', hist: '师团长稻叶四郎。九州熊本的常设师团，以剽悍著称。'},
+  {k: 'okamura', name: '冈村宁次·迂回', who: u => u.side === 'J' && u.army === '11军' && ground(u), text: '第11军从3格以上或包围进攻时再右移1栏。', hist: '第11军司令官冈村宁次，惯用迂回包抄。'},
+  {k: 'higashikuni', name: '东久迩宫·补给优先', who: u => u.side === 'J' && u.army === '2军' && ground(u), text: '第2军部队断补给时进攻不左移。', hist: '第2军司令官东久迩宫稔彦王是皇族，补给向其倾斜。'},
+  {k: 'hata', name: '畑俊六·统筹', who: u => false, side: 'J', text: '日方手牌上限+1。', hist: '华中派遣军司令官畑俊六统筹两路进攻。'},
+  {k: 'hatasd', name: '波田重一·两栖', who: u => rootOf(u) === 'JHATA', text: '波田支队登陆进攻不左移。', hist: '支队长波田重一，以台湾兵编成，专事溯江登陆。'},
+  {k: 'tokusetsu', name: '特设师团', who: u => ['J101', 'J106', 'J116'].includes(rootOf(u)), text: '断补给时防守再右移1栏（对日方不利）。', hist: '由后备役兵员临时编成，战力和士气都弱于常设师团。'},
+  {k: 'matsuura', name: '松浦淳六郎·冒进', who: u => rootOf(u) === 'J106', text: '第106师团移动力+1。', hist: '师团长松浦淳六郎。1938年10月冒进万家岭，被中方合围。'},
+  {k: 'xueyue', name: '薛岳·天炉', who: u => u.side === 'C' && u.group === 6, text: '第1兵团（第6组）在丘陵、山地防守时左移1栏。', hist: '第1兵团总司令薛岳，在南浔线以山地节节阻击。'},
+  {k: 'zhangfk', name: '张发奎·守要地', who: u => u.side === 'C' && u.group === 4, text: '第2兵团（第4组）在胜利点或要塞格防守时左移1栏。', hist: '第2兵团总司令张发奎，负责长江南岸湖口、九江一线。'},
+  {k: 'chencheng', name: '陈诚·卫戍', who: u => u.side === 'C' && u.group === 9, text: '武汉卫戍部队（第9组）防守时左移1栏。', hist: '武汉卫戍总司令兼第九战区司令长官陈诚。'},
+  {k: 'lizr', name: '李宗仁·反击', who: u => u.side === 'C' && u.group === 10, text: '第五战区大别山部队（第10组）进攻断补给的日军时右移1栏。', hist: '第五战区司令长官李宗仁，台儿庄战役的指挥者。'},
+  {k: 'tiejun', name: '抗日铁军', who: u => u.id === 'C74', text: '第74军防守时左移1栏。', hist: '第74军在万家岭等役中屡立战功，后有“抗日铁军”之称。'},
+  {k: 'german', name: '德械整理师', who: u => u.side === 'C' && u.fac === '中央军' && u.q === '甲', text: '对方用重炮或战车支援时，防守左移1栏。', hist: '战前按德国顾问方案整编，配有德制武器。'},
+  {k: 'chuan', name: '川军·坚韧', who: u => u.fac === '川军', text: '在山地防守时左移1栏。', hist: '川军装备最差，却以吃苦耐战闻名。'},
+  {k: 'gui', name: '桂军·善走', who: u => u.fac === '桂军', text: '移动力+1。', hist: '广西部队行军迅速，以机动见长。'},
+  {k: 'yue', name: '粤军·敢战', who: u => u.fac === '粤军', text: '在山地进攻时右移1栏。', hist: '第4军、第66军等粤籍部队是万家岭反击的主力。'},
+  {k: 'zapai', name: '杂牌', who: u => ['西北军', '东北军', '滇军', '其他'].includes(u.fac), text: '与他派部队联合进攻时左移1栏（派系规则）。', hist: '非中央嫡系，补充和指挥上多受掣肘。'},
+];
+const hasT = (us, k) => { const t = TRAITS.find(x => x.k === k); return us.some(u => t.who(u)); };
+const traitsOf = u => TRAITS.filter(t => t.who(u));
 function shuffle(st, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(crnd(st) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
 function crnd(st) {   // 卡牌用另一条随机数，不打乱掷骰顺序
   let t = (st.crng = (st.crng + 0x6D2B79F5) >>> 0);
@@ -236,7 +260,7 @@ class Game {
     return c;
   }
   reach(u, mp, react = false, ezoc = null) {
-    mp = mp ?? u.m; const side = u.side, foe = other(side);
+    mp = mp ?? (u.m + (CAL.traits !== false && ground(u) && (hasT([u], 'gui') || hasT([u], 'matsuura')) ? 1 : 0)); const side = u.side, foe = other(side);
     if (!ezoc) ezoc = this.zoc(foe);
     const start = u.loc, best = new Map([[start, 0]]); const pq = new Heap(); pq.push(0, start);
     const startIn = ezoc.has(start);
@@ -368,12 +392,29 @@ class Game {
     const dside = defs[0].side, aside = attackers[0].side;
     if (target in FORT && dside === 'C' && CAL.fort) sh.push(['要塞', -CAL.fort]);
     if (attackers.every(u => river(u.loc, target)) && !sup.eng) sh.push(['隔河', -1]);
-    if (attackers.some(u => u.landed) && CAL.landing) sh.push(['登陆', -CAL.landing]);
+    const TR = CAL.traits !== false;
+    if (attackers.some(u => u.landed && !(TR && hasT([u], 'hatasd'))) && CAL.landing) sh.push(['登陆', -CAL.landing]);
     if (new Set(attackers.map(u => u.loc)).size >= 3 || this.surrounded(target, aside)) sh.push(['3格以上或包围', 1]);
-    if (attackers.some(u => u.oos)) sh.push(['攻方断补给', -2]);
+    if (attackers.some(u => u.oos && !(TR && hasT([u], 'higashikuni')))) sh.push(['攻方断补给', -2]);
     if (defs.every(u => u.oos)) sh.push(['守方断补给', 2]);
     if (aside === 'J' && attackers.some(u => TERR[u.loc] === 'm' && road_dist(u.loc) > 3)) sh.push(['万家岭', -1]);
     if (aside === 'C' && new Set(attackers.map(u => u.fac)).size > 1 && new Set(attackers.map(u => u.group)).size > 1) sh.push(['派系', -1]);
+    if (TR) {
+      const sur = new Set(attackers.map(u => u.loc)).size >= 3 || this.surrounded(target, aside), hm = t === 'h' || t === 'm';
+      if (aside === 'J' && hasT(attackers, 'kumamoto')) sh.push(['熊本精兵', 1]);
+      if (aside === 'J' && sur && attackers.every(u => hasT([u], 'okamura'))) sh.push(['冈村·迂回', 1]);
+      if (aside === 'C' && defs.every(u => u.oos) && hasT(attackers, 'lizr')) sh.push(['李宗仁·反击', 1]);
+      if (aside === 'C' && t === 'm' && hasT(attackers, 'yue')) sh.push(['粤军·敢战', 1]);
+      if (dside === 'J' && defs.every(u => u.oos) && hasT(defs, 'tokusetsu')) sh.push(['特设师团', 1]);
+      if (dside === 'C') {
+        if (hm && hasT(defs, 'xueyue')) sh.push(['薛岳·天炉', -1]);
+        else if ((target in VP || target in FORT) && hasT(defs, 'zhangfk')) sh.push(['张发奎·守要地', -1]);
+        else if (hasT(defs, 'chencheng')) sh.push(['陈诚·卫戍', -1]);
+        if (hasT(defs, 'tiejun')) sh.push(['抗日铁军', -1]);
+        if ((sup.art || sup.tnk) && hasT(defs, 'german')) sh.push(['德械整理师', -1]);
+        if (t === 'm' && hasT(defs, 'chuan')) sh.push(['川军·坚韧', -1]);
+      }
+    }
     for (const [k, nm] of [['air_a', '航空(攻)'], ['art', '重炮'], ['tnk', '战车'], ['nav_a', '舰炮(攻)']]) if (sup[k]) sh.push([nm, k === 'nav_a' ? sup[k] * CAL.nav : sup[k]]);
     if (sup.eng && target in FORT && dside === 'C') sh.push(['工兵打要塞', 1]);
     for (const [k, nm] of [['air_d', '航空(守)'], ['nav_d', '舰炮(守)']]) if (sup[k]) sh.push([nm, -sup[k]]);
@@ -478,7 +519,7 @@ class Game {
   ask(p) { this.st.pending = p; }
   /* ---------- 卡牌 ---------- */
   draw(side, n) {
-    const C = this.st.cards, lim = CAL.handMax ?? 5;
+    const C = this.st.cards, lim = (CAL.handMax ?? 5) + (side === 'J' && CAL.traits !== false ? 1 : 0);
     for (let i = 0; i < n && C.hand[side].length < lim; i++) {
       if (!C.deck[side].length) { if (!C.disc[side].length) break; C.deck[side] = C.disc[side]; C.disc[side] = []; shuffle(this.st, C.deck[side]); }
       C.hand[side].push(C.deck[side].pop());
@@ -1086,7 +1127,7 @@ class Heap {
 function resText(r) { return r.replace(/A(\d)/, '攻损$1 ').replace(/D(\d)/, '守损$1 ').replace(/R(\d)/, '退$1').trim(); }
 function bandText(b) { return b.replace('J', '日方').replace('C', '中方'); }
 
-const WH = {init, Game, CARDS, cbase, AFTER_AIR, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, rootId, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
+const WH = {init, Game, CARDS, cbase, AFTER_AIR, TRAITS, traitsOf, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, rootId, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
   get TERR() { return TERR; }, get ROAD() { return ROAD; }, get RAIL() { return RAIL; }, get BANK() { return BANK; }, get TOWNS() { return TOWNS; },
   roadOf, railOf, VP, VPNAME, WUHAN, FORT, CITY, BLOCKS, MONTH, DATES, CRT, COLS, PHASE_NAME, C_ENTRY, resText, bandText};
 if (typeof module !== 'undefined' && module.exports) module.exports = WH; else root.WH = WH;
