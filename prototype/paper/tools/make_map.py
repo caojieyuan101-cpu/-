@@ -161,6 +161,9 @@ def build(digital=False):
     # 城镇点
     towns = jsx2svg(group('towns'))
     towns = re.sub(r"<rect [^>]*/>", '', towns)          # 要塞方块由下面统一画
+    if digital:   # 电子版：城镇点缩小成白心墨圈，免得在空格里像一团黑斑
+        towns = re.sub(r"<circle cx='([\d.]+)' cy='([\d.]+)' r='([\d.]+)' fill=\"#1f1f1f\"/>",
+                       lambda m: "<circle cx='%s' cy='%s' r='%.2f' fill='#f4eedd' stroke='#24201a' stroke-width='0.8'/>" % (m.group(1), m.group(2), float(m.group(3)) * 0.42), towns)
     o.append(widget_layer(towns))
     # 要塞
     for h, name in ({} if digital else FORTRESS).items():   # 电子版要塞、胜利地点由网页画
