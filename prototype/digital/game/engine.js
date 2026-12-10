@@ -837,7 +837,7 @@ class Game {
   }
   supportAvail(side, atk, h) {
     // 能用的支援：{air: 最多几点, art:[ids], tnk:[ids], eng:[ids], nav: bool}
-    const st = this.st, mtn = TERR[h] === 'm', out = {air: Math.min(st.air[side], mtn ? 1 : 2), art: [], tnk: [], eng: [], nav: false};
+    const st = this.st, mtn = TERR[h] === 'm', out = {air: Math.min(st.air[side], mtn ? 1 : (CAL.airAtk || 2)), art: [], tnk: [], eng: [], nav: false};
     if (side !== 'J') return out;
     const locs = new Set(atk.map(u => u.loc));
     const mk = st.units.filter(s => s.side === 'J' && !ground(s) && locs.has(s.loc) && !s.used);

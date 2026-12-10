@@ -27,6 +27,8 @@ class JapanAI {
     this.att_min = style === 'bold' ? 3 : ATT_MIN;
     this.att_obj = style === 'bold' ? 3 : ATT_MIN_OBJ;
     this.targets = {}; this.split = false; this.fear = 2; this.advN = 1; this.supPen = 25;
+    // 第14步加强：分配目标、精简攻击编组、守住要地、不孤军登陆
+    this.sAssign = true; this.sHold = true; this.sRiver = true; this.sLean = true; this.objs = {}; this.goalCol = 7; this.load = 3;
   }
   reserves(g) {
     const t = g.st.turn, p = this.reserves_policy;
@@ -42,8 +44,39 @@ class JapanAI {
     }
   }
   objective(g, u) {
+    if (this.sAssign && this.objs[u.id]) return this.objs[u.id];
+    return this.baseObjective(g, u);
+  }
+  scenLeft(g, u) {   // 短剧本：只围绕剧本的得分点打，按“近、分高”排序
+    const sc = WH.SCN(g.st); if (!sc || !sc.vp) return null;
+    const left = Object.keys(sc.vp).filter(h => g.control(h) !== 'J' || g.occ(h, 'C').length);
+    return left.sort((a, b) => (dist(u.loc, a) - 3 * sc.vp[a]) - (dist(u.loc, b) - 3 * sc.vp[b]));
+  }
+  axisLeft(g, u) {
+    const sl = this.scenLeft(g, u); if (sl) return sl;
+    const rid = u.par || u.id; const ax = ASSIGN[rid] || '江北';
+    return AXES[ax].filter(h => g.control(h) !== 'J' || g.occ(h, 'C').length);
+  }
+  /* 同一条轴线上，前一个要点分到的兵力已经够了（约3倍守军），后面的单位就去下一个要点 */
+  assign(g, units) {
+    this.objs = {};
+    const need = {}, got = {};
+    const want = h => { const d = g.occ(h, 'C').reduce((t, x) => t + x.d * eff(x), 0); return Math.max(8, d * this.load * ((h in VP) || (h in FORT) ? 1.5 : 1)); };
+    const order = units.slice().sort((a, b) => dist(a.loc, this.baseObjective(g, a)) - dist(b.loc, this.baseObjective(g, b)));
+    for (const u of order) {
+      if ((u.par || u.id) === 'J116' && !g.st.res.r116) continue;
+      const left = this.axisLeft(g, u); let pick = this.baseObjective(g, u);
+      for (const h of left.slice(0, 2)) {
+        if (need[h] === undefined) { need[h] = want(h); got[h] = 0; }
+        pick = h; if (got[h] < need[h]) break;
+      }
+      got[pick] = (got[pick] || 0) + u.a * eff(u); this.objs[u.id] = pick;
+    }
+  }
+  baseObjective(g, u) {
     const rid = u.par || u.id; let ax = ASSIGN[rid];
     if (rid === 'J116' && !g.st.res.r116) return '3721';
+    const sl = this.scenLeft(g, u); if (sl) return sl.length ? sl[0] : u.loc;
     if (!ax) ax = '江北';
     for (const h of AXES[ax]) if (g.control(h) !== 'J' || g.occ(h, 'C').length) return h;
     const left = WUHAN.concat(VPKEYS).filter(h => g.control(h) !== 'J');
@@ -72,6 +105,7 @@ class JapanAI {
     }
     g.index(); ez = g.zoc('C');
     units = units.filter(u => onMap(u) && !u.moved);
+    if (this.sAssign) this.assign(g, units);
     const key = {}; units.forEach(u => key[u.id] = dist(u.loc, this.objective(g, u)));
     units.sort((a, b) => key[a.id] - key[b.id]);
     this.targets = {};
@@ -113,6 +147,11 @@ class JapanAI {
     let foes = 0; for (const n of nbrs(h)) if (!yz(h, n)) for (const x of g.occ(n, 'C')) foes += eff(x) * x.a;
     const mine = g.occ(h, 'J').filter(x => x !== u).reduce((t, x) => t + eff(x) * x.d, 0) + eff(u) * u.d;
     if (foes >= this.fear * mine) s += 12;
+    if (this.sHold && h !== u.loc && (u.loc in VP) && g.occ(u.loc, 'J').length === 1 && g.control(u.loc) === 'J') {
+      // 要地上只剩自己时，附近2格有中方部队就不走，免得被白白夺回
+      let near = false; for (const [x, l] of g._idx) if (l.length && l[0].side === 'C' && dist(x, u.loc) <= 2) { near = true; break; }
+      if (near) s += 30;
+    }
     return s;
   }
   river(g, u) {
@@ -123,10 +162,17 @@ class JapanAI {
       if (bank_side(h) !== side) continue;
       const ctl = g.control(h);
       if (ctl !== 'J' && g.st.fleets <= 0) continue;
-      cands.push([dist(h, obj) + (ctl === 'J' ? 0 : 1), h]);
+      let pen = 0;
+      if (this.sRiver) {   // 不孤军登陆到强敌旁边
+        let foes = 0; for (const n of nbrs(h)) if (!yz(h, n)) for (const x of g.occ(n, 'C')) foes += eff(x) * x.a;
+        const mine = g.occ(h, 'J').reduce((t, x) => t + eff(x) * x.d, 0) + eff(u) * u.d;
+        if (foes >= this.fear * mine) pen = 20;
+      }
+      cands.push([dist(h, obj) + (ctl === 'J' ? 0 : 1) + pen, h]);
     }
     if (!cands.length) return;
     cands.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+    if (this.sRiver && cands[0][0] >= 20) return;
     g.riverMove(u, cands[0][1]);
   }
   move_support(g, army) {
@@ -154,9 +200,19 @@ class JapanAI {
     for (const [h, att] of tg) {
       const sup = this.support(g, att, h);
       const o = g.odds(att, h, sup);
-      const key = (h in VP) || (h in FORT) || att.some(u => h === this.objective(g, u) || h === this.targets[u.id]);
+      const sc = WH.SCN(g.st);
+      const key = (h in VP) || (h in FORT) || !!(sc && sc.vp && h in sc.vp) || att.some(u => h === this.objective(g, u) || h === this.targets[u.id]);
       const need = key ? this.att_obj : this.att_min;
       if (o.fin >= need) { const sc = o.fin + (key ? 2 : 0); if (best === null || sc > best[0]) best = [sc, h, att, sup]; }
+    }
+    if (best && this.sLean) {   // 去掉多余的攻击单位，留给别的格子打
+      let [, h, att] = best; const goal = Math.min(g.odds(att, h, this.support(g, att, h)).fin, this.goalCol);
+      for (const u of att.slice().sort((a, b) => a.a * eff(a) - b.a * eff(b))) {
+        if (att.length <= 1) break;
+        const t = att.filter(x => x !== u); const o = g.odds(t, h, this.support(g, t, h));
+        if (o.fin >= goal) att = t;
+      }
+      best[2] = att; best[3] = this.support(g, att, h);
     }
     if (!best) return false;
     const [, h, att, sup] = best;
@@ -169,7 +225,7 @@ class JapanAI {
   }
   support(g, att, h) {
     const sup = {}, T = WH.TERR, mtn = T[h] === 'm';
-    const air = Math.min(g.st.air.J, mtn ? 1 : 2); if (air) sup.air_a = air;
+    const air = Math.min(g.st.air.J, mtn ? 1 : (WH.CAL && WH.CAL.airAtk || 2)); if (air) sup.air_a = air;
     const locs = new Set(att.map(u => u.loc));
     const mk = g.units.filter(s => s.side === 'J' && !ground(s) && locs.has(s.loc) && !s.used);
     const art = mk.filter(s => s.kind === 'ART' && !(T[s.loc] === 'm' && !WH.roadOf(s.loc).size)).slice(0, 2);
