@@ -473,6 +473,7 @@ class Game {
     const rec = {turn: this.st.turn, phase: this.st.phase, target, aside: attackers[0].side, A: attackers.map(u => u.id), D: defs.map(u => u.id),
       An: attackers.map(u => u.name), Dn: defs.map(u => u.name), col: o.col, fin: o.fin, die, res, shifts: o.sh, sup: Object.assign({}, sup), Av: o.A, Dv: o.D};
     this.st.lastCombat = rec; this.inc('战斗');
+    (this.st.combats = this.st.combats || []).push([rec.turn, target, rec.A, rec.D, o.fin, die, res]);   // 只给部队档案的“本局战历”用，不影响规则
     const num = k => res.includes(k) ? +res[res.indexOf(k) + 1] : 0;
     let a = num('A'), d = num('D'); const rr = num('R');
     for (const id of [sup.cardA, sup.cardD]) if (id) { const c = CARDS[cbase(id)]; if (c.xa) a = Math.max(0, a + c.xa); if (c.xd) d += c.xd; }
