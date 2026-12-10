@@ -302,7 +302,7 @@ body = f'''
 <h2 class="nonum">目录</h2>
 <ol>
 <li>概述</li><li>地图</li><li>算子</li><li>回合流程</li><li>移动</li><li>中方反应</li><li>战斗</li><li>补给</li><li>要塞与长江</li>
-<li>天气、疾病、恢复与补充</li><li>部队拆分</li><li>激活、增援与预备</li><li>胜利</li><li>剧本</li><li>给新手的建议</li><li>术语表</li><li>设计笔记</li><li>数字版怎么玩</li>
+<li>天气、疾病、恢复与补充</li><li>部队编制</li><li>激活、增援与预备</li><li>胜利</li><li>剧本</li><li>给新手的建议</li><li>术语表</li><li>设计笔记</li><li>数字版怎么玩</li>
 </ol>
 <div class="note"><b>怎么读这本书</b>　第1至4章是基础，读完就能开局；第5至13章是具体规则，打到哪里查哪里。数字版里所有规则都由程序执行，先读第1、4、13章和第15章就能上手。灰底方框是例子，红线方框是容易弄错的地方。</div>
 </section>
@@ -534,20 +534,24 @@ body = f'''
 </section>
 
 <section>
-<h2>部队拆分</h2>
-<p>日方的师团默认分成旅团，算子更多、正面更宽；中方可以临时抽出一个师去守空着的要点。</p>
+<h2>部队编制</h2>
+<p>日方没有“拆分”这个动作：4步的师团从开局起就是两个独立的旅团算子，不需要也不能合并。</p>
 <div class="split">
-<div><div class="sp-t">日方：开局编制</div>{ctr_svg(['j6'])}<span class="arr">→</span>{ctr_svg(['b1', 'b2'])}</div>
-<div><div class="sp-t">中方：抽出1个师（1步）</div>{ctr_svg(['c13'])}<span class="arr">→</span>{ctr_svg(['d1', 'd2'])}</div>
+<div><div class="sp-t">日方师团＝两个旅团</div>{ctr_svg(['b1', 'b2'])}<span class="sp-n">第6师团在地图上一直是“一旅”“二旅”两个算子，各2步</span></div>
 </div>
 <table class="kv">
-<tr><th>日方旅团</th><td>4步的师团开局（或入场时）就分成两个2步旅团，各自移动、战斗，不能合并。3步的师团和波田支队不分。1938年的日军常设师团本来就是两旅团编制</td></tr>
-<tr><th>中方抽师</th><td>中方移动阶段，已激活、本回合没反应、没动过也没打过的军可以抽出1步的师单独行动，格里要放得下多一个算子（最多3个）。同格时可以并回。第146/147师不能拆</td></tr>
-<tr><th>注意</th><td>1步的算子没有控制区。一个师团的两个旅团都被消灭，才算“师团被消灭”。中方抽出的师被消灭后不能重建</td></tr>
+<tr><th>哪些师团</th><td>满编4步的师团（第6、9、10、13、16、3、101、106、116、18师团）开局或入场时就是两个旅团。3步的第27师团、第15/17/22师团和波田支队是一个算子</td></tr>
+<tr><th>怎么用</th><td>两个旅团各自移动、各自战斗、各有控制区，可以分在两条路上，也可以叠在一格一起进攻</td></tr>
+<tr><th>算“消灭师团”</th><td>同一个师团的两个旅团都被消灭，才算消灭一个师团（突然胜利条件）</td></tr>
 </table>
+<h3>中方抽师（可选操作）</h3>
+<div class="split">
+<div><div class="sp-t">中方：抽出1个师</div>{ctr_svg(['c13'])}<span class="arr">→</span>{ctr_svg(['d1', 'd2'])}</div>
+</div>
+<p>中方的军仍是一个算子。中方移动阶段，已激活、本回合没反应、没动过也没打过的军可以抽出1步的师，单独去守空着的要点；两者回到同一格时可以并回。格里要放得下多一个算子（最多3个）；第146/147师不能抽。抽出的师只有1步，没有控制区，被消灭后不能重建。</p>
 </section>
 
-<section>
+<section class="pb">
 <h2>激活、增援与预备</h2>
 <h3>调令与自动激活</h3>
 <p>中方每回合有调令：第1至4回合2张，第5回合起3张。每张激活1个军；田家镇要塞（第3组）和武汉卫戍（第9组）每个军要2张。没用完作废。</p>
@@ -663,7 +667,7 @@ body = f'''
 <tr><th>移动</th><td>点自己的部队，亮起的格都能去：黄色走过去，青色江上运输，紫色铁路。点目标格即可</td></tr>
 <tr><th>叠放</th><td>点叠在一起的算子，整叠会横着摊开，再点要选的那个</td></tr>
 <tr><th>战斗</th><td>红色虚线框是能打的格。点目标，勾选参战部队和支援，面板显示进攻力、防御力和最终比例，再按“掷骰进攻”</td></tr>
-<tr><th>拆分</th><td>中方选中军后，面板“选中”里有抽师、并回按钮</td></tr>
+<tr><th>抽师</th><td>中方选中军后，面板“选中”里有抽师、并回按钮；日方没有这类按钮</td></tr>
 <tr><th>结束阶段</th><td>右上角“结束阶段”。“撤销”可以取消本阶段刚做的移动</td></tr>
 <tr><th>查看</th><td>面板四个页签：行动、格子（地形与堆叠）、胜负（当前胜利点）、记录（全部战报）。“控制区”“补给”按钮在地图上显示对应范围</td></tr>
 </table>
@@ -770,6 +774,7 @@ svg.hx{width:100%}
 .split>div{display:flex;align-items:center;gap:4mm;background:#fbf6e8;border:.25mm solid #b8a77d;border-radius:1mm;padding:2mm 3mm}
 .sp-t{width:48mm;font-family:"WK";font-size:10.5pt}
 .arr{font-size:16pt;color:#9a2a17}
+.sp-n{font-size:9pt;color:#5a4c30}
 .bands{display:grid;grid-template-columns:repeat(5,1fr);margin:3mm 0 4mm;text-align:center;font-size:8.6pt;break-inside:avoid}
 .bands>div{padding:2.5mm 1mm;color:#fff}.bands b{font-family:"WK";font-size:11.5pt}
 .cb2{background:#1d3f70}.cb1{background:#4777b8}.dr{background:#8a7a55}.jb1{background:#c8961a}.jb2{background:#8a5a08}
