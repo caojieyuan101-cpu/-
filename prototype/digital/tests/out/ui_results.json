@@ -1,0 +1,86 @@
+{
+ "results": [
+  {
+   "name": "页面加载、读入 data.json",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "map.svg 是合法 SVG",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "开局地图上的算子数与 data.json 一致",
+   "ok": true,
+   "info": "画出 52，数据 52"
+  },
+  {
+   "name": "开始第1回合",
+   "ok": true,
+   "info": "回合 1"
+  },
+  {
+   "name": "拖动算子移动并记入记录",
+   "ok": true,
+   "info": "3721 → 3620"
+  },
+  {
+   "name": "撤销移动",
+   "ok": true,
+   "info": "现在 3721"
+  },
+  {
+   "name": "掷天气记入记录",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "导出 JSON 含算子和完整记录",
+   "ok": true,
+   "info": "记录 4 条"
+  },
+  {
+   "name": "导入对局",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "战斗比例栏与引擎一致（988 场）",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "地形/城市/要塞移栏与引擎一致",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "3格以上移栏与引擎一致",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "派系移栏与引擎一致",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "手机竖屏无横向溢出",
+   "ok": true,
+   "info": "溢出 0px"
+  },
+  {
+   "name": "全程无脚本错误",
+   "ok": true,
+   "info": ""
+  }
+ ],
+ "diff": {
+  "col": 0,
+  "terrain": 0,
+  "three": 0,
+  "faction": 0,
+  "n": 988
+ }
+}

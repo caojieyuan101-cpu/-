@@ -1,0 +1,379 @@
+/* 武汉会战1938 电脑对手。逐条对照 prototype/sim/ai.py 移植。
+   日方沿历史进攻轴线推进，够比例才打；中方守下一个要点，能反应就补强受威胁的格，比例好才反击。
+   战斗改成“每次调用打一仗”（combatStep），这样人类守方要做坚守决定时可以停下来等。 */
+(function (root) {
+'use strict';
+const WH = root.WH || (typeof require !== 'undefined' ? require('./engine.js') : null);
+const {dist, nbrs, yz, land_dist, bank_side, onMap, eff, ground, VP, FORT, WUHAN, CITY} = WH;
+
+const AXES = {
+  '江北': ['3721', '3219', '2821', '2725', '2526', '2125', '1927', '1825', '1722', '1217', '0717', '0619'],
+  '江南': ['3226', '3128', '2829', '2530', '2230', '1829', '1628', '1425', '1322', '0721'],
+  '南浔': ['2530', '2333', '2334', '2337', '2441'],
+  '北路': ['3906', '3107', '2406', '2307', '1907', '1710', '1413', '0717', '0619'],
+  '信阳': ['2202', '1503', '0902', '0402', '0308', '0216', '0619'],
+};
+const ASSIGN = {JHATA: '江南', J6: '江北', J116: null, J106: '南浔', J101: '南浔', J9: '江南', J27: '江南',
+  J18: '江南', J15: '江北', J10: '北路', J13: '信阳', J16: '信阳', J3: '北路'};
+const ATT_MIN = 4, ATT_MIN_OBJ = 4;
+const minBy = (arr, f) => { let b, bv = Infinity; for (const x of arr) { const v = f(x); if (v < bv) { bv = v; b = x; } } return b; };
+const jHexes = g => [...g._idx].filter(([h, l]) => l.length && l[0].side === 'J').map(([h]) => h);
+const minDist = (h, list) => list.length ? Math.min(...list.map(j => dist(h, j))) : 99;
+const VPKEYS = ['0619', '0721', '0620', '0402', '2441', '2530', '1927', '3721', '3226', '2829'];   // 与 Python 的 VP 字典顺序一致
+
+class JapanAI {
+  constructor(style = 'normal', reserves = 'auto') {
+    this.style = style; this.reserves_policy = reserves;
+    this.att_min = style === 'bold' ? 3 : ATT_MIN;
+    this.att_obj = style === 'bold' ? 3 : ATT_MIN_OBJ;
+    this.targets = {}; this.split = false; this.fear = 2; this.advN = 1; this.supPen = 25;
+    // 第14步加强：分配目标、精简攻击编组、守住要地、不孤军登陆
+    this.sAssign = true; this.sHold = true; this.sRiver = true; this.sLean = true; this.objs = {}; this.goalCol = 7; this.load = 3;
+  }
+  reserves(g) {
+    const t = g.st.turn, p = this.reserves_policy;
+    const release = (uid, key) => { const u = g.unit(uid); if (u && u.loc === 'RES') { for (const x of g.units) if ((x.par || x.id) === uid) x.loc = 'D'; g.st.res[key] = true; g.inc('调用' + (u.name0 || u.name)); g.say('日方调用' + (u.name0 || u.name), 'J'); } };
+    if (p === 'all') {
+      if (t >= 9 && t <= 14) release('J18', 'r18');
+      if (t >= 9) release('J15', 'r15');
+      if (t >= 5 && !g.st.res.r116) g.st.res.r116 = true;
+    } else if (p === 'auto') {
+      const late = t >= 11 && !('田家镇' in g.st.breach);
+      if (late && t <= 14) release('J18', 'r18');
+      if (late) release('J15', 'r15');
+    }
+  }
+  objective(g, u) {
+    if (this.sAssign && this.objs[u.id]) return this.objs[u.id];
+    return this.baseObjective(g, u);
+  }
+  scenLeft(g, u) {   // 短剧本：只围绕剧本的得分点打，按“近、分高”排序
+    const sc = WH.SCN(g.st); if (!sc || !sc.vp) return null;
+    const left = Object.keys(sc.vp).filter(h => g.control(h) !== 'J' || g.occ(h, 'C').length);
+    return left.sort((a, b) => (dist(u.loc, a) - 3 * sc.vp[a]) - (dist(u.loc, b) - 3 * sc.vp[b]));
+  }
+  axisLeft(g, u) {
+    const sl = this.scenLeft(g, u); if (sl) return sl;
+    const rid = u.par || u.id; const ax = ASSIGN[rid] || '江北';
+    return AXES[ax].filter(h => g.control(h) !== 'J' || g.occ(h, 'C').length);
+  }
+  /* 同一条轴线上，前一个要点分到的兵力已经够了（约3倍守军），后面的单位就去下一个要点 */
+  assign(g, units) {
+    this.objs = {};
+    const need = {}, got = {};
+    const want = h => { const d = g.occ(h, 'C').reduce((t, x) => t + x.d * eff(x), 0); return Math.max(8, d * this.load * ((h in VP) || (h in FORT) ? 1.5 : 1)); };
+    const order = units.slice().sort((a, b) => dist(a.loc, this.baseObjective(g, a)) - dist(b.loc, this.baseObjective(g, b)));
+    for (const u of order) {
+      if ((u.par || u.id) === 'J116' && !g.st.res.r116) continue;
+      const left = this.axisLeft(g, u); let pick = this.baseObjective(g, u);
+      for (const h of left.slice(0, 2)) {
+        if (need[h] === undefined) { need[h] = want(h); got[h] = 0; }
+        pick = h; if (got[h] < need[h]) break;
+      }
+      got[pick] = (got[pick] || 0) + u.a * eff(u); this.objs[u.id] = pick;
+    }
+  }
+  baseObjective(g, u) {
+    const rid = u.par || u.id; let ax = ASSIGN[rid];
+    if (rid === 'J116' && !g.st.res.r116) return '3721';
+    const sl = this.scenLeft(g, u); if (sl) return sl.length ? sl[0] : u.loc;
+    if (!ax) ax = '江北';
+    for (const h of AXES[ax]) if (g.control(h) !== 'J' || g.occ(h, 'C').length) return h;
+    const left = WUHAN.concat(VPKEYS).filter(h => g.control(h) !== 'J');
+    return left.length ? minBy(left, h => dist(u.loc, h)) : u.loc;
+  }
+  move(g, army) {
+    g.index();
+    const sup = g.supply('J'); let ez;
+    let units = g.units.filter(u => u.side === 'J' && ground(u) && u.army === army && !u.moved);
+    for (const u of units) {
+      if (u.loc === 'C') {
+        for (const h of ['3906', '4005', '4006', '4007']) if (g.stack_ok(h, u.steps, 1) && !g.occ(h, 'C').length) { u.loc = h; g.st.ctl[h] = 'J'; g.index(); break; }
+      } else if (u.loc === 'D') this.river(g, u);
+    }
+    g.index();
+    for (const u of units) {
+      if (onMap(u) && !u.moved && ((u.par || u.id) !== 'J116' || g.st.res.r116)) {
+        const obj = this.objective(g, u);
+        if (bank_side(obj) !== bank_side(u.loc) && g.bankOpen(u.loc)) this.river(g, u);
+      }
+    }
+    if (this.split) {   // 拆分（第12步加）：同格的拆分部队先并回；离开要点时留1步联队支队守着
+      for (const c of g.units.filter(x => x.side === 'J' && x.par && x.army === army && onMap(x))) { const p = g.unit(c.par); if (p && p.loc === c.loc && !(c.loc in VP || c.loc in FORT)) g.doMerge('J', c.id, p.id); }
+      g.index();
+      for (const u of units) if (onMap(u) && !u.moved && u.steps >= 4 && (u.loc in VP || u.loc in FORT) && g.occ(u.loc, 'J').length === 1 && this.objective(g, u) !== u.loc && g.splitOptions(u).some(o => o[0] === 'rgt')) g.doSplit('J', u.id, 'rgt');
+    }
+    g.index(); ez = g.zoc('C');
+    units = units.filter(u => onMap(u) && !u.moved);
+    if (this.sAssign) this.assign(g, units);
+    const key = {}; units.forEach(u => key[u.id] = dist(u.loc, this.objective(g, u)));
+    units.sort((a, b) => key[a.id] - key[b.id]);
+    this.targets = {};
+    for (const u of units) {
+      if ((u.par || u.id) === 'J116' && !g.st.res.r116) continue;
+      const obj = this.objective(g, u);
+      const rm = g.reach(u, null, false, ez);
+      const tgt = this.target(g, u, obj, rm);
+      this.targets[u.id] = tgt;
+      let best = u.loc, bs = this.score(g, u, u.loc, tgt, sup);
+      for (const [h, c] of rm) {
+        if (h === u.loc || !g.stack_ok(h, u.steps, 1)) continue;
+        const s = this.score(g, u, h, tgt, sup) + c * 0.01;
+        if (s < bs) { best = h; bs = s; }
+      }
+      if (best !== u.loc) { g.move(u, best); ez = g.zoc('C'); }
+    }
+    this.move_support(g, army);
+  }
+  target(g, u, obj, rm) {
+    const d0 = dist(u.loc, obj); let best = null;
+    for (const [h, l] of g._idx) {
+      if (!l.length || l[0].side !== 'C') continue;
+      const dh = dist(u.loc, h);
+      if (dh > 5 || (dist(h, obj) >= d0 && h !== obj)) continue;
+      if (!nbrs(h).some(n => rm.has(n) && !yz(n, h) && g.stack_ok(n, u.steps, 1)) && !nbrs(u.loc).includes(h)) continue;
+      const k = dh + dist(h, obj) + (h === obj ? 0 : 1);
+      if (best === null || k < best[0]) best = [k, h];
+    }
+    return best ? best[1] : obj;
+  }
+  score(g, u, h, tgt, sup) {
+    let s = land_dist(h, tgt) * 10;
+    if (g.occ(tgt, 'C').length && dist(h, tgt) === 1) {
+      s = !yz(h, tgt) ? 0 : 15;
+      if (!g.occ(h, 'J').length) s -= 1;
+    }
+    if (!sup.has(h)) s += this.supPen;
+    let foes = 0; for (const n of nbrs(h)) if (!yz(h, n)) for (const x of g.occ(n, 'C')) foes += eff(x) * x.a;
+    const mine = g.occ(h, 'J').filter(x => x !== u).reduce((t, x) => t + eff(x) * x.d, 0) + eff(u) * u.d;
+    if (foes >= this.fear * mine) s += 12;
+    if (this.sHold && h !== u.loc && (u.loc in VP) && g.occ(u.loc, 'J').length === 1 && g.control(u.loc) === 'J') {
+      // 要地上只剩自己时，附近2格有中方部队就不走，免得被白白夺回
+      let near = false; for (const [x, l] of g._idx) if (l.length && l[0].side === 'C' && dist(x, u.loc) <= 2) { near = true; break; }
+      if (near) s += 30;
+    }
+    return s;
+  }
+  river(g, u) {
+    if (g.st.river_cap < u.steps) return;
+    const opened = g.segs_open(), obj = this.objective(g, u), side = bank_side(obj), cands = [];
+    for (const [h, segs] of Object.entries(WH.BANK)) {
+      if (![...segs].some(s => opened.has(s)) || g.occ(h, 'C').length || !g.stack_ok(h, u.steps, 1)) continue;
+      if (bank_side(h) !== side) continue;
+      const ctl = g.control(h);
+      if (ctl !== 'J' && g.st.fleets <= 0) continue;
+      let pen = 0;
+      if (this.sRiver) {   // 不孤军登陆到强敌旁边
+        let foes = 0; for (const n of nbrs(h)) if (!yz(h, n)) for (const x of g.occ(n, 'C')) foes += eff(x) * x.a;
+        const mine = g.occ(h, 'J').reduce((t, x) => t + eff(x) * x.d, 0) + eff(u) * u.d;
+        if (foes >= this.fear * mine) pen = 20;
+      }
+      cands.push([dist(h, obj) + (ctl === 'J' ? 0 : 1) + pen, h]);
+    }
+    if (!cands.length) return;
+    cands.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+    if (this.sRiver && cands[0][0] >= 20) return;
+    g.riverMove(u, cands[0][1]);
+  }
+  move_support(g, army) {
+    for (const s of g.units) {
+      if (s.side !== 'J' || ground(s) || s.army !== army || s.used) continue;
+      if (s.loc === 'C') {
+        const tgt = g.units.filter(u => u.side === 'J' && ground(u) && u.army === army && onMap(u));
+        if (tgt.length) { const u = minBy(tgt, x => dist(x.loc, '3906')); s.loc = u.loc; s.follow = u.id; }
+      }
+      const f = s.follow ? g.unit(s.follow) : null;
+      if (!f || !onMap(f)) {
+        const cand = g.units.filter(u => u.side === 'J' && ground(u) && u.army === army && onMap(u));
+        if (cand.length && onMap(s)) { const u = minBy(cand, x => dist(x.loc, s.loc)); s.follow = u.id; if (dist(u.loc, s.loc) <= 3) s.loc = u.loc; }
+      } else if (s.loc !== f.loc && onMap(s) && dist(s.loc, f.loc) <= 3) s.loc = f.loc;
+    }
+  }
+  /* 打一仗；没有值得打的返回 false */
+  combatStep(g, army) {
+    g.index();
+    const mine = g.units.filter(u => u.side === 'J' && ground(u) && u.army === army && onMap(u) && !u.fought);
+    if (!mine.length) return false;
+    const tg = new Map();
+    for (const u of mine) for (const n of nbrs(u.loc)) if (g.occ(n, 'C').length && !yz(u.loc, n)) { if (!tg.has(n)) tg.set(n, []); tg.get(n).push(u); }
+    let best = null;
+    for (const [h, att] of tg) {
+      const sup = this.support(g, att, h);
+      const o = g.odds(att, h, sup);
+      const sc = WH.SCN(g.st);
+      const key = (h in VP) || (h in FORT) || !!(sc && sc.vp && h in sc.vp) || att.some(u => h === this.objective(g, u) || h === this.targets[u.id]);
+      const need = key ? this.att_obj : this.att_min;
+      if (o.fin >= need) { const sc = o.fin + (key ? 2 : 0); if (best === null || sc > best[0]) best = [sc, h, att, sup]; }
+    }
+    if (best && this.sLean) {   // 去掉多余的攻击单位，留给别的格子打
+      let [, h, att] = best; const goal = Math.min(g.odds(att, h, this.support(g, att, h)).fin, this.goalCol);
+      for (const u of att.slice().sort((a, b) => a.a * eff(a) - b.a * eff(b))) {
+        if (att.length <= 1) break;
+        const t = att.filter(x => x !== u); const o = g.odds(t, h, this.support(g, t, h));
+        if (o.fin >= goal) att = t;
+      }
+      best[2] = att; best[3] = this.support(g, att, h);
+    }
+    if (!best) return false;
+    const [, h, att, sup] = best;
+    g.st.air.J -= sup.air_a || 0; if (sup.nav_a) g.st.fleets_free -= 1;
+    for (const s of sup._mk) s.used = true; delete sup._mk;
+    sup.air_d = g.defAir('C', h); sup.nav_d = 0;
+    g.attack(att, h, sup);
+    att.forEach(u => u.fought = true);
+    return true;
+  }
+  support(g, att, h) {
+    const sup = {}, T = WH.TERR, mtn = T[h] === 'm';
+    const air = Math.min(g.st.air.J, mtn ? 1 : (WH.CAL && WH.CAL.airAtk || 2)); if (air) sup.air_a = air;
+    const locs = new Set(att.map(u => u.loc));
+    const mk = g.units.filter(s => s.side === 'J' && !ground(s) && locs.has(s.loc) && !s.used);
+    const art = mk.filter(s => s.kind === 'ART' && !(T[s.loc] === 'm' && !WH.roadOf(s.loc).size)).slice(0, 2);
+    if (art.length) sup.art = art.length;
+    const tnk = mk.filter(s => s.kind === 'TNK' && !CITY.has(h) && ((T[h] === 'p' && T[s.loc] === 'p') || WH.roadOf(s.loc).has(h))).slice(0, 1);
+    if (tnk.length) sup.tnk = 1;
+    if (mk.some(s => s.kind === 'ENG')) sup.eng = 1;
+    if (g.bankOpen(h) && g.st.fleets_free > 0) sup.nav_a = 1;
+    sup._mk = art.concat(tnk, mk.filter(s => s.kind === 'ENG').slice(0, 1));
+    return sup;
+  }
+  advance(g, att, h) {
+    att = att.filter(u => !u.oos).sort((a, b) => eff(b) - eff(a));
+    return (h in VP || h in FORT) ? att.slice(0, Math.max(2, this.advN)) : att.slice(0, this.advN);
+  }
+  hold() { return false; }
+}
+
+class ChinaAI {
+  constructor(style = 'normal') {
+    this.style = style;
+    this.att_min = {bold: 2, cautious: 4, nocounter: 99}[style] ?? 3;
+    this.reach_d = 10;
+  }
+  threats(g) {
+    const pts = new Map(), jh = jHexes(g);
+    for (const lst of Object.values(AXES)) {
+      let k = 0;
+      for (const h of lst) {
+        if (g.control(h) === 'J' && !g.occ(h, 'C').length) continue;
+        if (!jh.length || minDist(h, jh) > 10) break;
+        const w = (h in FORT || h in VP) ? 3 : 1;
+        pts.set(h, Math.max(pts.get(h) || 0, w * (2 - k))); k += 1;
+        if (k === 2) break;
+      }
+    }
+    for (const h of VPKEYS) if (g.control(h) === 'C' && jh.length && minDist(h, jh) <= 6) pts.set(h, Math.max(pts.get(h) || 0, VP[h]));
+    return pts;
+  }
+  activate(g, n) {
+    g.index(); const jh = jHexes(g);
+    const cand = g.units.filter(u => u.side === 'C' && ground(u) && !u.active && onMap(u));
+    const key = {}; cand.forEach(u => key[u.id] = minDist(u.loc, jh));
+    cand.sort((a, b) => key[a.id] - key[b.id]);
+    let used = 0;
+    for (const u of cand) {
+      const c = (u.group === 3 || u.group === 9) ? 2 : 1;
+      if (used + c > n) continue;
+      u.active = true; used += c; g.inc('调令使用', c); g.say('调令激活' + u.name, 'C');
+    }
+    g.inc('调令浪费', n - used);
+  }
+  react(g) {
+    if (this.style === 'static') return;
+    g.index(); let ez = g.zoc('J');
+    const thr = this.threats(g), hot = [];
+    for (const [h, l] of g._idx) {
+      if (l.length && l[0].side === 'C' && nbrs(h).some(n => !yz(h, n) && g.occ(n, 'J').length)) {
+        const w = (thr.get(h) || 0) + ((h in FORT || h in VP) ? 3 : 0);
+        hot.push([-w, l.reduce((s, u) => s + u.steps, 0), h]);
+      }
+    }
+    hot.sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : 1));
+    const sup = g.supply('C');
+    const avail = g.units.filter(u => u.side === 'C' && ground(u) && u.active && onMap(u) && !u.reacted && !u.moved && !ez.has(u.loc) && sup.has(u.loc) && eff(u) >= 1);
+    let n = 0;
+    for (const [, , h] of hot) {
+      if (n >= 2) break;
+      const order = avail.slice().sort((a, b) => dist(a.loc, h) - dist(b.loc, h));
+      for (const u of order) {
+        if (u.reacted || dist(u.loc, h) > 3) continue;
+        if (!g.stack_ok(h, u.steps, 1)) break;
+        const rm = g.reach(u, 3, true, ez);
+        if (rm.has(h)) { g.move(u, h, 'react'); u.reacted = true; n += 1; g.inc('反应'); g.st.reactN += 1; break; }
+      }
+      ez = g.zoc('J');
+    }
+  }
+  move(g) {
+    if (this.style === 'static') return;
+    g.index();
+    const thr = this.threats(g); let ez = g.zoc('J'); const sup = g.supply('C'); const jh = jHexes(g);
+    const units = g.units.filter(u => u.side === 'C' && ground(u) && u.active && onMap(u) && !u.reacted && !u.moved);
+    const need = h => Math.max(0, ((!CITY.has(h) && !(h in FORT)) ? 8 : 10) - g.occ(h, 'C').reduce((s, x) => s + x.steps, 0)) * (thr.get(h) || 0);
+    const free = units.filter(u => !thr.has(u.loc) && !ez.has(u.loc));
+    const key = {}; free.forEach(u => key[u.id] = minDist(u.loc, jh));
+    free.sort((a, b) => key[a.id] - key[b.id]);
+    if (this.split) {   // 拆分（第12步加）：没人守的胜利点，从附近3步以上的军抽1个师过去
+      for (const h of Object.keys(VP)) {
+        if (g.control(h) !== 'C' || g.occ(h, 'C').length || minDist(h, jh) > 6) continue;
+        const cand = free.filter(u => !u.moved && u.steps >= 3 && dist(u.loc, h) <= u.m && g.splitOptions(u).some(o => o[0] === 'div')).sort((a, b) => dist(a.loc, h) - dist(b.loc, h));
+        for (const u of cand) { if (!g.reach(u, null, false, ez).has(h)) continue; g.doSplit('C', u.id, 'div'); g.move(g.unit(u.id + '-d'), h); ez = g.zoc('J'); break; }
+      }
+    }
+    let rail_left = g.st.rail_cap;
+    const thrKeys = [...thr.keys()];
+    for (const u of free) {
+      if (!thrKeys.length) break;
+      const near = thrKeys.filter(h => dist(u.loc, h) <= this.reach_d);
+      if (!near.length) continue;
+      const pts = near.slice().sort((a, b) => (-need(a) / (1 + dist(u.loc, a))) - (-need(b) / (1 + dist(u.loc, b))));
+      const tgt = pts[0];
+      if (need(tgt) <= 0) continue;
+      const rm = g.reach(u, null, false, ez);
+      if (rm.has(tgt) && g.stack_ok(tgt, u.steps, 1)) { g.move(u, tgt); ez = g.zoc('J'); continue; }
+      if (rail_left >= u.steps && WH.railOf(u.loc).size) {
+        const good = g.railReach(u, ez).filter(h => g.stack_ok(h, u.steps, 1));
+        if (good.length) {
+          const h = minBy(good, x => dist(x, tgt));
+          if (dist(h, tgt) + 2 < dist(u.loc, tgt)) { g.move(u, h, 'rail'); rail_left -= u.steps; g.inc('铁路运输步', u.steps); continue; }
+        }
+      }
+      const opts = [...rm].filter(([h]) => g.stack_ok(h, u.steps, 1)).map(([h, c]) => [land_dist(h, tgt) * 10 + (sup.has(h) ? 0 : 30) + c * 0.01, h]);
+      if (opts.length) {
+        opts.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+        const h = opts[0][1];
+        if (h !== u.loc) { g.move(u, h); ez = g.zoc('J'); }
+      }
+    }
+    g.st.rail_cap = rail_left;
+  }
+  combatStep(g) {
+    if (this.style === 'static') return false;
+    g.index();
+    const mine = g.units.filter(u => u.side === 'C' && ground(u) && u.active && onMap(u) && !u.fought && !u.reacted);
+    const tg = new Map();
+    for (const u of mine) for (const n of nbrs(u.loc)) if (g.occ(n, 'J').length && !yz(u.loc, n)) { if (!tg.has(n)) tg.set(n, []); tg.get(n).push(u); }
+    let best = null;
+    for (const [h, att] of tg) {
+      const sup = {air_a: Math.min(g.st.air.C, WH.TERR[h] === 'm' ? 1 : 2)};
+      const o = g.odds(att, h, sup);
+      if (o.fin >= this.att_min && (best === null || o.fin > best[0])) best = [o.fin, h, att, sup];
+    }
+    if (!best) return false;
+    const [, h, att, sup] = best;
+    g.st.air.C -= sup.air_a;
+    sup.air_d = g.defAir('J', h);
+    g.attack(att, h, sup);
+    g.inc('中方进攻');
+    return true;
+  }
+  hold(g, defs, h, rr) {
+    if (!(h in FORT || h in VP)) return false;
+    return defs.reduce((s, u) => s + u.steps, 0) > rr + 1;
+  }
+  advance() { return []; }
+}
+
+const API = {JapanAI, ChinaAI, AXES};
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.WHAI = API;
+})(typeof window !== 'undefined' ? window : globalThis);

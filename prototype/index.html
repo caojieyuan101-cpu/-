@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>武汉会战1938</title>
+<meta name="claude:search" content="武汉会战1938：两人对战的六角格兵棋。传统纸面兵棋的样子，印刷地图、方块算子、战果表。日军沿长江和大别山北麓进攻，国军层层拖延，共十回合。可以联机开房间、用战报码通过聊天软件轮流下、同一台手机轮流下，或者和电脑练习。别名：桌面兵棋、战棋、wargame、hex and counter。">
+<style>
+/* VOICE a working tabletop game, sober
+   IDEA a printed hex-and-counter wargame lying on green baize
+   PICTURE the map sheet itself, true geography of the middle Yangtze, June to October 1938
+   COLOUR baize green table; printed plains, hills, ridges, river; blue and buff counters; red for combat
+   TYPE condensed system sans, like die-cut counters
+   LAYOUT map fills the screen, status strip above, orders panel below; laptop puts orders at the right */
+:root{color-scheme:light;--baize:#1f3b2d;--ink:#1c1f1a;--paper:#f2f0e6;--line:#b9b6a3;--mute:#5d6055;--red:#b3261e;--blue:#2b5797}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--baize);color:var(--ink);font:16px/1.5 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;overflow:hidden}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:#fff;border-radius:3px;line-height:1.3}
+button:disabled{opacity:.45;cursor:default}
+button.p{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.on{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid #e0a21b;outline-offset:1px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#game{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.top{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#14261d;color:#f2f0e6}
+.top button{background:none;border-color:#6d8578;color:#f2f0e6;padding:6px 10px}
+.top .t{flex:1;line-height:1.25}
+.top .t b{display:block;font-size:17px}
+.top .t span{font-size:14px;color:#c3d0c6}
+.vp{text-align:right;font-size:14px;line-height:1.35;white-space:nowrap}
+.vp b{font-size:17px}
+#board{position:relative;overflow:hidden;touch-action:none;cursor:grab}
+#sheet{position:absolute;left:0;top:0;transform-origin:0 0}
+#sheet svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+svg text{font-family:"Arial Narrow","PingFang SC","Microsoft YaHei",sans-serif}
+.zm{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zm button{width:44px;padding:0;font-size:20px}
+#panel{background:var(--paper);border-top:3px solid #0d1a13;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));max-height:46vh;overflow:auto}
+#panel h2{font-size:18px;margin:0;line-height:1.35}
+#panel p{margin:3px 0 8px;font-size:15px;line-height:1.5}
+.m{color:var(--mute)}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.r+.r{margin-top:8px}
+.die{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}
+.die div{background:#fff;border:1px solid var(--line);text-align:center;font-size:13px;line-height:1.3;padding:4px 1px}
+.die b{display:block;font-size:15px}
+.die .hit{background:#ffe08a;border-color:var(--ink)}
+.od{font-size:24px;font-weight:700;color:var(--red);line-height:1.2}
+.log{margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55;color:var(--mute)}
+dialog{border:0;padding:0;width:min(680px,calc(100% - 20px));max-height:92vh;background:var(--paper);color:var(--ink);border-radius:4px;overflow:auto}
+dialog::backdrop{background:#0a140eb8}
+.d{padding:18px}
+.d h1{font-size:34px;line-height:1.1;margin:0 0 4px;letter-spacing:.02em}
+.d h2{font-size:19px;margin:20px 0 6px}
+.d p,.d li{margin:4px 0;line-height:1.6}
+.d ul{padding-left:1.2em;margin:4px 0}
+.d textarea{width:100%;height:92px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--ink);background:#fff;padding:8px;word-break:break-all;margin:6px 0}
+.mode{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.mode b{font-size:18px}
+.mode p{grid-column:1;margin:0;font-size:15px;color:var(--mute)}
+.mode .r{grid-column:2;grid-row:1/3;flex-direction:column;align-items:stretch;gap:6px}
+.crt{border-collapse:collapse;width:100%;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+.crt th,.crt td{border:1px solid var(--line);padding:5px 1px}
+.crt th{background:#dcdcc8}
+#msg{position:absolute;left:10px;right:64px;top:10px;background:#14261def;color:#fff;padding:9px 12px;font-size:15px;line-height:1.5;border-radius:3px;pointer-events:none}
+@media(min-width:860px){#game{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}.top{grid-column:1/3}#panel{max-height:none;border-top:0;border-left:3px solid #0d1a13;padding:16px}}
+</style>
+</head>
+<body>
+<div id="game">
+  <header class="top"><button id="bm">菜单</button><div class="t"><b id="t1">武汉会战 1938</b><span id="t2"></span></div><div class="vp" id="vp"></div></header>
+  <div id="board"><div id="sheet"></div><div id="msg" hidden></div><div class="zm"><button id="zi" aria-label="放大">＋</button><button id="zo" aria-label="缩小">－</button><button id="zf" aria-label="看全图" style="font-size:15px">全图</button></div></div>
+  <section id="panel" aria-live="polite"></section>
+</div>
+
+<dialog id="lob"><div class="d">
+  <h1 tabindex="-1" autofocus style="outline:0">武汉会战 1938</h1>
+  <p class="m">两人兵棋，十回合，一局约 40 分钟。日军要打下武汉，国军要拖住它、耗掉它。</p>
+  <div class="mode" id="mres" hidden><b>接着下</b><p id="resx"></p><div class="r"><button class="p" id="bres">继续</button></div></div>
+  <div class="mode" id="mnet"><b>联机房间</b><p id="nets">正在连接…</p><div class="r" id="nb" hidden><button id="nj">开房，我当日军</button><button id="nc">开房，我当国军</button></div></div>
+  <div id="rooms"></div>
+  <div class="mode"><b>传战报码</b><p>下完一回合，把一段码发给对方（微信、LINE 都行），对方粘贴后接着下。不用账号。</p><div class="r"><button data-n="code-J">开局，我当日军</button><button id="paste">粘贴对方的码</button></div></div>
+  <div class="mode"><b>和电脑练习</b><p>先熟悉规则。</p><div class="r"><button data-n="bot-C">我当国军</button><button data-n="bot-J">我当日军</button></div></div>
+  <div class="mode"><b>同一台手机</b><p>两个人轮流拿着下。</p><div class="r"><button data-n="hot-JC">开始</button></div></div>
+  <div class="r" style="margin-top:14px"><button id="brule">看规则</button><button id="bclose">回到地图</button></div>
+</div></dialog>
+
+<dialog id="cod"><div class="d"><h2 id="ch" style="margin-top:0"></h2><p id="cp"></p><textarea id="ct" aria-label="战报码"></textarea><p id="ce" style="color:var(--red)"></p><div class="r"><button class="p" id="cg"></button><button id="cx">关闭</button></div></div></dialog>
+
+<dialog id="rul"><div class="d">
+  <h2 style="margin-top:0">怎么赢</h2>
+  <p>日军占领城镇得分，武汉值 20 分，每打散国军一个军再加 1 分。国军让日军每掉一步得 2 分，歼灭一个单位再加 3 分，武汉每守住一回合加 1 分。第 10 回合结束后比分差：日军领先 16 分是小胜，30 分大胜；领先不超过 2 分，算国军小胜；落后 10 分，国军大胜。</p>
+  <h2>一个回合</h2>
+  <p>日军先走，国军后走。每方都是先移动，再战斗。移动阶段可以撤销，进了战斗就不能退回。</p>
+  <h2>算子</h2>
+  <p>左边数字是战力，右边是移动力。下面的小点是剩余步数，损失后战力下降，步数掉光就移除。一格最多放两个单位。</p>
+  <h2>移动</h2>
+  <ul><li>平原 1 点，丘陵 2 点，山地 3 点，湖不能进。过长江，日军加 1 点，国军加 2 点。</li><li>单位周围六格是控制区（不过江）。进入敌方控制区必须停下，也不能从一个控制区直接钻进另一个，除非那格有友军。只剩一步的单位没有控制区。</li><li>日军每回合可以用船运两次，只能到已经打通的江段；马当、田家镇两座要塞会堵住长江。国军每回合可以坐一次火车。</li></ul>
+  <h2>战斗</h2>
+  <p>点敌军，选参战单位，比战力得出战比，再按下面修正，掷一颗骰子查表。</p>
+  <ul><li>丘陵退 1 栏，山地退 2 栏，要塞和武汉再退 1 栏，全部隔江进攻退 1 栏。</li><li>从三面以上夹击，进 1 栏。每点航空或舰炮支援进 1 栏，舰炮只能打江边已通航的格子。</li><li>要塞守军少退一格。没路可退，多掉一步。</li></ul>
+  <div id="crt"></div>
+  <p class="m">表里“攻1”是进攻方掉 1 步，“守1”是防守方掉 1 步，“退1”是防守方后退 1 格。</p>
+  <h2>补给和整补</h2>
+  <ul><li>日军从合肥、占领的沿江城镇和信阳补给，国军从武汉、南昌、咸宁等地和西边补给。路线被敌军或控制区切断就是断补：战力减半，自己回合结束时掉一步。</li><li>没动过、有补给、不挨着敌人的残缺单位可以整补一步，这回合不能再动。</li><li>第 4 到第 8 回合日军可能遇上疫病。</li></ul>
+  <h2>关于史实</h2>
+  <p class="m">部队番号、指挥官、到场时间大体依照史实，战力是为了游戏平衡估的。每格约 25 公里，国军以军为单位，日军以师团为单位，没有收进全部参战部队。</p>
+  <div class="r" style="margin-top:12px"><button class="p" id="rc">知道了</button></div>
+</div></dialog>
+
+<script>// 武汉会战 1938 规则引擎：纯函数，网页和测试共用
+const E=(()=>{
+const COLS=15,ROWS=20,KM=25,RH=KM*.8660254,N=COLS*ROWS;
+const px=(lon,lat)=>[(lon-113.7)*95.8,(32.42-lat)*111];
+const ctr=h=>{const r=h/COLS|0,c=h%COLS;return[(c+.5+(r&1)/2)*KM,(r+.667)*RH]};
+const at=(lon,lat)=>{const[x,y]=px(lon,lat);let b=0,d=1e9;for(let h=0;h<N;h++){const[a,e]=ctr(h),q=(a-x)**2+(e-y)**2;if(q<d){d=q;b=h}}return b};
+const NB=[...Array(N)].map((_,h)=>{const r=h/COLS|0,c=h%COLS,o=r&1;return[[0,-1],[0,1],[-1,o?0:-1],[-1,o?1:0],[1,o?0:-1],[1,o?1:0]].map(([dr,dc])=>[r+dr,c+dc]).filter(([a,b])=>a>=0&&a<ROWS&&b>=0&&b<COLS).map(([a,b])=>a*COLS+b)});
+const hd=(a,b)=>{const q=h=>{const r=h/COLS|0,c=h%COLS;return[c-(r-(r&1))/2,r]},[x,y]=q(a),[u,v]=q(b);return(Math.abs(x-u)+Math.abs(y-v)+Math.abs(x+y-u-v))/2};
+// 长江，自西向东
+const RIVER=[[113.4,29.7],[113.9,30],[114.05,30.3],[114.31,30.58],[114.58,30.67],[114.86,30.42],[115.08,30.22],[115.2,30.0],[115.36,29.8],[115.62,29.79],[115.99,29.75],[116.24,29.78],[116.5,29.91],[116.68,30.01],[116.86,30.22],[117.04,30.49],[117.6,30.72]].map(p=>px(...p));
+const cut=(p,q,a,b)=>{const o=(u,v,w)=>(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]);return o(p,q,a)*o(p,q,b)<0&&o(a,b,p)*o(a,b,q)<0};
+const XR={};for(let h=0;h<N;h++)for(const n of NB[h])if(RIVER.some((p,i)=>i&&cut(RIVER[i-1],p,ctr(h),ctr(n))))XR[h+'_'+n]=1;
+const cross=(a,b)=>!!XR[a+'_'+b];
+const T={}; // 名称:[经,纬,分值,要塞,初始控制]
+[['合肥',117.2,31.85,0,0,'J'],['六安',116.5,31.75,1],['固始',115.68,32.18,1],['富金山',115.62,31.86,1,1],['商城',115.35,31.75,1],['潢川',115.05,32.15,1],['罗山',114.53,32.2,1],['信阳',114.07,32.13,4],['花园',113.98,31.3,2],['小界岭',115.1,31.5,1],['麻城',115,31.17,3],['孝感',113.95,30.92,2],['潜山',116.57,30.63,1],['太湖',116.28,30.43,1],['黄梅',115.93,30.1,1],['广济',115.6,30.1,2],['安庆',117.03,30.55,1],['马当',116.7,29.95,2,1],['湖口',116.25,29.7,1],['九江',115.97,29.68,3],['瑞昌',115.64,29.66,1],['田家镇',115.4,29.97,3,1],['浠水',115.25,30.45,1],['黄冈',114.9,30.5,2],['阳新',115.2,29.84,2],['大冶',114.93,30.1,1],['德安',115.76,29.32,3],['万家岭',115.5,29.3,0],['武宁',115.1,29.26,1],['南昌',115.88,28.7,5],['通山',114.5,29.6,1],['咸宁',114.3,29.86,4],['武汉',114.32,30.6,20,1]].forEach(([n,a,b,v,f,o])=>T[n]={n,h:at(a,b),v:v||0,f:!!f,o:o||'C',lon:a,lat:b});
+const TH={};for(const n in T)TH[T[n].h]=T[n];
+// 地形 0平 1丘陵 2山 3湖
+const near=(h,L)=>{const[x,y]=ctr(h);let d=1e9;L.map(p=>px(...p)).forEach((p,i,A)=>{const a=A[i-1]||p,l=(p[0]-a[0])**2+(p[1]-a[1])**2||1,t=Math.max(0,Math.min(1,((x-a[0])*(p[0]-a[0])+(y-a[1])*(p[1]-a[1]))/l));d=Math.min(d,Math.hypot(x-a[0]-t*(p[0]-a[0]),y-a[1]-t*(p[1]-a[1])))});return d};
+const DBS=[[114.1,31.78],[114.75,31.6],[115.3,31.45],[115.75,31.2],[116.2,31.05]],MF=[[113.6,29.1],[114.4,29.35],[115,29.5]],JL=[[113.9,28.75],[114.9,28.95]],WN=[[117.2,29.5],[117.4,30]];
+const TER=[...Array(N)].map((_,h)=>{const a=near(h,DBS),b=near(h,MF),c=near(h,JL),d=near(h,WN);return near(h,[[116.2,29.4],[116.35,29],[116.4,28.75]])<14?3:a<15||b<13||c<13||near(h,[[115.97,29.53]])<11?2:a<38||b<30||c<28||d<26||near(h,[[115.35,29.6],[115.5,29.3]])<17?1:0});
+for(const n in T)if(TER[T[n].h]===3)TER[T[n].h]=0;
+['富金山','小界岭'].forEach(n=>TER[T[n].h]=2);['田家镇','万家岭'].forEach(n=>TER[T[n].h]=1);['信阳','九江','麻城','武宁','商城','潜山','太湖','通山'].forEach(n=>TER[T[n].h]=Math.min(1,TER[T[n].h]));
+const TC=[1,2,3,99];
+const PORT=[];for(let i=RIVER.length-1;i;i--)for(let k=0;k<30;k++){const p=RIVER[i],q=RIVER[i-1],x=p[0]+(q[0]-p[0])*k/30,y=p[1]+(q[1]-p[1])*k/30;if(x<0||x>COLS*KM+12)continue;let b=0,d=1e9;for(let h=0;h<N;h++){const[a,e]=ctr(h),z=(a-x)**2+(e-y)**2;if(z<d){d=z;b=h}}if(!PORT.includes(b)&&TER[b]<3)PORT.push(b)}
+['安庆','马当','九江','田家镇','武汉'].forEach(n=>{const h=T[n].h;if(!PORT.includes(h)){let k=PORT.reduce((m,p,i)=>hd(p,h)<hd(PORT[m],h)?i:m,0);PORT.splice(k+1,0,h)}});
+// 铁路：平汉、粤汉、南浔
+const RAILS=[[[114.07,32.35],[114.07,32.13],[113.9,31.65],[113.98,31.3],[113.95,30.92],[114.32,30.6],[114.35,30.2],[114.3,29.86],[113.8,29.65]],[[115.97,29.7],[115.76,29.32],[115.88,28.7]]].map(L=>L.map(p=>px(...p)));
+const RAIL=RAILS.map(L=>{const o=[];L.forEach((q,i)=>{if(i)for(let k=0;k<=20;k++){const p=L[i-1],x=p[0]+(q[0]-p[0])*k/20,y=p[1]+(q[1]-p[1])*k/20;if(x<0||y<0)continue;let b=0,d=1e9;for(let h=0;h<N;h++){const[a,e]=ctr(h),z=(a-x)**2+(e-y)**2;if(z<d){d=z;b=h}}if(!o.includes(b)&&TER[b]<3)o.push(b)}});return o});
+// 部队：id 番号 指挥官 战力 步数 移动 回合 地点
+const U={};
+const add=(s,L)=>L.forEach(([id,n,cmd,cs,st,mv,t,p,g])=>U[id]={id,n,cmd,cs,st,mv,t,p,g,side:s});
+add('J',[['j0','波田支队','波田重一',5,2,6,1,'江面','r'],['j6','第6师团','稻叶四郎',11,3,6,1,'舒城','n'],['j116','第116师团','清水喜重',6,3,5,1,'江面','r'],['j106','第106师团','松浦淳六郎',7,3,6,2,'江面','s'],['j101','第101师团','伊东政喜',7,3,6,3,'江面','s'],['j27','第27师团','本间雅晴',9,3,6,4,'江面','m'],['j9','第9师团','吉住良辅',11,3,6,5,'江面','m'],['j10','第10师团','筱冢义男',10,3,6,5,'合肥','x'],['j13','第13师团','荻洲立兵',10,3,6,5,'合肥','d'],['j16','第16师团','藤江惠辅',10,3,6,5,'合肥','d'],['j3','第3师团','藤田进',11,3,6,6,'合肥','x']]);
+add('C',[['c20','第20军','杨森',2,2,4,1,'安庆'],['c31','第31军','韦云淞',3,2,4,1,'太湖'],['c48','第48军','张义纯',3,2,4,1,'潜山'],['c68','第68军','刘汝明',3,2,4,1,'黄梅'],['c44','第44军','王缵绪',2,2,4,1,'广济'],['c16','第16军','李韫珩',3,2,4,1,'马当'],['c73','第73军','王东原',3,2,4,1,'湖口'],['c25','第25军','王敬久',4,2,4,1,'九江'],['c94','第94军','郭忏',4,2,3,1,'武汉'],['c51','第51军','于学忠',3,2,4,1,'六安'],['c8','第8军','李玉堂',4,2,4,2,'九江'],['c64','第64军','李汉魂',4,2,4,2,'德安'],['c7','第7军','张淦',4,2,4,2,'麻城'],['c84','第84军','覃连芳',3,2,4,3,'浠水'],['c2','第2军','李延年',4,2,4,3,'田家镇'],['c70','第70军','李觉',3,2,4,3,'德安'],['c4','第4军','欧震',5,2,4,4,'南昌'],['c71','第71军','宋希濂',5,2,4,4,'富金山'],['c12','第12军','孙桐萱',3,2,4,4,'瑞昌'],['c26','第26军','萧之楚',3,2,4,4,'黄冈'],['c30','第30军','田镇南',4,2,4,5,'小界岭'],['c74','第74军','俞济时',5,2,4,5,'南昌'],['c59','第59军','张自忠',4,2,4,5,'潢川'],['c52','第52军','关麟征',5,2,4,5,'阳新'],['c42','第42军','冯安邦',3,2,4,5,'麻城'],['c66','第66军','叶肇',4,2,4,6,'南昌'],['c18','第18军','黄维',5,2,4,6,'咸宁'],['c13','第13军','张轸',4,2,4,6,'咸宁'],['c77','第77军','冯治安',3,2,4,6,'信阳'],['c60','第60军','卢汉',4,2,4,7,'咸宁'],['c1','第1军','胡宗南',5,2,4,7,'信阳'],['c54','第54军','霍揆彰',4,2,4,7,'武汉']]);
+const WHEN=['6月中旬','6月下旬','7月上旬','7月下旬','8月上旬','8月下旬','9月上旬','9月下旬','10月上旬','10月下旬'];
+const HIST=['6月12日，波田支队在安庆登陆，武汉会战开始。','6月26日，马当要塞失守，长江上的封锁线被打开。','7月4日，湖口失守。','7月23日，日军在姑塘登陆，26日占领九江。','8月上旬，黄梅反复争夺；日军疟疾、霍乱流行。','8月下旬，瑞昌失守；第2军从合肥西进，占领六安。','9月初，宋希濂的第71军在富金山死守十天，重创第13师团。','9月29日，田家镇要塞失守。','10月10日前后，薛岳在万家岭重创第106师团；12日信阳失守。','10月25日，国军主动撤出武汉，27日三镇全部失守。'];
+const COL=['1:3','1:2','1:1','3:2','2:1','3:1','4:1','5:1','6:1'];
+// [攻方损失,守方损失,退格]
+const CRT=[[[2,0,0],[2,0,0],[1,0,0],[1,0,0],[1,0,0],[0,0,0]],[[2,0,0],[1,0,0],[1,0,0],[1,0,0],[0,0,0],[1,1,0]],[[1,0,0],[1,0,0],[1,0,0],[1,1,0],[1,1,0],[0,0,1]],[[1,0,0],[1,0,0],[1,1,0],[1,1,0],[0,0,1],[0,1,1]],[[1,0,0],[1,1,0],[1,1,1],[0,0,1],[0,1,1],[0,1,1]],[[1,0,0],[1,1,1],[0,1,0],[0,1,1],[0,1,1],[0,1,2]],[[1,1,0],[1,1,1],[0,1,1],[0,1,1],[0,1,2],[0,2,1]],[[1,1,1],[0,1,1],[0,1,1],[0,1,2],[0,2,1],[0,2,2]],[[0,1,1],[0,1,1],[0,1,2],[0,2,1],[0,2,2],[0,2,2]]];
+const base=r=>r>=6?8:r>=5?7:r>=4?6:r>=3?5:r>=2?4:r>=1.5?3:r>=1?2:r>=.5?1:r>=1/3?0:-1;
+const opp=s=>s==='J'?'C':'J',clone=o=>JSON.parse(JSON.stringify(o));
+const rnd=st=>{let t=st.seed=(st.seed+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,1|t);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296},d6=st=>1+(rnd(st)*6|0);
+// 状态 st.u[id]=[格,步,已动,已攻]
+const here=(st,h,s)=>Object.keys(st.u).filter(i=>st.u[i][0]===h&&(!s||U[i].side===s));
+const occ=(st)=>{const m={};for(const i in st.u)(m[st.u[i][0]]=m[st.u[i][0]]||[]).push(i);return m};
+const zoc=(st,s)=>{const z=new Set();for(const i in st.u)if(U[i].side===s&&st.u[i][1]>1)for(const n of NB[st.u[i][0]])if(!cross(st.u[i][0],n))z.add(n);return z};
+const val=(st,i)=>{const u=U[i],[,s]=st.u[i];return Math.max(1,Math.round(u.cs*s/u.st))};
+const navy=st=>{let k=0;for(;k<PORT.length;k++){const t=TH[PORT[k]];if(t&&t.f&&st.ctl[t.n]==='C')break}return k}; // 可通航到 PORT[k-1]，k 是挡路要塞
+const supplied=(st,s)=>{
+  const O=occ(st),ez=zoc(st,opp(s)),lim=s==='J'?18:15,D=Array(N).fill(99),Q=[];
+  const src=s==='J'?[T['合肥'].h,at(117.35,30.68),...PORT.slice(0,navy(st)).filter(h=>{const t=TH[h];return t?st.ctl[t.n]==='J':here(st,h,'J').length}),...(st.ctl['信阳']==='J'?[T['信阳'].h]:[])]:[...[T['武汉'],T['南昌'],T['咸宁'],T['信阳'],T['孝感']].filter(t=>st.ctl[t.n]==='C').map(t=>t.h),...[...Array(ROWS)].map((_,r)=>r*COLS)];
+  const foe=h=>O[h]&&U[O[h][0]].side!==s;
+  src.forEach(h=>{if(!foe(h)&&TER[h]<3){D[h]=0;Q.push(h)}});
+  while(Q.length){let m=0;Q.forEach((q,i)=>{if(D[q]<D[Q[m]])m=i});const h=Q.splice(m,1)[0];if(D[h]&&ez.has(h)&&!O[h])continue;for(const n of NB[h]){if(foe(n)||TER[n]>2)continue;const c=D[h]+TC[TER[n]]+(cross(h,n)&&s==='C'?1:0);if(c<D[n]&&c<=lim){D[n]=c;Q.push(n)}}}
+  return h=>D[h]<99;
+};
+const reach=(st,i)=>{
+  const u=U[i],[h0,,moved]=st.u[i],R={};if(moved)return R;
+  const O=occ(st),ez=zoc(st,opp(u.side)),ok=h=>!(O[h]&&U[O[h][0]].side!==u.side)&&TER[h]<3,Q=[[h0,0,[]]],B={[h0]:0};
+  while(Q.length){Q.sort((a,b)=>a[1]-b[1]);const[h,c,p]=Q.shift();if(c>B[h])continue;if(h!==h0&&ez.has(h))continue;
+    for(const n of NB[h]){if(!ok(n))continue;if(ez.has(h)&&ez.has(n)&&!(O[n]))continue;let k=c+TC[TER[n]]+(cross(h,n)?(u.side==='J'?1:2):0)+(h===h0&&ez.has(h)?1:0);if(k>u.mv&&!(h===h0&&!cross(h,n)))continue;if(k>u.mv)k=u.mv;if(k<(B[n]??99)){B[n]=k;Q.push([n,k,[...p,n]])}}}
+  for(const h in B)if(+h!==h0&&(O[h]||[]).length<2)R[h]={c:B[h]};
+  if(u.side==='J'&&st.ship&&!ez.has(h0)){const k=navy(st),me=PORT.indexOf(h0);if(me>=0&&me<=k||h0===at(117.35,30.68))PORT.slice(0,k).forEach(h=>{if(h!==h0&&ok(h)&&(O[h]||[]).length<2&&!R[h])R[h]={c:0,ship:1}})}
+  if(u.side==='C'&&st.ship&&!ez.has(h0))RAIL.forEach(L=>{const k=L.indexOf(h0);if(k<0)return;for(const d of [-1,1])for(let j=k+d;L[j]!=null&&ok(L[j])&&!ez.has(L[j]);j+=d)if((O[L[j]]||[]).length<2&&!R[L[j]])R[L[j]]={c:0,ship:1}});
+  return R;
+};
+const say=(st,t)=>{st.log.push(t);if(st.log.length>14)st.log.shift()};
+const take=(st,h,s)=>{const t=TH[h];if(t&&st.ctl[t.n]!==s){st.ctl[t.n]=s;say(st,(s==='J'?'日军占领':'国军收复')+t.n+'。')}};
+const move=(st,i,h)=>{const r=reach(st,i)[h];if(!r)return false;if(r.ship){st.ship--;say(st,U[i].n+(U[i].side==='J'?'乘船机动。':'乘火车机动。'))}st.u[i][0]=+h;st.u[i][2]=1;take(st,+h,U[i].side);return true};
+const canRefit=(st,i)=>st.rep>0&&st.phase==='move'&&U[i].side===st.side&&!st.u[i][2]&&st.u[i][1]<U[i].st&&!zoc(st,opp(st.side)).has(st.u[i][0])&&supplied(st,st.side)(st.u[i][0]);
+const refit=(st,i)=>{if(!canRefit(st,i))return false;st.rep--;st.u[i][1]++;st.u[i][2]=1;st.u[i][3]=1;say(st,U[i].n+'得到补充。');return true};
+const attackers=(st,h)=>NB[h].flatMap(n=>here(st,n,st.side)).filter(i=>!st.u[i][3]);
+const naval=(st,h)=>{const k=PORT.indexOf(h);return k>=0&&k<=navy(st)};
+const odds=(st,h,ids,sup)=>{
+  const s=st.side,D=here(st,h,opp(s));if(!D.length||!ids.length)return null;
+  const sa=supplied(st,s),sd=supplied(st,opp(s));let a=0,d=0;
+  ids.forEach(i=>{a+=val(st,i)*(sa(st.u[i][0])?1:.5)});D.forEach(i=>{d+=val(st,i)*(sd(h)?1:.5)});
+  const M=[],t=TH[h];let k=base(a/d);const b=k;if(k<0)return{a,d,col:-1,M};
+  if(TER[h])M.push([TER[h]===2?'山地':'丘陵',-TER[h]]);
+  if(t&&t.f&&D[0]&&U[D[0]].side==='C')M.push([t.n==='武汉'?'城防':'要塞',-1]);
+  if(ids.every(i=>cross(st.u[i][0],h)))M.push(['渡江',-1]);
+  const dirs=new Set(ids.map(i=>st.u[i][0]));if(dirs.size>=3)M.push(['三面夹击',1]);
+  if(sup.air)M.push([s==='J'?'航空兵':'炮兵与航空队',sup.air]);if(sup.nav)M.push(['舰炮',sup.nav]);
+  M.forEach(m=>k+=m[1]);return{a,d,b,col:Math.max(0,Math.min(8,k)),M};
+};
+const kill=(st,i)=>{const u=U[i];delete st.u[i];st.dead.push(i);say(st,u.n+(u.side==='J'?'被歼灭。':'被打散。'))};
+const lose=(st,i,n)=>{for(;n>0&&st.u[i];n--){st.u[i][1]--;st.lost[U[i].side]++;if(st.u[i][1]<=0)kill(st,i)}};
+const hit=(st,ids,n)=>{for(;n>0;n--){const L=ids.filter(i=>st.u[i]).sort((a,b)=>val(st,b)-val(st,a));if(!L.length)return;lose(st,L[0],1)}};
+const back=(st,i,n)=>{ // 撤退：远离敌军，优先有补给、不在敌控制区
+  const s=U[i].side;for(;n>0&&st.u[i];n--){const h=st.u[i][0],O=occ(st),ez=zoc(st,opp(s)),sp=supplied(st,s);
+    const L=NB[h].filter(x=>TER[x]<3&&!cross(h,x)&&!(O[x]&&U[O[x][0]].side!==s)&&(O[x]||[]).length<2&&(!ez.has(x)||O[x]));
+    if(!L.length){lose(st,i,1);if(st.u[i])say(st,U[i].n+'无路可退，多损失一步。');return}
+    const foe=Object.keys(st.u).filter(j=>U[j].side!==s).map(j=>st.u[j][0]);
+    const sc=x=>(sp(x)?6:0)+Math.min(4,...foe.map(f=>hd(f,x)))*2-(ez.has(x)?3:0)-hd(x,s==='C'?T['武汉'].h:T['安庆'].h)*.4+(TH[x]&&s==='C'?1:0);
+    L.sort((a,b)=>sc(b)-sc(a));st.u[i][0]=L[0]}};
+const fight=(st,h,ids,sup)=>{
+  const o=odds(st,h,ids,sup);if(!o||o.col<0)return null;
+  const D=here(st,h,opp(st.side)),die=d6(st),[la,ld,rt]=CRT[o.col][die-1],t=TH[h],fort=t&&t.f&&U[D[0]].side==='C';
+  st.air-=sup.air||0;st.nav-=sup.nav||0;ids.forEach(i=>st.u[i][3]=1);
+  say(st,(st.side==='J'?'日军':'国军')+'攻击'+(t?t.n:D.map(i=>U[i].n).join('、'))+'，'+COL[o.col]+'，掷出 '+die+'。');
+  hit(st,ids,la);hit(st,D,ld);const r=Math.max(0,rt-(fort?1:0));D.forEach(i=>back(st,i,r));
+  const open=!here(st,h,opp(st.side)).length,can=ids.filter(i=>st.u[i]);st.adv=open&&can.length?{h,ids:can}:null;
+  score(st);return{die,la,ld,r,open,col:o.col,fort:fort&&rt>0};
+};
+const advance=(st,i)=>{if(st.adv&&i&&st.u[i]){st.u[i][0]=st.adv.h;take(st,st.adv.h,U[i].side)}st.adv=null;score(st)};
+const enter=(st)=>{for(const i in U){const u=U[i];if(u.side!==st.side||u.t!==st.turn||st.u[i]||st.dead.includes(i))continue;
+  const h0=u.p==='江面'?(st.ctl['安庆']==='J'?T['安庆'].h:at(117.35,30.68)):u.p==='舒城'?at(116.95,31.35):T[u.p].h;
+  const O=occ(st),ez=zoc(st,opp(u.side)),c=[...Array(N).keys()].filter(h=>TER[h]<3&&!(O[h]&&(U[O[h][0]].side!==u.side||O[h].length>1))&&(h===h0||!ez.has(h))&&!(TH[h]&&st.ctl[TH[h].n]!==u.side)).sort((a,b)=>hd(a,h0)-hd(b,h0)+(u.side==='C'?(hd(a,T['武汉'].h)-hd(b,T['武汉'].h))*.1:0));
+  st.u[i]=[c[0],u.st,0,0];if(st.turn>1)say(st,u.n+'到达战场。')}};
+const begin=st=>{const s=st.side;st.phase='move';st.adv=null;for(const i in st.u)if(U[i].side===s)st.u[i][2]=st.u[i][3]=0;
+  enter(st);st.air=s==='J'?(st.turn<5?2:3):1;st.nav=s==='J'?2:0;st.ship=s==='J'?2:1;st.rep=s==='J'?(st.turn>3?2:1):2;
+  if(s==='J'&&st.turn>=4&&st.turn<=8&&d6(st)<=3){const L=Object.keys(st.u).filter(i=>U[i].side==='J'&&st.u[i][1]>1);if(L.length){const i=L[rnd(st)*L.length|0];say(st,'疫病流行，'+U[i].n+'损失一步。');lose(st,i,1)}}score(st)};
+const score=st=>{let j=0;for(const n in T)if(T[n].o==='C'&&st.ctl[n]==='J')j+=T[n].v;st.vp={J:j+st.dead.filter(i=>U[i].side==='C').length,C:st.lost.J*2+st.dead.filter(i=>U[i].side==='J').length*3+(st.ctl['武汉']==='C'?st.turn:st.fell||0)}};
+const end=st=>{const s=st.side,sp=supplied(st,s);for(const i of Object.keys(st.u))if(U[i].side===s&&!sp(st.u[i][0])){say(st,U[i].n+'断了补给，损失一步。');lose(st,i,1)}
+  if(st.ctl['武汉']==='J'&&!st.fell)st.fell=st.turn;if(st.ctl['武汉']==='C')st.fell=0;
+  if(s==='C'){if(st.turn>=10){score(st);st.over=1;say(st,'会战结束：'+verdict(st)[0]+'。');return}st.turn++}
+  st.side=opp(s);begin(st)};
+let LV=[30,16,2,-10];
+const verdict=st=>{const d=st.vp.J-st.vp.C;return d>=LV[0]?['日军大胜','J']:d>=LV[1]?['日军小胜','J']:d>LV[2]?['平局','']:d>LV[3]?['国军小胜','C']:['国军大胜','C']};
+const fresh=seed=>{const st={v:1,id:(seed>>>0).toString(36),seed:seed|0,turn:1,side:'J',phase:'move',u:{},ctl:{},dead:[],lost:{J:0,C:0},log:[],fell:0,vp:{J:0,C:0},adv:null,over:0};for(const n in T)st.ctl[n]=T[n].o;st.side='C';enter(st);st.side='J';begin(st);return st};
+// ---- 电脑 ----
+const FD={};const field=h=>FD[h]||(FD[h]=(()=>{const D=Array(N).fill(99),Q=[h];D[h]=0;while(Q.length){let m=0;Q.forEach((q,i)=>{if(D[q]<D[Q[m]])m=i});const x=Q.splice(m,1)[0];for(const n of NB[x]){if(TER[n]>2)continue;const c=D[x]+TC[TER[n]]+(cross(x,n)?2:0);if(c<D[n]){D[n]=c;Q.push(n)}}}return D})());
+const PLAN={r:['安庆','马当','九江','田家镇','大冶','武汉'],n:['潜山','黄梅','广济','黄冈','武汉'],s:['马当','九江','德安','瑞昌','咸宁'],m:['九江','瑞昌','阳新','大冶','武汉'],x:['六安','潢川','信阳','孝感','武汉'],d:['六安','富金山','麻城','武汉']};
+const botMove=st=>{
+  const s=st.side,mine=Object.keys(st.u).filter(i=>U[i].side===s);
+  mine.filter(i=>canRefit(st,i)).sort((a,b)=>U[b].cs-U[a].cs).forEach(i=>refit(st,i));
+  const order=mine.filter(i=>!st.u[i][2]).sort((a,b)=>s==='J'?U[b].cs-U[a].cs:Math.min(...foes(st,s).map(f=>hd(f,st.u[a][0])))-Math.min(...foes(st,s).map(f=>hd(f,st.u[b][0]))));
+  for(const i of order){if(!st.u[i])continue;const R=reach(st,i),h0=st.u[i][0],F=foes(st,s),O=occ(st);let best=h0,bs=-1e9;
+    for(const h of [h0,...Object.keys(R).map(Number)]){let v;
+      if(s==='J'){const g=PLAN[U[i].g].find(n=>st.ctl[n]!=='J')||'武汉';v=-field(T[g].h)[h]*2;const adj=NB[h].filter(n=>O[n]&&U[O[n][0]].side==='C');if(adj.length)v+=2+Math.max(...adj.map(n=>NB[n].filter(q=>O[q]&&U[O[q][0]].side==='J'&&q!==h0).length*1.5-TER[n]));if(TH[h]&&st.ctl[TH[h].n]==='C')v+=3+TH[h].v;if(R[h]&&R[h].ship)v-=1.5;const q=clone(st);q.u[i][0]=h;if(!supplied(q,'J')(h))v-=14}
+      else{const w=field(T['武汉'].h),dm=Math.min(...F.map(f=>hd(f,h))),t=TH[h],mate=(O[h]||[]).filter(j=>j!==i).length;v=TER[h]*2.2+(t?t.v*.5+(t.f?5:0):0)+mate*1.6-Math.max(0,dm-1)*1.7;
+        const f=F.reduce((a,b)=>hd(a,h)<hd(b,h)?a:b);v+=(w[f]>w[h]?2:-3);if(dm===1&&!TER[h]&&!t&&!mate)v-=2.5;if(h!==h0)v-=.6;if(TH[h0]&&TH[h0].f&&h!==h0&&!(O[h0]||[]).filter(j=>j!==i).length)v-=4;if(!supplied(st,'C')(h))v-=9;if(h===T['武汉'].h&&!mate)v+=st.turn>6?6:2}
+      v+=rnd(st)*.5;if(v>bs){bs=v;best=h}}
+    if(best!==h0)move(st,i,best)}
+};
+const foes=(st,s)=>Object.keys(st.u).filter(i=>U[i].side!==s).map(i=>st.u[i][0]);
+const botFight=st=>{const s=st.side,H=[...new Set(foes(st,s))];let b=null;
+  for(const h of H){const ids=attackers(st,h);if(!ids.length)continue;for(const sup of [{air:0,nav:0},{air:Math.min(1,st.air),nav:naval(st,h)?st.nav:0},{air:st.air,nav:naval(st,h)?st.nav:0}]){const o=odds(st,h,ids,sup);if(!o||o.col<0)continue;const t=TH[h],cost=(sup.air+sup.nav)*.4,v=o.col+(t?.15*t.v:0)-cost,min=s==='J'?4:4;if(o.col>=min&&(!b||v>b.v))b={v,h,ids,sup}}}
+  if(!b)return null;const r=fight(st,b.h,b.ids,b.sup);
+  if(st.adv){const t=TH[st.adv.h],L=st.adv.ids.slice().sort((x,y)=>st.u[y][1]-st.u[x][1]);const i=L[0],q=clone(st);q.u[i][0]=st.adv.h;advance(st,(s==='J'?supplied(q,s)(st.adv.h):t||TER[st.adv.h])?i:null)}return{...b,r}};
+return{RAILS,COLS,ROWS,KM,RH,N,px,ctr,at,NB,hd,RIVER,cross,T,TH,TER,PORT,U,WHEN,HIST,COL,CRT,opp,clone,here,occ,zoc,val,navy,naval,supplied,reach,move,canRefit,refit,attackers,odds,fight,advance,begin,end,score,verdict,fresh,botMove,botFight,say,set LV(v){LV=v},get LV(){return LV}};
+})();
+if(typeof module!=='undefined')module.exports=E;
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},{T,TH,TER,U}=E,SN={J:'日军',C:'国军'};
+const btn=(x,f,c)=>{const b=el('button',c||'',x);b.onclick=f;return b};
+let G=null,mode='',me='',sel=null,R={},tgt=null,ids=[],sup={air:0,nav:0},hist=[],look=null,pend=null,last=null,busy=false,net=null;
+const mine=()=>G&&!G.over&&!busy&&me.includes(G.side);
+
+// ---- 地图（印一次） ----
+const MX=12,MY=34,W=E.COLS*E.KM+12.5+MX*2,H=E.ROWS*E.RH+8+MY+12,R0=E.KM/1.7320508;
+const poly=(h,k=1)=>{const[x,y]=E.ctr(h);return[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i+Math.PI/6;return(x+MX+R0*k*Math.cos(a)).toFixed(1)+','+(y+MY+R0*k*Math.sin(a)).toFixed(1)}).join(' ')};
+const smooth=P=>{let d='M'+(P[0][0]+MX)+' '+(P[0][1]+MY);for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i],n=P[i+1]||q,o=P[i-2]||p,f=v=>v.toFixed(1);d+='C'+f(p[0]+(q[0]-o[0])/6+MX)+' '+f(p[1]+(q[1]-o[1])/6+MY)+' '+f(q[0]-(n[0]-p[0])/6+MX)+' '+f(q[1]-(n[1]-p[1])/6+MY)+' '+f(q[0]+MX)+' '+f(q[1]+MY)}return d};
+function print(){
+  const C=['#cdd7ae','#c9b27c','#a67f50','#79aac2'];let s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg"><rect width="'+W+'" height="'+H+'" fill="#e9e6d2"/><defs><clipPath id="cp"><rect x="'+MX+'" y="'+MY+'" width="'+(W-MX*2)+'" height="'+(H-MY-12)+'"/></clipPath></defs>';
+  s+='<text x="'+MX+'" y="24" font-size="19" font-weight="700" fill="#1c1f1a">武汉会战</text><text x="'+(MX+84)+'" y="24" font-size="11" fill="#1c1f1a">1938年6月至10月　每格约25公里</text><g transform="translate('+(W-24)+' 18)"><path d="M0-11L4 6 0 2-4 6z" fill="#1c1f1a"/><text x="9" y="4" font-size="9">北</text></g>';
+  s+='<g clip-path="url(#cp)">';let sd=5;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+  for(let h=0;h<E.N;h++)s+='<polygon points="'+poly(h,1.02)+'" fill="'+C[TER[h]]+'"/>';
+  for(let h=0;h<E.N;h++){const[x,y]=E.ctr(h),t=TER[h];if(t===1||t===2)for(let k=0;k<(t===2?6:3);k++){const a=x+MX+(rn()-.5)*17,b=y+MY+(rn()-.5)*17,z=t===2?4.2:2.8;s+='<path d="M'+(a-z).toFixed(1)+' '+(b+z*.8).toFixed(1)+'L'+a.toFixed(1)+' '+(b-z*.7).toFixed(1)+'L'+(a+z).toFixed(1)+' '+(b+z*.8).toFixed(1)+'" fill="'+(t===2?'#8a6238':'#b89d62')+'" stroke="'+(t===2?'#5e3f20':'#927743')+'" stroke-width=".5"/>'}if(t===3)for(let k=0;k<3;k++)s+='<path d="M'+(x+MX-7)+' '+(y+MY-5+k*5)+'q3.5-2 7 0t7 0" fill="none" stroke="#a9cddd" stroke-width=".7"/>'}
+  const rv=smooth(E.RIVER);s+='<path d="'+rv+'" fill="none" stroke="#3f7391" stroke-width="7.6" stroke-linecap="round"/><path d="'+rv+'" fill="none" stroke="#79aac2" stroke-width="6"/>';
+  E.RAILS.forEach(L=>{const d=smooth(L);s+='<path d="'+d+'" fill="none" stroke="#1c1f1a" stroke-width="2"/><path d="'+d+'" fill="none" stroke="#fff" stroke-width="1.1" stroke-dasharray="4 4"/>'});
+  for(let h=0;h<E.N;h++)s+='<polygon points="'+poly(h)+'" fill="none" stroke="#3b3f30" stroke-opacity=".42" stroke-width=".5"/>';
+  [['长江',116.1,29.93],['长江',114.75,30.75],['鄱阳湖',116.35,29.05],['大别山',115.75,31.42],['幕阜山',114.3,29.2]].forEach(([n,a,b])=>{const[x,y]=E.px(a,b),w=n.endsWith('山');s+='<text x="'+(x+MX)+'" y="'+(y+MY)+'" font-size="'+(w?10:7)+'" letter-spacing="'+(w?5:2)+'" text-anchor="middle" fill="'+(w?'#3f2912':'#1d4a64')+'" font-weight="700" opacity=".75">'+n+'</text>'});
+  s+='</g><g id="tw"></g><g id="hi"></g><g id="un"></g></svg>';$('sheet').innerHTML=s;
+}
+const chip=(id,x,y,o)=>{
+  const u=U[id],[,st,mv,at]=G.u[id],j=u.side==='J',f=j?'#f3dfa6':'#2b5797',k=j?'#7c1712':'#fff',nm=u.n.replace('第','').replace('师团','师');
+  let s='<g transform="translate('+(x-9)+' '+(y-9)+')"'+(o.dim?' opacity=".72"':'')+'><rect x=".9" y="1.1" width="18" height="18" fill="#0005"/><rect width="18" height="18" rx="1" fill="'+f+'" stroke="'+(id===sel||ids.includes(id)&&tgt!=null?'#ffcf33':'#1c1f1a')+'" stroke-width="'+(id===sel||ids.includes(id)&&tgt!=null?1.8:.6)+'"/><text x="9" y="4.9" font-size="4.6" text-anchor="middle" font-weight="700" fill="'+k+'">'+nm+'</text><path d="M4.6 6h8.8v5.2H4.6zM4.6 6l8.8 5.2M13.4 6L4.6 11.2" fill="none" stroke="'+k+'" stroke-width=".65"/><text x="9" y="16.6" font-size="5.6" text-anchor="middle" font-weight="700" fill="'+k+'">'+E.val(G,id)+'-'+u.mv+'</text>';
+  for(let i=0;i<u.st;i++)s+='<circle cx="16.2" cy="'+(7+i*2.3)+'" r=".8" fill="'+(i<st?k:'none')+'" stroke="'+k+'" stroke-width=".3"/>';
+  if(o.oos)s+='<circle cx="1.5" cy="1.5" r="3.2" fill="#b3261e"/><text x="1.5" y="3.1" font-size="4.4" text-anchor="middle" fill="#fff" font-weight="700">断</text>';return s+'</g>';
+};
+function draw(){
+  let s='';const O=E.occ(G),nk=E.PORT[E.navy(G)];
+  for(const n in T){const t=T[n],[x,y]=E.ctr(t.h),X=x+MX,Y=y+MY,c=G.ctl[n]==='J'?'#b3261e':'#2b5797',big=n==='武汉';
+    if(t.f)s+='<path d="M'+(X-6)+' '+(Y-7)+'l2-3 2 3 2-3 2 3 2-3 2 3v3h-12z" fill="'+c+'" stroke="#1c1f1a" stroke-width=".4"/>';
+    s+='<rect x="'+(X-(big?4:2.4))+'" y="'+(Y-(big?2.5:2.4))+'" width="'+(big?8:4.8)+'" height="'+(big?8:4.8)+'" fill="'+c+'" stroke="#fff" stroke-width=".7"/><text x="'+X+'" y="'+(Y+(big?13:11.6))+'" font-size="'+(big?8:6.2)+'" font-weight="700" text-anchor="middle" fill="#14160f" stroke="#f2f0e6" stroke-width="1.6" paint-order="stroke">'+n+(t.v?'<tspan font-size="4.6" fill="#b3261e"> '+t.v+'</tspan>':'')+'</text>'}
+  if(nk!=null&&TH[nk]){const[x,y]=E.ctr(nk);s+='<circle cx="'+(x+MX)+'" cy="'+(y+MY)+'" r="12.4" fill="none" stroke="#1d4a64" stroke-width="1.6" stroke-dasharray="2 2"/>'}
+  $('tw').innerHTML=s;s='';
+  if(mine()){
+    if(G.phase==='move'&&sel)for(const h in R){const[x,y]=E.ctr(+h);s+='<polygon points="'+poly(+h,.9)+'" fill="'+(R[h].ship?'#1f6fa8':'#fff')+'" fill-opacity="'+(R[h].ship?.42:.5)+'" stroke="'+(R[h].ship?'#0e3f63':'#4a4e3e')+'" stroke-width=".7"/>'}
+    if(G.phase==='fight'&&!G.adv)for(const h in O)if(U[O[h][0]].side!==G.side&&E.attackers(G,+h).length)s+='<polygon points="'+poly(+h,.95)+'" fill="#b3261e" fill-opacity="'+(tgt===+h?.55:.2)+'" stroke="#b3261e" stroke-width="'+(tgt===+h?2.6:1.6)+'"/>';
+    if(G.adv)s+='<polygon points="'+poly(G.adv.h,.95)+'" fill="#ffcf33" fill-opacity=".5" stroke="#1c1f1a" stroke-width="1.6"/>';
+  }
+  if(look!=null)s+='<polygon points="'+poly(look,.95)+'" fill="none" stroke="#ffcf33" stroke-width="2"/>';
+  $('hi').innerHTML=s;s='';const sp={J:E.supplied(G,'J'),C:E.supplied(G,'C')};
+  for(const h in O){const[x,y]=E.ctr(+h),L=O[h].slice().sort((a,b)=>(a===sel)-(b===sel));L.forEach((i,k)=>{const d=L.length>1?(k?2:-2):0,done=U[i].side===G.side&&!G.over&&(G.phase==='move'?G.u[i][2]:G.u[i][3]);s+=chip(i,x+MX+d,y+MY-d-(TH[h]?4.2:0),{dim:done,oos:!sp[U[i].side](+h)})})}
+  $('un').innerHTML=s;
+}
+
+// ---- 命令栏 ----
+const card=i=>{const u=U[i],s=G.u[i];return u.n+'（'+u.cmd+'）战力 '+E.val(G,i)+'，移动 '+u.mv+'，剩 '+s[1]+'/'+u.st+' 步'};
+function panel(){
+  const P=$('panel');P.textContent='';const add=(...a)=>P.append(...a),row=(...b)=>{const r=el('div','r');r.append(...b.filter(Boolean));add(r)};
+  if(!G){add(el('p','','从菜单选一种玩法开始。'));row(btn('打开菜单',()=>lobby(),'p'));return}
+  $('t1').textContent='第 '+G.turn+' 回合　'+E.WHEN[G.turn-1];$('t2').textContent=G.over?'会战结束':SN[G.side]+(G.phase==='move'?'移动':'战斗')+(mode==='net'||mode==='code'?'，你是'+(me?SN[me[0]]:'旁观'):'');
+  $('vp').innerHTML='日军 <b>'+G.vp.J+'</b><br>国军 <b>'+G.vp.C+'</b>';
+  if(G.over){const v=E.verdict(G);add(el('h2','',v[0]),el('p','','日军 '+G.vp.J+' 分，国军 '+G.vp.C+' 分。日军损失 '+G.lost.J+' 步，国军损失 '+G.lost.C+' 步。'+(G.fell?'武汉在第 '+G.fell+' 回合失守，史实是第 10 回合。':'武汉守住了，史实是 10 月 25 日弃守。')));row(btn('再来一局',()=>lobby(),'p'),mode==='code'&&btn('把结果发给对方',()=>share()))}
+  else if(!mine()){add(el('h2','',busy?'电脑正在走棋':'等'+SN[G.side]+'走棋'),el('p','m',mode==='code'?'对方走完会发给你一段新的战报码。':mode==='net'?(net&&!(net.J&&net.C)?'对手还没进房间。让对方打开同一个页面，在菜单里加入。':'对方走的每一步会自动出现在地图上。'):''));if(mode==='code')row(btn('粘贴对方的码',paste,'p'),btn('再看一次我的码',share));if(look!=null)info(add)}
+  else if(G.adv){add(el('h2','','敌军让出了阵地，谁推进？'));if(last)res(add);row(...G.adv.ids.map(i=>btn(U[i].n,()=>{E.advance(G,i);sync()})),btn('不推进',()=>{E.advance(G,null);sync()}))}
+  else if(G.phase==='move'){
+    if(pend!=null){const o=E.here(G,pend,G.side);add(el('h2','','这格已有'+U[o[0]].n));row(btn('让'+U[sel].n+'进驻',()=>go(pend),'p'),btn('改选'+U[o[0]].n,()=>pick(o[0])))}
+    else if(sel){add(el('h2','',card(sel)),el('p','m',G.u[sel][2]?'这回合已经动过。':Object.keys(R).length?'点亮的格子都能去'+(Object.values(R).some(r=>r.ship)?'，蓝色是'+(G.side==='J'?'船运':'火车'):'')+'。':'这个单位现在动不了。'));row(E.canRefit(G,sel)&&btn('整补一步（剩 '+G.rep+' 次）',()=>{save();E.refit(G,sel);sel=null;sync()}),btn('取消选择',()=>{sel=null;R={};draw();panel()}),hist.length&&btn('撤销',undo))}
+    else{add(el('h2','',SN[G.side]+'移动：点自己的单位'),el('p','m','整补 '+G.rep+' 次，'+(G.side==='J'?'船运 ':'火车 ')+G.ship+' 次。史实：'+E.HIST[G.turn-1]));row(btn('移动完毕，开始战斗',()=>{G.phase='fight';hist=[];sel=null;R={};look=null;last=null;sync()},'p'),hist.length&&btn('撤销',undo))}}
+  else if(tgt!=null){
+    const A=E.attackers(G,tgt),D=E.here(G,tgt,E.opp(G.side)),t=TH[tgt],nv=G.side==='J'&&E.naval(G,tgt);add(el('h2','','攻击'+(t?t.n+'的':'')+D.map(i=>U[i].n+' '+E.val(G,i)).join('、')));
+    row(...A.map(i=>{const b=btn(U[i].n+' '+E.val(G,i),()=>{ids=ids.includes(i)?ids.filter(x=>x!==i):[...ids,i];draw();panel()},ids.includes(i)?'on':'');b.setAttribute('aria-pressed',ids.includes(i));return b}));
+    row(G.air>0&&btn((G.side==='J'?'航空 ':'炮兵航空 ')+sup.air+'/'+G.air,()=>{sup.air=(sup.air+1)%(G.air+1);panel()},sup.air?'on':''),nv&&G.nav>0&&btn('舰炮 '+sup.nav+'/'+G.nav,()=>{sup.nav=(sup.nav+1)%(G.nav+1);panel()},sup.nav?'on':''));
+    const o=E.odds(G,tgt,ids,sup);
+    if(!o)add(el('p','m','至少选一个单位。'));else if(o.col<0)add(el('p','m','战力 '+o.a+' 对 '+o.d+'，差距太大，不能进攻。'));
+    else{const l=el('p');l.append(el('span','od',E.COL[o.col]),'　战力 '+o.a+' 对 '+o.d+(o.M.length?'，'+o.M.map(m=>m[0]+(m[1]>0?'+':'')+m[1]).join('，'):''));add(l,dice(o.col))}
+    row(btn('进攻',()=>{last=E.fight(G,tgt,ids,sup);tgt=null;ids=[];sup={air:0,nav:0};sync()},'p'),btn('不打这里',()=>{tgt=null;ids=[];draw();panel()}));P.querySelector('.p').disabled=!o||o.col<0}
+  else{const O=E.occ(G),n=Object.keys(O).filter(h=>U[O[h][0]].side!==G.side&&E.attackers(G,+h).length).length;add(el('h2','',n?SN[G.side]+'战斗：点红色的敌军':'没有可以攻击的目标'));if(last)res(add);else add(el('p','m','有 '+n+' 处可以攻击，也可以不打。'));row(btn('结束回合',finish,'p'))}
+  if(mine()&&look!=null&&!sel&&tgt==null)info(add);
+  const L=el('div','log');G.log.slice(-5).reverse().forEach(x=>L.append(el('div','',x)));add(L);
+}
+const info=add=>{const t=TH[look],L=E.here(G,look);add(el('p','',(t?t.n+(t.v?'（'+t.v+' 分）':'')+(t.f?'，要塞':'')+'，':'')+['平原','丘陵','山地','湖泊'][TER[look]]+(L.length?'。'+L.map(card).join('；'):'')))};
+const cell=([a,d,r])=>[a&&'攻'+a,d&&'守'+d,r&&'退'+r].filter(Boolean).join(' ')||'无';
+const dice=(c,hit)=>{const D=el('div','die');E.CRT[c].forEach((x,i)=>{const e=el('div',hit===i+1?'hit':'');e.append(el('b','',i+1),cell(x));D.append(e)});return D};
+const res=add=>{add(el('p','','掷出 '+last.die+'（'+E.COL[last.col]+'）：'+cell([last.la,last.ld,last.r])+(last.fort?'，要塞守军少退一格':'')+'。'),dice(last.col,last.die))};
+const save=()=>hist.push(JSON.stringify(G)),undo=()=>{G=JSON.parse(hist.pop());sel=null;R={};pend=null;sync()};
+const pick=i=>{sel=i;pend=null;look=null;R=E.reach(G,i);draw();panel()},go=h=>{save();E.move(G,sel,h);E.score(G);sel=null;R={};pend=null;sync()};
+function tap(h){
+  if(!G)return;
+  if(!mine()||G.adv){look=look===h?null:h;draw();panel();return}
+  const L=E.here(G,h,G.side);pend=null;
+  if(G.phase==='move'){
+    if(sel&&G.u[sel][0]===h&&L.length>1)return pick(L[(L.indexOf(sel)+1)%L.length]);
+    if(sel&&R[h]){if(L.length){pend=h;return panel()}return go(h)}
+    if(L.length)return pick(L.find(i=>!G.u[i][2])||L[0]);
+    sel=null;R={}}
+  else{const A=E.here(G,h,E.opp(G.side)).length?E.attackers(G,h):[];if(A.length){tgt=h;ids=A.slice();sup={air:0,nav:0};look=null;draw();return panel()}tgt=null;ids=[]}
+  look=look===h?null:h;draw();panel();
+}
+function finish(){last=null;tgt=null;look=null;E.end(G);hist=[];
+  if(G.over){sync();if(mode==='code')share();return}
+  sync();if(mode==='hot')note('轮到'+SN[G.side]+'，把手机交给对方。');if(mode==='code')share();if(mode==='bot')bot()}
+const wait=t=>new Promise(r=>setTimeout(r,t));
+async function bot(){if(!G||G.over||me.includes(G.side))return;const g=G;busy=true;draw();panel();await wait(500);E.botMove(g);g.phase='fight';if(G!==g)return busy=false;draw();panel();
+  for(let n=0;n<40;n++){await wait(650);if(G!==g)return busy=false;const b=E.botFight(g);if(!b)break;draw();panel()}
+  E.end(g);busy=false;sync();note('轮到你了。')}
+let nt;const note=x=>{$('msg').textContent=x;$('msg').hidden=false;clearTimeout(nt);nt=setTimeout(()=>$('msg').hidden=true,3500)};
+function sync(){draw();panel();if(mode==='net')push();else try{localStorage.setItem('wuhan38',JSON.stringify({G,mode,me}))}catch(e){}}
+
+// ---- 战报码 ----
+const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(c=>s+=String.fromCharCode(c));return'WH38.'+btoa(s)};
+const good=g=>g&&g.v===1&&g.u&&g.ctl&&Array.isArray(g.log)&&Array.isArray(g.dead)&&(g.side==='J'||g.side==='C')&&(g.phase==='move'||g.phase==='fight')&&g.turn>=1&&g.turn<=10&&['turn','seed','air','nav','ship','rep','fell'].every(k=>typeof g[k]==='number')&&g.vp&&g.lost&&[g.vp.J,g.vp.C,g.lost.J,g.lost.C].every(x=>typeof x==='number')&&Object.keys(T).every(n=>g.ctl[n]==='J'||g.ctl[n]==='C')&&g.dead.every(i=>U[i])&&Object.entries(g.u).every(([i,a])=>U[i]&&Array.isArray(a)&&a.every(Number.isInteger)&&a[0]>=0&&a[0]<E.N&&a[1]>=1&&a[1]<=U[i].st);
+const dec=x=>{const m=String(x).replace(/\s/g,'').match(/WH38\.([A-Za-z0-9+/=]+)/);if(!m)return null;try{const s=atob(m[1]),g=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));return good(g)?g:null}catch(e){return null}};
+function share(){$('ch').textContent=G.over?'会战结束，把结果发给对方':'把这段码发给对方';$('cp').textContent='对方打开游戏，点“粘贴对方的码”，就能接着下。';$('ct').value=enc(G);$('ct').readOnly=true;$('ce').textContent='';$('cg').textContent='复制';$('cg').onclick=async()=>{try{await navigator.clipboard.writeText($('ct').value);$('cg').textContent='已复制'}catch(e){$('ct').focus();$('ct').select();let k=false;try{k=document.execCommand('copy')}catch(_){}$('cg').textContent=k?'已复制':'请长按上面的码复制'}};if(!$('cod').open)$('cod').showModal()}
+function paste(){$('ch').textContent='粘贴对方发来的战报码';$('cp').textContent='码以 WH38. 开头，要整段粘贴。';$('ct').value='';$('ct').readOnly=false;$('ce').textContent='';$('cg').textContent='开始走棋';$('cg').onclick=()=>{const g=dec($('ct').value);if(!g){$('ce').textContent='这段码不完整或不对，请让对方重新复制一次。';return}
+  if(mode==='code'&&G&&G.id===g.id&&!g.over&&!me.includes(g.side)){$('ce').textContent='这是你自己发出去的码，还没轮到你。';return}
+  const keep=mode==='code'&&G&&G.id===g.id?me:g.over?E.opp(g.side):g.side;$('cod').close();$('lob').close();start('code',keep,g)};if(!$('cod').open)$('cod').showModal()}
+
+// ---- 开局 ----
+function start(m,who,g){if(net&&m!=='net'){net.off&&net.off();net=null}mode=m;me=who;G=g||E.fresh(Math.random()*2**31|0);sel=null;R={};tgt=null;ids=[];hist=[];look=null;pend=null;last=null;busy=false;$('lob').close();sync();home();if(m==='bot')bot()}
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const[m,w]=b.dataset.n.split('-');start(m,w)});
+let old=null;try{old=JSON.parse(localStorage.getItem('wuhan38')||'null');if(old&&!good(old.G))old=null}catch(e){}
+function lobby(){const c=mode&&mode!=='net'&&G?{G,mode,me}:old;$('mres').hidden=!c||!!c.G.over;if(c)$('resx').textContent={bot:'和电脑练习',hot:'同一台手机',code:'传战报码'}[c.mode]+'，第 '+c.G.turn+' 回合。';$('bres').onclick=()=>start(c.mode,c.me,c.G);$('bclose').hidden=!G;if(!$('lob').open)$('lob').showModal()}
+$('bm').onclick=lobby;$('bclose').onclick=()=>$('lob').close();$('paste').onclick=paste;$('cx').onclick=()=>$('cod').close();$('brule').onclick=()=>$('rul').showModal();$('rc').onclick=()=>$('rul').close();
+$('crt').innerHTML='<table class="crt"><tr><th>骰</th>'+E.COL.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+[0,1,2,3,4,5].map(i=>'<tr><th>'+(i+1)+'</th>'+E.CRT.map(c=>'<td>'+cell(c[i]).replace(/ /g,'<br>')+'</td>').join('')+'</tr>').join('')+'</table>';
+
+// ---- 联机 ----
+let db=null,uid=null,canW=null,pushing=false,dirty=false;
+async function push(){if(!net||!me||!db)return;dirty=true;if(pushing)return;pushing=true;while(dirty&&net){dirty=false;const n=++net.n;try{await net.ref.update({s:JSON.stringify(G),n,t:Date.now()})}catch(e){if(e&&e.code==='unavailable'){await wait(900+Math.random()*600);dirty=true;if(++net.bad>4){note('联机断了，刚才这步可能没送到，请检查网络后重新进房间。');break}}else{note('没有写入权限，这步没有送到对方那里。');break}}}pushing=false}
+function join(id,who){
+  if(net&&net.off)net.off();const ref=db.doc('games/'+id);net={ref,id,n:-1,bad:0,J:null,C:null};me=who;mode='net';G=null;$('lob').close();note('正在进入房间…');const my=net;
+  const tm=setTimeout(()=>note('还没连上房间，请检查网络。'),10000);
+  net.off=ref.onSnapshot(s=>{if(net!==my)return;if(!s.exists){if(!s.metadata.fromCache){clearTimeout(tm);note('这个房间已经不在了。')}return}if(!s.metadata.fromCache)clearTimeout(tm);const d=s.data();net.J=d.J||null;net.C=d.C||null;
+    if(!(d.n>net.n)){if(G)panel();return}let g;try{g=JSON.parse(d.s)}catch(e){return}if(!good(g))return;const f=!G,was=G&&G.side;net.n=d.n;G=g;sel=null;R={};tgt=null;ids=[];hist=[];pend=null;last=null;draw();panel();if(f)home();if(!f&&was!==g.side&&me.includes(g.side))note('轮到你了。')},
+    ()=>{clearTimeout(tm);note('联机断开了，请重新打开页面。')});
+}
+async function open(side){const b=$('nb');b.querySelectorAll('button').forEach(x=>x.disabled=true);const id=Math.random().toString(36).slice(2,6),g=E.fresh(Math.random()*2**31|0);try{await db.doc('games/'+id).set({s:JSON.stringify(g),n:0,t:Date.now(),J:side==='J'?uid:null,C:side==='C'?uid:null,by:uid});join(id,side)}catch(e){$('nets').textContent='开不了房间：你没有写入权限。请让房主邀请你并给“编辑”权限。'}b.querySelectorAll('button').forEach(x=>x.disabled=false)}
+async function sit(id,side){const ref=db.doc('games/'+id);try{const a=await ref.acquire({holder:uid,ttlMs:5000});if(!a.acquired){note('有人正在加入，稍等再试。');return}const s=await ref.get(),d=s.data();if(!d||d[side]&&d[side]!==uid){$('nets').textContent='这个位置刚被别人占了。';return}await ref.update({[side]:uid});join(id,side)}catch(e){$('nets').textContent='加入失败：你没有写入权限。请让房主邀请你并给“编辑”权限。'}}
+function list(q){const B=$('rooms');B.textContent='';q.docs.forEach(x=>{const d=x.data();let g;try{g=JSON.parse(d.s)}catch(e){return}if(!good(g))return;const my=d.J===uid?'J':d.C===uid?'C':'',fr=!d.J?'J':!d.C?'C':'',r=el('div','mode'),b=el('div','r');r.append(el('b','','房间 '+x.id),el('p','','第 '+g.turn+' 回合'+(g.over?'，已结束':'')+(my?'，你是'+SN[my]:fr?'，缺'+SN[fr]:'，人满')));
+    if(my)b.append(btn('进入',()=>join(x.id,my),'p'));else if(fr&&canW!==false)b.append(btn('当'+SN[fr]+'加入',()=>sit(x.id,fr),'p'));else b.append(btn('旁观',()=>join(x.id,'')));
+    if(d.by===uid&&canW!==false){let k=0;const z=btn('删除',()=>{if(!k){k=1;z.textContent='再点一次删除';return}db.doc('games/'+x.id).delete().catch(()=>note('删不掉，请稍后再试。'))});b.append(z)}r.append(b);B.append(r)})}
+(async()=>{
+  const off=()=>{$('nets').textContent='这里连不上联机服务，请用下面的战报码和朋友下。'};
+  if(!window.claude||!window.claude.use)return off();const t=setTimeout(off,15000);
+  try{const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);clearTimeout(t);if(!d||!u)return off();uid=await u.id();if(!uid)return off();db=d;canW=await u.can('data.write');
+    const own=await u.isOwner();$('nets').textContent=canW===false?'你现在只能旁观。想下棋，请房主用邮箱邀请你，并给“编辑”权限。':own?'两人各用自己的手机，实时对战。先在“分享”里用邮箱邀请对方，权限选“可编辑”，对方要有 Claude 账号。':'两人各用自己的手机，实时对战。开一个房间，或者加入下面的房间。';$('nb').hidden=canW===false;
+    db.collection('games').orderBy('t','desc').limit(8).onSnapshot(list,()=>{$('nets').textContent='房间列表断开了，请重新打开页面。'})}catch(e){clearTimeout(t);off()}
+})();
+$('nj').onclick=()=>open('J');$('nc').onclick=()=>open('C');
+
+// ---- 平移缩放 ----
+let z=1,ox=0,oy=0;const B=$('board'),S=$('sheet');
+const fitz=()=>Math.min(B.clientWidth/W,B.clientHeight/H);
+const put=()=>{const m=fitz()*.95;z=Math.max(m,Math.min(5,z));const w=W*z,h=H*z,bw=B.clientWidth,bh=B.clientHeight;ox=w<bw?(bw-w)/2:Math.min(0,Math.max(bw-w,ox));oy=h<bh?(bh-h)/2:Math.min(0,Math.max(bh-h,oy));S.style.width=w+'px';S.style.height=h+'px';S.style.transform='translate('+ox+'px,'+oy+'px)'};
+const zoom=(k,x=B.clientWidth/2,y=B.clientHeight/2)=>{const n=Math.max(fitz()*.95,Math.min(5,z*k));ox=x-(x-ox)*n/z;oy=y-(y-oy)*n/z;z=n;put()};
+const home=()=>{z=Math.max(fitz(),Math.min(2.1,B.clientWidth/190));const f=G&&Object.keys(G.u).filter(i=>U[i].side==='J').map(i=>E.ctr(G.u[i][0]));if(f&&f.length){const c=f.reduce((a,b)=>[a[0]+b[0]/f.length,a[1]+b[1]/f.length],[0,0]);ox=B.clientWidth/2-(c[0]+MX-25)*z;oy=B.clientHeight/2-(c[1]+MY)*z}put()};
+const pt=new Map();let mv=0,pd=0;
+B.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;B.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)mv=0;else mv=99;pd=0});
+B.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1){mv+=Math.abs(dx)+Math.abs(dy);if(mv>8){ox+=dx;oy+=dy;put()}}else{const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=B.getBoundingClientRect();if(pd)zoom(d/pd,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);pd=d}});
+const up=e=>{if(!pt.delete(e.pointerId))return;pd=0;if(e.type==='pointerup'&&!pt.size&&mv<=8){const r=B.getBoundingClientRect(),x=(e.clientX-r.left-ox)/z-MX,y=(e.clientY-r.top-oy)/z-MY;let b=-1,d=R0*R0*1.1;for(let h=0;h<E.N;h++){const c=E.ctr(h),q=(c[0]-x)**2+(c[1]-y)**2;if(q<d){d=q;b=h}}if(b>=0)tap(b)}};
+B.addEventListener('pointerup',up);B.addEventListener('pointercancel',up);
+B.addEventListener('wheel',e=>{e.preventDefault();const r=B.getBoundingClientRect();zoom(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$('zi').onclick=()=>zoom(1.35);$('zo').onclick=()=>zoom(1/1.35);$('zf').onclick=()=>{z=0;put()};
+print();G=E.fresh(1938);draw();G=null;panel();home();
+const ro=new ResizeObserver(put);ro.observe(B);
+lobby();
+}
+</script>
+</body>
+</html>

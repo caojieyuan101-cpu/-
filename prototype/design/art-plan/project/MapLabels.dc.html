@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>原版地图标注完善：前后对比</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ml-no{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A8352A;font-weight:500}
+.ml-p{font-family:'Noto Sans SC',sans-serif;font-size:14px;line-height:1.65;color:#24201A;margin:0}
+.ml-cap{font-family:'Noto Serif SC',serif;font-weight:700;font-size:20px;margin:0;display:flex;align-items:baseline;gap:12px}
+.ml-tag{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5C5446;font-weight:400}
+.ml-img{width:100%;display:block;box-shadow:0 0 0 1px #24201A,0 6px 14px rgba(0,0,0,.25)}
+</style>
+</helmet>
+<div style="width: 1600px; height: 1640px; box-sizing: border-box; background: #F4EEDD; padding: 32px 40px; display: flex; flex-direction: column; gap: 18px; font-family: 'Noto Sans SC', sans-serif; color: #24201A; border: 10px solid #171A18">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px double #24201A; padding-bottom: 10px">
+    <h1 style="margin: 0; font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 30px; letter-spacing: .06em">原版地图 · 标识和地名完善</h1>
+    <span class="ml-tag">底图不变，只改标注 · 都是游戏里的真实截图</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 class="ml-cap">改之前<span class="ml-tag">九江一带 · 第1回合</span></h2>
+      <img class="ml-img" src="/_blob/cf462e53017f1fc3a7ebd6877bfcbdb8" alt="改之前九江一带的地图截图" style="height: 634px; object-fit: cover">
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 class="ml-cap">改之后<span class="ml-tag">同一位置、同一缩放</span></h2>
+      <img class="ml-img" src="/_blob/b812dd248272bd103b5c152799022bf6" alt="改之后九江一带的地图截图" style="height: 634px; object-fit: cover">
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 540px 540px 1fr; gap: 28px; flex: 1; min-height: 0">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 class="ml-cap">改之前<span class="ml-tag">全图</span></h2>
+      <img class="ml-img" src="/_blob/9c563f1e1828c78966516e5b063cdb1f" alt="改之前全图截图" style="height: 698px; object-fit: cover">
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 class="ml-cap">改之后<span class="ml-tag">全图</span></h2>
+      <img class="ml-img" src="/_blob/8becad6c2d5983dd8e86ea79e8faa5f5" alt="改之后全图截图" style="height: 698px; object-fit: cover">
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px; padding-top: 4px">
+      <h2 class="ml-cap">改了什么</h2>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span class="ml-no">01 地名</span><p class="ml-p">黑体改成宋体，分三级：胜利点朱红加粗，要塞加粗，普通城镇墨色。放大时字也会跟着变大一点。</p></div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span class="ml-no">02 胜利点</span><p class="ml-p">名字后面加分值小印。小印的颜色表示现在归谁：红是日方，蓝是中方。格子外框改成细红双线，不再是粗黑框。</p></div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span class="ml-no">03 要塞</span><p class="ml-p">名字前加城垛小图标，一眼能看出马当、湖口、田家镇、富池口、黄鄂是要塞。</p></div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span class="ml-no">04 阻塞线</span><p class="ml-p">黑红相间，旁边写上"马当阻塞线"。被突破后变成灰色虚线，标"已突破"。</p></div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span class="ml-no">05 江段</span><p class="ml-p">"江段3"改成"第三江段 · 未打通"，打通后变蓝色"已打通"。</p></div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span class="ml-no">06 山名水名</span><p class="ml-p">以前是灰色小斜体，几乎看不见。现在山名用褐色、水名用蓝色宋体，字距拉开。另外加了省名，放大后还能看到铁路名和地图边上方框的说明。</p></div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span class="ml-no">07 格号</span><p class="ml-p">平时不显示，放大到能看清时才出现。三镇的名字分开摆，不再挤在一起。</p></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1640}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
