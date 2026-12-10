@@ -30,7 +30,7 @@ class JapanAI {
   }
   reserves(g) {
     const t = g.st.turn, p = this.reserves_policy;
-    const release = (uid, key) => { const u = g.unit(uid); if (u.loc === 'RES') { u.loc = 'D'; g.st.res[key] = true; g.inc('调用' + u.name); g.say('日方调用' + u.name, 'J'); } };
+    const release = (uid, key) => { const u = g.unit(uid); if (u && u.loc === 'RES') { for (const x of g.units) if ((x.par || x.id) === uid) x.loc = 'D'; g.st.res[key] = true; g.inc('调用' + (u.name0 || u.name)); g.say('日方调用' + (u.name0 || u.name), 'J'); } };
     if (p === 'all') {
       if (t >= 9 && t <= 14) release('J18', 'r18');
       if (t >= 9) release('J15', 'r15');
@@ -42,8 +42,8 @@ class JapanAI {
     }
   }
   objective(g, u) {
-    let ax = ASSIGN[u.id];
-    if (u.id === 'J116' && !g.st.res.r116) return '3721';
+    const rid = u.par || u.id; let ax = ASSIGN[rid];
+    if (rid === 'J116' && !g.st.res.r116) return '3721';
     if (!ax) ax = '江北';
     for (const h of AXES[ax]) if (g.control(h) !== 'J' || g.occ(h, 'C').length) return h;
     const left = WUHAN.concat(VPKEYS).filter(h => g.control(h) !== 'J');
@@ -60,7 +60,7 @@ class JapanAI {
     }
     g.index();
     for (const u of units) {
-      if (onMap(u) && !u.moved && (u.id !== 'J116' || g.st.res.r116)) {
+      if (onMap(u) && !u.moved && ((u.par || u.id) !== 'J116' || g.st.res.r116)) {
         const obj = this.objective(g, u);
         if (bank_side(obj) !== bank_side(u.loc) && g.bankOpen(u.loc)) this.river(g, u);
       }
@@ -76,7 +76,7 @@ class JapanAI {
     units.sort((a, b) => key[a.id] - key[b.id]);
     this.targets = {};
     for (const u of units) {
-      if (u.id === 'J116' && !g.st.res.r116) continue;
+      if ((u.par || u.id) === 'J116' && !g.st.res.r116) continue;
       const obj = this.objective(g, u);
       const rm = g.reach(u, null, false, ez);
       const tgt = this.target(g, u, obj, rm);

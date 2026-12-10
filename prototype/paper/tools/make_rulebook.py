@@ -133,7 +133,7 @@ def fig_combat():
     for hx in ['2829']:
         inner += f'<polygon points="{corners(*center(hx))}" fill="none" stroke="#b3261e" stroke-width="1.1" stroke-dasharray="2 1.2"/>'
     inner += counter('C12', *center('2829'), 0.78)
-    inner += counter('j6', *center('2930'), 0.78)
+    inner += counter('b2', center('2930')[0] + 1.6, center('2930')[1] + 1.6, 0.78) + counter('b1', *center('2930'), 0.78)
     inner += counter('hata', *center('2830'), 0.78)
     for a in ['2930', '2830']:
         (x1, y1), (x2, y2) = center(a), center('2829')
@@ -196,7 +196,7 @@ for gk in sorted(groups, key=int):
     nm, area, st = groups[gk]
     us = units_by_group.get(int(gk), [])
     grp_rows += f'<tr><td>{gk}</td><td>{esc(nm)}</td><td>{"、".join(esc(u["name"].replace("第", "")) + f"({u["max"]})" for u in us)}</td><td>{esc(area)}</td><td>{esc(st)}</td></tr>'
-jun = [u for u in R['units'] if u['side'] == 'J' and u.get('max', 0) > 0]
+jun = [u for u in R['units'] if u['side'] == 'J' and u.get('max', 0) > 0]  # 表中列师团，4步的开局分成两个2步旅团
 jrows = ''.join(f'<tr><td>{esc(u["name"])}</td><td>{u.get("aff", "")}</td><td>{u["q"]}</td><td>{u["a"]}-{u["d"]}-{u["m"]}</td><td>{u["max"]}</td><td>{esc((next((x for x in D["units"] if x["id"] == u["id"]), {}) or {}).get("entry", ""))}</td></tr>' for u in jun)
 
 turn_rows = ''.join(f'<tr><td>{t["t"]}</td><td>{t["date"]}</td><td>{t["rain"]}</td><td>{t["jair"]}</td><td>{t["cair"] or "—"}</td><td>{t["orders"]}</td><td>{esc(t["jrein"])}</td><td>{esc(t["crein"])}</td><td>{"日+1" if t["jrep"] else ""}</td><td>{t["wuhan"]}</td></tr>' for t in D['turns'])
@@ -212,7 +212,7 @@ body = f'''
     <div class="cv-sub">1938年6月—10月 · 长江两岸与大别山</div>
     <div class="cv-line"></div>
     <div class="cv-what">双人兵棋 · 规则书</div>
-    <div class="cv-ctr">{ctr_svg(['j6', 'hata', 'C12', 'c13', 'c72'], 6.2)}</div>
+    <div class="cv-ctr">{ctr_svg(['b1', 'b2', 'hata', 'C12', 'c13', 'c72'], 6.2)}</div>
     <div class="cv-foot">数字版与实体版通用 · 第1版 · 2026年12月</div>
   </div>
 </section>
@@ -233,7 +233,7 @@ body = f'''
 <table class="kv">
 <tr><th>时间</th><td>1回合＝1周。完整战役第1回合是6月12日，共21回合，到10月30日</td></tr>
 <tr><th>地图</th><td>40列×42行六角格，共1680格，覆盖信阳、武汉、南昌、合肥之间</td></tr>
-<tr><th>部队</th><td>日方一个算子是一个师团或支队；中方一个算子是一个军（2至3个师）</td></tr>
+<tr><th>部队</th><td>日方一个算子是一个旅团或支队（4步的师团分成两个旅团）；中方一个算子是一个军（2至3个师）</td></tr>
 <tr><th>步</th><td>算子的兵力单位。1步大约是日方一个联队、中方一个师。受损就减步，步数到0就被消灭</td></tr>
 <tr><th>骰子</th><td>一颗六面骰</td></tr>
 <tr><th>胜负</th><td>游戏结束时按胜利点分出日方大胜、日方小胜、平局、中方小胜、中方大胜（第13章）</td></tr>
@@ -275,7 +275,7 @@ body = f'''
 <figure>{fig_anatomy()}<figcaption>图2　算子各部分的意思（这是减员1步、另有1步临时损失的第6师团）</figcaption></figure>
 <h3>颜色</h3>
 <div class="gallery">
-<div>{ctr_svg(['j6'])}<span>日方 甲</span></div><div>{ctr_svg(['hata'])}<span>日方支队</span></div>
+<div>{ctr_svg(['b1'])}<span>日方 甲（旅团）</span></div><div>{ctr_svg(['hata'])}<span>日方支队</span></div>
 <div>{ctr_svg(['C54'])}<span>中方 甲（未激活）</span></div><div>{ctr_svg(['c13'])}<span>中方 乙</span></div><div>{ctr_svg(['c72'])}<span>中方 丙（减员）</span></div>
 </div>
 <p>日方是黄色，顶部色带按军区分（第11军深红、第2军深褐）。中方是蓝色，甲级最深、丙级最浅，顶部色带按派系区分（中央军、桂军、川军、粤军、东北军、西北军、滇军等）。</p>
@@ -285,7 +285,7 @@ body = f'''
 <tr><td>日方 甲</td><td>4-3-8</td><td>常设师团</td></tr><tr><td>日方 乙</td><td>3-3-8</td><td>特设师团，疾病先由它们承担</td></tr>
 <tr><td>中方 甲</td><td>2-2-7</td><td>中央军精锐</td></tr><tr><td>中方 乙</td><td>1-2-7</td><td>大多数部队</td></tr><tr><td>中方 丙</td><td>1-1-7</td><td>不能坚守；撤进敌方控制区损失加倍</td></tr>
 </table>
-<p>数值是<b>每步</b>的。算子的战斗力＝数值×现存步数（临时损失的步不算）。例：满编的第6师团进攻力是4×4＝16。</p>
+<p>数值是<b>每步</b>的。算子的战斗力＝数值×现存步数（临时损失的步不算）。例：满编的第6师团·一旅（2步）进攻力是4×2＝8。</p>
 <h3>未激活</h3>
 <p>开局时很多中方军是<b>未激活</b>的（灰色，色带写“未激活”）：不能移动、进攻、反应、乘铁路，只能原地防守。用调令或日军靠近时激活（第12章）。</p>
 <h3>支援标记</h3>
@@ -375,8 +375,8 @@ body = f'''
 </ul>
 <div class="ex"><b>例子　攻打湖口</b>
 <div class="two"><div>{fig_combat()}</div><div>
-<p>第6师团（甲，4步）和波田支队（甲，3步）进攻湖口的第12军（乙，3步）。</p>
-<p>攻方：4×4＋4×3＝<b>28</b>；守方：2×3＝<b>6</b>。28÷6＝4.67，取 <b>4:1</b>。</p>
+<p>第6师团的两个旅团（同在一格，各2步）和波田支队（3步）进攻湖口的第12军（乙，3步）。</p>
+<p>攻方：4×2＋4×2＋4×3＝<b>28</b>；守方：2×3＝<b>6</b>。28÷6＝4.67，取 <b>4:1</b>。</p>
 <p>修正：要塞左2；日方航空1点右1、舰炮右1、重炮右1、工兵打要塞右1；中方用1个航空点防守左1。合计右1 → <b>5:1</b>。</p>
 <p>掷出4，结果“守2 退2”：第12军损失2步，还剩1步，要后退2格。它在要塞里可以坚守，但那要再损失2步，等于全军覆没，所以选择撤退。日方可推进1格占领湖口。</p>
 </div></div></div>
@@ -430,18 +430,15 @@ body = f'''
 
 <section>
 <h2>部队拆分</h2>
-<p>拆分让你在宽正面上兵力更灵活：留一个小支队守住要点，大部队继续前进。</p>
+<p>日方的师团默认分成旅团，算子更多、正面更宽；中方可以临时抽出一个师去守空着的要点。</p>
 <div class="split">
-<div><div class="sp-t">日方：拆成两个旅团</div>{ctr_svg(['j6'])}<span class="arr">→</span>{ctr_svg(['b1', 'b2'])}</div>
-<div><div class="sp-t">日方：抽出联队支队（1步）</div>{ctr_svg(['j6'])}<span class="arr">→</span>{ctr_svg(['r1', 'r2'])}</div>
+<div><div class="sp-t">日方：开局编制</div>{ctr_svg(['j6'])}<span class="arr">→</span>{ctr_svg(['b1', 'b2'])}</div>
 <div><div class="sp-t">中方：抽出1个师（1步）</div>{ctr_svg(['c13'])}<span class="arr">→</span>{ctr_svg(['d1', 'd2'])}</div>
 </div>
 <table class="kv">
-<tr><th>什么时候</th><td>日方在该军的移动阶段，中方在中方移动阶段（已激活、本回合没反应）；被拆的部队本回合还没动、没打过</td></tr>
-<tr><th>能拆什么</th><td>日方4步师团可拆成两个旅团（步数各一半）；日方师团可抽出1步联队支队；中方军可抽出1步的师。每个部队同时只能拆出一个</td></tr>
-<tr><th>限制</th><td>格里要放得下多一个算子（最多3个）。守备中的第116师团、第146/147师不能拆</td></tr>
-<tr><th>并回</th><td>拆出的部队和原部队在同一格时，移动阶段可以并回</td></tr>
-<tr><th>注意</th><td>1步的算子没有控制区。拆开的师团只有全部被消灭才算“师团被消灭”。中方拆出的师被消灭后不能重建</td></tr>
+<tr><th>日方旅团</th><td>4步的师团开局（或入场时）就分成两个2步旅团，各自移动、战斗，不能合并。3步的师团和波田支队不分。1938年的日军常设师团本来就是两旅团编制</td></tr>
+<tr><th>中方抽师</th><td>中方移动阶段，已激活、本回合没反应、没动过也没打过的军可以抽出1步的师单独行动，格里要放得下多一个算子（最多3个）。同格时可以并回。第146/147师不能拆</td></tr>
+<tr><th>注意</th><td>1步的算子没有控制区。一个师团的两个旅团都被消灭，才算“师团被消灭”。中方抽出的师被消灭后不能重建</td></tr>
 </table>
 </section>
 
@@ -477,8 +474,8 @@ body = f'''
 <div class="cb2">{B[3] - 1}及以下<br><b>中方大胜</b></div><div class="cb1">{B[3]}—{B[2] - 1}<br><b>中方小胜</b></div><div class="dr">{B[2]}—{B[1] - 1}<br><b>平局</b></div><div class="jb1">{B[1]}—{B[0] - 1}<br><b>日方小胜</b></div><div class="jb2">{B[0]}及以上<br><b>日方大胜</b></div>
 </div>
 <h3>突然胜利（任何回合结束时检查）</h3>
-<ul><li>日方累计{CAL['jdeadSudden']}个师团被消灭：<b>中方大胜</b>。</li><li>日方在第{CAL.get('wuhanSudden', 15)}回合或更早控制汉口、汉阳、武昌：<b>日方大胜</b>。</li><li>同时出现时中方优先。</li></ul>
-<p class="mute">平衡：按以上数值，两台电脑对打600局，日方胜44%，平局10%，中方胜47%。</p>
+<ul><li>日方累计{CAL['jdeadSudden']}个师团被消灭（两个旅团都没了才算一个师团）：<b>中方大胜</b>。</li><li>日方在第{CAL.get('wuhanSudden', 15)}回合或更早控制汉口、汉阳、武昌：<b>日方大胜</b>。</li><li>同时出现时中方优先。</li></ul>
+<p class="mute">平衡：按以上数值，两台电脑对打600局，日方胜48%，平局9%，中方胜43%。</p>
 </section>
 
 <section class="pb">
@@ -486,8 +483,8 @@ body = f'''
 <h3>完整战役（21回合，6月12日—10月30日）</h3>
 <p>中方先部署，然后日方部署。“某地周围2格”指以该格为中心2格以内任选。</p>
 <table class="small"><tr><th>组</th><th>名称</th><th>部队（步数）</th><th>部署区</th><th>开局</th></tr>{grp_rows}</table>
-<p><b>日方开局</b>：波田支队、第6师团（安庆3721或相邻一格）、重炮1、工兵1在安庆；舰队2在第1江段。日方控制合肥3906、舒城3610、桐城3614、安庆3721及合肥以东各格，其余归中方。</p>
-<table class="small"><tr><th>日方部队</th><th>军</th><th>素质</th><th>攻-防-移</th><th>步</th><th>入场</th></tr>{jrows}</table>
+<p><b>日方开局</b>：波田支队、第6师团两个旅团（安庆3721或相邻一格）、重炮1、工兵1在安庆；舰队2在第1江段。日方控制合肥3906、舒城3610、桐城3614、安庆3721及合肥以东各格，其余归中方。</p>
+<p class="mute">下表“步”是整个师团；4步的师团在地图上是两个2步旅团。</p><table class="small"><tr><th>日方部队</th><th>军</th><th>素质</th><th>攻-防-移</th><th>步</th><th>入场</th></tr>{jrows}</table>
 <h3>回合表</h3>
 <table class="small"><tr><th>回合</th><th>日期</th><th>雨天</th><th>日航</th><th>中航</th><th>调令</th><th>日方增援</th><th>中方增援</th><th>补充</th><th>武汉分</th></tr>{turn_rows}</table>
 <div class="scen">
@@ -497,9 +494,9 @@ body = f'''
 <tr><th>部队</th><td>中方只用第1、2、4、6组；日方只有第11军。第2军、第101师团、预备师团、第56和58军都不上场</td></tr>
 <tr><th>增援提前</th><td>第106师团第3回合、第9师团（连同重炮、战车）第5回合、第27师团第7回合到D框</td></tr>
 <tr><th>胜利地点</th><td>{sc_vp}</td></tr>
-<tr><th>胜负</th><td>第{SC['last']}回合结束时计分，不算武汉分。{sb[0]}分及以上日方大胜，{sb[1]}—{sb[0] - 1}日方小胜，{sb[2]}平局，{sb[3]}—{sb[2] - 1}中方小胜，{sb[3] - 1}及以下中方大胜。日方{SC['jdeadSudden']}个师团被消灭则中方突然大胜</td></tr>
+<tr><th>胜负</th><td>第{SC['last']}回合结束时计分，不算武汉分。{sb[0]}分及以上日方大胜，{sb[1]}—{sb[0] - 1}日方小胜，{sb[2]}—{sb[1] - 1}平局，{sb[3]}—{sb[2] - 1}中方小胜，{sb[3] - 1}及以下中方大胜。日方{SC['jdeadSudden']}个师团被消灭则中方突然大胜</td></tr>
 </table>
-<p class="mute">两台电脑对打600局：日方胜44%，平局11%，中方胜46%。</p>
+<p class="mute">两台电脑对打600局：日方胜42%，平局14%，中方胜45%。</p>
 </div>
 </section>
 
@@ -512,7 +509,7 @@ body = f'''
 <tr><th>移动</th><td>点自己的部队，亮起的格都能去：黄色走过去，青色江上运输，紫色铁路。点目标格即可</td></tr>
 <tr><th>叠放</th><td>点叠在一起的算子，整叠会横着摊开，再点要选的那个</td></tr>
 <tr><th>战斗</th><td>红色虚线框是能打的格。点目标，勾选参战部队和支援，面板显示进攻力、防御力和最终比例，再按“掷骰进攻”</td></tr>
-<tr><th>拆分</th><td>选中部队后，面板“选中”里有拆分、并回按钮</td></tr>
+<tr><th>拆分</th><td>中方选中军后，面板“选中”里有抽师、并回按钮</td></tr>
 <tr><th>结束阶段</th><td>右上角“结束阶段”。“撤销”可以取消本阶段刚做的移动</td></tr>
 <tr><th>查看</th><td>面板四个页签：行动、格子（地形与堆叠）、胜负（当前胜利点）、记录（全部战报）。“控制区”“补给”按钮在地图上显示对应范围</td></tr>
 </table>

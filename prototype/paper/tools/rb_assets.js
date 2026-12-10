@@ -12,13 +12,14 @@ const OUT = path.join(__dirname, '..', 'build', 'rulebook'); fs.mkdirSync(OUT, {
     const g = window.__whGame.g, U = id => { const u = g.unit(id); if (!u) throw new Error('missing '+id+' scen='+g.st.scen); return JSON.parse(JSON.stringify(u)); };
     const defs = document.querySelector('#map defs') ? document.querySelector('#map defs').innerHTML : document.querySelector('svg defs').innerHTML;
     const mk = (u) => counterSVG(u, 0, 0, false);
-    const j6 = U('J6'); j6.temp = 0; j6.moved=false;
-    const j6r = U('J6'); j6r.steps = 3; j6r.temp = 1;
+    const whole = u => { if (u.name0) { u.name = u.name0; u.size = 'XX'; u.max = 4; u.steps = 4; } return u; };
+    const j6 = whole(U('J6')); j6.temp = 0; j6.moved=false;
+    const j6r = whole(U('J6')); j6r.steps = 3; j6r.temp = 1;
     const c2 = U('C2'); const c13 = U('C13'); c13.active = true;
     const c72 = U('C72'); c72.steps = 1;
     const hata = U('JHATA'); hata.temp=0;
-    const b1 = U('J6'); b1.name='第6师团·一旅'; b1.size='X'; b1.steps=2; b1.max=2; b1.temp=0;
-    const b2 = U('J6'); b2.name='第6师团·二旅'; b2.size='X'; b2.steps=2; b2.max=2; b2.temp=0;
+    const b1 = whole(U('J6')); b1.name='第6师团·一旅'; b1.size='X'; b1.steps=2; b1.max=2; b1.temp=0;
+    const b2 = whole(U('J6')); b2.name='第6师团·二旅'; b2.size='X'; b2.steps=2; b2.max=2; b2.temp=0;
     const r1 = U('J6'); r1.steps=3; r1.max=3; r1.temp=0; const r2 = U('J6'); r2.name='第6师团·支队'; r2.size='III'; r2.steps=1; r2.max=1; r2.temp=0;
     const d1 = U('C13'); d1.steps=2; d1.max=2; d1.active=true; const d2 = U('C13'); d2.name='第13军·分师'; d2.size='XX'; d2.steps=1; d2.max=1; d2.active=true;
     const sart = U('SART1'), seng = U('SENG1'), stnk = U('STNK1');

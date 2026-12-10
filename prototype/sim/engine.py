@@ -124,7 +124,7 @@ def road_dist(h):
 
 
 # 第12步校准（与网页版 rules.json 的 cal 相同）；第11步的值：jloss 2、jdeadSudden 2、resCost 2/5/4、bands 21/15/7/1、波田2步
-CAL = dict(jloss=1, jdeadSudden=3, resCost=dict(r116=1, r18=3, r15=3), bands=[20, 14, 12, 5], hata=3)
+CAL = dict(jloss=1, jdeadSudden=3, resCost=dict(r116=1, r18=3, r15=3), bands=[23, 17, 15, 7], hata=3)
 
 class Unit:
     __slots__ = ('id', 'side', 'name', 'q', 'a', 'd', 'm', 'steps', 'max', 'temp', 'loc', 'active', 'army', 'fac', 'group',

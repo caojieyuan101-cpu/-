@@ -108,6 +108,7 @@ const eff = u => Math.max(0, u.steps - u.temp);
 const ground = u => u.kind === 'unit';
 const onMap = u => isHex(u.loc);
 const other = s => s === 'J' ? 'C' : 'J';
+const rootId = u => u.par || u.id;   // 拆开的部队归到原部队
 
 const PHASE_NAME = {start: '回合开始', 'J-res': '日方：预备与封锁', 'C-act': '中方：调令', air: '支援分配', 'J-move': '日方移动', 'C-react': '中方反应',
   'J-combat': '日方战斗', 'C-move': '中方移动（含铁路）', 'C-combat': '中方战斗', end: '回合结束'};
@@ -134,6 +135,15 @@ class Game {
     if (sc) { st.scen = o.scen; const drop = new Set(sc.drop);   // 短剧本：不参战的部队移出
       st.units = st.units.filter(u => !drop.has(u.id) && !(u.side === 'C' && u.group && !sc.keepGroups.includes(u.group)));
       for (const u of st.units) if (sc.turns && u.id in sc.turns) u.turn = sc.turns[u.id]; }   // 增援提前
+    if (CAL.brigades) {   // 日方4步师团开局就是两个旅团，不再合并
+      const add = [];
+      for (const u of st.units) if (u.side === 'J' && ground(u) && u.size === 'XX' && u.max >= 4) {
+        const c = JSON.parse(JSON.stringify(u)); u.name0 = u.name; u.size0 = 'XX'; u.max0 = u.max;
+        c.id = u.id + '-b'; c.par = u.id; c.steps = Math.floor(u.steps / 2); c.max = Math.floor(u.max / 2); c.size = 'X'; c.name = u.name + '·二旅'; c.repl = 0;
+        u.steps -= c.steps; u.max -= c.max; u.size = 'X'; u.name = u.name0 + '·一旅'; add.push([u, c]);
+      }
+      for (const [u, c] of add) st.units.splice(st.units.indexOf(u) + 1, 0, c);
+    }
     const g = new Game(st);
     g.unit('SART1').follow = 'J6'; g.unit('SENG1').follow = 'JHATA';   // 与 ai.py setup 相同
     g.beginTurn(1);
@@ -486,7 +496,7 @@ class Game {
     for (const u of this.st.units) {
       if (u.loc !== 'REIN' || u.turn !== t) continue;
       if (u.side === 'J') {
-        if (u.id === 'J116') u.loc = '3721';
+        if (rootId(u) === 'J116') u.loc = '3721';
         else if (u.kind !== 'unit') u.loc = u.entry;
         else u.loc = u.army.includes('2军') ? 'C' : 'D';
         this.say(`${u.name}到达${{C: 'C框（合肥以东）', D: 'D框（长江下游）', '3721': '安庆'}[u.loc] || u.loc}`, 'J');
@@ -650,7 +660,7 @@ class Game {
       if (u.loc === 'C') { for (const h of C_ENTRY) if (this.stack_ok(h, u.steps, 1) && !this.occ(h, 'C').length) out[h] = {cost: 0, how: 'enter'}; return out; }
       if (u.loc === 'D') { this.riverDests(u).forEach(h => out[h] = {cost: 0, how: 'river'}); return out; }
       if (!onMap(u)) return out;
-      const garrison = u.id === 'J116' && !st.res.r116;
+      const garrison = rootId(u) === 'J116' && !st.res.r116;
       const rm = this.reach(u);
       for (const [h, c] of rm) if (h !== u.loc && this.stack_ok(h, u.steps, 1) && (!garrison || dist(h, '3721') <= 1)) out[h] = {cost: c, how: 'move'};
       if (!garrison && this.bankOpen(u.loc)) this.riverDests(u).forEach(h => { if (!out[h] && h !== u.loc) out[h] = {cost: 0, how: 'river'}; });
@@ -725,7 +735,8 @@ class Game {
   splitOptions(u) {
     if (!this.canReorg(u && u.side, u) || u.moved || u.fought || u.par) return [];
     if (this.st.units.some(x => x.par === u.id && x.loc !== 'DEAD')) return [];
-    if (u.id === 'J116' && !this.st.res.r116) return [];
+    if (rootId(u) === 'J116' && !this.st.res.r116) return [];
+    if (CAL.brigades && u.side === 'J') return [];
     if (u.id === 'C146') return [];
     if (!this.stack_ok(u.loc, 0, 1)) return [];
     const o = [];
@@ -758,6 +769,7 @@ class Game {
   }
   mergeOptions(u) {
     if (!this.canReorg(u && u.side, u)) return [];
+    if (CAL.brigades && u.side === 'J') return [];
     const root = u.par || u.id;
     return this.st.units.filter(x => x !== u && x.loc === u.loc && ground(x) && (x.id === root || x.par === root) && (x.par || u.par)).map(x => x.id);
   }
@@ -799,7 +811,7 @@ class Game {
   }
   reserveOptions() {
     const t = this.st.turn, r = this.st.res, o = [];
-    if (!r.r116 && this.unit('J116').loc !== 'REIN' && this.unit('J116').loc !== 'DEAD') o.push(['r116', '解除第116师团守备', CAL.resCost.r116]);
+    if (!r.r116 && this.st.units.some(x => rootId(x) === 'J116' && x.loc !== 'REIN' && x.loc !== 'DEAD')) o.push(['r116', '解除第116师团守备', CAL.resCost.r116]);
     if (!r.r18 && t >= 9 && t <= 14 && this.unit('J18')) o.push(['r18', '调用第18师团', CAL.resCost.r18]);
     if (!r.r15 && t >= 9 && this.unit('J15')) o.push(['r15', '调用第15师团', CAL.resCost.r15]);
     return o;
@@ -808,7 +820,7 @@ class Game {
     if (!this.canAct(side) || side !== 'J' || phaseKind(this.ph) !== 'J-res') return '现在不能调预备';
     if (!this.reserveOptions().some(x => x[0] === key)) return '现在不能调这支部队';
     this.st.res[key] = true;
-    if (key === 'r18' || key === 'r15') { const u = this.unit(key === 'r18' ? 'J18' : 'J15'); u.loc = 'D'; this.inc('调用' + u.name); }
+    if (key === 'r18' || key === 'r15') { const rid = key === 'r18' ? 'J18' : 'J15'; for (const x of this.st.units) if (rootId(x) === rid) x.loc = 'D'; this.inc('调用' + (this.unit(rid).name0 || this.unit(rid).name)); }
     const rc = CAL.resCost; this.say({r116: `解除第116师团守备（−${rc.r116}分）`, r18: `调用第18师团到D框（−${rc.r18}分）`, r15: `调用第15师团到D框（−${rc.r15}分）`}[key], 'J');
     return null;
   }
@@ -886,7 +898,7 @@ class Heap {
 function resText(r) { return r.replace(/A(\d)/, '攻损$1 ').replace(/D(\d)/, '守损$1 ').replace(/R(\d)/, '退$1').trim(); }
 function bandText(b) { return b.replace('J', '日方').replace('C', '中方'); }
 
-const WH = {init, Game, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
+const WH = {init, Game, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, rootId, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
   get TERR() { return TERR; }, get ROAD() { return ROAD; }, get RAIL() { return RAIL; }, get BANK() { return BANK; }, get TOWNS() { return TOWNS; },
   roadOf, railOf, VP, VPNAME, WUHAN, FORT, CITY, BLOCKS, MONTH, DATES, CRT, COLS, PHASE_NAME, C_ENTRY, resText, bandText};
 if (typeof module !== 'undefined' && module.exports) module.exports = WH; else root.WH = WH;
