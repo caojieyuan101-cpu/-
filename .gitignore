@@ -7,3 +7,5 @@ prototype/paper/build/rulebook/*.ttf
 prototype/paper/build/rulebook/map.svg
 prototype/paper/build/rulebook/map.jpg
 prototype/paper/build/rulebook/ui.png
+prototype/paper/build/countersheet/*.ttf
+prototype/paper/build/countersheet/*.otf
