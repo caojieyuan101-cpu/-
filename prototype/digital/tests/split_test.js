@@ -2,11 +2,12 @@
 const {chromium} = require('playwright');
 const URL = process.env.URL || 'http://localhost:8766/index.html';
 const results = []; const ok = (name, cond, info='') => results.push([cond ? 'PASS' : 'FAIL', name, info]);
+const toSetup = async p => { await p.click('[data-go="scn"]'); await p.click('.sc[data-scn=""]'); };
 (async () => {
   const browser = await chromium.launch(); const page = await browser.newPage({viewport:{width:1400,height:900}});
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto(URL); await page.waitForFunction(() => window.__whGame && window.__whGame.ready());
-  await page.selectOption('#aiSide', 'J'); await page.click('#btnAI');
+  await toSetup(page); await page.selectOption('#aiSide', 'J'); await page.click('#btnAI');
   await page.evaluate(() => { window.__whGame.ui.speed = 0; });
   await page.waitForFunction(() => window.__whGame.actor() === 'J', null, {timeout: 20000});
   await page.click('#btnEnd');
@@ -22,7 +23,7 @@ const results = []; const ok = (name, cond, info='') => results.push([cond ? 'PA
   ok('撤销可以取消移动', !(await page.isDisabled('#btnUndo')));
   // 中方：同一台电脑模式里抽师
   await page.evaluate(() => { localStorage.clear(); });
-  await page.click('#btnMenu'); await page.click('#btnHot');
+  await page.click('#btnMenu'); await toSetup(page); await page.click('#btnHot');
   await page.waitForFunction(() => window.__whGame.actor() === 'J', null, {timeout: 20000});
   for (let i = 0; i < 30; i++) { const ph = await page.evaluate(() => window.__whGame.g.ph); if (ph.startsWith('C-move')) break; await page.evaluate(() => { const W = window.__whGame; if (W.g.st.pending) { const p = W.g.st.pending; if (p.kind === 'hold') W.g.doHold(p.side, false); else W.g.doAdvance(p.side, []); } else W.g.doEnd(W.g.owner()); }); await page.evaluate(() => window.__whGame.drive()); }
   s = await page.evaluate(() => { const W = window.__whGame, g = W.g; const u = g.units.find(x => x.side === 'C' && x.active && x.size === 'XXX' && x.steps >= 2 && WH.isHex(x.loc) && g.splitOptions(x).length);

@@ -2,6 +2,7 @@
 const {chromium} = require('playwright');
 const URL = process.env.URL || 'http://localhost:8766/index.html';
 const results = []; const ok = (name, cond, info='') => { results.push([cond ? 'PASS' : 'FAIL', name, info]); };
+const toSetup = async p => { await p.click('[data-go="scn"]'); await p.click('.sc[data-scn=""]'); };
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({viewport: {width: 1400, height: 900}});
@@ -9,7 +10,7 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   await page.goto(URL); await page.waitForFunction(() => window.__whGame && window.__whGame.ready());
   ok('开始页显示', await page.isVisible('#lobby'));
   // ---- AI模式，执日方 ----
-  await page.selectOption('#aiSide', 'J'); await page.selectOption('#aiStyle', 'normal');
+  await toSetup(page); await page.selectOption('#aiSide', 'J'); await page.selectOption('#aiStyle', 'normal');
   await page.click('#btnAI');
   await page.evaluate(() => { window.__whGame.ui.speed = 0; });
   await page.waitForFunction(() => window.__whGame.actor() === 'J', null, {timeout: 20000});
@@ -73,7 +74,7 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   ok('刷新后继续存档', s >= 4, 'turn ' + s);
 
   // ---- AI模式，执中方，一直结束阶段打完整局 ----
-  await page.click('#btnMenu');
+  await page.click('#btnMenu'); await toSetup(page);
   await page.selectOption('#aiSide', 'C'); await page.click('#btnAI');
   await page.evaluate(() => { window.__whGame.ui.speed = 0; });
   await page.waitForFunction(() => window.__whGame.actor() === 'C' || window.__whGame.g.st.result, null, {timeout: 30000});
@@ -98,7 +99,7 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   await page.click('#endX');
 
   // ---- 同一台电脑 ----
-  await page.click('#btnMenu'); await page.click('#btnHot');
+  await page.click('#btnMenu'); await toSetup(page); await page.click('#btnHot');
   await page.waitForFunction(() => window.__whGame.actor() === 'J');
   await page.click('#btnEnd');
   await page.waitForFunction(() => window.__whGame.actor() === 'C');

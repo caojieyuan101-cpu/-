@@ -402,7 +402,7 @@ table{background:#fbf7ea}
 #endbox .tghead{font:700 12px/1 var(--num);letter-spacing:.3em;color:var(--red);border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px;width:calc(100% - 140px)}
 #endbox .endseal.C{border-color:#2c4a6b;color:#2c4a6b}
 #endbox .vpchart{margin:10px 0 4px;background:#fbf7ea;border:1px solid var(--line);padding:8px 10px}
-@media (max-width:900px){#lobby .card{grid-template-columns:1fr}#lobby .poster{display:none}#lobby .dossier{padding-left:0}}
+@media (max-width:900px){#lobby .card{grid-template-columns:1fr}#lobby .dossier{padding-left:0}}
 
 #lPcs text.cn,#lFan text.cn,#heroPcs text.cn,.ucard svg text.cn{font-family:var(--num)}
 .pencil path:first-child{stroke-dasharray:100;animation:pdraw .45s ease-out both}
@@ -501,6 +501,89 @@ details.help summary{cursor:pointer;font-size:13px;color:var(--ink2);list-style:
 details.help summary::before{content:"＋ ";color:var(--ink3)}
 details.help[open] summary::before{content:"－ "}
 details.help p{margin:6px 0 0}
+/* ===== 主页面 v2：海报标题画面 → 选剧本 → 规则与对手 ===== */
+#lobby{padding:0;display:block;overflow:auto}
+#lobby .scr{min-height:100%;box-sizing:border-box}
+#lobby .scr[hidden]{display:none!important}
+#lobby .title{display:grid;grid-template-columns:auto minmax(220px,300px);justify-content:center;align-items:center;gap:clamp(28px,5vw,72px);padding:3vh 4vw}
+#lobby .title .poster{background:var(--paper);padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.65);height:min(86vh,980px);aspect-ratio:852/872;box-sizing:border-box}
+#lobby .title .poster svg{width:100%;height:100%}
+#lobby .menu{display:flex;flex-direction:column;align-items:stretch;color:var(--roomtx)}
+#lobby .mtag{font:700 12px/1 var(--serif);letter-spacing:.42em;color:var(--brass2);padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--roomln)}
+#lobby .mi{all:unset;box-sizing:border-box;display:block;cursor:pointer;position:relative;padding:11px 0 11px 22px;font:700 19px/1.2 var(--serif);letter-spacing:.32em;color:var(--roomtx);transition:color .15s,padding .15s}
+#lobby .mi::before{content:"";position:absolute;left:0;top:50%;width:10px;height:2px;background:var(--roomln);transition:width .15s,background .15s}
+#lobby .mi:hover,#lobby .mi:focus-visible{color:#fff;padding-left:28px}
+#lobby .mi:hover::before,#lobby .mi:focus-visible::before{width:16px;background:var(--red)}
+#lobby .mi.big{font-size:30px;font-weight:900;letter-spacing:.24em;padding:6px 0 16px 22px;color:#fff}
+#lobby .mi.big::before{background:var(--red);width:14px;top:calc(50% - 5px)}
+#lobby .mi[hidden]{display:none}
+#lobby #resume:empty{display:none}
+#lobby #resume{margin:0 0 6px 22px;padding:2px 0 10px;border-bottom:1px solid var(--roomln)}
+#lobby .rs{display:flex;align-items:center;gap:4px}
+#lobby .mi.sm{font:400 13px/1.4 var(--serif);letter-spacing:.06em;color:var(--roomtx2);padding:4px 0 4px 0}
+#lobby .mi.sm::before{display:none}
+#lobby .mi.sm:hover{color:var(--brass2);padding-left:4px}
+#lobby .rs .x{all:unset;cursor:pointer;color:var(--ink3);font-size:15px;padding:0 6px}
+#lobby .rs .x:hover{color:var(--red)}
+#lobby .mfoot{margin:26px 0 0;padding-top:14px;border-top:1px solid var(--roomln);font-size:12px;line-height:1.8;color:var(--roomtx2);letter-spacing:.12em}
+/* 二级页通用页眉 */
+#lobby .shead{display:flex;align-items:baseline;gap:16px;max-width:860px;margin:0 auto 26px;padding-bottom:12px;border-bottom:1px solid var(--roomln);color:var(--roomtx)}
+#lobby .shead b{font:900 22px/1 var(--serif);letter-spacing:.3em}
+#lobby .shead span{margin-left:auto;font-size:13px;color:var(--roomtx2);letter-spacing:.1em}
+#lobby .back{all:unset;cursor:pointer;font:700 14px/1 var(--serif);color:var(--roomtx2);letter-spacing:.12em}
+#lobby .back:hover{color:var(--brass2)}
+/* 选剧本 */
+#lobby .scn{padding:7vh 4vw 5vh}
+#lobby .scards{display:grid;grid-template-columns:repeat(2,minmax(0,400px));justify-content:center;gap:clamp(20px,3vw,40px)}
+#lobby .sc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;aspect-ratio:4/5;padding:28px 30px 26px;box-shadow:0 18px 44px rgba(0,0,0,.55);transition:transform .2s cubic-bezier(.3,.7,.3,1),box-shadow .2s}
+#lobby .sc:hover,#lobby .sc:focus-visible{transform:translateY(-6px);box-shadow:0 28px 60px rgba(0,0,0,.65)}
+#lobby .sc b{font:900 40px/1.1 var(--serif);letter-spacing:.16em}
+#lobby .sc .scdate{font:700 13px/1.4 var(--serif);letter-spacing:.12em}
+#lobby .sc .scdesc{font-size:14px;line-height:1.7;margin-top:4px}
+#lobby .sc i{font-style:normal;font-size:12px;letter-spacing:.14em;margin-top:8px;padding-top:10px;border-top:1px solid currentColor;opacity:.8}
+#lobby .sc .sctag{position:absolute;left:30px;top:26px;font:900 12px/1 var(--serif);letter-spacing:.3em;padding:5px 6px 5px 9px;border:1.5px solid currentColor}
+/* 武汉会战：青天白日 */
+#lobby .sc.wuhan{background:#173a6b;color:#f6f3ea}
+#lobby .sc.wuhan::before{content:"";position:absolute;inset:10px;border:1px solid rgba(246,243,234,.35);pointer-events:none}
+#lobby .sc.wuhan .sun{position:absolute;width:84%;right:-24%;top:-14%;opacity:.96;transition:transform 1.2s cubic-bezier(.3,.7,.3,1)}
+#lobby .sc.wuhan:hover .sun{transform:rotate(15deg)}
+#lobby .sc.wuhan .sctag{color:#f6f3ea}
+#lobby .sc.wuhan .scdesc{color:rgba(246,243,234,.82)}
+/* 马当—九江：纸面江图 */
+#lobby .sc.jj{background:var(--paper);color:var(--ink)}
+#lobby .sc.jj::before{content:"";position:absolute;inset:10px;border:1px solid var(--line);pointer-events:none}
+#lobby .sc.jj .river{position:absolute;left:8%;right:8%;top:16%;width:84%}
+#lobby .sc.jj .sctag{color:var(--red)}
+#lobby .sc.jj .scdesc{color:var(--ink2)}
+/* 规则与对手 */
+#lobby .setup{padding:6vh 4vw 5vh}
+#lobby .setup .folder{max-width:860px;margin:0 auto;box-sizing:border-box;padding:22px 28px 20px}
+#lobby .setup .folder::before{content:"开局卷宗"}
+/* 设置 / 音效面板 */
+#lobby .sheet{position:fixed;inset:0;z-index:5;background:rgba(10,12,11,.55);display:grid;place-items:center;padding:12px}
+#lobby .sheet[hidden]{display:none}
+#lobby .sbox{background:var(--paper);color:var(--ink);width:min(440px,100%);padding:20px 24px 18px;box-shadow:0 20px 50px rgba(0,0,0,.6);border-radius:2px}
+#lobby .sbox .tghead{font:900 15px/1 var(--serif);letter-spacing:.4em;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:6px}
+#lobby .srow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+#lobby .srow > span{flex:1;font-weight:700}
+#lobby .srow small{display:block;font-weight:400;font-size:12px;color:var(--ink3);margin-top:2px}
+#lobby .srow.col{flex-direction:column;align-items:flex-start}
+#lobby .srow input[type=range]{flex:0 0 150px;accent-color:var(--red)}
+#lobby .srow .num{width:2.4em;text-align:right;font-family:var(--num);font-size:16px}
+#lobby .srow select{min-width:90px}
+#lobby .tg{position:relative;display:inline-block;width:42px;height:22px;cursor:pointer}
+#lobby .tg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+#lobby .tg i{position:absolute;inset:0;border:1.5px solid var(--ink);border-radius:2px;background:#fbf7ea;transition:background .15s}
+#lobby .tg i::after{content:"";position:absolute;left:3px;top:3px;width:13px;height:13px;background:var(--ink3);transition:transform .15s,background .15s}
+#lobby .tg input:checked + i{background:var(--ink)}
+#lobby .tg input:checked + i::after{transform:translateX(19px);background:var(--paper)}
+#lobby .tg input:focus-visible + i{outline:2px solid var(--red);outline-offset:2px}
+@media (max-width:900px){
+  #lobby .title{grid-template-columns:1fr;justify-items:center;gap:18px}
+  #lobby .title .poster{height:auto;width:min(92vw,520px)}
+  #lobby .menu{width:min(92vw,360px)}
+  #lobby .scards{grid-template-columns:minmax(0,420px)}
+}
 </style>
 </head>
 <body>
@@ -547,7 +630,8 @@ details.help p{margin:6px 0 0}
 </div>
 
 <div class="overlay" id="lobby">
-  <div class="card">
+  <!-- 标题画面：海报 + 菜单 -->
+  <section class="scr title" data-scr="title">
     <div class="poster"><svg role="img" aria-label="武汉会战 海报" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 844">
 <defs>
   <clipPath id="ti-clip"><rect x="26" y="26" width="772" height="792"></rect></clipPath>
@@ -643,24 +727,53 @@ details.help p{margin:6px 0 0}
 <g font-family="WHSerif,'Noto Serif SC',serif" font-weight="900"><text x="128" y="74" font-size="94" fill="#24201a" opacity=".55" style="writing-mode:tb" letter-spacing="10">武汉会战</text><text x="124" y="70" font-size="94" fill="#f4eedd" style="writing-mode:tb" letter-spacing="10">武汉会战</text>
 <text x="50" y="792" font-size="26" fill="#f4eedd" letter-spacing="4">一九三八 · 六月至十月</text></g>
 <text x="774" y="792" text-anchor="end" font-family="WHNum,'Barlow Condensed',sans-serif" font-weight="700" font-size="26" fill="#d8b865" letter-spacing="10">WUHAN 1938</text></svg></div>
-    <div class="dossier">
-    <div class="dhead"><b>参谋本部 · 作战室</b><span>双人兵棋 · 1938年6月—10月 · 长江两岸与大别山</span></div>
+    <nav class="menu" aria-label="主菜单">
+      <div class="mtag">参谋本部 · 作战室</div>
+      <button class="mi big" data-go="scn">开始作战</button>
+      <button class="mi" id="btnClose" hidden>回到对局</button>
+      <div id="resume"></div>
+      <button class="mi" data-go="set">设置</button>
+      <button class="mi" data-go="snd">音效调整</button>
+      <button class="mi" data-go="ref">规则速查</button>
+      <p class="mfoot">双人兵棋 · 1938年6月—10月<br>长江两岸与大别山北麓</p>
+    </nav>
+  </section>
+
+  <!-- 选择剧本 -->
+  <section class="scr scn" data-scr="scn" hidden>
+    <header class="shead"><button class="back" data-go="title">‹ 返回</button><b>选择剧本</b><span>第一步 / 共两步</span></header>
+    <div class="scards" role="radiogroup" aria-label="剧本">
+      <button type="button" class="sc wuhan" data-scn="" role="radio">
+        <svg class="sun" viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="0.00,-40.00 -5.59,-20.86 -20.00,-34.64 -15.27,-15.27 -34.64,-20.00 -20.86,-5.59 -40.00,-0.00 -20.86,5.59 -34.64,20.00 -15.27,15.27 -20.00,34.64 -5.59,20.86 -0.00,40.00 5.59,20.86 20.00,34.64 15.27,15.27 34.64,20.00 20.86,5.59 40.00,0.00 20.86,-5.59 34.64,-20.00 15.27,-15.27 20.00,-34.64 5.59,-20.86" fill="#f6f3ea"/><circle r="21.6" fill="#173a6b"/><circle r="18.6" fill="#f6f3ea"/></svg>
+        <span class="sctag">全役</span>
+        <b>武汉会战</b>
+        <span class="scdate">一九三八年六月十二日 — 十月三十日</span>
+        <span class="scdesc">长江两岸加大别山北麓，日军两个军分路西进，中方层层阻击，保卫大武汉。</span>
+        <i>21回合 · 约三小时</i>
+      </button>
+      <button type="button" class="sc jj" data-scn="jj" role="radio">
+        <svg class="river" viewBox="0 0 200 120" aria-hidden="true"><path d="M-4,92 C30,86 44,60 76,62 S120,84 146,58 S184,26 206,30" fill="none" stroke="#3c6684" stroke-width="7" stroke-linecap="round" opacity=".22"/><path d="M-4,92 C30,86 44,60 76,62 S120,84 146,58 S184,26 206,30" fill="none" stroke="#3c6684" stroke-width="1.2"/><g fill="#24201a"><rect x="168" y="30" width="7" height="7" transform="rotate(45 171.5 33.5)"/><rect x="104" y="72" width="6" height="6"/><rect x="56" y="58" width="6" height="6"/></g><g font-size="11" fill="#24201a" font-family="WHSerif,serif" font-weight="700"><text x="160" y="52">马当</text><text x="98" y="94">湖口</text><text x="46" y="52">九江</text></g></svg>
+        <span class="sctag">短剧本</span>
+        <b>马当—九江</b>
+        <span class="scdate">一九三八年六月 — 八月十四日</span>
+        <span class="scdesc">只打长江沿线。日方要在8月14日前拿下马当、湖口、九江，中方要守住。</span>
+        <i>10回合 · 约一小时</i>
+      </button>
+    </div>
+  </section>
+
+  <!-- 规则与对手 -->
+  <section class="scr setup" data-scr="setup" hidden>
+    <header class="shead"><button class="back" data-go="scn">‹ 剧本</button><b>规则与对手</b><span id="scnChosen"></span></header>
     <div class="folder">
-    <div class="hero"><div class="seal">一九<br>三八</div><div><h2>武汉会战</h2><div class="sub">1938年6月—10月 · 长江两岸与大别山 · 双人兵棋</div></div><svg id="heroPcs" width="150" height="80" viewBox="-7 -7 30 16"></svg></div>
-    <p class="lede">1938年夏，日军沿长江两岸和大别山北麓进逼武汉，中方层层阻击。一回合一周，共21周。</p>
     <div class="step"><span class="no">壹</span>选规则</div>
     <div class="pick ver" role="radiogroup" aria-label="版本">
       <button type="button" class="opt" data-ver="classic" role="radio"><b>经典版</b><span>纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和兵力。</span><i>无卡牌 · 无将领特性</i></button>
       <button type="button" class="opt" data-ver="cards" role="radio"><b>卡牌版</b><span>双方各有一副史实卡，有进攻卡、反应卡和事件卡，再加上12位将领和部队特性。防守方在对方回合也能出手。</span><i>中方16张 · 日方18张</i></button>
     </div>
-    <div class="step"><span class="no">贰</span>选剧本</div>
-    <div class="pick scn" role="radiogroup" aria-label="剧本">
-      <button type="button" class="opt" data-scn="" role="radio"><b>完整战役</b><span>6月12日至10月30日，长江两岸加大别山北麓，打到武汉。</span><i>21回合 · 约三小时</i></button>
-      <button type="button" class="opt" data-scn="jj" role="radio"><b>马当—九江</b><span>只打长江沿线：日方要在8月14日前拿下马当、湖口、九江，中方要守住。</span><i>10回合 · 约一小时</i></button>
-    </div>
     <select id="scenSel" hidden><option value=""></option><option value="jj"></option></select><select id="verSel" hidden><option value="cards"></option><option value="classic"></option></select>
     <p class="mute" id="scenNote" hidden></p>
-    <div class="step"><span class="no">叁</span>选对手</div>
+    <div class="step"><span class="no">贰</span>选对手</div>
     <div class="modes">
       <div class="mode ai">
         <h4>AI模式</h4>
@@ -676,14 +789,28 @@ details.help p{margin:6px 0 0}
         <div class="row"><button class="p" id="btnVsOnline">新建联机对局</button><button id="btnHot">同一台电脑轮流下</button></div>
       </div>
     </div>
-    <div id="resume"></div>
     <h3>联机对局</h3>
     <p class="mute" id="lobbyMode">正在连接……</p>
     <div class="games" id="games"></div>
-    <div class="row" style="margin-top:8px"><button id="btnClose" hidden>回到对局</button></div>
-      </div>
     </div>
-  </div>
+  </section>
+
+  <!-- 设置 / 音效：卷宗小面板 -->
+  <div class="sheet" id="sheetSet" hidden><div class="sbox">
+    <div class="tghead">设置</div>
+    <div class="srow"><span>电脑速度<small>电脑每走一步停多久</small></span><select id="optSpeed"><option value="900">慢</option><option value="450">中</option><option value="120">快</option><option value="0">立刻</option></select></div>
+    <div class="srow"><span>每回合战报与号外<small>回合开始的电报和重大战果的号外</small></span><label class="tg"><input type="checkbox" id="optNews"><i></i></label></div>
+    <div class="srow"><span>轮到你时移镜头<small>自动把地图移到你的部队</small></span><label class="tg"><input type="checkbox" id="optCam"><i></i></label></div>
+    <div class="row" style="margin-top:14px"><button class="p" data-close-sheet>好</button></div>
+  </div></div>
+  <div class="sheet" id="sheetSnd" hidden><div class="sbox">
+    <div class="tghead">音效调整</div>
+    <div class="srow"><span>音效</span><label class="tg"><input type="checkbox" id="optSnd"><i></i></label></div>
+    <div class="srow"><span>总音量</span><input type="range" id="optVol" min="0" max="100" step="5"><b id="optVolN" class="num"></b></div>
+    <div class="srow"><span>炮声与爆炸</span><input type="range" id="optBoom" min="0" max="100" step="5"><b id="optBoomN" class="num"></b></div>
+    <div class="srow col"><span>试一下</span><div class="row"><button data-try="move">放下算子</button><button data-try="throw">掷骰</button><button data-try="boom">远处炮声</button><button data-try="turn">电报</button><button data-try="card">出牌</button></div></div>
+    <div class="row" style="margin-top:14px"><button class="p" data-close-sheet>好</button></div>
+  </div></div>
 </div>
 <div class="overlay" id="refbox" hidden>
   <div class="card refcard">
@@ -901,19 +1028,20 @@ ${sel ? '<rect class="ring" x="-6.85" y="-6.85" width="13.7" height="13.7" rx="1
 
 /* ---------- 音效（程序合成，不用外部文件） ---------- */
 const SND = (() => {
-  let ac = null, on = lsGet('wh-snd') !== '0'; const last = {};
-  function ctx(){ if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return null; } } if (ac.state === 'suspended') ac.resume().catch(()=>{}); return ac; }
+  let ac = null, on = lsGet('wh-snd') !== '0', master = null, out = null; const last = {};
+  let vol = +(lsGet('wh-vol') ?? 80) / 100, boomV = +(lsGet('wh-boom') ?? 80) / 100;
+  function ctx(){ if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return null; } } if (!master) { master = ac.createGain(); master.gain.value = vol; master.connect(ac.destination); out = master; } if (ac.state === 'suspended') ac.resume().catch(()=>{}); return ac; }
   function tone(c, f, dur, type, vol, f2, t0=0){ const t = c.currentTime + t0, o = c.createOscillator(), gn = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
     gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.008); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(gn).connect(c.destination); o.start(t); o.stop(t + dur + 0.02); }
+    o.connect(gn).connect(out); o.start(t); o.stop(t + dur + 0.02); }
   let nb = null;
   function noise(c, dur, vol, freq, t0=0, kind='lowpass', q=0.8, f2){ const t = c.currentTime + t0;
     if (!nb) { nb = c.createBuffer(1, c.sampleRate * 1.5, c.sampleRate); const d = nb.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1; }
     const src = c.createBufferSource(); src.buffer = nb; const fl = c.createBiquadFilter(); fl.type = kind; fl.frequency.setValueAtTime(freq, t); fl.Q.value = q;
     if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
     const gn = c.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(fl).connect(gn).connect(c.destination); src.start(t); src.stop(t + dur + 0.02); }
+    src.connect(fl).connect(gn).connect(out); src.start(t); src.stop(t + dur + 0.02); }
   // 实物质感：全部用滤波噪声做“碰撞声”，不用电子音色。纸板、木桌、骨骰、电报、远处炮声。
   const knock = (c, f, vol, t0=0, dur=0.05) => { noise(c, dur, vol, f, t0, 'lowpass', 0.9); tone(c, f*0.45, dur*1.4, 'sine', vol*0.5, f*0.3, t0); };
   const tick = (c, f, vol, t0=0) => noise(c, 0.018, vol, f, t0, 'bandpass', 4);
@@ -936,7 +1064,9 @@ const SND = (() => {
     error: c => { knock(c, 200, 0.25); knock(c, 190, 0.18, 0.09); },
     card: c => { noise(c, 0.12, 0.16, 1200, 0, 'bandpass', 0.9, 3200); knock(c, 520, 0.22, 0.1, 0.04); },      // 纸牌滑出、拍在桌上                     // 闷闷两下
   };
-  return {play(k){ if (!on) return; const now = performance.now(); if (last[k] && now - last[k] < 90) return; last[k] = now; const c = ctx(); if (!c) return; try { lib[k](c); } catch(e){} },
+  return {play(k){ if (!on) return; const now = performance.now(); if (last[k] && now - last[k] < 90) return; last[k] = now; const c = ctx(); if (!c) return; try { if ((k === 'boom' || k === 'hit') && boomV < 1) { const gb = c.createGain(); gb.gain.value = boomV; gb.connect(master); out = gb; lib[k](c); out = master; } else lib[k](c); } catch(e){ out = master; } },
+    get vol(){ return vol; }, set vol(v){ vol = v; lsSet('wh-vol', Math.round(v*100)); if (master) master.gain.value = v; },
+    get boom(){ return boomV; }, set boom(v){ boomV = v; lsSet('wh-boom', Math.round(v*100)); },
     get on(){ return on; }, set on(v){ on = v; lsSet('wh-snd', v ? '1' : '0'); }};
 })();
 document.addEventListener('click', e => { if (e.target.closest('button,.it.click,select,label.ck')) SND.play('click'); }, true);
@@ -1027,6 +1157,7 @@ const FX = (() => {
   }
   // 每回合结束：一张电报体战报
   function telegram(t){
+    if (lsGet('wh-news') === '0') return;
     const L = g.st.log.filter(e => e.turn === t && /占领|打散|消灭|坚守|打出【|撤出|重建|突然/.test(e.text)).map(e => e.text);
     if (!L.length) return;
     const me = handSide() || 'C', hq = me === 'C' ? ['第九战区司令长官部', '陈诚'] : ['第十一军司令部', '冈村'];
@@ -1038,6 +1169,7 @@ const FX = (() => {
   // 大事：号外
   const HEAD = {'马当': ['马当要塞失守', '敌舰溯江，长江门户洞开'], '湖口': ['湖口陷落', '鄱阳湖口落入敌手'], '九江': ['九江失守', '赣北门户告急'], '瑞昌': ['瑞昌失陷', '敌军西犯阳新'], '广济': ['广济失守', '鄂东形势危急'], '田家镇': ['田家镇要塞陷落', '武汉东大门洞开'], '六安': ['六安失陷', '大别山北麓告急'], '信阳': ['信阳失守', '平汉路被截断'], '武汉': ['武汉三镇弃守', '国军转进，长期抗战']};
   function extra(k){
+    if (lsGet('wh-news') === '0') return;
     let h, sub, red = false;
     if (k === null) { h = '敌师团被歼'; sub = `日军已有${g.st.jDead}个师团被消灭`; red = true; }
     else if (HEAD[k]) [h, sub] = HEAD[k]; else return;
@@ -1527,7 +1659,7 @@ function readyUnits(a){ const k = WH.phaseKind(g.ph);
   if (k === 'J-move') return g.units.filter(u => u.side === 'J' && u.army === g.armyOf(g.ph) && u.kind === 'unit' && isHex(u.loc) && !u.moved);
   if (k === 'C-move' || k === 'C-react') { const near = new Set(frontHexes('C')); return g.units.filter(u => u.side === 'C' && u.kind === 'unit' && isHex(u.loc) && u.active && !u.moved && !u.reacted && (k === 'C-move' || near.has(u.loc)) && Object.keys(g.moveOptions(u)).length); }
   return []; }
-function autoFocus(){ const a = actor(); if (!a || !g) return; const k = WH.phaseKind(g.ph); let hx = [];
+function autoFocus(){ const a = actor(); if (!a || !g || lsGet('wh-cam') === '0') return; const k = WH.phaseKind(g.ph); let hx = [];
   if (k === 'J-move' || k === 'C-move' || k === 'C-react') { hx = [...new Set(readyUnits(a).map(u => u.loc))]; if (k === 'C-move') { const fr = new Set(frontHexes('C')); const f = hx.filter(h => fr.has(h)); if (f.length) hx = f; } }
   else if (/combat/.test(k)) { const tg = targets(a); hx = tg.slice(); for (const h of tg) for (const u of g.attackers(a, h)) hx.push(u.loc); }
   if (!hx.length) hx = frontHexes(a);
@@ -1778,13 +1910,13 @@ function showEnd(){ SND.play('win'); $('#endcard').innerHTML = endHTML() + '<div
 
 /* ---------- 开始页 ---------- */
 async function showLobby(){
-  $('#lobby').hidden = false;
+  $('#lobby').hidden = false; goScr('title');
   let r = '';
   for (const [m, label] of [['ai','AI模式'],['hot','同一台电脑']]) {
     const s = lsGet('wh-play-' + m); if (!s) continue;
-    try { const o = JSON.parse(s); r += `<div class="game"><span class="grow">继续上次的${label}${m==='ai' ? '（你执' + SIDE[o.sess.sides[0]] + '）' : ''} · 第${o.st.turn}回合${o.st.result ? ' · 已结束' : ''}</span><button data-resume="${m}">继续</button><button data-drop="${m}">删除</button></div>`; } catch(e){}
+    try { const o = JSON.parse(s); r += `<div class="rs"><button class="mi sm" data-resume="${m}">继续 · ${label}${m==='ai' ? '（执' + SIDE[o.sess.sides[0]] + '）' : ''} · 第${o.st.turn}回合${o.st.result ? ' · 已结束' : ''}</button><button class="x" data-drop="${m}" title="删除这个存档">×</button></div>`; } catch(e){}
   }
-  $('#resume').innerHTML = r ? '<h3>本机存档</h3>' + r : '';
+  $('#resume').innerHTML = r;
   await listOnline();
 }
 $('#resume').onclick = e => {
@@ -1815,11 +1947,38 @@ $('#games').onclick = async e => {
 };
 $('#btnAI').onclick = () => startLocal('ai', {side: $('#aiSide').value, style: $('#aiStyle').value});
 $('#btnHot').onclick = () => startLocal('hot', {});
-// 主页面的选项卡片：记住上次的选择
-{ const pick = (sel, attr, v) => { $(sel).value = v; document.querySelectorAll(`[data-${attr}]`).forEach(b => { const on = b.dataset[attr] === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
-  pick('#verSel', 'ver', lsGet('wh-ver') || 'cards'); pick('#scenSel', 'scn', lsGet('wh-scn') || '');
-  document.querySelector('.pick.ver').onclick = e => { const b = e.target.closest('[data-ver]'); if (b) { pick('#verSel', 'ver', b.dataset.ver); lsSet('wh-ver', b.dataset.ver); SND.play('select'); } };
-  document.querySelector('.pick.scn').onclick = e => { const b = e.target.closest('[data-scn]'); if (b) { pick('#scenSel', 'scn', b.dataset.scn); lsSet('wh-scn', b.dataset.scn); SND.play('select'); } }; }
+// 主页面：标题画面 → 选剧本 → 规则与对手
+const SCN_NAME = {'': '武汉会战 · 全役', jj: '马当—九江 · 短剧本'};
+function goScr(k){ document.querySelectorAll('#lobby .scr').forEach(e => e.hidden = e.dataset.scr !== k); closeSheets();
+  if (k === 'setup') $('#scnChosen').textContent = SCN_NAME[$('#scenSel').value] || ''; }
+function closeSheets(){ document.querySelectorAll('#lobby .sheet').forEach(e => e.hidden = true); }
+function openSheet(id){ closeSheets(); $(id).hidden = false; syncOpts(); }
+function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').checked = lsGet('wh-news') !== '0'; $('#optCam').checked = lsGet('wh-cam') !== '0';
+  $('#optSnd').checked = SND.on; $('#optVol').value = Math.round(SND.vol*100); $('#optVolN').textContent = Math.round(SND.vol*100); $('#optBoom').value = Math.round(SND.boom*100); $('#optBoomN').textContent = Math.round(SND.boom*100); }
+const pickOpt = (sel, attr, v) => { $(sel).value = v; document.querySelectorAll(`#lobby [data-${attr}]`).forEach(b => { const on = b.dataset[attr] === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
+pickOpt('#verSel', 'ver', lsGet('wh-ver') || 'cards'); pickOpt('#scenSel', 'scn', lsGet('wh-scn') || '');
+$('#lobby').addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) { const k = go.dataset.go; SND.play('select');
+    if (k === 'set') return openSheet('#sheetSet'); if (k === 'snd') return openSheet('#sheetSnd');
+    if (k === 'ref') { $('#refbox').hidden = false; return; }
+    return goScr(k); }
+  const sc = e.target.closest('.sc[data-scn]');
+  if (sc) { pickOpt('#scenSel', 'scn', sc.dataset.scn); lsSet('wh-scn', sc.dataset.scn); SND.play('card'); return goScr('setup'); }
+  const vb = e.target.closest('[data-ver]');
+  if (vb) { pickOpt('#verSel', 'ver', vb.dataset.ver); lsSet('wh-ver', vb.dataset.ver); SND.play('select'); return; }
+  if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet')) return closeSheets();
+  const tr = e.target.closest('[data-try]'); if (tr) { const was = SND.on; SND.on = true; SND.play(tr.dataset.try); SND.on = was; }
+});
+$('#optSpeed').onchange = e => { ui.speed = +e.target.value; lsSet('wh-speed', e.target.value); };
+$('#optNews').onchange = e => lsSet('wh-news', e.target.checked ? '1' : '0');
+$('#optCam').onchange = e => lsSet('wh-cam', e.target.checked ? '1' : '0');
+$('#optSnd').onchange = e => { SND.on = e.target.checked; $('#btnSnd').textContent = SND.on ? '♪ 开' : '♪ 关'; if (SND.on) SND.play('select'); };
+$('#optVol').oninput = e => { SND.vol = +e.target.value / 100; $('#optVolN').textContent = e.target.value; };
+$('#optVol').onchange = () => SND.play('move');
+$('#optBoom').oninput = e => { SND.boom = +e.target.value / 100; $('#optBoomN').textContent = e.target.value; };
+$('#optBoom').onchange = () => { const was = SND.on; SND.on = true; SND.play('boom'); SND.on = was; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#lobby').hidden) { if (document.querySelector('#lobby .sheet:not([hidden])')) closeSheets(); else if (!$('#lobby [data-scr="title"]').hidden) {} else goScr($('#lobby [data-scr="setup"]').hidden ? 'title' : 'scn'); } });
 $('#scenSel').onchange = () => { const k = $('#scenSel').value; $('#scenNote').textContent = k ? '只打长江沿线：日方要在8月14日前拿下马当、湖口、九江（九江4分），中方守住。参战部队少，增援提前。' : ''; };
 $('#btnVsOnline').onclick = () => createOnline($('#vsSide').value);
 $('#btnMenu').onclick = () => showLobby();

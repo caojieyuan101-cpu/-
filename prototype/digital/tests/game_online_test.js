@@ -18,6 +18,7 @@ const FAKE = (uid) => `
   window.claude = {use: async n => n === 'db' ? db : n === 'user' ? user : null};
 })();`;
 const results = []; const ok = (n, c, i='') => results.push([c ? 'PASS' : 'FAIL', n, i]);
+const toSetup = async p => { await p.click('[data-go="scn"]'); await p.click('.sc[data-scn=""]'); };
 (async () => {
   const browser = await chromium.launch(); const ctx = await browser.newContext({viewport: {width: 1300, height: 850}});
   const errors = [];
@@ -26,11 +27,11 @@ const results = []; const ok = (n, c, i='') => results.push([c ? 'PASS' : 'FAIL'
   const A = await open('u1');
   await A.evaluate(() => localStorage.clear()); await A.reload(); await A.waitForFunction(() => window.__whGame && window.__whGame.ready());
   await A.waitForFunction(() => !document.querySelector('#btnVsOnline').disabled);
-  await A.selectOption('#vsSide', 'J'); await A.click('#btnVsOnline');
+  await toSetup(A); await A.selectOption('#vsSide', 'J'); await A.click('#btnVsOnline');
   await A.waitForFunction(() => window.__whGame.sess && window.__whGame.sess.mode === 'online' && window.__whGame.actor() === 'J', null, {timeout: 10000});
   ok('甲建局执日方，轮到日方', true);
   const B = await open('u2');
-  await B.waitForSelector('[data-open]'); const lobbyTxt = await B.textContent('#games');
+  await toSetup(B); await B.waitForSelector('[data-open]'); const lobbyTxt = await B.textContent('#games');
   ok('乙在开始页看到这局，日方座位显示名字', /甲/.test(lobbyTxt) && /中方：空/.test(lobbyTxt), lobbyTxt.replace(/\s+/g,' ').slice(0,80));
   await B.click('[data-open]');
   await B.waitForFunction(() => window.__whGame.sess && window.__whGame.sess.sides.join() === 'C');
@@ -76,7 +77,7 @@ const results = []; const ok = (n, c, i='') => results.push([c ? 'PASS' : 'FAIL'
   const sb = await B.evaluate(() => JSON.stringify({t: window.__whGame.g.st.turn, ph: window.__whGame.g.ph, v: window.__whGame.g.st.ver, u: window.__whGame.g.units.map(u => u.loc + u.steps).join()}));
   ok('打到第3回合，双方状态完全相同', sa === sb && JSON.parse(sa).t >= 3, sa.slice(0, 60));
   // 第三个人旁观
-  const C = await open('u3'); await C.waitForSelector('[data-open]'); await C.click('[data-open]'); await C.waitForTimeout(400);
+  const C = await open('u3'); await toSetup(C); await C.waitForSelector('[data-open]'); await C.click('[data-open]'); await C.waitForTimeout(400);
   ok('第三个人只能旁观', await C.evaluate(() => window.__whGame.sess.sides.length === 0 && window.__whGame.actor() === null));
   ok('没有脚本错误', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
