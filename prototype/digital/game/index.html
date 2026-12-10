@@ -1358,6 +1358,8 @@ svg.addEventListener('pointermove', e => {
   const [mx,my] = toMap(e); const hh = hexAt(mx,my); hoverInfo(hh);
   if (!drag) peekStack(e, hh);
   if (!drag) return;
+  // 鼠标键其实已经松开（松开时页面正好在刷新、或在窗口外松手，没收到 pointerup）：结束拖动，免得地图自己跟着鼠标跑
+  if (e.pointerType === 'mouse' && !(e.buttons & 1)) { endDrag(e); return; }
   if (drag.pinch) { if (pointers.size < 2) return; const [p,q] = [...pointers.values()]; const d = Math.hypot(p[0]-q[0], p[1]-q[1]);
     const r = svg.getBoundingClientRect(); const cx = drag.view.x + (((p[0]+q[0])/2 - r.left)/r.width)*drag.view.w, cy = drag.view.y + (((p[1]+q[1])/2 - r.top)/r.height)*drag.view.h;
     setView(drag.view); zoom(drag.pinch/d, cx, cy); return; }
@@ -1375,6 +1377,9 @@ svg.addEventListener('pointerup', e => {
   const [mx,my] = toMap(e); const pu = d.pid && g.unit(d.pid);
   clickHex(pu && isHex(pu.loc) ? pu.loc : hexAt(mx,my), d.pid);
 });
+function endDrag(e){ pointers.delete(e.pointerId); svg.classList.remove('drag'); if (drag && drag.piece && drag.moved) { $('#lDrag').innerHTML = ''; render(); } drag = null; }
+svg.addEventListener('lostpointercapture', e => { if (drag && !drag.pinch && pointers.has(e.pointerId)) endDrag(e); });
+window.addEventListener('blur', () => { if (drag) { pointers.clear(); svg.classList.remove('drag'); if (drag.piece && drag.moved) { $('#lDrag').innerHTML = ''; render(); } drag = null; } });
 svg.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); if (drag && drag.piece && drag.moved) { $('#lDrag').innerHTML = ''; render(); } drag = null; });
 svg.addEventListener('pointerleave', e => { if (ui.peek && !drag) { ui.peek = null; render(); } });
 svg.addEventListener('wheel', e => { e.preventDefault(); if (!geo) return; const [mx,my] = toMap(e); zoom(e.deltaY > 0 ? 1.15 : 1/1.15, mx, my); }, {passive:false});
