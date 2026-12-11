@@ -47,6 +47,10 @@ for (const ver of ['classic', 'cards']) {
   if (ver === 'cards') ok('cards：对方手牌被隐藏', rj.cards.hand.C.every(x => x === '?') && rj.cards.hand.J.every(x => x !== '?'));
   ok(`${ver}：终局后不能再操作`, !!apply(room, 'J', {op: 'doEnd', args: []}).err);
 }
+{ const r0 = newRoom({code: 'ABC235', ver: 'classic0', seed: 7}), r1 = newRoom({code: 'ABC236', ver: 'classic', seed: 7});
+  ok('经典版（原版规则）：不开增强、调令、将领', r0.st.ver === 'classic' && !r0.st.opts.enh && !r0.st.opts.ord && !r0.st.opts.lead && !r0.st.units.some(u => u.kind === 'HQ'));
+  ok('增强版：增强、调令、将领全开', r1.st.opts.enh && r1.st.opts.ord && r1.st.opts.lead && r1.st.units.some(u => u.kind === 'HQ'));
+  ok('不认识的版本按增强版建', newRoom({code: 'ABC237', ver: 'xx', seed: 7}).st.opts.enh === true); }
 const c = makeCode(); ok('房间码格式', validCode(c), c);
 ok('房间码拒绝容易看错的字符', !validCode('O0I1L5'));
 console.log(`${pass}/${pass + fail} 通过`); process.exit(fail ? 1 : 0);

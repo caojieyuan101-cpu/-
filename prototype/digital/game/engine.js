@@ -249,6 +249,7 @@ class Game {
   constructor(st) { this.st = st; this.byId = {}; st.units.forEach(u => this.byId[u.id] = u); this._idx = null; this.ai = {J: null, C: null}; this.onEvent = null; }
 
   static create(o = {}) {
+    if (o.ver === 'classic0') o = Object.assign({}, o, {ver: 'classic', opts: Object.assign({}, o.opts, {enh: false, ord: false, lead: false})});   // 老经典版＝经典版不加增强规则
     const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
     const st = {v: 1, seed, rng: seed >>> 0, turn: 0, seq: [], pi: 0, entered: false, phase: '', rain: false,
       ctl: {}, breach: {}, lossJ: 0, lossC: 0, jDead: 0, wuhanTurn: 0, res: {r116: false, r18: false, r15: false},

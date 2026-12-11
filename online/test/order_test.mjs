@@ -38,5 +38,16 @@ ok('日方看得到李品仙本回合已用技能', await sync(p1, () => { const
 // 撤销破坏以外的最后一步
 await W(p2, () => document.querySelector('#btnUndo').click());
 ok('撤销攻势区', await sync(p2, () => !__whGame.g.st.offU));
-ok('没有脚本错误', !p1.errs.length && !p2.errs.length, [...p1.errs, ...p2.errs].slice(0, 3).join(' | '));
+// 经典版（原版规则）也能建联机房间
+const p3 = await mk(); await p3.goto(BASE); await ready(p3);
+await W(p3, () => { localStorage.setItem('wh-cal', '0'); localStorage.setItem('wh-news', '0'); localStorage.setItem('wh-fog', 'off'); });
+await p3.reload(); await ready(p3);
+await W(p3, () => { document.querySelector('#verSel').value = 'classic0'; __whGame.srvCreate('C'); });
+await p3.waitForFunction(() => /room=/.test(location.search) && __whGame.g, null, {timeout: 15000});
+const code3 = await W(p3, () => new URLSearchParams(location.search).get('room'));
+ok('经典版房间：原版规则', await W(p3, () => { const s = __whGame.g.st; return s.ver === 'classic' && !s.opts.enh && !s.opts.ord && !s.opts.lead; }));
+ok('经典版房间：顶栏写经典版', await sync(p3, () => document.querySelector('#tinfo').textContent.startsWith('经典版')));
+const info3 = await (await fetch(BASE + 'api/rooms/' + code3)).json();
+ok('房间信息带版本', info3.rules === 'classic' && info3.enh === false, JSON.stringify({rules: info3.rules, enh: info3.enh}));
+ok('没有脚本错误', !p1.errs.length && !p2.errs.length && !p3.errs.length, [...p1.errs, ...p2.errs, ...p3.errs].slice(0, 3).join(' | '));
 console.log(`${pass}/${pass + fail} 通过`); await b.close();

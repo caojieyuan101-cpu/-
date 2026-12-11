@@ -535,7 +535,7 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #lobby .step{display:flex;align-items:center;gap:10px;margin:16px 0 8px;font:900 15px/1 var(--serif);letter-spacing:.12em;color:var(--ink)}
 #lobby .step .no{display:inline-grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--red);color:var(--red);font-size:13px;letter-spacing:0;transform:rotate(-4deg)}
 #lobby .step::after{content:"";flex:1;border-bottom:1px solid var(--line)}
-#lobby .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#lobby .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#lobby .pick.ver{grid-template-columns:repeat(3,minmax(0,1fr))}
 #lobby .opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fbf7ea;color:var(--ink);border:1px solid var(--line);border-radius:1px;padding:12px 14px 10px;min-height:0;cursor:pointer;font:inherit;position:relative;transition:box-shadow .15s}
 #lobby .opt:hover{box-shadow:0 0 0 1px var(--ink)}
 #lobby .opt b{font:900 18px/1.2 var(--serif);letter-spacing:.06em}
@@ -544,7 +544,7 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #lobby .opt.on{background:var(--paper);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 #lobby .opt.on::after{content:"选定";position:absolute;right:10px;top:10px;border:1.5px solid var(--red);color:var(--red);font:900 12px/1 var(--serif);padding:3px 5px;transform:rotate(6deg);letter-spacing:.1em}
 #lobby .modes{margin-top:0}
-@media (max-width:600px){#lobby .pick{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){#lobby .pick,#lobby .pick.ver{grid-template-columns:minmax(0,1fr)}}
 /* ===== 留白：先删再留白（路线B第3步）===== */
 #track{display:none}
 #mapbox::after{box-shadow:inset 0 0 0 1px #0b0d0c}
@@ -744,11 +744,12 @@ details.help p{margin:6px 0 0}
     <div class="folder">
     <div class="step"><span class="no">壹</span>选规则</div>
     <div class="pick ver" role="radiogroup" aria-label="版本">
-      <button type="button" class="opt" data-ver="classic" role="radio"><b>经典版</b><span>纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和兵力。</span><i>无卡牌 · 无将领特性</i></button>
+      <button type="button" class="opt" data-ver="classic0" role="radio"><b>经典版</b><span>纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和兵力。</span><i>原版规则 · 无卡牌 · 无将领</i></button>
+      <button type="button" class="opt" data-ver="classic" role="radio"><b>增强版</b><span>经典版加炮兵与火力表、空中任务、中方调令（反击令、破坏、预备队）和将领司令部。能做的决定更多，打法更像史实。</span><i>经典版＋炮兵 · 空军 · 调令 · 将领</i></button>
       <button type="button" class="opt" data-ver="cards" role="radio"><b>卡牌版</b><span>双方各有一副史实卡，有进攻卡、反应卡和事件卡，再加上12位将领和部队特性。防守方在对方回合也能出手。</span><i>中方16张 · 日方18张</i></button>
     </div>
     <div class="fogpick"><span class="fl">战争迷雾</span><span class="fopts" role="radiogroup" aria-label="战争迷雾"><button type="button" class="fo" data-fog="off" role="radio">关<small>全图可见</small></button><button type="button" class="fo" data-fog="light" role="radio">轻度<small>看得到位置，相邻才知兵力</small></button><button type="button" class="fo" data-fog="std" role="radio">标准<small>相邻看正面，日2格/中3格看背面，更远看不到</small></button></span></div>
-    <select id="scenSel" hidden><option value=""></option><option value="jj"></option></select><select id="verSel" hidden><option value="cards"></option><option value="classic"></option></select>
+    <select id="scenSel" hidden><option value=""></option><option value="jj"></option></select><select id="verSel" hidden><option value="cards"></option><option value="classic0"></option><option value="classic"></option></select>
     <p class="mute" id="scenNote" hidden></p>
     <div class="step"><span class="no">贰</span>选对手</div>
     <div class="modes">
@@ -806,11 +807,11 @@ details.help p{margin:6px 0 0}
       <li class="C"><b>中方战斗</b><span>点红色虚线框的日军格，勾选部队，看比例后掷骰。</span></li>
       <li><b>回合结束</b><span>自动：结算控制，进入下一回合。</span></li>
     </ol>
-    <h3>增强规则：炮兵、火力表、空中任务</h3>
+    <h3>增强版：炮兵、火力表、空中任务</h3>
     <p><b>火力表</b>：炮击、舰炮、轰炸共用一张表。火力相加找栏（1–2 / 3–4 / 5–7 / 8–11 / 12–16 / 17+），要塞或城市、山地各左移1栏，掷骰：无效、打乱、减1步并打乱。<b>打乱</b>：防御减半，到自己下一次移动结束前不能移动。目标要有己方部队在相邻格，或在日机侦察区（3格）内。</p>
     <p><b>炮兵</b>：日方重炮火力5射程3、野炮火力3射程2，中方炮兵团火力2射程2；舰炮火力4（江段打通后的沿江格）。每回合二选一：炮击，或把火力加到一场进攻的进攻力上（最多等于部队自身进攻力）。炮兵跟着部队走，部队没了就退到3格内的友军；只剩炮兵的格被敌军进入即被缴获。</p>
     <p><b>空中任务</b>：日方航空点可以封锁铁路、侦察（1点）、轰炸（每点火力4）、近距支援（每场最多1点）。中方苏联志愿队可巡逻一个区，拦截区内日机一次。日军进攻得手后可<b>突破</b>：推进时再走1格（不能进中方控制区）。</p>
-    <h3>中方调令与将领</h3>
+    <h3>增强版：中方调令与将领</h3>
     <p><b>调令</b>：除了激活，还能下<b>反击令</b>（进攻右移1栏，参战部队下回合疲惫；打掉守方步数可乘胜追击再打一次，左移1栏）、<b>破坏</b>道路（日军经过没有公路加成、多花2点移动力；破坏得分城日方+1分）、指定<b>预备队</b>（反应阶段全移动力、不占名额）。没用完的留到回合结束。</p>
     <p><b>将领</b>：司令部算子指挥半径3格。中方激活半径外的军多花1张调令；日军半径外的部队进攻没有炮兵、航空、舰炮支援。每位将领每回合1次技能，详见“将领”页。陈诚·战区分属：铁路跨长江调动每支多1张调令。</p>
     <h3>怎么赢</h3>
@@ -1478,7 +1479,7 @@ function showPlayedCard(){
 }
 function topbar(){
   const st = g.st;
-  $('#tinfo').textContent = `${st.ver === 'classic' ? '经典版' : '卡牌版'} · ${WH.SCN(st) ? WH.SCN(st).name + ' · ' : ''}第${st.turn}回合 · ${WH.DATES[st.turn-1]} · ${st.rain ? '雨' : '晴'} · ${phaseLabel(g.ph)}`;
+  $('#tinfo').textContent = `${verName(st)} · ${WH.SCN(st) ? WH.SCN(st).name + ' · ' : ''}第${st.turn}回合 · ${WH.DATES[st.turn-1]} · ${st.rain ? '雨' : '晴'} · ${phaseLabel(g.ph)}`;
   const o = g.owner(), a = actor();
   const chip = $('#whoChip');
   if (st.result) { chip.className = 'chip'; chip.textContent = '对局结束'; }
@@ -1722,6 +1723,7 @@ async function push(){
   } catch(e) { toast('保存到联机对局失败：' + (e.message || e)); }
   finally { pushing = false; }
 }
+function verName(st){ return st.ver !== 'classic' ? '卡牌版' : st.opts && st.opts.enh ? '增强版' : '经典版'; }
 function makeGame(st){
   g = new WH.Game(st);
   if (sess && sess.mode === 'ws') wsWrap(g);
@@ -1765,7 +1767,7 @@ async function createOnline(side){
   if (!db) { toast('这里连不上联机存储，只能用AI模式或同一台电脑'); return; }
   const gid = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
   const scen = $('#scenSel').value || undefined, ver = $('#verSel').value, game = WH.Game.create({ctrl:{J:'human', C:'human'}, scen, ver, fog: fogPick()});
-  const d = new Date(); const name = (ver === 'classic' ? '经典版 · ' : '卡牌版 · ') + (scen ? WH.SCENS[scen].name + ' · ' : '') + `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const d = new Date(); const name = verName(game.st) + ' · ' + (scen ? WH.SCENS[scen].name + ' · ' : '') + `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   await db.doc('wh_games/' + gid).set({id:gid, name, created:Date.now(), updated:Date.now(), seats:{J: side==='J'?myId:null, C: side==='C'?myId:null}, state: JSON.parse(JSON.stringify(game.st)), ver:0, turn:1, over:false});
   await openOnline(gid);
   afterAct();
@@ -2367,7 +2369,7 @@ async function listOnline(){
     const seat = (i, s) => i.seats[s] ? (i.seats[s].name || '有人') + (i.seats[s].online ? '（在线）' : '') : '空';
     $('#games').innerHTML = `<div class="game"><span class="grow"><input id="roomCode" maxlength="6" placeholder="房间码" style="width:120px;text-transform:uppercase;letter-spacing:.2em"></span><button class="p" data-room="?">加入</button></div>`
       + infos.map((i, k) => { if (!i) return ''; let me = {}; try { me = JSON.parse(lsGet(roomKey(i.code)) || '{}'); } catch(e) {}
-        return `<div class="game"><span class="grow"><b>房间 ${esc(i.code)}</b> · ${i.rules === 'classic' ? '经典版' : '卡牌版'}${i.scen ? ' · 短剧本' : ''} · 第${i.turn||1}回合${i.over ? ' · 已结束' : ''}${me.side ? ' · 你执' + SIDE[me.side] : ''}<br><span class="mute">日方：${esc(seat(i, 'J'))} · 中方：${esc(seat(i, 'C'))}</span></span><button data-copy="${esc(i.code)}">复制邀请链接</button><button class="p" data-room="${esc(i.code)}">进入</button></div>`; }).join('');
+        return `<div class="game"><span class="grow"><b>房间 ${esc(i.code)}</b> · ${i.rules === 'classic' ? (i.enh === false ? '经典版' : '增强版') : '卡牌版'}${i.scen ? ' · 短剧本' : ''} · 第${i.turn||1}回合${i.over ? ' · 已结束' : ''}${me.side ? ' · 你执' + SIDE[me.side] : ''}<br><span class="mute">日方：${esc(seat(i, 'J'))} · 中方：${esc(seat(i, 'C'))}</span></span><button data-copy="${esc(i.code)}">复制邀请链接</button><button class="p" data-room="${esc(i.code)}">进入</button></div>`; }).join('');
     return;
   }
   if (!db) { $('#lobbyMode').textContent = '这里连不上联机存储（只有在 Claude 里打开时才能联机）。AI模式和同一台电脑照常可用。'; $('#games').innerHTML = ''; $('#btnVsOnline').disabled = true; return; }
@@ -2406,7 +2408,7 @@ function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').chec
 function fogPick(){ const v = lsGet('wh-fog') || 'std'; return v === 'off' ? undefined : v; }
 function pickFog(v){ document.querySelectorAll('#lobby [data-fog]').forEach(b => { const on = b.dataset.fog === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); }
 const pickOpt = (sel, attr, v) => { $(sel).value = v; document.querySelectorAll(`#lobby [data-${attr}]`).forEach(b => { const on = b.dataset[attr] === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
-pickOpt('#verSel', 'ver', lsGet('wh-ver') || 'cards'); pickFog(lsGet('wh-fog') || 'std'); pickOpt('#scenSel', 'scn', lsGet('wh-scn') || '');
+pickOpt('#verSel', 'ver', lsGet('wh-ver') || 'classic'); pickFog(lsGet('wh-fog') || 'std'); pickOpt('#scenSel', 'scn', lsGet('wh-scn') || '');
 $('#lobby').addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
   if (go) { const k = go.dataset.go; SND.play('select');

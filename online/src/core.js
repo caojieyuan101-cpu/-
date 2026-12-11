@@ -11,7 +11,7 @@ export const OPS = {doMove: true, doAttach: true, doBlockade: true, doRelease: t
 const UNDO_MAX = 40;
 
 export function newRoom({code, scen, ver, seed, fog}) {
-  const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' ? 'cards' : 'classic', seed, fog: fog === 'std' || fog === 'light' ? fog : undefined}).st;
+  const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' || ver === 'classic0' ? ver : 'classic', seed, fog: fog === 'std' || fog === 'light' ? fog : undefined}).st;
   const g = new WH.Game(st); g.index(); settle(g);
   return {code, st: g.st, ver: 1, seats: {J: null, C: null}, undo: {J: [], C: []}, created: Date.now(), updated: Date.now()};
 }
