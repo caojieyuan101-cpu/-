@@ -75,7 +75,7 @@ const LEADERS = [
   {id: 'baichongxi', side: 'C', name: '白崇禧', post: '副参谋总长，代理第五战区', unit: '第五战区（江北，代理）', role: 'off', arrive: 6, until: 14, skill: '调集重兵',
     text: '第6–14回合调令阶段：花1张调令，把江北最多3支部队沿己方控制的公路、铁路集中到一个城镇（这些部队本回合不能再移动）。'},
   {id: 'chencheng', side: 'C', name: '陈诚', post: '第九战区司令长官', unit: '第九战区（江南）', role: 'off', arrive: 0, skill: '战区分属 · 弃守保全',
-    text: '战区分属（限制）：铁路跨长江调动部队，每支多花1张调令。弃守保全（全局1次，第16回合起，日军进入武汉2格内）：武汉守军无视控制区后撤2格，日方得武汉，中方按撤出步数每3步换回1分（最多3分）。'},
+    text: '战区分属（限制）：铁路跨长江调动部队，每支多花1张调令。弃守保全（全局1次，第16回合起，日军进入武汉2格内）：武汉守军无视控制区后撤2格，日方得武汉，中方按撤出步数每3步换回1分（最多3分）；之后中方部队不能再开进武汉三镇（打回来可以）。'},
 ];
 const LBY = {}; LEADERS.forEach(L => LBY[L.id] = L);
 const MARK0 = {q: '', a: 0, d: 0, steps: 0, max: 0, temp: 0, active: true, fac: null, group: null, moved: false, fought: false, reacted: false,
@@ -1013,7 +1013,12 @@ class Game {
   /* ================= 玩家操作 ================= */
   /* 每个操作先查合法性；不合法返回中文原因字符串，合法就执行并返回 null。 */
   canAct(side) { return this.owner() === side && !this.st.result; }
-  moveOptions(u) {
+  moveOptions(u) {   // 陈诚弃守武汉以后，中方部队不能再开进武汉三镇（免得撤出换了分又开回去；打回来可以）
+    const o = this._moveOptions(u);
+    if (u && u.side === 'C' && this.st.abandoned) for (const w of WUHAN) delete o[w];
+    return o;
+  }
+  _moveOptions(u) {
     // 返回 {hex: {cost, how}}；how: move / rail / river / enter
     const st = this.st, ph = this.ph, k = phaseKind(ph), out = {};
     this.index();

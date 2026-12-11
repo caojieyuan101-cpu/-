@@ -1352,6 +1352,7 @@ const OPTC = {move:'#b8913a', enter:'#b8913a', react:'#3c6684', rail:'#6e5a86', 
 function render(){
   if (!g || !geo) return;
   g.index(); const st = g.st; viewOf();
+  if ((ui.pick || ui.pickZone) && ui.pickPh !== st.turn + g.ph) { ui.pick = null; ui.pickZone = null; unpickToast(); }   // 选点模式只在设它的那个阶段有效
   // 日方控制格（含途经后留下的）
   let c = '';
   const jset = new Set(Object.entries(st.ctl).filter(([h,v]) => v === 'J').map(([h]) => h));
@@ -1555,7 +1556,7 @@ $('#zZoc').onclick = () => { ui.zoc = !ui.zoc; $('#zZoc').classList.toggle('on',
 $('#zSup').onclick = () => { ui.sup = !ui.sup; $('#zSup').classList.toggle('on', ui.sup); render(); };
 document.addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,select,textarea')) return;
   if (e.key === 'Escape' && (ui.cardTgt || ui.cardSel)) { ui.cardTgt = null; ui.cardSel = null; render(); return; }
-  if (e.key === 'Escape') { if (!$('#refbox').hidden) { $('#refbox').hidden = true; return; } ui.pick = null; clearSel(); render(); }
+  if (e.key === 'Escape') { if (!$('#refbox').hidden) { $('#refbox').hidden = true; return; } if (ui.pick || ui.pickZone) { ui.pick = null; ui.pickZone = null; unpickToast(); } clearSel(); render(); }
   else if ((e.key === 'n' || e.key === 'N') && g && actor()) nextUnit();
   else if (e.key === '?' ) $('#refbox').hidden = !$('#refbox').hidden; });
 $('#btnRef').onclick = () => { $('#refbox').hidden = false; };
@@ -1574,6 +1575,7 @@ function hoverInfo(h){
   const o = ui.opts[h]; if (o) bits.push({move:'移动消耗' + o.cost, react:'反应消耗' + o.cost, rail:'铁路运输', river:'江上运输' + (g.control(h) !== 'J' ? '（登陆）' : ''), enter:'从C框进入'}[o.how]);
   $('#hover').textContent = bits.join(' · ');
 }
+function unpickToast(){ for (const d of [...$('#toasts').children]) if (/Esc 取消/.test(d.textContent)) d.remove(); }
 function toast(text, cls=''){
   const d = document.createElement('div'); d.className = 'toast ' + cls; d.textContent = text;
   $('#toasts').prepend(d); while ($('#toasts').children.length > 3) $('#toasts').lastChild.remove();
@@ -1606,7 +1608,7 @@ function setTarget(h){
   ui.choice = {air: av.air, art: av.art.slice(), tnk: av.tnk.slice(), eng: av.eng.slice(), nav: av.nav, card: null, guns: (av.guns || []).slice()}; ui.fireT = null;
 }
 // 炮击/轰炸目标：默认勾上射程内全部炮兵
-function setFire(h){ const a = actor(), av = g.fireAvail(a, h); ui.target = null; ui.fireT = h; ui.fc = {guns: av.guns.slice(), nav: av.nav, air: 0}; }
+function setFire(h){ const a = actor(), av = g.fireAvail(a, h); ui.target = null; ui.fireT = h; ui.fc = {guns: av.guns.slice(), nav: av.nav, air: av.guns.length || av.nav ? 0 : Math.min(1, av.air)}; }   // 只有飞机能打时默认派1架，免得开火按钮一打开就是灰的
 // 鼠标停在叠放上就预览摊开；指针在摊开的算子上时保持不收
 function peekStack(e, h){
   if (!g || e.pointerType === 'touch') return;
@@ -1626,13 +1628,13 @@ function clickHex(h, pid){
     return;
   }
   if (ui.pickZone && a) {   // 选侦察区 / 志愿队巡逻区
-    const z = ui.pickZone; ui.pickZone = null; SND.play('select');
+    const z = ui.pickZone; ui.pickZone = null; unpickToast(); SND.play('select');
     act(() => z === 'recon' ? g.doRecon(a, h) : g.doIntercept(a, h), true); return;
   }
   if (ui.pick && a && !st.pending) {   // 破坏 / 抢修 / 集结地
     const p = ui.pick, ok = pickHexes().includes(h);
     if (p.k === 'mass') { if (ok) { p.h = h; p.ids = []; ui.tab = 'act'; tabs(); render(); } else toast('集结地要选亮起的城镇（Esc 取消）'); return; }
-    ui.pick = null; if (!ok) { toast('这里不行，已取消'); render(); return; }
+    ui.pick = null; unpickToast(); if (!ok) { toast('这里不行，已取消'); render(); return; }
     SND.play('select'); act(() => p.k === 'demo' ? g.doOrder(a, 'demo', h) : g.doSkill(a, 'higashikuni', h), true); return;
   }
   if (st.pending && st.pending.kind === 'advance' && st.pending.two && st.pending.side === a && ui.adv.size) {   // 突破：点地图选第二格
@@ -1882,16 +1884,16 @@ function onDo(k, arg){
   if (k === 'aircard') { ui.cardSel = null; SND.play('card'); return act(() => g.doAirCard(a, arg)); }
   if (k === 'loss') { SND.play('flip'); return act(() => g.doLoss(a, arg)); }
   if (k === 'hold') return act(() => g.doHold(a, arg === 'fast' ? 'fast' : arg === '1'));
-  if (k === 'pickm') { ui.pick = {k: arg}; clearSel(); toast(arg === 'demo' ? '点地图上亮起的公路格破坏（Esc 取消）' : arg === 'repair' ? '点亮起的被破坏道路抢修（Esc 取消）' : '点亮起的城镇作为集结地（Esc 取消）'); render(); return; }
-  if (k === 'pickoff') { ui.pick = null; render(); return; }
+  if (k === 'pickm') { ui.pick = {k: arg}; ui.pickPh = g.st.turn + g.ph; clearSel(); toast(arg === 'demo' ? '点地图上亮起的公路格破坏（Esc 取消）' : arg === 'repair' ? '点亮起的被破坏道路抢修（Esc 取消）' : '点亮起的城镇作为集结地（Esc 取消）'); render(); return; }
+  if (k === 'pickoff') { ui.pick = null; unpickToast(); render(); return; }
   if (k === 'resv') { const id = ui.sel; return act(() => g.doOrder(a, 'resv', id), true); }
-  if (k === 'mass') { const p = ui.pick; ui.pick = null; return act(() => g.doSkill(a, 'baichongxi', p.h, p.ids), true); }
+  if (k === 'mass') { const p = ui.pick; ui.pick = null; unpickToast(); return act(() => g.doSkill(a, 'baichongxi', p.h, p.ids), true); }
   if (k === 'skill') { if (arg === 'chencheng' && !twice('aband', '弃守武汉不能撤销：再点一次确认')) return; const id = ui.sel; SND.play('card'); return act(() => g.doSkill(a, arg, id), arg !== 'chencheng'); }
   if (k === 'lead') { const s = g.hq(arg); if (s && isHex(s.loc) && (VIEW || g.st).units.some(u => u.id === s.id)) { selectUnit(s.id); ui.hex = s.loc; centerOn(s.loc); render(); } return; }
   if (k === 'advance') { const ids = [...ui.adv], h2 = ui.adv2 || null; ui.adv = new Set(); ui.adv2 = null; return act(() => g.doAdvance(a, ids, h2)); }
   if (k === 'firet') { ui.target = null; if (arg) { setFire(arg); centerOn(arg); } else ui.fireT = null; render(); return; }
   if (k === 'fire') { const t = ui.fireT, fc = ui.fc; ui.fireT = null; FX.handRoll(); return act(() => g.doBombard(a, t, fc.guns, fc.nav, fc.air)); }
-  if (k === 'zone') { ui.pickZone = arg; toast(arg === 'recon' ? '点地图选侦察区中心（3格内都算看到）' : '点地图选志愿队巡逻区中心（3格内拦截）'); render(); return; }
+  if (k === 'zone') { ui.pickZone = arg; ui.pickPh = g.st.turn + g.ph; toast(arg === 'recon' ? '点地图选侦察区中心（3格内都算看到，Esc 取消）' : '点地图选志愿队巡逻区中心（3格内拦截，Esc 取消）'); render(); return; }
   if (k === 'zoneoff') return act(() => arg === 'recon' ? g.doRecon(a, null) : g.doIntercept(a, null), true);
   if (k === 'pick') { selectUnit(arg); render(); return; }
   if (k === 'next') return nextUnit();
@@ -1921,7 +1923,7 @@ const HELP = {
 const HELP3 = {
   'C-act': '调令还能下反击令、破坏道路、指定预备队（见下）。没用完的调令留到本回合结束，反击令和跨江铁路调动还要用。司令部半径外的军激活多花1张（淡蓝底色是指挥范围）。',
   'C-react': '机动预备队用全部移动力反应，不占2个军的名额。张发奎、李品仙的技能可以在这里先打一仗。',
-  'C-move': '铁路跨长江调动每支多花1张调令（陈诚·战区分属）。中方司令部移动：点它，再点3格内的部队。',
+  'C-move': '国军只能坐铁路经武汉（汉口—武昌）过长江，每支多花1张调令（陈诚·战区分属）。中方司令部移动：点它，再点3格内的部队。',
   'C-combat': '勾“反击令”花1张调令右移1栏，参战部队下回合疲惫；第一击打掉守方步数，这些部队还能乘胜追击再打一次（左移1栏）。',
   'J-move': '司令部跟着部队走（淡黄底色是指挥范围）。第11军派了航空侦察后，冈村可以令一支部队寻隙穿插。',
   'J-combat': '不在本军司令部3格内的部队进攻没有炮兵、航空、舰炮支援；炮击、轰炸目标要在司令部4格内。',
@@ -2007,7 +2009,8 @@ function cSkillHTML(){
   if (g.off5() === 'baichongxi') { const w = g.skillWhy('baichongxi'), p = ui.pick && ui.pick.k === 'mass' ? ui.pick : null;
     if (w) rows.push(`<div class="sk1 mute"><b>白崇禧·调集重兵</b>${esc(w)}</div>`);
     else if (p && p.h) { const pool = g.massUnits(p.h);
-      rows.push(`<div class="sk1"><b>白崇禧·调集重兵</b>集结到${esc(locName(p.h))}，选最多3支：</div><div class="list">${pool.map(u => `<label class="it"><input type="checkbox" data-mass="${u.id}"${p.ids.includes(u.id) ? ' checked' : ''}>${sw(u)}<span>${esc(u.name)}</span><span class="r">${esc(locName(u.loc))}</span></label>`).join('') || '<p class="mute">沿公路、铁路没有能来的部队</p>'}</div><div class="row"><button class="p" data-do="mass"${p.ids.length ? '' : ' disabled'}>集中（1张调令）</button><button data-do="pickoff">取消</button></div>`); }
+      const room = g.cap(p.h) - g.occ(p.h, 'C').reduce((t, u) => t + u.steps, 0);
+      rows.push(`<div class="sk1"><b>白崇禧·调集重兵</b>集结到${esc(locName(p.h))}（还能放${room}步），选最多3支：</div><div class="list">${pool.map(u => `<label class="it"><input type="checkbox" data-mass="${u.id}"${p.ids.includes(u.id) ? ' checked' : ''}>${sw(u)}<span>${esc(u.name)}</span><span class="r">${esc(locName(u.loc))}</span></label>`).join('') || '<p class="mute">沿公路、铁路没有能来的部队</p>'}</div><div class="row"><button class="p" data-do="mass"${p.ids.length ? '' : ' disabled'}>集中（1张调令）</button><button data-do="pickoff">取消</button></div>`); }
     else rows.push(`<div class="sk1"><b>白崇禧·调集重兵</b>${p ? '点地图上亮起的城镇' : '<button data-do="pickm" data-arg="mass">选集结地</button>'}</div>`); }
   if (!g.skillWhy('chencheng')) rows.push(`<div class="sk1"><b>陈诚·弃守保全</b><button data-do="skill" data-arg="chencheng">弃守武汉（全局1次）</button></div>`);
   return rows.length ? '<h3>将领</h3>' + rows.join('') : '';
