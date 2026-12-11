@@ -1,5 +1,6 @@
 // 房间核心逻辑测试：node test/room_test.mjs（先 node build.mjs）
 import {newRoom, apply, redact, WH, makeCode, validCode} from '../src/core.js';
+import {LOCK, applyLock} from '../src/lock.js';
 let pass = 0, fail = 0; const ok = (n, c, i = '') => { c ? pass++ : fail++; console.log((c ? '通过 ' : '失败 ') + n + (i ? '  ' + i : '')); };
 
 for (const ver of ['classic', 'cards']) {
@@ -49,8 +50,14 @@ for (const ver of ['classic', 'cards']) {
 }
 { const r0 = newRoom({code: 'ABC235', ver: 'classic0', seed: 7}), r1 = newRoom({code: 'ABC236', ver: 'classic', seed: 7});
   ok('经典版（原版规则）：不开增强、调令、将领', r0.st.ver === 'classic' && !r0.st.opts.enh && !r0.st.opts.ord && !r0.st.opts.lead && !r0.st.units.some(u => u.kind === 'HQ'));
-  ok('增强版：增强、调令、将领全开', r1.st.opts.enh && r1.st.opts.ord && r1.st.opts.lead && r1.st.units.some(u => u.kind === 'HQ'));
-  ok('不认识的版本按增强版建', newRoom({code: 'ABC237', ver: 'xx', seed: 7}).st.opts.enh === true); }
+  ok('增强版：支援算子、调令开，将领关', r1.st.opts.sup && r1.st.opts.ord && !r1.st.opts.lead && !r1.st.units.some(u => u.kind === 'HQ'));
+  ok('不认识的版本按增强版建', newRoom({code: 'ABC237', ver: 'xx', seed: 7}).st.opts.sup === true); }
+if (LOCK) {   // 联机网站群测锁定：网页发来别的版本/剧本也按锁定建房
+  for (const o of [{ver: 'classic', scen: 'jj'}, {ver: 'cards', scen: ''}, {ver: 'classic0', scen: 'jj'}, {}]) {
+    const a = applyLock({code: 'ABC238', seed: 7, ...o}), r = newRoom(a);
+    ok(`锁定：${JSON.stringify(o)} → ${a.ver}${a.scen ? '/' + a.scen : '/全役'}`, a.ver === LOCK.ver && a.scen === LOCK.scen && r.st.ver === 'classic' && !r.st.opts.sup && !r.st.opts.ord && !r.st.opts.enh && !r.st.scen);
+  }
+}
 const c = makeCode(); ok('房间码格式', validCode(c), c);
 ok('房间码拒绝容易看错的字符', !validCode('O0I1L5'));
 console.log(`${pass}/${pass + fail} 通过`); process.exit(fail ? 1 : 0);

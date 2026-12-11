@@ -1,6 +1,7 @@
 // Cloudflare Worker：大厅接口 + 每局一个 Durable Object 房间（WebSocket，休眠时不计费）
 import {DurableObject} from 'cloudflare:workers';
 import {newRoom, apply, redact, makeCode, makeToken, validCode} from './core.js';
+import {LOCK, applyLock} from './lock.js';
 
 const J = (o, status = 200) => new Response(JSON.stringify(o), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
 const clean = s => String(s || '').replace(/[<>&"']/g, '').slice(0, 16);
@@ -8,12 +9,12 @@ const clean = s => String(s || '').replace(/[<>&"']/g, '').slice(0, 16);
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname;
-    if (p === '/api/ping') return J({ok: true, server: 'wuhan1938'});
+    if (p === '/api/ping') return J({ok: true, server: 'wuhan1938', lock: LOCK});
     if (p === '/api/rooms' && req.method === 'POST') {
       let o = {}; try { o = await req.json(); } catch (e) {}
       for (let i = 0; i < 6; i++) {
         const code = makeCode(), stub = env.ROOM.get(env.ROOM.idFromName(code));
-        const r = await stub.fetch('https://room/init', {method: 'POST', body: JSON.stringify({code, scen: o.scen === 'jj' ? 'jj' : '', ver: o.ver, side: o.side === 'C' ? 'C' : 'J', name: clean(o.name), fog: o.fog === 'std' || o.fog === 'light' ? o.fog : ''})});
+        const r = await stub.fetch('https://room/init', {method: 'POST', body: JSON.stringify(applyLock({code, scen: o.scen === 'jj' ? 'jj' : '', ver: o.ver, side: o.side === 'C' ? 'C' : 'J', name: clean(o.name), fog: o.fog === 'std' || o.fog === 'light' ? o.fog : ''}))});
         if (r.status !== 409) return r;
       }
       return J({err: '房间码用完了，请再试一次'}, 503);

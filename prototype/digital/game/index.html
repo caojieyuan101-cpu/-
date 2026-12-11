@@ -535,7 +535,7 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #lobby .step{display:flex;align-items:center;gap:10px;margin:16px 0 8px;font:900 15px/1 var(--serif);letter-spacing:.12em;color:var(--ink)}
 #lobby .step .no{display:inline-grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--red);color:var(--red);font-size:13px;letter-spacing:0;transform:rotate(-4deg)}
 #lobby .step::after{content:"";flex:1;border-bottom:1px solid var(--line)}
-#lobby .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#lobby .pick.ver{grid-template-columns:repeat(3,minmax(0,1fr))}
+#lobby .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#lobby .pick.ver{grid-template-columns:repeat(3,minmax(0,1fr))}#lobby .pick.ver.one{grid-template-columns:minmax(0,1fr)}#lobby .lock{margin:8px 0 0;font-size:13px;color:var(--ink3)}
 #lobby .opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fbf7ea;color:var(--ink);border:1px solid var(--line);border-radius:1px;padding:12px 14px 10px;min-height:0;cursor:pointer;font:inherit;position:relative;transition:box-shadow .15s}
 #lobby .opt:hover{box-shadow:0 0 0 1px var(--ink)}
 #lobby .opt b{font:900 18px/1.2 var(--serif);letter-spacing:.06em}
@@ -590,7 +590,7 @@ details.help p{margin:6px 0 0}
 #lobby .back:hover{color:var(--brass2)}
 /* 选剧本 */
 #lobby .scn{padding:7vh 4vw 5vh}
-#lobby .scards{display:grid;grid-template-columns:repeat(2,minmax(0,400px));justify-content:center;gap:clamp(20px,3vw,40px)}
+#lobby .scards{display:grid;grid-template-columns:repeat(2,minmax(0,400px));justify-content:center;gap:clamp(20px,3vw,40px)}#lobby .scards.one{grid-template-columns:minmax(0,400px)}
 #lobby .sc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;aspect-ratio:4/5;padding:28px 30px 26px;box-shadow:0 18px 44px rgba(0,0,0,.55);transition:transform .2s cubic-bezier(.3,.7,.3,1),box-shadow .2s}
 #lobby .sc:hover,#lobby .sc:focus-visible{transform:translateY(-6px);box-shadow:0 28px 60px rgba(0,0,0,.65)}
 #lobby .sc b{font:900 40px/1.1 var(--serif);letter-spacing:.16em}
@@ -748,6 +748,7 @@ details.help p{margin:6px 0 0}
       <button type="button" class="opt" data-ver="classic" role="radio"><b>增强版</b><span>经典版加支援算子（炮兵、飞机、舰艇、战车、工兵、要塞炮，在范围内把支援力加进战斗）和中方调令（反击令、破坏、预备队）。长江要一段一段打通。</span><i>经典版＋支援算子 · 调令</i></button>
       <button type="button" class="opt" data-ver="cards" role="radio"><b>卡牌版</b><span>双方各有一副史实卡，有进攻卡、反应卡和事件卡，再加上12位将领和部队特性。防守方在对方回合也能出手。</span><i>中方16张 · 日方18张</i></button>
     </div>
+    <p class="lock" id="lockNote" hidden>测试期间本网站只开放经典版 · 武汉会战全役（AI模式、同机、联机都一样）。</p>
     <div class="fogpick"><span class="fl">战争迷雾</span><span class="fopts" role="radiogroup" aria-label="战争迷雾"><button type="button" class="fo" data-fog="off" role="radio">关<small>全图可见</small></button><button type="button" class="fo" data-fog="light" role="radio">轻度<small>看得到位置，相邻才知兵力</small></button><button type="button" class="fo" data-fog="std" role="radio">标准<small>相邻看正面，日2格/中3格看背面，更远看不到</small></button></span></div>
     <select id="scenSel" hidden><option value=""></option><option value="jj"></option></select><select id="verSel" hidden><option value="cards"></option><option value="classic0"></option><option value="classic"></option></select>
     <p class="mute" id="scenNote" hidden></p>
@@ -2466,7 +2467,13 @@ function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').chec
 function fogPick(){ const v = lsGet('wh-fog') || 'std'; return v === 'off' ? undefined : v; }
 function pickFog(v){ document.querySelectorAll('#lobby [data-fog]').forEach(b => { const on = b.dataset.fog === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); }
 const pickOpt = (sel, attr, v) => { $(sel).value = v; document.querySelectorAll(`#lobby [data-${attr}]`).forEach(b => { const on = b.dataset[attr] === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
-pickOpt('#verSel', 'ver', lsGet('wh-ver') || 'classic'); pickFog(lsGet('wh-fog') || 'std'); pickOpt('#scenSel', 'scn', lsGet('wh-scn') || '');
+const LOCK = window.WH_LOCK || null;   // 联机网站群测期间只开放一个版本+剧本（online/src/lock.js 经 build.mjs 注入；服务器建房也按它强制）
+if (LOCK) {
+  document.querySelectorAll('#lobby .sc[data-scn]').forEach(b => b.hidden = b.dataset.scn !== LOCK.scen); $('#lobby .scards').classList.add('one');
+  document.querySelectorAll('#lobby .opt[data-ver]').forEach(b => b.hidden = b.dataset.ver !== LOCK.ver); $('#lobby .pick.ver').classList.add('one');
+  $('#lockNote').hidden = false;
+}
+pickOpt('#verSel', 'ver', LOCK ? LOCK.ver : lsGet('wh-ver') || 'classic'); pickFog(lsGet('wh-fog') || 'std'); pickOpt('#scenSel', 'scn', LOCK ? LOCK.scen : lsGet('wh-scn') || '');
 $('#lobby').addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
   if (go) { const k = go.dataset.go; SND.play('select');
@@ -2474,10 +2481,10 @@ $('#lobby').addEventListener('click', e => {
     if (k === 'ref') { $('#refbox').hidden = false; return; }
     return goScr(k); }
   const sc = e.target.closest('.sc[data-scn]');
-  if (sc) { pickOpt('#scenSel', 'scn', sc.dataset.scn); lsSet('wh-scn', sc.dataset.scn); SND.play('card'); return goScr('setup'); }
+  if (sc) { if (!LOCK) { pickOpt('#scenSel', 'scn', sc.dataset.scn); lsSet('wh-scn', sc.dataset.scn); } SND.play('card'); return goScr('setup'); }
   const fb = e.target.closest('[data-fog]'); if (fb) { pickFog(fb.dataset.fog); lsSet('wh-fog', fb.dataset.fog); SND.play('select'); return; }
   const vb = e.target.closest('[data-ver]');
-  if (vb) { pickOpt('#verSel', 'ver', vb.dataset.ver); lsSet('wh-ver', vb.dataset.ver); SND.play('select'); return; }
+  if (vb) { if (!LOCK) { pickOpt('#verSel', 'ver', vb.dataset.ver); lsSet('wh-ver', vb.dataset.ver); } SND.play('select'); return; }
   if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet')) return closeSheets();
   const tr = e.target.closest('[data-try]'); if (tr) { const was = SND.on; SND.on = true; SND.play(tr.dataset.try); SND.on = was; }
 });
