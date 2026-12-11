@@ -57,7 +57,7 @@ export class Room extends DurableObject {
   info() {
     const r = this.room, on = this.online();
     const seat = s => r.seats[s] ? {name: r.seats[s].name, online: on[s]} : null;
-    return {code: r.code, ver: r.ver, rules: r.st.ver, enh: !!(r.st.opts && r.st.opts.enh), scen: r.st.scen || '', fog: r.st.fog || '', turn: r.st.turn, over: !!r.st.result, seats: {J: seat('J'), C: seat('C')}, watchers: on.w};
+    return {code: r.code, ver: r.ver, rules: r.st.ver, enh: !!(r.st.opts && (r.st.opts.enh || r.st.opts.sup)), scen: r.st.scen || '', fog: r.st.fog || '', turn: r.st.turn, over: !!r.st.result, seats: {J: seat('J'), C: seat('C')}, watchers: on.w};
   }
   online() { const o = {J: false, C: false, w: 0}; for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.side) o[a.side] = true; else if (a.hello) o.w++; } return o; }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }

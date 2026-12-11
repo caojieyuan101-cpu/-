@@ -16,7 +16,7 @@ const results = []; const ok = (name, cond, info='') => results.push([cond ? 'PA
     await page.evaluate(() => { window.__whGame.ui.speed = 0; });
     await page.waitForFunction(() => window.__whGame.actor() === 'C', null, {timeout: 30000});
     return page.evaluate(() => { const st = window.__whGame.g.st; return {ver: st.ver, enh: !!st.opts.enh, ord: !!st.opts.ord, lead: !!st.opts.lead,
-      hq: st.units.filter(u => u.kind === 'HQ').length, guns: st.units.filter(u => /art|gun/i.test(u.kind || '')).length, tinfo: document.querySelector('#tinfo').textContent}; });
+      hq: st.units.filter(u => u.kind === 'HQ').length, sup: !!st.opts.sup, air: st.units.filter(u => u.kind === 'AIR').length, fg: st.units.filter(u => u.kind === 'FG').length, guns: st.units.filter(u => /art|gun/i.test(u.kind || '')).length, tinfo: document.querySelector('#tinfo').textContent}; });
   };
   await page.click('[data-go="scn"]'); await page.click('.sc[data-scn=""]');
   const btns = await page.$$eval('#lobby .pick.ver .opt', bs => bs.map(b => { const r = b.getBoundingClientRect(); return {v: b.dataset.ver, y: Math.round(r.top), w: Math.round(r.width)}; }));
@@ -24,12 +24,12 @@ const results = []; const ok = (name, cond, info='') => results.push([cond ? 'PA
   await page.screenshot({path: __dirname + '/out/version-setup.png'});
   await toTitle();
   let s = await start('classic0');
-  ok('经典版：原版规则（无增强、无调令、无将领）', s.ver === 'classic' && !s.enh && !s.ord && !s.lead && s.hq === 0, JSON.stringify(s));
+  ok('经典版：原版规则（无增强、无调令、无将领）', s.ver === 'classic' && !s.enh && !s.sup && !s.ord && !s.lead && s.hq === 0, JSON.stringify(s));
   ok('经典版：顶栏写经典版', s.tinfo.startsWith('经典版'), s.tinfo);
   ok('经典版：记住选择', await page.evaluate(() => localStorage.getItem('wh-ver')) === 'classic0');
   await page.click('#btnMenu'); await toTitle();
   s = await start('classic');
-  ok('增强版：增强、调令、将领全开', s.ver === 'classic' && s.enh && s.ord && s.lead && s.hq > 0, JSON.stringify(s));
+  ok('增强版：支援算子＋调令（无火力表、无将领）', s.ver === 'classic' && s.sup && !s.enh && s.ord && !s.lead && s.hq === 0 && s.air > 0 && s.fg === 4, JSON.stringify(s));
   ok('增强版：顶栏写增强版', s.tinfo.startsWith('增强版'), s.tinfo);
   await page.click('#btnMenu'); await toTitle();
   s = await start('cards');
