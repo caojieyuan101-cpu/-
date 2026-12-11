@@ -2111,7 +2111,7 @@ function paneAct(){
   const st = g.st, a = actor(), o = g.owner(), k = WH.phaseKind(g.ph);
   let h = '';
   if (st.result) return endHTML();
-  const who = !o ? '自动进行中' : a ? `轮到你：${SIDE[o]}` : st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下……` : `等待${SIDE[o]}${sess.mode==='online' || sess.mode==='ws' ? '（对方电脑）' : ''}操作`;
+  const who = !o ? '自动进行中' : a ? `轮到你：${SIDE[o]}` : st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下……` : `等待${SIDE[o]}${sess.mode==='online' || sess.mode==='ws' ? '（对手）' : ''}操作`;
   const wk = st.turn + g.ph + !!a, fresh = ui._who !== wk; ui._who = wk;
   const flag = o === 'C' ? FLAG_C : o === 'J' ? FLAG_J : '';
   h += `<div class="who ${o||''}${a?' me':''}${fresh?' new':''}" data-stamp="${o ? SIDE[o] : '公共'}">${flag}<b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>`;
@@ -2788,12 +2788,13 @@ function resFromText(r){ const m = k => (r.match(new RegExp(k + '(\\d)')) || [])
 const CMB_RE = /^(日方|中方)进攻(.+?)：(\d+)对(\d+)，(\S+?)移到(\S+?)，掷(\d)，结果(.*)$/;
 function plain(t){
   return String(t).replace(/([CD])框（[^）]*）/g, (m, b) => BOXP[b]).replace(/从C框进入/g, '从合肥以东进入')
-    .replace(CMB_RE, (m, s, p, A, Dv, c0, c1, d, r) => `${s === '日方' ? '日军' : '国军'}进攻${p}：${A}对${Dv}，${c0 === c1 ? '比例' + c1 : `比例${c0}，修正后${c1}`}，掷${d}。${resPlain(resFromText(r), s === '日方' ? 'J' : 'C')}`);
+    .replace(CMB_RE, (m, s, p, A, Dv, c0, c1, d, r) => `${s === '日方' ? '日军' : '国军'}进攻${p}：${A}对${Dv}，${c0 === c1 ? '比例' + c1 : `比例${c0}，修正后${c1}`}，掷${d}。${resPlain(resFromText(r), s === '日方' ? 'J' : 'C')}`)
+    .replace(/(^|[^\d])(\d{4})(?!\d)/g, (m, pre, h) => WH.TERR && WH.TERR[h] ? pre + placeN(h) : m);   // 没名字的格号换成“某地附近”
 }
 // 地名：没名字的格找2格内最近的城镇，写“某某附近”
 let NAME2HEX = null;
 function nameHex(n){ if (!NAME2HEX) { NAME2HEX = {}; for (const T of [WH.TOWNS, WH.FORT, WH.VPNAME]) for (const [h, v] of Object.entries(T || {})) NAME2HEX[v] = h; } return NAME2HEX[n] || (/^\d{4}$/.test(n) ? n : null); }
-function placeN(h){ const p = place(h); if (p !== h) return p; let best = null, bd = 3; for (const [x, n] of Object.entries(WH.TOWNS || {})) { const d = dist(x, h); if (d < bd) { bd = d; best = n; } } return best ? `${best}附近` : `${h}格`; }
+function placeN(h){ const p = place(h); if (p !== h) return p; let best = null, bd = 4; for (const [x, n] of Object.entries(WH.TOWNS || {})) { const d = dist(x, h); if (d < bd) { bd = d; best = n; } } return best ? `${best}附近` : `${h}格`; }
 function terrTag(h){ return [WH.FORT[h] ? '要塞' : '', WH.CITY.has(h) ? '城市' : '', TERRN[WH.TERR[h]] || ''].filter(Boolean).join(' · '); }
 const baseName = n => String(n).split('·')[0];
 function unitList(ids, max = 3){ const ns = [...new Set(ids.map(id => g.unit(id)).filter(Boolean).map(u => baseName(u.name)))]; return ns.length > max ? ns.slice(0, max).join('、') + '等部' : ns.join('、'); }
@@ -2905,9 +2906,9 @@ const TG = (() => {
       loss[as] += resNum(res, 'A'); loss[WH.other(as)] += resNum(res, 'D'); return {as, p: m[2], h: r ? r[1] : nameHex(m[2]), A: r ? r[2] : [], D: r ? r[3] : [], res}; });
     for (const [e, m] of pick(/(?:多损失|再损失|临时损失|永久损失)(\d)步/)) if (e.side) loss[e.side] += +m[1];
     const one = re => pick(re).map(x => x[1][1]);
-    return {L, loss, combats, fellJ: one(/^日军占领(.+)$/), scat: one(/^(.+?)被打散/), dead: one(/^(.+?)被消灭$/), rebuilt: pick(/^(.+?)在(.+?)重建/).map(x => [x[1][1], x[1][2]]),
+    return {L, loss, combats, fellJ: one(/^日军占领(.+)$/), scat: one(/^(.+?)被打散/), dead: one(/^(.+?)被消灭$/), rebuilt: pick(/^(.+?)在(.+?)重建/).map(x => [x[1][1], plain(x[1][2])]),
       breach: one(/^(.+?)阻塞线被突破/), sweep: one(/^日舰扫清(.+?)一带/), arrive: pick(/^(.+?)到达(.+)$/).map(x => [baseName(x[1][1]), plain(x[1][2])]), called: one(/^日方调用(.+)$/),
-      landed: pick(/^(.+?)江上运输到(.+?)（登陆）$/).map(x => [baseName(x[1][1]), x[1][2]]), sickJ: pick(/^日方(.+?)疾病，临时损失(\d)步/).map(x => +x[1][2]).reduce((s, x) => s + x, 0),
+      landed: pick(/^(.+?)江上运输到(.+?)（登陆）$/).map(x => [baseName(x[1][1]), placeN(nameHex(x[1][2]) || x[1][2])]), sickJ: pick(/^日方(.+?)疾病，临时损失(\d)步/).map(x => +x[1][2]).reduce((s, x) => s + x, 0),
       sickC: one(/^(第.+?)疾病，临时损失/), oosC: pick(/^(.+?)连续两回合断补给/).filter(x => x[0].side === 'C').map(x => x[1][1]), oosJ: pick(/^(.+?)连续两回合断补给/).filter(x => x[0].side === 'J').map(x => x[1][1]),
       enter: one(/^(.+?)入场/), left: one(/^(.+?)撤出战场/), rain: /雨天/.test((L.find(e => /开始/.test(e.text)) || {}).text || '')};
   }
@@ -2951,7 +2952,7 @@ const TG = (() => {
       if (f.oosJ.length) out.push(`${lst(f.oosJ)}补给断绝，减员。`);
       if (f.rebuilt.length) out.push(`敌${lst(f.rebuilt.map(x => x[0]))}在后方重建。`);
     }
-    const fl = uniq(f.fellJ);
+    const fl = uniq(f.fellJ.map(plain));
     const ls2 = n => n ? `损失${numCN(n)}步` : '无损失';
     out.push(`本周我军${ls2(f.loss[we])}，敌${ls2(f.loss[WH.other(we)])}。${fl.length ? (we === 'C' ? `${fl.join('、')}失守。` : `已占领${fl.join('、')}。`) : f.combats.length ? (we === 'C' ? '各要点仍在我手。' : '') : '前线暂无大战事。'}`);
     return out;
@@ -2961,7 +2962,7 @@ const TG = (() => {
     const ls = lines(f, me), num = '一二三四五六七八九十';
     const hq = C ? ['第九战区司令长官部', '军事委员会', '委员长蒋钧鉴：', '陈诚', '陈诚之印'] : ['华中派遣军司令部', '大本营陆军部', '谨电大本营：', '畑俊六', '畑俊六印'];
     const seal = hq[4].split(''), yr = C ? '民国二十七年' : '昭和十三年';
-    const vp = g.vp(), fl = uniq(f.fellJ);
+    const vp = g.vp(), fl = uniq(f.fellJ.map(plain));
     return `<div class="tgp${C ? '' : ' J'}"><div class="t1"><span>${C ? '交通部汉口电报局' : '野战电信队'}</span><b>电报</b><span>第${String(t).padStart(2, '0')}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}号</span></div>
       <table><tr><td class="l">等级</td><td><span class="urg">${fl.length || f.dead.length ? '急' : '平'}</span></td><td class="l">发报</td><td>${hq[0]}</td><td class="l">收报</td><td>${hq[1]}</td></tr>
       <tr><td class="l">日期</td><td colspan="5">${yr}${WH_CN(m)}月${WH_CN(d)}日　第${WH_CN(t)}回合　${f.rain ? '雨' : '晴'}</td></tr></table>
