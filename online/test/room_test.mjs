@@ -52,10 +52,14 @@ for (const ver of ['classic', 'cards']) {
   ok('经典版（原版规则）：不开增强、调令、将领', r0.st.ver === 'classic' && !r0.st.opts.enh && !r0.st.opts.ord && !r0.st.opts.lead && !r0.st.units.some(u => u.kind === 'HQ'));
   ok('增强版：支援算子、调令开，将领关', r1.st.opts.sup && r1.st.opts.ord && !r1.st.opts.lead && !r1.st.units.some(u => u.kind === 'HQ'));
   ok('不认识的版本按增强版建', newRoom({code: 'ABC237', ver: 'xx', seed: 7}).st.opts.sup === true); }
-if (LOCK) {   // 联机网站群测锁定：网页发来别的版本/剧本也按锁定建房
-  for (const o of [{ver: 'classic', scen: 'jj'}, {ver: 'cards', scen: ''}, {ver: 'classic0', scen: 'jj'}, {}]) {
-    const a = applyLock({code: 'ABC238', seed: 7, ...o}), r = newRoom(a);
-    ok(`锁定：${JSON.stringify(o)} → ${a.ver}${a.scen ? '/' + a.scen : '/全役'}`, a.ver === LOCK.ver && a.scen === LOCK.scen && r.st.ver === 'classic' && !r.st.opts.sup && !r.st.opts.ord && !r.st.opts.enh && !r.st.scen);
+if (LOCK) {   // 联机网站限定玩法：网页发来别的版本/剧本/迷雾也按 LOCK 建房
+  const has = k => k in LOCK;
+  for (const o of [{ver: 'classic', scen: 'jj', fog: 'std'}, {ver: 'cards', scen: '', fog: 'light'}, {ver: 'classic0', scen: 'jj'}, {}]) {
+    const a = applyLock({code: 'ABC238', seed: 7, ...o}), r = newRoom(a), st = r.st;
+    const verOk = !has('ver') || (LOCK.ver === 'cards' ? st.ver === 'cards' : st.ver === 'classic' && !!st.opts.sup === (LOCK.ver === 'classic') && !st.opts.enh);
+    const scenOk = !has('scen') || (st.scen || '') === LOCK.scen;
+    const fogOk = !has('fog') || WH.fogMode(st) === LOCK.fog;
+    ok(`限定 ${JSON.stringify(LOCK)}：网页发 ${JSON.stringify(o)} → 版本${verOk ? '对' : '错'} 剧本${scenOk ? '对' : '错'} 迷雾${fogOk ? '对' : '错'}`, verOk && scenOk && fogOk);
   }
 }
 const c = makeCode(); ok('房间码格式', validCode(c), c);
