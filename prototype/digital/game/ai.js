@@ -155,7 +155,7 @@ class JapanAI {
     return s;
   }
   river(g, u) {
-    if (g.st.river_cap < u.steps) return;
+    if (g.st.river_cap < u.steps || u.dg) return;
     const opened = g.segs_open(), obj = this.objective(g, u), side = bank_side(obj), cands = [];
     for (const [h, segs] of Object.entries(WH.BANK)) {
       if (![...segs].some(s => opened.has(s)) || g.occ(h, 'C').length || !g.stack_ok(h, u.steps, 1)) continue;
@@ -194,6 +194,7 @@ class JapanAI {
     g.index();
     const mine = g.units.filter(u => u.side === 'J' && ground(u) && u.army === army && onMap(u) && !u.fought);
     if (!mine.length) return false;
+    if (g.enh() && this.bombard(g, army)) return true;
     const tg = new Map();
     for (const u of mine) for (const n of nbrs(u.loc)) if (g.occ(n, 'C').length && !yz(u.loc, n)) { if (!tg.has(n)) tg.set(n, []); tg.get(n).push(u); }
     let best = null;
@@ -235,7 +236,44 @@ class JapanAI {
     if (mk.some(s => s.kind === 'ENG')) sup.eng = 1;
     if (g.bankOpen(h) && g.st.fleets_free > 0) sup.nav_a = 1;
     sup._mk = art.concat(tnk, mk.filter(s => s.kind === 'ENG').slice(0, 1));
+    if (g.enh()) {   // 增强规则：射程内的炮兵把火力加到进攻力上
+      delete sup.art; sup._mk = sup._mk.filter(s => s.kind !== 'ART');
+      const guns = g.supportAvail('J', att, h).guns.map(i => g.unit(i));
+      if (guns.length) { sup.gunF = guns.reduce((t, s) => t + s.fire, 0); const hv = guns.filter(s => s.heavy).length; if (hv) sup.art = hv; sup._mk.push(...guns); }
+    }
     return sup;
+  }
+  /* 增强规则：先炮击。打乱守军（防御减半）比把火力加进攻力更划算时才炮击；每次调用最多打一次 */
+  bombard(g, army) {
+    const sc = WH.SCN(g.st);
+    let best = null;
+    for (const h of g.fireTargets('J')) {
+      const av = g.fireAvail('J', h), defs = g.occ(h, 'C');
+      if (defs.some(u => u.dg)) continue;
+      const D = defs.reduce((t, u) => t + u.d * eff(u), 0);
+      const att = g.units.filter(u => u.side === 'J' && ground(u) && u.army === army && onMap(u) && !u.fought && dist(u.loc, h) === 1 && !yz(u.loc, h));
+      const A = att.reduce((t, u) => t + u.a * eff(u), 0);
+      const pl = Math.min(2, Math.max(0, g.st.air.J - 1));   // 留1架做近距支援
+      let p = g.firePlan('J', h, av.guns, av.nav, 0); if (p.col < 2) p = g.firePlan('J', h, av.guns, av.nav, pl);
+      if (p.col < 2) continue;   // 火力不到5–7栏不值得单独炮击
+      const key = (h in VP) || (h in FORT) || !!(sc && sc.vp && h in sc.vp);
+      // 有部队能接着进攻、守军够硬（减半能换来至少1栏）的要点优先；没人能进攻时只打要点
+      if (!A && !key) continue;
+      if (D < 6 && !key) continue;
+      const v = D + (key ? 10 : 0) + (A ? 5 : 0) + p.col;
+      if (!best || v > best[0]) best = [v, h, av, p.planes];
+    }
+    if (!best) return false;
+    const [, h, av, pl] = best;
+    return !g.doBombard('J', h, av.guns, av.nav, pl);
+  }
+  advance2(g, us, h) {   // 突破：要点留人守，不往前冲；否则朝目标再走1格
+    const sc = WH.SCN(g.st);
+    if (h in VP || h in FORT || (sc && sc.vp && h in sc.vp)) return null;
+    const obj = this.objective(g, us[0]), opts = g.adv2(h, 'J', us);
+    let best = null, bd = dist(h, obj);
+    for (const x of opts) { const d = dist(x, obj); if (d < bd) { bd = d; best = x; } }
+    return best;
   }
   advance(g, att, h) {
     att = att.filter(u => !u.oos).sort((a, b) => eff(b) - eff(a));
@@ -267,6 +305,10 @@ class ChinaAI {
   }
   activate(g, n) {
     g.index(); const jh = jHexes(g);
+    if (g.enh() && jh.length) {   // 志愿队守离日军最近的己方要点
+      const ks = VPKEYS.filter(h => g.control(h) === 'C');
+      if (ks.length) g.st.icptAt = minBy(ks, h => minDist(h, jh));
+    }
     const cand = g.units.filter(u => u.side === 'C' && ground(u) && !u.active && onMap(u));
     const key = {}; cand.forEach(u => key[u.id] = minDist(u.loc, jh));
     cand.sort((a, b) => key[a.id] - key[b.id]);
@@ -346,6 +388,14 @@ class ChinaAI {
       }
     }
     g.st.rail_cap = rail_left;
+    // 炮兵团：跟着的部队没了就配属给3格内最近、最靠前的中方部队
+    for (const s of g.units) {
+      if (s.side !== 'C' || ground(s) || !onMap(s)) continue;
+      const f = s.follow && g.unit(s.follow);
+      if (f && onMap(f) && f.loc === s.loc) continue;
+      const opts = g.units.filter(u => u.side === 'C' && ground(u) && onMap(u) && dist(u.loc, s.loc) <= 3);
+      if (opts.length) { const u = minBy(opts, x => minDist(x.loc, jh) * 10 + dist(x.loc, s.loc)); s.loc = u.loc; s.follow = u.id; }
+    }
   }
   combatStep(g) {
     if (this.style === 'static') return false;
@@ -356,16 +406,32 @@ class ChinaAI {
     let best = null;
     for (const [h, att] of tg) {
       const sup = {air_a: Math.min(g.st.air.C, WH.TERR[h] === 'm' ? 1 : 2)};
+      if (g.enh()) { const guns = g.supportAvail('C', att, h).guns.map(i => g.unit(i)); if (guns.length) { sup.gunF = guns.reduce((t, s) => t + s.fire, 0); sup._mk = guns; } }
       const o = g.odds(att, h, sup);
       if (o.fin >= this.att_min && (best === null || o.fin > best[0])) best = [o.fin, h, att, sup];
     }
-    if (!best) return false;
+    if (!best) return g.enh() ? this.bombard(g) : false;
     const [, h, att, sup] = best;
+    if (sup._mk) { sup._mk.forEach(s => s.used = true); delete sup._mk; }
     g.st.air.C -= sup.air_a;
     sup.air_d = g.defAir('J', h);
     g.attack(att, h, sup);
     g.inc('中方进攻');
     return true;
+  }
+  /* 炮兵团：不进攻时炮击最逼近要点的日军，打乱它（下回合不能移动） */
+  bombard(g) {
+    let best = null;
+    for (const h of g.fireTargets('C')) {
+      if (g.occ(h, 'J').some(u => u.dg)) continue;
+      const av = g.fireAvail('C', h), p = g.firePlan('C', h, av.guns, false);
+      if (p.col < 0) continue;
+      const near = Math.min(...VPKEYS.filter(v => g.control(v) === 'C').map(v => dist(v, h)).concat([99]));
+      const v = p.col * 2 - near + g.occ(h, 'J').reduce((t, u) => t + eff(u), 0) * 0.3;
+      if (!best || v > best[0]) best = [v, h, av];
+    }
+    if (!best) return false;
+    return !g.doBombard('C', best[1], best[2].guns, false);
   }
   hold(g, defs, h, rr) {
     if (!(h in FORT || h in VP)) return false;

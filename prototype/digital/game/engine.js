@@ -40,6 +40,15 @@ const C_ENTRY = ['3906', '4005', '4006', '4007'];
 const EVENTS = [['马当', '3226'], ['湖口', '2829'], ['九江', '2530'], ['田家镇', '1927'], ['富池口', '1928'], ['信阳', '0402'],
   ['黄鄂', '1322'], ['南昌', '2441'], ['汉口', '0619'], ['武昌', '0721'], ['汉阳', '0620'], ['德安', '2334'],
   ['麻城', '1413'], ['六安', '3107'], ['潜山', '3219'], ['太湖', '2821'], ['广济', '2125'], ['瑞昌', '2230']];
+/* ---------- 增强规则（经典版增强第1步）：统一火力表、炮兵算子、舰炮；第2步的轰炸也查这张表 ----------
+   火力相加找栏，要塞/城市、山地各左移1栏；行是骰子1–6。- 无效，D 打乱（防御减半、不能移动），L 减1步并打乱。 */
+const FIRE_MIN = [1, 3, 5, 8, 12, 17], FIRE_COLS = ['1–2', '3–4', '5–7', '8–11', '12–16', '17+'];
+const FIRE_T = ['-----D', '----DD', '---DDL', '--DDLL', '-DDLLL', 'DDLLLL'];
+const FIRE_RES = {'-': '无效', D: '打乱', L: '减1步并打乱'};
+const NAVF = 4, AIRF = 4;   // 一支舰队的舰炮火力；一架（一个航空点）飞机的轰炸/近距支援火力
+// 炮兵算子：日方重炮（原支援标记）火力5射程3、野炮×6 火力3射程2（随师团入场）；中方炮兵团×3 火力2射程2
+const GUNS = [['SFA1', 'J6'], ['SFA2', 'J106'], ['SFA3', 'J9'], ['SFA4', 'J27'], ['SFA5', 'J10'], ['SFA6', 'J13']];
+const CGUNS = [['CART1', 4, '炮兵第1团'], ['CART2', 6, '炮兵第2团'], ['CART3', 9, '炮兵第3团']];
 const ekey = (a, b) => a < b ? a + ',' + b : b + ',' + a;
 const isHex = h => typeof h === 'string' && h.length === 4 && /^\d{4}$/.test(h);
 
@@ -179,6 +188,24 @@ function phaseOwner(ph) {
   return k[0];
 }
 
+function addGuns(st) {
+  const by = {}; st.units.forEach(u => by[u.id] = u);
+  const base = {q: '', a: 0, d: 0, steps: 0, max: 0, temp: 0, active: true, fac: null, group: null, kind: 'ART', moved: false, fought: false, reacted: false,
+    oos: false, oos_turns: 0, landed: false, used: null, repl: 0, axis: null, follow: null, size: '', m: 6};
+  for (const s of st.units) if (s.kind === 'ART' && s.side === 'J') Object.assign(s, {fire: 5, rng: 3, heavy: true, tag: '重炮'});
+  for (const [id, div] of GUNS) {
+    const d = by[div]; if (!d) continue;   // 短剧本里不参战的师团，野炮也不来
+    const box = d.army.includes('2军') ? 'C' : 'D', on = isHex(d.loc);
+    st.units.push(Object.assign({}, base, {id, side: 'J', name: '野炮', tag: '野炮', fire: 3, rng: 2, army: d.army, aff: d.army,
+      loc: on ? d.loc : 'REIN', turn: on ? 0 : d.turn, entry: box, follow: d.id}));
+  }
+  for (const [id, grp, nm] of CGUNS) {
+    const d = st.units.find(u => u.side === 'C' && u.group === grp && u.kind === 'unit' && isHex(u.loc)); if (!d) continue;
+    st.units.push(Object.assign({}, base, {id, side: 'C', name: nm, tag: '炮兵', fire: 2, rng: 2, army: null, aff: null, group: grp, loc: d.loc, turn: 0, entry: d.loc, follow: d.id}));
+  }
+}
+const pname = h => VPNAME[h] || FORT[h] || TOWNS[h] || h;
+
 class Game {
   constructor(st) { this.st = st; this.byId = {}; st.units.forEach(u => this.byId[u.id] = u); this._idx = null; this.ai = {J: null, C: null}; this.onEvent = null; }
 
@@ -187,7 +214,7 @@ class Game {
     const st = {v: 1, seed, rng: seed >>> 0, turn: 0, seq: [], pi: 0, entered: false, phase: '', rain: false,
       ctl: {}, breach: {}, lossJ: 0, lossC: 0, jDead: 0, wuhanTurn: 0, res: {r116: false, r18: false, r15: false},
       events: {}, stats: {}, units: JSON.parse(JSON.stringify(UNITS0)), air: {J: 0, C: 0}, blk: 0, rail_cap: 6, river_cap: 8,
-      fleets_free: 2, fleets: 2, orders: 0, reactN: 0, opts: Object.assign({reserves: 'auto', jair_blockade: 0, beach_supply: true, fort_supply: true}, o.opts || {}),
+      fleets_free: 2, fleets: 2, orders: 0, reactN: 0, opts: Object.assign({reserves: 'auto', jair_blockade: 0, beach_supply: true, fort_supply: true, enh: o.ver === 'classic'}, o.opts || {}),   // 增强规则只用于经典版
       ctrl: Object.assign({J: 'human', C: 'human'}, o.ctrl || {}), style: Object.assign({J: 'normal', C: 'normal'}, o.style || {}),
       pending: null, result: null, log: [], moves: [], lastCombat: null, ver: 0};
     JCTRL0.forEach(h => st.ctl[h] = 'J');
@@ -204,6 +231,7 @@ class Game {
       }
       for (const [u, c] of add) st.units.splice(st.units.indexOf(u) + 1, 0, c);
     }
+    if (st.opts.enh) addGuns(st);
     st.ver = o.ver === 'classic' ? 'classic' : 'cards';   // 两个版本：经典版（无卡牌、无特性）/ 卡牌版
     if (CAL.cards !== false && st.ver === 'cards') {
       st.crng = (seed ^ 0x5bd1e995) >>> 0; st.cardVP = 0;
@@ -261,6 +289,7 @@ class Game {
     return c;
   }
   reach(u, mp, react = false, ezoc = null) {
+    if (u.dg) return new Map([[u.loc, 0]]);   // 被打乱的部队不能移动
     mp = mp ?? (u.m + (this.trOn() && ground(u) && (hasT([u], 'gui') || hasT([u], 'matsuura')) ? 1 : 0)); const side = u.side, foe = other(side);
     if (!ezoc) ezoc = this.zoc(foe);
     const start = u.loc, best = new Map([[start, 0]]); const pq = new Heap(); pq.push(0, start);
@@ -288,8 +317,12 @@ class Game {
     if (isHex(dest) && isHex(frm)) this.st.moves.push([frm, dest, u.side, how]);
     if (isHex(dest)) { if (!this.occ(dest, other(u.side)).length) this.st.ctl[dest] = u.side; }
     for (const s of this.st.units) if (s.follow === u.id && s.loc === frm) s.loc = dest;
+    if (isHex(dest) && ground(u)) this.capture(u.side, dest);
     if (u.side === 'J') this.auto_activate();
     this.check_events();
+  }
+  capture(side, h) {   // 走进只剩敌方炮兵/支援标记的格：标记被缴获
+    for (const s of this.st.units) if (s.side !== side && !ground(s) && s.loc === h) { s.loc = 'DEAD'; s.follow = null; this.inc('缴获' + (s.tag || s.name)); this.say(`${s.name}被${SIDE_NAME[side]}缴获`, side); }
   }
   auto_activate() {
     const jh = [...this._idx].filter(([h, l]) => l.length && l[0].side === 'J').map(([h]) => h);
@@ -370,20 +403,31 @@ class Game {
         u.loc = 'DEAD';
         const root = u.par || u.id, alive = this.st.units.some(x => x !== u && (x.id === root || x.par === root) && x.loc !== 'DEAD');
         if ((u.name0 || u.name).includes('师团') && !alive) { this.st.jDead += 1; this.inc('日方师团被消灭'); }
-        for (const s of this.st.units) if (s.follow === u.id) s.follow = null;
         this.say(`${u.name}被消灭`, 'J');
       } else if (u.par) { u.loc = 'DEAD'; this.inc('中方分出的师被消灭'); this.say(`${u.name}被打散`, 'C'); }
       else { u.loc = 'REBUILD'; this.inc('中方军被消灭'); this.say(`${u.name}被打散，进入重建区`, 'C'); }
       this.index();
+      for (const s of this.st.units) if (s.follow === u.id) this.regroup(s);
     }
+  }
+  /* 炮兵/支援标记跟着的部队没了：同格还有己方部队就改跟它，否则退到3格内最近的己方部队；都没有就留在原地（敌军进来会缴获） */
+  regroup(s) {
+    s.follow = null; if (!isHex(s.loc)) return;
+    const us = this.st.units.filter(u => u.side === s.side && ground(u) && isHex(u.loc) && dist(u.loc, s.loc) <= 3);
+    if (!us.length) return;
+    let b = us[0]; for (const u of us) if (dist(u.loc, s.loc) < dist(b.loc, s.loc)) b = u;
+    s.loc = b.loc; s.follow = b.id;
   }
 
   /* ---------------- 战斗 ---------------- */
   odds(attackers, target, sup = {}) {
     const defs = this.occ(target);
     if (!defs.length || !attackers.length) return {col: -1, sh: [], fin: -1, A: 0, D: 0};
-    const A = attackers.reduce((s, u) => s + u.a * eff(u), 0), Dv = defs.reduce((s, u) => s + u.d * eff(u), 0);
-    if (Dv === 0) return {col: 7, sh: [], fin: 7, A, D: 0};
+    const EN = this.enh();
+    let A = attackers.reduce((s, u) => s + u.a * eff(u), 0), fireA = 0;
+    const Dv = Math.ceil(defs.reduce((s, u) => s + u.d * eff(u) * (EN && u.dg ? 0.5 : 1), 0));
+    if (EN) { fireA = Math.min((sup.gunF || 0) + (sup.nav_a || 0) * NAVF + (sup.air_a || 0) * AIRF, A); A += fireA; }   // 炮兵、舰炮火力直接加进攻力，最多等于部队自身进攻力
+    if (Dv === 0) return {col: 7, sh: [], fin: 7, A, D: 0, fireA};
     const r = A / Dv; let col = -1;
     COLV.forEach((v, i) => { if (r >= v - 1e-9) col = i; });
     const sh = [], t = TERR[target];
@@ -416,7 +460,7 @@ class Game {
         if (t === 'm' && hasT(defs, 'chuan')) sh.push(['川军·坚韧', -1]);
       }
     }
-    for (const [k, nm] of [['air_a', '航空(攻)'], ['art', '重炮'], ['tnk', '战车'], ['nav_a', '舰炮(攻)']]) if (sup[k]) sh.push([nm, k === 'nav_a' ? sup[k] * CAL.nav : sup[k]]);
+    for (const [k, nm] of [['air_a', '航空(攻)'], ['art', '重炮'], ['tnk', '战车'], ['nav_a', '舰炮(攻)']]) if (sup[k] && !(EN && (k === 'art' || k === 'nav_a' || k === 'air_a'))) sh.push([nm, k === 'nav_a' ? sup[k] * CAL.nav : sup[k]]);
     if (sup.eng && target in FORT && dside === 'C') sh.push(['工兵打要塞', 1]);
     for (const [k, nm] of [['air_d', '航空(守)'], ['nav_d', '舰炮(守)']]) if (sup[k]) sh.push([nm, -sup[k]]);
     const raw = sh.reduce((s, x) => s + x[1], 0);
@@ -424,7 +468,7 @@ class Game {
     for (const id of [sup.cardA, sup.cardD]) if (id) { const c = CARDS[cbase(id)], v = c.sh(this, attackers, target, defs, sup); if (v) { sh.push(['卡：' + c.name, v]); csum += v; } }
     const net = Math.min(raw, CAL.shiftCap) + csum;
     let fin = col >= 0 ? col + net : -1; if (fin < 0) fin = -1;
-    return {col, sh, fin: Math.min(fin, 7), A, D: Dv, capped: raw > CAL.shiftCap};
+    return {col, sh, fin: Math.min(fin, 7), A, D: Dv, capped: raw > CAL.shiftCap, fireA};
   }
   surrounded(h, aside) {
     const dside = other(aside), z = this.zoc(aside);
@@ -464,6 +508,7 @@ class Game {
     this.roll(p.att.map(i => this.unit(i)), p.target, p.sup);
   }
   roll(attackers, target, sup) {
+    if (this.enh() && sup.air_a && attackers[0].side === 'J' && !sup._icp) { sup._icp = 1; const n = this.intercept(target, sup.air_a); if (n) sup.air_a = n; else delete sup.air_a; }
     for (const id of [sup.cardA, sup.cardD]) if (id) { const c = CARDS[cbase(id)]; for (const k of (c.nullA || []).concat(c.nullD || [])) delete sup[k]; }
     const o = this.odds(attackers, target, sup);
     if (o.capped) this.inc('移栏封顶');
@@ -618,19 +663,29 @@ class Game {
     const vac = !this.occ(c.target).length;
     if (this.st.lastCombat) this.st.lastCombat.vacated = vac;
     if (vac) {
-      const att = c.att.map(i => this.unit(i)).filter(u => onMap(u) && !u.oos && dist(u.loc, c.target) === 1);
-      if (att.length) { this.ask({kind: 'advance', side: att[0].side, ctx: c, can: att.map(u => u.id)}); return; }
+      const att = c.att.map(i => this.unit(i)).filter(u => onMap(u) && !u.oos && !u.dg && dist(u.loc, c.target) === 1);
+      if (att.length) { this.ask({kind: 'advance', side: att[0].side, ctx: c, can: att.map(u => u.id), two: this.enh() && att[0].side === 'J'}); return; }
     }
     this.index(); this.check_events();
   }
-  resolveAdvance(ids) {
+  resolveAdvance(ids, h2) {
     const p = this.st.pending; if (!p || p.kind !== 'advance') return;
-    this.st.pending = null; const c = p.ctx;
+    this.st.pending = null; const c = p.ctx, went = [];
     for (const id of ids || []) {
       const u = this.unit(id); if (!u || !p.can.includes(id) || u.oos) continue;
-      if (this.stack_ok(c.target, u.steps, 1)) { this.move(u, c.target, 'advance'); this.inc('推进'); this.say(`${u.name}推进`, u.side); }
+      if (this.stack_ok(c.target, u.steps, 1)) { this.move(u, c.target, 'advance'); went.push(u); this.inc('推进'); this.say(`${u.name}推进`, u.side); }
+    }
+    if (p.two && h2 && went.length && this.adv2(c.target, p.side, went).includes(h2)) {   // 日方突破：再推进1格
+      for (const u of went) this.move(u, h2, 'advance');
+      this.inc('突破推进'); this.say(`${went.map(u => u.name).join('、')}突破，继续推进到${pname(h2)}`, p.side);
     }
     this.index(); this.check_events();
+  }
+  /* 突破第二格：与攻下的格相邻、没有敌军、不在敌方控制区（冲进缺口，不能贴着敌军走） */
+  adv2(target, side, us) {
+    this.index(); const foe = other(side), ez = this.zoc(foe), n = us.reduce((s, u) => s + u.steps, 0), out = [];
+    for (const h of nbrs(target)) if (land(h) && !yz(target, h) && !this.occ(h, foe).length && !ez.has(h) && this.stack_ok(h, n, us.length)) out.push(h);
+    return out;
   }
   alloc(units, n, why = '战斗') {
     units = units.filter(u => u.steps > 0);
@@ -694,7 +749,7 @@ class Game {
     return {loc, closs, jloss, res: -res, wuhan: w, card, total: loc + closs + jloss - res + w + card};
   }
   vp() { return this.vpParts().total; }
-  static bandsOf(st) { const sc = SCN(st), cl = st && st.ver === 'classic'; return sc ? (cl && sc.bandsClassic || sc.bands) : (cl && CAL.bandsClassic || CAL.bands); }
+  static bandsOf(st) { const sc = SCN(st), cl = st && st.ver === 'classic', en = cl && st.opts && st.opts.enh; return sc ? (en && sc.bandsEnh || cl && sc.bandsClassic || sc.bands) : (en && CAL.bandsEnh || cl && CAL.bandsClassic || CAL.bands); }
   static band(v, st) { const b = Game.bandsOf(st); return v >= b[0] ? 'J大胜' : v >= b[1] ? 'J小胜' : v >= b[2] ? '平局' : v >= b[3] ? 'C小胜' : 'C大胜'; }
 
   /* ---------------- 回合内的自动步骤 ---------------- */
@@ -799,7 +854,7 @@ class Game {
       if (st.rain) this.inc('雨天回合');
       this.say(`第${st.turn}回合（${DATES[st.turn - 1]}）开始，${st.rain ? '雨天' : '晴天'}`);
       this.update_supply(); this.disease(m); this.reinforce();
-      st.blk = 0;
+      st.blk = 0; st.reconAt = null; st.icptAt = null; st.recon = null; st.reconC = null; st.icpt = null;
       if (st.cards) for (const s of ['J', 'C']) this.draw(s, st.turn === 1 ? (CAL.hand0 ?? 3) : (CAL.draw ?? 2));
     } else if (k === 'J-res') {
       st.phase = 'J-res';
@@ -810,6 +865,10 @@ class Game {
       if (st.rain) { jair = Math.floor(jair / 2); cair = Math.floor(cair / 2); }
       st.air = {J: jair, C: cair};
       const blk = Math.min(st.ctrl.J === 'ai' ? st.opts.jair_blockade : st.blk, st.air.J); st.air.J -= blk; st.rail_cap = Math.max(0, 6 - 2 * blk);
+      if (this.enh()) {   // 空中任务：日方侦察（1点，标定区3格内可炮击/轰炸）；中方苏联志愿队拦截（1点，守一个区）
+        if (st.reconAt && st.air.J > 0) { st.air.J -= 1; st.reconC = st.reconAt; st.recon = {J: Object.keys(TERR).filter(x => dist(x, st.reconAt) <= 3)}; this.inc('航空侦察'); this.say(`日机侦察${pname(st.reconAt)}一带`, 'J'); }
+        if (st.icptAt && st.air.C > 0) { st.air.C -= 1; st.icpt = {h: st.icptAt, n: 1}; this.inc('志愿队巡逻'); this.say(`苏联志愿队在${pname(st.icptAt)}上空巡逻`, 'C'); }
+      }
       st.river_cap = 8;
       const armies = ['11军'];
       if (st.units.some(u => u.side === 'J' && u.army === '2军' && ground(u) && (u.loc === 'C' || isHex(u.loc)))) armies.push('2军');
@@ -821,12 +880,14 @@ class Game {
       st.phase = 'J-' + this.armyOf(ph); st.fleets_free = 2;
     } else if (k === 'C-react') {
       st.phase = 'C-react'; st.reactN = 0;
+      for (const u of st.units) if (u.dg && u.side === 'J' && u.army === this.armyOf(ph)) u.dg = false;   // 日军的打乱到本军移动结束为止
     } else if (k === 'J-combat') {
       st.phase = 'J-' + this.armyOf(ph) + '-combat';
     } else if (k === 'C-move') {
       st.phase = 'C';
     } else if (k === 'C-combat') {
       st.phase = 'C';
+      for (const u of st.units) if (u.dg && u.side === 'C') u.dg = false;   // 中方的打乱到中方移动结束为止
     } else if (k === 'end') {
       st.phase = 'end';
       this.recover(); this.replace();
@@ -857,7 +918,8 @@ class Game {
       if (p.kind === 'react') { const c = this.aiDefCard(s, p.opts, p.att.map(i => this.unit(i)), p.target, p.sup); this.resolveReact(c); }
       else if (p.kind === 'loss') { this.st.pending = null; this.alloc(p.ids.map(i => this.unit(i)), p.n, p.why); p.ctx.lossQ.shift(); this.lossStep(p.ctx); }
       else if (p.kind === 'hold') this.resolveHold(ai ? ai.hold(this, p.ctx.defs.map(i => this.unit(i)), p.ctx.target, p.ctx.rr) : false);
-      else this.resolveAdvance(ai ? ai.advance(this, p.can.map(i => this.unit(i)), p.ctx.target).map(u => u.id) : []);
+      else { const us = ai ? ai.advance(this, p.can.map(i => this.unit(i)), p.ctx.target) : [];
+        this.resolveAdvance(us.map(u => u.id), p.two && us.length && ai && ai.advance2 ? ai.advance2(this, us, p.ctx.target) : null); }
       return 'progress';
     }
     const ph = this.ph;
@@ -915,7 +977,7 @@ class Game {
     return out;
   }
   riverDests(u) {
-    const st = this.st; if (st.river_cap < u.steps) return [];
+    const st = this.st; if (st.river_cap < u.steps || u.dg) return [];
     const opened = this.segs_open(), out = [];
     for (const [h, segs] of Object.entries(BANK)) {
       if (![...segs].some(s => opened.has(s)) || this.occ(h, 'C').length || !this.stack_ok(h, u.steps, 1)) continue;
@@ -925,6 +987,7 @@ class Game {
     return out;
   }
   railReach(u, ez) {
+    if (u.dg) return [];
     const seen = new Set([u.loc]), stck = [u.loc];
     while (stck.length) { const x = stck.pop(); for (const y of railOf(x)) { if (seen.has(y) || this.occ(y, 'J').length || ez.has(y)) continue; seen.add(y); stck.push(y); } }
     seen.delete(u.loc); return [...seen];
@@ -944,7 +1007,7 @@ class Game {
     if (!this.canAct(side)) return '现在不是你操作的时候';
     const u = this.unit(id); if (!u || u.side !== side) return '不是你的部队';
     const o = this.moveOptions(u)[h]; if (!o) return '这一格去不了';
-    if (o.how === 'enter') { u.loc = h; this.index(); this.st.ctl[h] = 'J'; this.say(`${u.name}从C框进入${h}`, 'J'); return null; }
+    if (o.how === 'enter') { u.loc = h; for (const s of this.st.units) if (s.follow === u.id && s.loc === 'C') s.loc = h; this.index(); this.st.ctl[h] = 'J'; this.say(`${u.name}从C框进入${h}`, 'J'); return null; }
     if (o.how === 'river') { this.riverMove(u, h); return null; }
     if (o.how === 'rail') { this.move(u, h, 'rail'); this.st.rail_cap -= u.steps; this.inc('铁路运输步', u.steps); this.say(`${u.name}铁路运输到${TOWNS[h] || h}`, 'C'); return null; }
     if (o.how === 'react') { this.move(u, h, 'react'); u.reacted = true; this.st.reactN += 1; this.inc('反应'); this.say(`${u.name}反应移动到${h}`, 'C'); return null; }
@@ -1020,17 +1083,20 @@ class Game {
     return null;
   }
   supportOptions(sid) { // 支援标记可以去跟随的部队
-    const s = this.unit(sid), ph = this.ph; if (!s || ground(s) || s.used || phaseKind(ph) !== 'J-move' || s.army !== this.armyOf(ph) || this.st.pending) return [];
+    const s = this.unit(sid), ph = this.ph; if (!s || ground(s) || s.used || this.st.pending) return [];
+    if (s.side === 'C') { if (phaseKind(ph) !== 'C-move' || !onMap(s)) return [];   // 中方炮兵团：中方移动阶段配属给3格内的部队
+      return this.st.units.filter(u => u.side === 'C' && ground(u) && onMap(u) && !u.dg && dist(u.loc, s.loc) <= 3).map(u => u.id); }
+    if (phaseKind(ph) !== 'J-move' || s.army !== this.armyOf(ph)) return [];
     const mine = this.st.units.filter(u => u.side === 'J' && ground(u) && u.army === s.army && onMap(u));
     if (s.loc === 'C') return mine.filter(u => dist(u.loc, '3906') <= 3).map(u => u.id);
     if (!onMap(s)) return [];
     return mine.filter(u => dist(u.loc, s.loc) <= 3).map(u => u.id);
   }
   doAttach(side, sid, uid) {
-    if (!this.canAct(side) || side !== 'J') return '现在不能动支援标记';
+    if (!this.canAct(side) || this.unit(sid)?.side !== side) return '现在不能动支援标记';
     if (!this.supportOptions(sid).includes(uid)) return '支援标记只能跟随3格以内的本军部队';
     const s = this.unit(sid), u = this.unit(uid); s.loc = u.loc; s.follow = u.id; s.moved = true;
-    this.say(`${s.name}跟随${u.name}`, 'J'); return null;
+    this.say(`${s.name}跟随${u.name}`, side); return null;
   }
   activateCost(u) { return (u.group === 3 || u.group === 9) ? 2 : 1; }
   doActivate(side, id) {
@@ -1054,6 +1120,14 @@ class Game {
     const rc = CAL.resCost; this.say({r116: `解除第116师团守备（−${rc.r116}分）`, r18: `调用第18师团到D框（−${rc.r18}分）`, r15: `调用第15师团到D框（−${rc.r15}分）`}[key], 'J');
     return null;
   }
+  doRecon(side, h) {
+    if (!this.enh() || !this.canAct(side) || side !== 'J' || phaseKind(this.ph) !== 'J-res') return '现在不能派侦察';
+    if (h && !isHex(h)) return '选一个格'; this.st.reconAt = h || null; return null;
+  }
+  doIntercept(side, h) {
+    if (!this.enh() || !this.canAct(side) || side !== 'C' || phaseKind(this.ph) !== 'C-act') return '现在不能派志愿队';
+    if (h && !isHex(h)) return '选一个格'; this.st.icptAt = h || null; return null;
+  }
   doBlockade(side, n) {
     if (!this.canAct(side) || side !== 'J' || phaseKind(this.ph) !== 'J-res') return '现在不能定封锁';
     this.st.blk = Math.max(0, Math.min(2, n | 0)); return null;
@@ -1067,7 +1141,8 @@ class Game {
   }
   supportAvail(side, atk, h) {
     // 能用的支援：{air: 最多几点, art:[ids], tnk:[ids], eng:[ids], nav: bool}
-    const st = this.st, mtn = TERR[h] === 'm', out = {air: Math.min(st.air[side], mtn ? 1 : (CAL.airAtk || 2)), art: [], tnk: [], eng: [], nav: false};
+    const st = this.st, mtn = TERR[h] === 'm', out = {air: Math.min(st.air[side], mtn ? 1 : (CAL.airAtk || 2)), art: [], tnk: [], eng: [], nav: false, guns: []};
+    if (this.enh()) out.guns = st.units.filter(s => s.side === side && this.gunReady(s, h)).map(s => s.id);
     if (side !== 'J') return out;
     const locs = new Set(atk.map(u => u.loc));
     const mk = st.units.filter(s => s.side === 'J' && !ground(s) && locs.has(s.loc) && !s.used);
@@ -1075,6 +1150,7 @@ class Game {
     out.tnk = mk.filter(s => s.kind === 'TNK' && !CITY.has(h) && ((TERR[h] === 'p' && TERR[s.loc] === 'p') || roadOf(s.loc).has(h))).slice(0, 1).map(s => s.id);
     out.eng = mk.filter(s => s.kind === 'ENG').slice(0, 1).map(s => s.id);
     out.nav = this.bankOpen(h) && st.fleets_free > 0;
+    if (this.enh()) out.art = [];   // 重炮改成火力（上面的 guns），不再移栏
     return out;
   }
   buildSup(side, atk, h, choice) {
@@ -1083,6 +1159,8 @@ class Game {
     const art = av.art.filter(i => (choice.art || []).includes(i)); if (art.length) { sup.art = art.length; used.push(...art); }
     const tnk = av.tnk.filter(i => (choice.tnk || []).includes(i)); if (tnk.length) { sup.tnk = 1; used.push(...tnk); }
     const eng = av.eng.filter(i => (choice.eng || []).includes(i)); if (eng.length) { sup.eng = 1; used.push(...eng); }
+    const guns = av.guns.filter(i => (choice.guns || []).includes(i));
+    if (guns.length) { sup.gunF = guns.reduce((s, i) => s + this.unit(i).fire, 0); const hv = guns.filter(i => this.unit(i).heavy).length; if (hv) sup.art = hv; used.push(...guns); }
     if (av.nav && choice.nav) sup.nav_a = 1;
     return {sup, used};
   }
@@ -1107,7 +1185,87 @@ class Game {
   }
   doLoss(side, id) { const p = this.st.pending; if (!p || p.kind !== 'loss' || p.side !== side) return '没有要扣的步数'; if (!p.ids.includes(id)) return '只能从参战的这几个算子里扣'; this.resolveLoss(id); return null; }
   doHold(side, yes) { if (!this.st.pending || this.st.pending.kind !== 'hold' || this.st.pending.side !== side) return '没有要决定的坚守'; this.resolveHold(!!yes); return null; }
-  doAdvance(side, ids) { if (!this.st.pending || this.st.pending.kind !== 'advance' || this.st.pending.side !== side) return '没有要决定的推进'; this.resolveAdvance(ids); return null; }
+  doAdvance(side, ids, h2) { if (!this.st.pending || this.st.pending.kind !== 'advance' || this.st.pending.side !== side) return '没有要决定的推进'; this.resolveAdvance(ids, h2); return null; }
+
+  /* ================= 增强规则：炮击（统一火力表） ================= */
+  enh() { return !!(this.st.opts && this.st.opts.enh); }
+  gunReady(s, h) {   // 这门炮现在能不能打到 h（自己的战斗阶段、没用过、在射程内）
+    if (!s.fire || s.used || !onMap(s) || dist(s.loc, h) > s.rng) return false;
+    if (s.heavy && TERR[s.loc] === 'm' && !roadOf(s.loc).size) return false;
+    const k = phaseKind(this.ph);
+    return s.side === 'J' ? k === 'J-combat' && s.army === this.armyOf(this.ph) : k === 'C-combat';
+  }
+  spotted(side, h) {   // 有己方部队在相邻格，或在己方航空侦察区（3格）内，才看得到
+    const r = this.st.recon && this.st.recon[side];   // 格子列表（战争迷雾也用它揭开正面）
+    return (r && r.includes(h)) || nbrs(h).some(n => this.occ(n, side).length > 0);
+  }
+  fireAvail(side, h) {
+    const st = this.st, out = {guns: [], nav: false, air: 0};
+    if (!this.enh()) return out;
+    out.air = phaseKind(this.ph) === (side === 'J' ? 'J-combat' : 'C-combat') ? st.air[side] : 0;
+    out.guns = st.units.filter(s => s.side === side && this.gunReady(s, h)).map(s => s.id);
+    out.nav = side === 'J' && phaseKind(this.ph) === 'J-combat' && this.bankOpen(h) && st.fleets_free > 0;
+    return out;
+  }
+  fireTargets(side) {
+    if (!this.enh()) return [];
+    this.index(); const foe = other(side), out = [];
+    for (const [h, l] of this._idx) if (l.length && l[0].side === foe && this.spotted(side, h)) { const a = this.fireAvail(side, h); if (a.guns.length || a.nav || a.air) out.push(h); }
+    return out;
+  }
+  fireCol(fire, h) {
+    let c = -1; FIRE_MIN.forEach((v, i) => { if (fire >= v) c = i; });
+    const why = [], defs = this.occ(h);
+    if (h in FORT && defs.length && defs[0].side === 'C') why.push('要塞'); else if (CITY.has(h)) why.push('城市');
+    if (TERR[h] === 'm') why.push('山地');
+    return {raw: c, col: c < 0 ? -1 : Math.max(-1, c - why.length), why};
+  }
+  firePlan(side, h, ids, nav, planes = 0) {
+    const av = this.fireAvail(side, h), guns = av.guns.filter(i => (ids || []).includes(i)).map(i => this.unit(i)), nv = !!(nav && av.nav);
+    const pl = Math.max(0, Math.min(planes | 0, av.air));
+    const fire = guns.reduce((s, x) => s + x.fire, 0) + (nv ? NAVF : 0) + pl * AIRF;
+    return Object.assign({fire, guns, nav: nv, planes: pl}, this.fireCol(fire, h));
+  }
+  /* 苏联志愿队拦截：日机任务的目标在巡逻区3格内时交战一次。掷1–2整批飞机被击退，3–4击退1架，5–6拦不住 */
+  intercept(h, planes) {
+    const ic = this.st.icpt; if (!this.enh() || !ic || ic.n <= 0 || planes <= 0 || dist(h, ic.h) > 3) return planes;
+    ic.n -= 1; const die = 1 + Math.floor(rnd(this.st) * 6), lost = die <= 2 ? planes : die <= 4 ? 1 : 0;
+    this.inc('志愿队拦截'); this.inc('拦截击退架次', lost);
+    this.st.lastIcpt = {turn: this.st.turn, h, from: ic.h, die, lost, planes, n: ((this.st.lastIcpt && this.st.lastIcpt.n) || 0) + 1};
+    this.say(`苏联志愿队在${pname(h)}上空拦截日机：掷${die}，${lost ? `击退${lost}架` : '没能拦住'}`, 'C');
+    return planes - lost;
+  }
+  doBombard(side, h, ids, nav, planes = 0) {
+    if (!this.enh()) return '没有开增强规则';
+    if (!this.canAct(side) || this.st.pending) return '现在不能炮击';
+    if (!/combat/.test(phaseKind(this.ph))) return '只能在自己的战斗阶段炮击';
+    this.index();
+    if (!this.occ(h, other(side)).length) return '那里没有敌军';
+    if (!this.spotted(side, h)) return '看不到目标：要有己方部队在相邻格';
+    let p = this.firePlan(side, h, ids, nav, planes);
+    if (!p.fire) return '先选炮兵、舰炮或飞机';
+    if (p.col < 0) return '火力太小，打不动这里';
+    p.guns.forEach(s => s.used = true); if (p.nav) this.st.fleets_free -= 1;
+    const kind = p.planes ? (p.guns.length || p.nav ? '炮击与轰炸' : '轰炸') : '炮击';
+    if (p.planes) {
+      this.st.air[side] -= p.planes; this.inc('轰炸架次', p.planes);
+      const left = side === 'J' ? this.intercept(h, p.planes) : p.planes;
+      if (left < p.planes) { const fire = p.fire - (p.planes - left) * AIRF; p = Object.assign({}, p, {fire, planes: left}, this.fireCol(fire, h)); }
+      if (p.col < 0) { this.say(`${SIDE_NAME[side]}${kind}${pname(h)}：飞机被击退，火力不够，没有效果`, side); this.st.lastFire = {turn: this.st.turn, side, target: h, fire: p.fire, col: -1, die: 0, res: '-', from: [], planes: 0, kind, n: ((this.st.lastFire && this.st.lastFire.n) || 0) + 1}; return null; }
+    }
+    this.fireAt(side, h, p, p.guns.map(s => s.loc).concat(p.nav ? ['nav'] : []), kind);
+    return null;
+  }
+  fireAt(side, h, p, from, kind) {
+    const st = this.st, die = 1 + Math.floor(rnd(st) * 6), r = FIRE_T[die - 1][p.col], defs = this.occ(h).slice();
+    if (r === 'L') this.alloc(defs, 1, kind);
+    if (r !== '-') defs.forEach(u => { if (u.loc === h && u.steps > 0) u.dg = true; });
+    this.inc(kind); if (r !== '-') this.inc(kind + (r === 'L' ? '减步' : '打乱'));
+    st.lastFire = {turn: st.turn, side, target: h, fire: p.fire, col: p.col, why: p.why, die, res: r, from, planes: p.planes || 0, kind, Dn: defs.map(u => u.name), n: ((st.lastFire && st.lastFire.n) || 0) + 1};
+    (st.fires = st.fires || []).push([st.turn, h, r]); if (st.fires.length > 80) st.fires.splice(0, st.fires.length - 80);
+    this.say(`${SIDE_NAME[side]}${kind}${pname(h)}：火力${p.fire}，${FIRE_COLS[p.col]}栏，掷${die}，${FIRE_RES[r]}`, side);
+    this.index();
+  }
   doEnd(side) {
     if (!this.canAct(side) || this.st.pending) return '现在不能结束这个阶段';
     const k = phaseKind(this.ph);
@@ -1133,6 +1291,6 @@ function bandText(b) { return b.replace('J', '日方').replace('C', '中方'); }
 
 const WH = {init, Game, CARDS, cbase, AFTER_AIR, TRAITS, traitsOf, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, rootId, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
   get TERR() { return TERR; }, get ROAD() { return ROAD; }, get RAIL() { return RAIL; }, get BANK() { return BANK; }, get TOWNS() { return TOWNS; },
-  roadOf, railOf, VP, VPNAME, WUHAN, FORT, CITY, BLOCKS, MONTH, DATES, CRT, COLS, PHASE_NAME, C_ENTRY, resText, bandText};
+  roadOf, railOf, FIRE_MIN, FIRE_COLS, FIRE_T, FIRE_RES, NAVF, AIRF, pname, VP, VPNAME, WUHAN, FORT, CITY, BLOCKS, MONTH, DATES, CRT, COLS, PHASE_NAME, C_ENTRY, resText, bandText};
 if (typeof module !== 'undefined' && module.exports) module.exports = WH; else root.WH = WH;
 })(typeof window !== 'undefined' ? window : globalThis);
