@@ -884,7 +884,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <div class="folder">
     <div class="step"><span class="no">壹</span>选规则</div>
     <div class="pick ver" role="radiogroup" aria-label="版本">
-      <button type="button" class="opt" data-ver="classic0" role="radio"><b>经典版</b><span>纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和兵力。</span><i>原版规则 · 无卡牌 · 无将领</i></button>
+      <button type="button" class="opt" data-ver="classic0" role="radio"><b>经典版</b><span>纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和兵力。</span><i>部队各有数值 · 日军突破 · 国军渡江</i></button>
       <button type="button" class="opt" data-ver="classic" role="radio"><b>增强版</b><span>经典版加支援算子（炮兵、飞机、舰艇、战车、工兵、要塞炮，在范围内把支援力加进战斗）和中方调令（反击令、破坏、预备队）。长江要一段一段打通。</span><i>经典版＋支援算子 · 调令</i></button>
       <button type="button" class="opt" data-ver="cards" role="radio"><b>卡牌版</b><span>双方各有一副史实卡，有进攻卡、反应卡和事件卡，再加上12位将领和部队特性。防守方在对方回合也能出手。</span><i>中方16张 · 日方18张</i></button>
     </div>
@@ -949,10 +949,14 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
       <li class="J"><b>日方移动</b><span>11军先、2军后（每个军各走一遍下面三步）。点部队，亮起的格都能去；进中方控制区要停。</span></li>
       <li class="C"><b>中方反应</b><span>最多 2 个军各走 3 点去补强受威胁的格。要有补给、已激活、不在日军控制区。反应过的军本回合不能进攻。</span></li>
       <li class="J"><b>日方战斗</b><span>点红色虚线框的中方格，勾选部队和支援，比例 ≥ 1:2 才能打，掷骰查表。</span></li>
-      <li class="C"><b>中方移动</b><span>已激活、没反应过的军可以走，也可以坐铁路（受运量限制）。没动过的军可以抽出 1 个师。</span></li>
+      <li class="C"><b>中方移动</b><span>已激活、没反应过的军可以走，也可以坐铁路（受运量限制）；经典版还能在没被日舰打通的江段渡江。没动过的军可以抽出 1 个师。</span></li>
       <li class="C"><b>中方战斗</b><span>点红色虚线框的日军格，勾选部队，看比例后掷骰。</span></li>
       <li><b>回合结束</b><span>自动：结算控制，进入下一回合。</span></li>
     </ol>
+    <h3>经典版（12月12日起新开的局）</h3>
+    <p><b>部队各有数值</b>：按史实定。日军如第6师团 5-3-8、第9师团 4-4-8、波田支队和第10师团移动 9、特设的第101和106师团 3-2-8；国军如德械的第2、18、54、71军 2-3-7，桂军、第4军、第59军、第60军攻击 2，川军 1-2-6，武汉卫戍 1-2-5。</p>
+    <p><b>火力优势</b>：日军打没有甲级部队的国军格，右移1栏。<b>溯江攻势</b>：第1—4回合，日军沿江进攻有舰炮支援时再右移1栏，登陆不左移。<b>加栏上限</b>：右移最多算4栏（原来2栏），飞机、重炮、战车、舰炮都算得上。<b>突破</b>：日军进攻得手、守军撤空，推进时可以再走1格（不能进国军控制区）。</p>
+    <p><b>渡江</b>：国军部队在沿江格、不在日军控制区、这回合还没动，可以用整个移动阶段渡到对岸相邻的沿江格；那段江要还没被日舰打通，对岸没有日军。旧存档仍按原来的规则。</p>
     <h3>增强版：支援算子</h3>
     <p><b>一条规则</b>：炮兵、飞机、舰艇、战车、工兵、要塞炮是圆形算子，不占堆叠、没有步数、不能单独进攻或占格。在范围内的，进攻时勾选、防守时自动加入，把<b>支援力</b>加到己方战斗力上，加上去的最多等于己方地面部队自身战斗力（最多翻一倍）。每个每回合用一次，用后翻面。算子上印“支援力·范围”：<b>炮</b>＝和目标格相邻；<b>同</b>＝和参战部队同格；<b>空</b>＝离所在机场16格（中方14格）内；<b>舰</b>＝本江段沿岸格；<b>固</b>＝要塞炮。</p>
     <p><b>各自的限制</b>：重炮5（不通公路的山地不能用，离开公路移动加倍）；山炮3；毒气4（每用一次日方−1分）；战车3（平原或公路，打城市无效）；工兵2（取消隔河左移，可抢修所在格或相邻格被破坏的道路，用后翻面）；中方炮兵团2。飞机4：每回合开始整备（雨天日机只一半），山地每战最多1架、其他2架；预备阶段可派去封锁铁路（每架−2步运量）或转场；日机支援的格周围2格自动看清。中方飞机只拦截：日机支援打胜利点或要塞、在中方机场14格内时，自动作废1架。舰艇4：第11军移动阶段沿已打通的江段航行；要塞炮还在，日舰不能打这座要塞。支援算子不挨打，但敌军走进只剩炮兵、战车、工兵的格就缴获；部队撤退时同格的跟着撤。</p>
@@ -1726,7 +1730,7 @@ function hoverInfo(h){
   if (WH.TOWNS[h] && !WH.CITY.has(h)) bits.push('城镇');
   const l = VG ? VG.occ(h) : g.occ(h); if (l.some(u => u.fog)) bits.push('发现敌军（番号、兵力不明）'); else if (l.length) bits.push(`${l.length}个算子${l.reduce((s,u)=>s+u.steps,0)}步／上限${g.cap(h)}`);
   bits.push('控制：' + SIDE[g.control(h)]);
-  const o = ui.opts[h]; if (o) bits.push({move:'移动消耗' + o.cost, react:'反应消耗' + o.cost, rail:'铁路运输', river:'江上运输' + (g.control(h) !== 'J' ? '（登陆）' : ''), enter:'从C框进入'}[o.how]);
+  const o = ui.opts[h]; if (o) bits.push({move:'移动消耗' + o.cost, react:'反应消耗' + o.cost, rail:'铁路运输', river:'江上运输' + (g.control(h) !== 'J' ? '（登陆）' : ''), enter:'从C框进入', ferry:'渡江（用掉全部移动力）'}[o.how]);
   $('#hover').textContent = bits.join(' · ');
 }
 function unpickToast(){ for (const d of [...$('#toasts').children]) if (/Esc 取消/.test(d.textContent)) d.remove(); }
@@ -1736,7 +1740,7 @@ function toast(text, cls=''){
   setTimeout(() => d.remove(), 4500);
 }
 /* 战报栏：每条记录都滚进这里；只有大事才另外弹出 */
-const BIG = /占领|被消灭|打散|突破|对局结束|到达|调用|撤出|进入重建|登陆|合围|弃守|穿插|到任/;
+const BIG = /占领|被消灭|打散|突破|对局结束|到达|调用|撤出|进入重建|登陆|合围|弃守|穿插|到任|渡江/;
 function ticker(e){
   const t = $('#tkText'); t.textContent = `第${e.turn}回合 · ${plain(e.text)}`; t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); const tk = $('#ticker'); tk.classList.add('fresh'); clearTimeout(tk._q); tk._q = setTimeout(() => tk.classList.remove('fresh'), 4000);
   $('#tkN').textContent = g ? `共${g.st.log.length}条` : '';
@@ -2998,6 +3002,7 @@ function logKind(e){
   if (/重建/.test(x)) return ['u', '补', 'rf'];
   if (/到达|入场|调用|从C框进入/.test(x)) return ['u', '援', s === 'J' ? 'jp' : 'rf'];
   if (/江上运输/.test(x)) return ['u', '运', 'jp'];
+  if (/渡江到/.test(x)) return ['u', '渡', 'rf'];
   if (/疾病/.test(x)) return ['u', '病', 'ls'];
   if (/断补给/.test(x)) return ['u', '断', 'ls'];
   if (/调令激活|自动激活/.test(x)) return ['u', '令', 'rf'];

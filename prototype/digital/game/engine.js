@@ -7,7 +7,7 @@
 
 const NC = 40, NR = 42;
 let TERR, ROAD, RAIL, RIVER, YANGTZE, BANK, TOWNS, UNITS0, VALUES, NORTH;
-let SCENS = {};   // 短剧本：rules.json 的 scen
+let SCENS = {}, C2U = {};   // 短剧本：rules.json 的 scen
 const SCN = st => (st && st.scen && SCENS[st.scen]) || null;
 const VP = {'0619': 4, '0721': 3, '0620': 2, '0402': 3, '2441': 3, '2530': 2, '1927': 2, '3721': 2, '3226': 1, '2829': 1};
 const VPNAME = {'0619': '汉口', '0721': '武昌', '0620': '汉阳', '0402': '信阳', '2441': '南昌', '2530': '九江', '1927': '田家镇', '3721': '安庆', '3226': '马当', '2829': '湖口'};
@@ -140,7 +140,7 @@ function init(rules) {
   RIVER = new Set(rules.rivers.map(e => { const [a, b] = e.split(','); return ekey(a, b); }));
   YANGTZE = new Map(Object.entries(rules.yangtze).map(([e, s]) => { const [a, b] = e.split(','); return [ekey(a, b), s]; }));
   BANK = {}; for (const [h, v] of Object.entries(rules.bank)) BANK[h] = new Set(v);
-  TOWNS = rules.towns; UNITS0 = rules.units; VALUES = rules.values; SCENS = rules.scen || {};
+  TOWNS = rules.towns; UNITS0 = rules.units; VALUES = rules.values; SCENS = rules.scen || {}; C2U = (rules.c2 && rules.c2.units) || {};
   NORTH = new Set(['0402']); const st = ['0402'];
   while (st.length) { const x = st.pop(); for (const y of nbrs(x)) if (!NORTH.has(y) && land(y) && !yz(x, y)) { NORTH.add(y); st.push(y); } }
 }
@@ -282,7 +282,7 @@ class Game {
   constructor(st) { this.st = st; this.byId = {}; st.units.forEach(u => this.byId[u.id] = u); this._idx = null; this.ai = {J: null, C: null}; this.onEvent = null; }
 
   static create(o = {}) {
-    if (o.ver === 'classic0') o = Object.assign({}, o, {ver: 'classic', opts: Object.assign({}, o.opts, {enh: false, ord: false, lead: false, sup: false})});   // 老经典版＝经典版不加增强规则
+    if (o.ver === 'classic0') o = Object.assign({}, o, {ver: 'classic', opts: Object.assign({c2: true}, o.opts, {enh: false, ord: false, lead: false, sup: false})});   // 老经典版＝经典版不加增强规则；c2＝群测后的经典版加强（旧存档没有这项＝老规则）
     const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
     const st = {v: 1, seed, rng: seed >>> 0, turn: 0, seq: [], pi: 0, entered: false, phase: '', rain: false,
       ctl: {}, breach: {}, lossJ: 0, lossC: 0, jDead: 0, wuhanTurn: 0, res: {r116: false, r18: false, r15: false},
@@ -295,6 +295,7 @@ class Game {
     if (sc) { st.scen = o.scen; const drop = new Set(sc.drop);   // 短剧本：不参战的部队移出
       st.units = st.units.filter(u => !drop.has(u.id) && !(u.side === 'C' && u.group && !sc.keepGroups.includes(u.group)));
       for (const u of st.units) if (sc.turns && u.id in sc.turns) u.turn = sc.turns[u.id]; }   // 增援提前
+    if (st.opts.c2 && o.ver === 'classic' && !st.opts.sup && !st.opts.enh) for (const u of st.units) { const v = C2U[u.id]; if (v) [u.a, u.d, u.m] = v; }   // 经典版加强：每支部队按史实各有数值
     if (CAL.brigades) {   // 日方4步师团开局就是两个旅团，不再合并
       const add = [];
       for (const u of st.units) if (u.side === 'J' && ground(u) && u.size === 'XX' && u.max >= 4) {
@@ -542,7 +543,8 @@ class Game {
     if (target in FORT && dside === 'C' && CAL.fort) sh.push(['要塞', -CAL.fort]);
     if (attackers.every(u => river(u.loc, target)) && !sup.eng) sh.push(['隔河', -1]);
     const TR = this.trOn();
-    if (attackers.some(u => u.landed && !(TR && hasT([u], 'hatasd'))) && CAL.landing && !sup.hata) sh.push(['登陆', -CAL.landing]);
+    const C2 = this.c2(), early = C2 && aside === 'J' && this.st.turn <= 4;
+    if (attackers.some(u => u.landed && !(TR && hasT([u], 'hatasd'))) && CAL.landing && !sup.hata && !early) sh.push(['登陆', -CAL.landing]);
     const enc = aside === 'C' && this.st.encircle && this.st.encircle.turn === this.st.turn && defs.some(u => this.st.encircle.ids.includes(u.id));   // 薛岳·合围：对孤军一律算包围
     if (new Set(attackers.map(u => u.loc)).size >= 3 || enc || this.surrounded(target, aside)) sh.push([enc ? '合围' : '3格以上或包围', 1]);
     if (attackers.some(u => u.oos && !(TR && hasT([u], 'higashikuni')))) sh.push(['攻方断补给', -2]);
@@ -550,6 +552,8 @@ class Game {
     if (aside === 'J' && attackers.some(u => TERR[u.loc] === 'm' && road_dist(u.loc) > 3)) sh.push(['万家岭', -1]);
     if (aside === 'C' && new Set(attackers.map(u => u.fac)).size > 1 && new Set(attackers.map(u => u.group)).size > 1) sh.push(['派系', -1]);
     if (sup.cto) sh.push(['反击令', 1]);
+    if (C2 && aside === 'J' && dside === 'C' && !defs.some(u => u.q === '甲')) sh.push(['火力优势', 1]);
+    if (early && sup.nav_a) sh.push(['溯江攻势', 1]);
     if (sup.chase) sh.push(['乘胜追击', -1]);
     if (TR) {
       const sur = new Set(attackers.map(u => u.loc)).size >= 3 || this.surrounded(target, aside), hm = t === 'h' || t === 'm';
@@ -575,7 +579,7 @@ class Game {
     const raw = sh.reduce((s, x) => s + x[1], 0);
     let csum = 0;
     for (const id of [sup.cardA, sup.cardD]) if (id) { const c = CARDS[cbase(id)], v = c.sh(this, attackers, target, defs, sup); if (v) { sh.push(['卡：' + c.name, v]); csum += v; } }
-    const net = Math.min(raw, CAL.shiftCap) + csum;
+    const net = Math.min(raw, C2 ? 4 : CAL.shiftCap) + csum;
     let fin = col >= 0 ? col + net : -1; if (fin < 0) fin = -1;
     return {col, sh, fin: Math.min(fin, 7), A, D: Dv, capped: raw > CAL.shiftCap, fireA, fireD};
   }
@@ -786,7 +790,7 @@ class Game {
     if (this.st.lastCombat) this.st.lastCombat.vacated = vac;
     if (vac && !c.noAdv) {
       const att = c.att.map(i => this.unit(i)).filter(u => onMap(u) && !u.oos && !u.dg && dist(u.loc, c.target) === 1);
-      if (att.length) { this.ask({kind: 'advance', side: att[0].side, ctx: c, can: att.map(u => u.id), two: (this.enh() || this.sup()) && att[0].side === 'J'}); return; }
+      if (att.length) { this.ask({kind: 'advance', side: att[0].side, ctx: c, can: att.map(u => u.id), two: (this.enh() || this.sup() || this.c2()) && att[0].side === 'J'}); return; }
     }
     this.index(); this.check_events();
   }
@@ -875,6 +879,7 @@ class Game {
   vp() { return this.vpParts().total; }
   static bandsOf(st) { const sc = SCN(st), cl = st && st.ver === 'classic', en = cl && st.opts && st.opts.enh, e3 = en && st.opts.ord && st.opts.lead, sp = cl && st.opts && st.opts.sup;
     if (sp) return sc ? (sc.bandsSup || sc.bandsEnh || sc.bands) : (CAL.bandsSup || CAL.bandsEnh3 || CAL.bands);
+    if (cl && st.opts && st.opts.c2 && !en) return sc ? (sc.bandsC2 || sc.bandsClassic || sc.bands) : (CAL.bandsC2 || CAL.bandsClassic || CAL.bands);
     return sc ? (e3 && sc.bandsEnh3 || en && sc.bandsEnh || cl && sc.bandsClassic || sc.bands) : (e3 && CAL.bandsEnh3 || en && CAL.bandsEnh || cl && CAL.bandsClassic || CAL.bands); }
   static band(v, st) { const b = Game.bandsOf(st); return v >= b[0] ? 'J大胜' : v >= b[1] ? 'J小胜' : v >= b[2] ? '平局' : v >= b[3] ? 'C小胜' : 'C大胜'; }
 
@@ -1122,9 +1127,17 @@ class Game {
         const ez = this.zoc('J'); const rm = this.reach(u, null, false, ez);
         for (const [h, c] of rm) if (h !== u.loc && this.stack_ok(h, u.steps, 1)) out[h] = {cost: c, how: 'move'};
         if (st.rail_cap >= u.steps && railOf(u.loc).size) for (const h of this.railReach(u, ez)) if (!out[h] && this.stack_ok(h, u.steps, 1) && this.crossOK(u, h)) out[h] = {cost: 0, how: 'rail'};
+        for (const h of this.ferryDests(u, ez)) if (!out[h]) out[h] = {cost: u.m, how: 'ferry'};
         return out;
       }
     }
+    return out;
+  }
+  /* 经典版加强·渡江：沿江格的中方部队，整个移动阶段渡到对岸相邻的沿江格；那段江还没被日舰打通、对岸没有日军、出发格不在日军控制区 */
+  ferryDests(u, ez) {
+    if (!this.c2() || u.side !== 'C' || !BANK[u.loc] || u.moved || (ez || this.zoc('J')).has(u.loc)) return [];
+    const op = this.segs_open(), out = [];
+    for (const n of nbrs(u.loc)) { const sg = YANGTZE.get(ekey(u.loc, n)); if (sg && !op.has(sg) && BANK[n] && !this.occ(n, 'J').length && this.stack_ok(n, u.steps, 1)) out.push(n); }
     return out;
   }
   riverDests(u) {
@@ -1171,6 +1184,7 @@ class Game {
       if (o.how === 'rrail') { u.reacted = true; this.inc('预备队反应'); }
       this.say(`${u.name}${o.how === 'rrail' ? '（预备队）' : ''}铁路运输到${TOWNS[h] || h}${cross ? '（跨江，花1张调令）' : ''}`, 'C'); return null; }
     if (o.how === 'react') { this.move(u, h, 'react'); u.reacted = true; const R = this.ord() && this.st.resv === u.id; if (!R) this.st.reactN += 1; this.inc(R ? '预备队反应' : '反应'); this.say(`${u.name}${R ? '（预备队）' : ''}反应移动到${pname(h)}`, 'C'); return null; }
+    if (o.how === 'ferry') { this.move(u, h, 'ferry'); this.inc('渡江'); this.say(`${u.name}渡江到${pname(h)}`, 'C'); return null; }
     if (o.how === 'redeploy') { this.move(u, h, 'redeploy'); u.active = true; this.st.redeploy -= 1; this.useSkill('lizongren'); this.inc('判断敌情部署'); this.say(`李宗仁判断敌情：${u.name}重新部署到${pname(h)}`, 'C'); return null; }
     this.move(u, h); return null;
   }
@@ -1367,6 +1381,8 @@ class Game {
 
   /* ================= 增强版重做：支援算子 ================= */
   sup() { return !!(this.st.opts && this.st.opts.sup); }
+  /* 经典版加强（12-12 群测反馈）：溯江攻势、火力优势、突破、加栏上限4、国军渡江 */
+  c2() { return !!(this.st.opts && this.st.opts.c2) && this.st.ver === 'classic' && !this.sup() && !this.enh(); }
   airCap(h) { return TERR[h] === 'm' ? 1 : (CAL.supAir || 2); }   // 山地格的战斗最多1架，其他2架
   keyHex(h) { const sc = SCN(this.st); return h in (sc ? sc.vp : VP) || h in FORT || WUHAN.includes(h); }
   /* 支援算子 s 能不能加进 h 的战斗；us＝己方参战的地面部队（防守时是守军） */

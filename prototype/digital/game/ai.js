@@ -37,6 +37,8 @@ class JapanAI {
     this.targets = {}; this.split = false; this.fear = 2; this.advN = 1; this.supPen = 25;
     // 第14步加强：分配目标、精简攻击编组、守住要地、不孤军登陆
     this.sAssign = true; this.sHold = true; this.sRiver = true; this.sLean = true; this.objs = {}; this.goalCol = 7; this.load = 3;
+    // 群测加强（经典版原版规则）：移动前先编组进攻、算上中方飞机助守；'auto'＝只在经典版原版规则下开
+    this.plan = 'auto'; this.planGoal = 5; this.done = new Set();
   }
   reserves(g) {
     const t = g.st.turn, p = this.reserves_policy;
@@ -140,8 +142,10 @@ class JapanAI {
     units.sort((a, b) => key[a.id] - key[b.id]);
     this.targets = {};
     if (g.lead && g.lead()) this.leaderMove(g, army, units, ez);
+    this.done = this.planOn(g) ? this.planAttacks(g, army, units, ez, sup) : new Set();
     for (const u of units) {
       if ((u.par || u.id) === 'J116' && !g.st.res.r116) continue;
+      if (this.done.has(u)) continue;
       const obj = this.objective(g, u);
       const rm = g.reach(u, null, false, g.st.infil === u.id ? g.infilZoc() : ez);
       const tgt = this.target(g, u, obj, rm);
@@ -156,6 +160,70 @@ class JapanAI {
     }
     this.move_support(g, army);
     if (g.lead && g.lead()) this.moveHQ(g, army);
+  }
+  planOn(g) { return this.plan === 'auto' ? g.st.ver === 'classic' && !(g.sup && g.sup()) && !g.enh() && !(g.lead && g.lead()) : !!this.plan; }
+  /* 中方飞机助守（与引擎 defAir 相同，但不扣点）：要塞、得分点、武汉才有 */
+  airD(g, h) { return (h in FORT || h in VP || WUHAN.includes(h)) ? Math.min(g.st.air.C || 0, WH.TERR[h] === 'm' ? 1 : 2) : 0; }
+  /* 要地上只剩自己、2格内有中方：不离开（只能原地打） */
+  pinned(g, u) {
+    if (!this.sHold || !(u.loc in VP) || g.occ(u.loc, 'J').length !== 1 || g.control(u.loc) !== 'J') return false;
+    for (const [x, l] of g._idx) if (l.length && l[0].side === 'C' && land_dist(x, u.loc) <= 2) return true;   // 隔着长江的不算
+    return false;
+  }
+  /* 编组进攻：看这一军这回合能走到哪些中方格旁边，凑够比例（算上中方飞机助守）就派过去，尽量从不同方向（3格以上+1栏）。
+     先挑最值得打的（要点、比例高），只派够用的部队（留余量防中方反应补强），剩下的部队照常朝目标推进。 */
+  planAttacks(g, army, units, ez, sup) {
+    g.index();
+    const sc = WH.SCN(g.st), done = new Set();
+    const free = units.filter(u => onMap(u) && !u.moved && !(rootOf(u) === 'J116' && !g.st.res.r116));
+    const pin = new Set(free.filter(u => this.pinned(g, u)));   // 守要地的：只能打威胁要地的（2格内）中方
+    const R = new Map(free.map(u => [u, g.reach(u, null, false, g.st.infil === u.id ? g.infilZoc() : ez)]));
+    const C = [...g._idx].filter(([h, l]) => l.length && l[0].side === 'C').map(([h]) => h);
+    const objs = new Set(free.map(u => this.objective(g, u)));
+    const keyOf = h => (h in VP) || (h in FORT) || !!(sc && sc.vp && h in sc.vp) || objs.has(h);
+    const fin = (list, h) => {
+      const save = list.map(([u]) => u.loc); list.forEach(([u, n]) => { u.loc = n; });
+      const att = list.map(([u]) => u), s = this.support(g, att, h); s.air_d = this.airD(g, h); delete s._mk;
+      const o = g.odds(att, h, s); list.forEach(([u], i) => { u.loc = save[i]; }); return o.fin;
+    };
+    for (let round = 0; round < 10; round++) {
+      let best = null;
+      for (const h of C) {
+        const local = new Map(), list = [], dirs = new Set();
+        const room = (n, u) => { const q = local.get(n) || [0, 0]; return g.stack_ok(n, u.steps + q[0], 1 + q[1]); };
+        const cands = free.filter(u => !done.has(u) && dist(u.loc, h) <= 10).sort((a, b) => b.a * eff(b) * b.steps - a.a * eff(a) * a.steps);
+        const key0 = keyOf(h);
+        for (const u of cands) {
+          if (pin.has(u) && land_dist(h, u.loc) > 2) continue;
+          const rm = R.get(u), sp = [];
+          for (const n of nbrs(h)) if (rm.has(n) && !yz(n, h) && !g.occ(n, 'C').length && room(n, u)) sp.push(n);
+          if (!sp.length) continue;
+          // 危险格：周围（不算目标格）中方进攻力 ≥ 这格日军防御的 fear 倍，打完容易被反击吃掉
+          const risk = n => { let f = 0; for (const m of nbrs(n)) if (m !== h && !yz(n, m)) for (const x of g.occ(m, 'C')) f += eff(x) * x.a;
+            const q = local.get(n); const d = g.occ(n, 'J').reduce((t, x) => t + eff(x) * x.d, 0) + eff(u) * u.d + (q ? q[2] : 0); return f >= this.fear * d ? 1 : 0; };
+          sp.sort((a, b) => (risk(a) - risk(b)) || (dirs.has(a) - dirs.has(b)) || (sup.has(b) - sup.has(a)) || (rm.get(a) - rm.get(b)) || (a < b ? -1 : 1));
+          const n = sp[0]; if (risk(n) && !key0 && eff(u) <= 2) continue;
+          list.push([u, n]); dirs.add(n); const q = local.get(n) || [0, 0, 0]; local.set(n, [q[0] + u.steps, q[1] + 1, q[2] + eff(u) * u.d]);
+        }
+        if (!list.length) continue;
+        const key = key0, need = key ? this.att_obj : this.att_min, f = fin(list, h);
+        if (f < need) continue;
+        // 去掉多余的部队：先去弱的，比例保持在 min(能达到的, planGoal) 以上
+        const goal = Math.min(f, this.planGoal); let keep = list;
+        for (const x of list.slice().reverse()) { if (keep.length <= 1) break; const t = keep.filter(y => y !== x); if (fin(t, h) >= goal) keep = t; }
+        const moves = keep.reduce((t, [u, n]) => t + (u.loc !== n ? 1 : 0), 0);
+        const v = Math.min(f, 6) + (key ? 3 : 0) + (h in VP ? 2 : 0) - moves * 0.1;
+        if (!best || v > best[0]) best = [v, h, keep];
+      }
+      if (!best) break;
+      const [, h, keep] = best;
+      for (const [u, n] of keep) {
+        if (u.loc !== n) g.move(u, n);
+        done.add(u); this.targets[u.id] = h;
+      }
+      g.index();
+    }
+    return done;
   }
   /* 将领：冈村寻隙穿插（选一支穿插后离目标近2格以上的部队）、东久迩宫抢修道路 */
   leaderMove(g, army, units, ez) {
@@ -207,10 +275,11 @@ class JapanAI {
     if (!sup.has(h)) s += this.supPen;
     let foes = 0; for (const n of nbrs(h)) if (!yz(h, n)) for (const x of g.occ(n, 'C')) foes += eff(x) * x.a;
     const mine = g.occ(h, 'J').filter(x => x !== u).reduce((t, x) => t + eff(x) * x.d, 0) + eff(u) * u.d;
-    if (foes >= this.fear * mine) s += 12;
+    if (foes >= this.fear * mine) s += this.planOn(g) && eff(u) <= 1 ? 45 : 12;   // 经典版加强：只剩1步的旅团别留在会被吃掉的格
     if (this.sHold && h !== u.loc && (u.loc in VP) && g.occ(u.loc, 'J').length === 1 && g.control(u.loc) === 'J') {
       // 要地上只剩自己时，附近2格有中方部队就不走，免得被白白夺回
-      let near = false; for (const [x, l] of g._idx) if (l.length && l[0].side === 'C' && dist(x, u.loc) <= 2) { near = true; break; }
+      const D = this.planOn(g) ? land_dist : dist;   // 经典版加强：隔着长江的中方部队不算威胁
+      let near = false; for (const [x, l] of g._idx) if (l.length && l[0].side === 'C' && D(x, u.loc) <= 2) { near = true; break; }
       if (near) s += 30;
     }
     return s;
@@ -321,8 +390,9 @@ class JapanAI {
     const tg = new Map();
     for (const u of mine) for (const n of nbrs(u.loc)) if (g.occ(n, 'C').length && !yz(u.loc, n)) { if (!tg.has(n)) tg.set(n, []); tg.get(n).push(u); }
     let best = null;
+    const pl = this.planOn(g);
     for (const [h, att] of tg) {
-      const sup = this.support(g, att, h);
+      const sup = this.support(g, att, h); if (pl) sup.air_d = this.airD(g, h);
       const o = g.odds(att, h, sup);
       const sc = WH.SCN(g.st);
       const key = (h in VP) || (h in FORT) || !!(sc && sc.vp && h in sc.vp) || att.some(u => h === this.objective(g, u) || h === this.targets[u.id]);
@@ -418,7 +488,13 @@ class JapanAI {
   advance2(g, us, h) {   // 突破：要点留人守，不往前冲；否则朝目标再走1格
     const sc = WH.SCN(g.st);
     if (h in VP || h in FORT || (sc && sc.vp && h in sc.vp)) return null;
-    const obj = this.objective(g, us[0]), sp = g.sup && g.sup() ? g.supply('J') : null, opts = g.adv2(h, 'J', us).filter(x => !sp || sp.has(x));   // 支援算子版：不冲进断补给的格
+    const pl = this.planOn(g), obj = this.objective(g, us[0]), sp = (g.sup && g.sup()) || pl ? g.supply('J') : null;
+    let opts = g.adv2(h, 'J', us).filter(x => !sp || sp.has(x));   // 支援算子版、经典版加强：不冲进断补给的格
+    if (pl) {   // 经典版加强：单个旅团不深入；也不冲进会被围的格（周围中方进攻力 ≥ 我方防御的 fear 倍）
+      if (us.reduce((t, x) => t + eff(x), 0) < 3) return null;
+      const d = us.reduce((t, x) => t + eff(x) * x.d, 0);
+      opts = opts.filter(x => { let f = 0; for (const m of nbrs(x)) if (!yz(x, m)) for (const c of g.occ(m, 'C')) f += eff(c) * c.a; return f < this.fear * d; });
+    }
     let best = null, bd = dist(h, obj);
     for (const x of opts) { const d = dist(x, obj); if (d < bd) { bd = d; best = x; } }
     return best;
