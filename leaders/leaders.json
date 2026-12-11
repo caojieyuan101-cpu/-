@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "note": "将领素材数据。暂不接入规则引擎（engine.js 未改动）。技能按《经典版增强策略与战争迷雾方案》将领部分：每条有史实依据、取舍、反制。头像为自绘示意插画，不是照片肖像。",
+  "rules": {
+    "hqRadius": 3,
+    "inCommandCN": "中方激活不在指挥中的部队多花1张调令",
+    "inCommandJP": "日方不在指挥中的部队接不到炮兵和航空支援",
+    "hqLost": "司令部所在格失守即后撤，下回合指挥半径失效",
+    "skillUse": "每人每回合限用1次（另有说明的除外）"
+  },
+  "leaders": [
+    {
+      "id": "okamura", "name": "冈村宁次", "kana": "おかむら やすじ", "side": "JP", "life": "1884–1966",
+      "post": "第11军司令官", "unit": "第11军", "role": "map", "radius": 3, "arrive": 4,
+      "skill": {
+        "key": "infiltrate", "name": "寻隙穿插", "uses": "每回合1次",
+        "need": "本回合已用飞机侦察",
+        "effect": "一支第11军部队可穿过本回合航空侦察到的、没有中方部队的格子，无视中方控制区。",
+        "params": {"units": 1, "corps": "11A", "ignoreZOC": true, "requiresRecon": true},
+        "tradeoff": "穿插部队下回合仍未与大部队连上即为孤军（断补给），正好给薛岳合围。",
+        "counter": "中方在南浔线与瑞武路之间留部队；薛岳“合围”。"
+      },
+      "bio": "1938年7月4日第11军编成，任司令官，担任沿长江主攻。依空中侦察发现南浔线与瑞武路之间的空隙，令第106师团西进穿插，结果第106师团在万家岭被围。",
+      "sources": ["项目战史手册 docs/01、史料报告 docs/02", "https://en.wikipedia.org/wiki/Battle_of_Wanjialing", "https://m.163.com/dy/article/JQHT252I0543V0RV.html"],
+      "look": {"cap": false, "hair": "shaved", "glasses": true, "mustache": "small", "face": "oval", "age": 1}
+    },
+    {
+      "id": "higashikuni", "name": "东久迩宫稔彦王", "short": "东久迩宫", "kana": "ひがしくにのみや なるひこおう", "side": "JP", "life": "1887–1990",
+      "post": "第2军司令官", "unit": "第2军", "role": "map", "radius": 3, "arrive": 1,
+      "skill": {
+        "key": "engineer", "name": "工兵抢修", "uses": "每回合1次",
+        "effect": "立即修复半径内一个被破坏的路格，或拔掉一个游击标记。",
+        "params": {"repair": 1, "orRemoveGuerrilla": 1, "inRadius": true},
+        "tradeoff": "一回合只能修一处。",
+        "counter": "中方每回合破坏两处以上，多花调令。"
+      },
+      "bio": "率第2军沿大别山北麓助攻武汉。后方六安至叶家集公路被中方破坏，补给送不上去，调军属工兵日夜抢修。",
+      "sources": ["项目战史手册 docs/01、史料报告 docs/02", "https://zh.wikipedia.org/wiki/武汉会战"],
+      "look": {"cap": true, "hair": "short", "glasses": false, "mustache": "full", "face": "long", "age": 1}
+    },
+    {
+      "id": "hatashige", "name": "波田重一", "kana": "はた しげいち", "side": "JP", "life": "待核",
+      "post": "波田支队支队长", "unit": "波田支队", "role": "map", "radius": 3, "arrive": 1,
+      "skill": {
+        "key": "landing", "name": "溯江登陆", "uses": "每回合1次",
+        "effect": "波田支队可在已通航江段的任一岸边格登陆，登陆当回合可加一次舰炮。",
+        "params": {"anyShoreOnOpenReach": true, "bonusNavalFire": 1},
+        "tradeoff": "登陆部队背水，打输无路可退。",
+        "counter": "中方分兵守江岸；张发奎“反登陆”。"
+      },
+      "bio": "以台湾守备部队编成，担任溯江先锋，多次沿江登陆：7月23日在九江以东登陆，8月10日在飞机、舰炮掩护下于瑞昌东北的港口登陆。",
+      "sources": ["https://zh.wikipedia.org/wiki/武汉会战", "https://www.guancha.cn/history/2025_08_10_786093_3.shtml"],
+      "look": {"cap": true, "hair": "short", "glasses": false, "mustache": "brush", "face": "square", "age": 1}
+    },
+    {
+      "id": "hatashun", "name": "畑俊六", "kana": "はた しゅんろく", "side": "JP", "life": "1879–1962",
+      "post": "华中派遣军司令官", "unit": "华中派遣军", "role": "offmap", "radius": null, "arrive": 1,
+      "skill": {
+        "key": "reserve", "name": "调用预备师团", "uses": "沿用现有规则",
+        "effect": "不加新技能。现有“调用预备师团（扣分）”即他的决定，界面上挂他的名字和头像。",
+        "params": {"existingRule": "reserve"},
+        "tradeoff": "调预备扣分。",
+        "counter": "—"
+      },
+      "bio": "1938年2月接任华中派遣军司令官，统辖第2、第11军，负责对武汉作战；直辖的后方警备师团部分后来参战。",
+      "sources": ["https://en.wikipedia.org/wiki/Shunroku_Hata", "https://zh.wikipedia.org/wiki/武汉会战"],
+      "look": {"cap": false, "hair": "bald", "glasses": true, "mustache": "small", "face": "round", "age": 2}
+    },
+    {
+      "id": "xueyue", "name": "薛岳", "side": "CN", "life": "1896–1998",
+      "post": "第1兵团总司令", "unit": "第1兵团（南浔线）", "role": "map", "radius": 3, "arrive": 1,
+      "skill": {
+        "key": "encircle", "name": "合围", "uses": "每回合1次",
+        "need": "半径内有日方孤军",
+        "effect": "只花1张调令就能激活半径内全部中方部队，对孤军的进攻一律算包围。",
+        "params": {"orders": 1, "activateAllInRadius": true, "targetIsolatedOnly": true, "surrounded": true},
+        "tradeoff": "只对孤军生效，要留部队在南浔线附近等。",
+        "counter": "日方不冒进、穿插后及时接应。"
+      },
+      "bio": "8月起指挥九江至南昌及鄱阳湖周围作战，打法是“北守西攻”。万家岭由他统一指挥、吴奇伟前线指挥，约10万人合围第106师团。（“天炉战法”是1939年后长沙会战的事，不用于本局。）",
+      "sources": ["https://en.wikipedia.org/wiki/Battle_of_Wanjialing", "项目史实报告 https://claude.ai/artifact/GEFskX89RBdfkuca2P451K"],
+      "look": {"cap": true, "hair": "short", "glasses": false, "mustache": "none", "face": "round", "age": 0}
+    },
+    {
+      "id": "zhangfakui", "name": "张发奎", "side": "CN", "life": "1896–1980",
+      "post": "第2兵团总司令", "unit": "第2兵团（长江南岸）", "role": "map", "radius": 3, "arrive": 1,
+      "skill": {
+        "key": "counterLanding", "name": "反登陆", "uses": "每回合1次",
+        "need": "日方在半径内登陆",
+        "effect": "登陆格2格内一支中方部队可在日方进攻前先反击登陆部队一次。",
+        "params": {"range": 2, "units": 1, "beforeJPAttack": true},
+        "tradeoff": "要把部队放在江岸附近才用得上，前线就薄了。",
+        "counter": "日方先轰炸打乱岸边部队再登陆。"
+      },
+      "bio": "负责瑞昌至武昌的长江南岸。8月10日波田支队登陆港口，所属孙桐萱第3集团军次日拂晓反攻，一度收复两山。",
+      "sources": ["https://zh.wikipedia.org/wiki/武汉会战", "https://www.guancha.cn/history/2025_08_10_786093_3.shtml"],
+      "look": {"cap": false, "hair": "parted", "glasses": false, "mustache": "none", "face": "long", "age": 0}
+    },
+    {
+      "id": "sunlianzhong", "name": "孙连仲", "side": "CN", "life": "1893–1990",
+      "post": "第3兵团总司令", "unit": "第3兵团（大别山北麓）", "role": "map", "radius": 3, "arrive": 1,
+      "skill": {
+        "key": "holdFast", "name": "拼死阻击", "uses": "每回合1次",
+        "need": "半径内山地或丘陵格被攻",
+        "effect": "可把“撤退”换成“多扣1步”，并让进攻方本回合不能推进。",
+        "params": {"terrain": ["mountain", "hill"], "retreatToStep": 1, "noAdvance": true},
+        "tradeoff": "用兵换时间：守住了但部队打残。",
+        "counter": "日方先用炮兵和轰炸削弱，或绕路。"
+      },
+      "bio": "台儿庄守将。进驻商城督战，统辖约10万人；所属宋希濂第71军在富金山阻击第13师团十天，第36师从一万多人打到二千多人才奉命转移。",
+      "sources": ["https://www.sohu.com/a/431017289_100181284", "https://zh.wikipedia.org/wiki/武汉会战"],
+      "look": {"cap": true, "hair": "short", "glasses": false, "mustache": "none", "face": "square", "age": 1}
+    },
+    {
+      "id": "lipinxian", "name": "李品仙", "side": "CN", "life": "1890–1987",
+      "post": "第4兵团总司令", "unit": "第4兵团（大别山南麓）", "role": "map", "radius": 3, "arrive": 1,
+      "skill": {
+        "key": "offensiveZone", "name": "攻势区", "uses": "每回合1次",
+        "effect": "回合开始指定半径内一支部队为攻势部队；它可在日方移动后立即攻击一支靠近日方补给线的日军，打赢则该日军下回合断补给。",
+        "params": {"units": 1, "reactAfterJPMove": true, "onWin": "outOfSupplyNextTurn"},
+        "tradeoff": "攻势部队不能守前线。",
+        "counter": "日方留部队护路，或侦察找到它先炸。"
+      },
+      "bio": "把部队分守势、攻势两区，攻势区随时反击日军侧背、切断潜山—太湖—安庆交通线；8月下旬收复潜山、太湖、宿松。（攻势区细节出自个人博客，待核）",
+      "sources": ["https://blog.udn.com/0936331038/109002541", "https://zh.wikipedia.org/wiki/武汉会战"],
+      "look": {"cap": true, "hair": "short", "glasses": false, "mustache": "small", "face": "oval", "age": 1}
+    },
+    {
+      "id": "lizongren", "name": "李宗仁", "side": "CN", "life": "1891–1969",
+      "post": "第五战区司令长官", "unit": "第五战区（江北）", "role": "offmap", "radius": null, "arrive": 0,
+      "skill": {
+        "key": "readEnemy", "name": "判断敌情", "uses": "全局1次（开局前）",
+        "effect": "开局前可重新部署江北两组部队。",
+        "params": {"phase": "setup", "groups": 2, "area": "north"},
+        "tradeoff": "一次性，考验开局判断。",
+        "counter": "日方改变主攻方向。"
+      },
+      "bio": "6月22日判断日军只能溯江西上，主张在太湖、宿松一带集中养力聚歼。7月中旬至9月中旬因病由白崇禧代理。",
+      "sources": ["项目战史手册 docs/01", "https://zh.wikipedia.org/wiki/武汉会战"],
+      "look": {"cap": false, "hair": "shaved", "glasses": false, "mustache": "none", "face": "round", "age": 1}
+    },
+    {
+      "id": "baichongxi", "name": "白崇禧", "side": "CN", "life": "1893–1966",
+      "post": "副参谋总长，代理第五战区", "unit": "第五战区（江北，代理）", "role": "offmap", "radius": null, "arrive": 6, "until": 14,
+      "event": "白崇禧代理：第6回合起李宗仁卡翻面为白崇禧，第14回合翻回。",
+      "skill": {
+        "key": "massForces", "name": "调集重兵", "uses": "每回合1次（第6–14回合）",
+        "effect": "花1张调令把江北最多3支部队集中到一个铁路或公路枢纽。",
+        "params": {"orders": 1, "units": 3, "to": "railRoadJunction", "area": "north", "turns": [6, 14]},
+        "tradeoff": "集中就意味着别处空虚。",
+        "counter": "日方阻滞铁路。"
+      },
+      "bio": "7月中旬至9月中旬代理第五战区。8月6日下令多个军反攻太湖、黄梅、宿松；广济失守后又调集四五个军反击。",
+      "sources": ["https://www.secretchina.com/news/b5/2018/04/10/854776.html", "https://zh.wikipedia.org/wiki/武汉会战"],
+      "look": {"cap": false, "hair": "shaved", "glasses": false, "mustache": "none", "face": "long", "age": 1}
+    },
+    {
+      "id": "chencheng", "name": "陈诚", "side": "CN", "life": "1898–1965",
+      "post": "第九战区司令长官", "unit": "第九战区（江南）", "role": "offmap", "radius": null, "arrive": 0,
+      "skill": {
+        "key": "theaterSplit", "name": "战区分属", "uses": "常驻（限制，不是加成）",
+        "effect": "中方部队跨长江从一个战区调到另一个战区，要多花1张调令。",
+        "params": {"crossRiverTransferCost": 1},
+        "tradeoff": "中方不能随意南北抽调。",
+        "counter": "—"
+      },
+      "bio": "6月18日任第九战区司令长官，负责江南防务；江北是李宗仁的第五战区，两战区各自为战，人事上长期不和。",
+      "sources": ["https://m.thepaper.cn/newsDetail_forward_2775784", "https://zh.wikipedia.org/wiki/武汉会战"],
+      "look": {"cap": true, "hair": "short", "glasses": false, "mustache": "none", "face": "narrow", "age": 0}
+    },
+    {
+      "id": "luozhuoying", "name": "罗卓英", "side": "CN", "life": "1896–1961",
+      "post": "第19集团军总司令（武汉卫戍职务待核）", "unit": "武汉", "role": "offmap", "radius": null, "arrive": 0,
+      "skill": {
+        "key": "abandon", "name": "弃守保全", "uses": "全局1次",
+        "need": "日军进入武汉2格内",
+        "effect": "中方可宣布弃守：城内部队无视控制区后撤2格，日方拿武汉的分，中方按撤出的步数换回少量分。",
+        "params": {"trigger": "jpWithin2OfWuhan", "retreat": 2, "ignoreZOC": true, "pointsPerStep": "待平衡"},
+        "tradeoff": "死守武汉拖回合，还是保存主力。",
+        "counter": "日方提前包抄武汉退路。"
+      },
+      "bio": "陈诚的保定同学。1938年1月接任第19集团军总司令，投入武汉会战。中方10月下旬决定放弃武汉，主力先行撤出，日军26–27日入城。",
+      "sources": ["https://zh.wikipedia.org/wiki/罗卓英", "https://en.wikipedia.org/wiki/Luo_Zhuoying"],
+      "check": "增强方案写他是“武汉卫戍总司令”，维基中英文条目都没有写这个职务，只写了第19集团军总司令。弃守技能挂在谁名下需再核（备选：直接挂陈诚或蒋中正）。",
+      "look": {"cap": false, "hair": "parted", "glasses": true, "mustache": "none", "face": "oval", "age": 0}
+    }
+  ]
+}
