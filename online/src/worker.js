@@ -13,7 +13,7 @@ export default {
       let o = {}; try { o = await req.json(); } catch (e) {}
       for (let i = 0; i < 6; i++) {
         const code = makeCode(), stub = env.ROOM.get(env.ROOM.idFromName(code));
-        const r = await stub.fetch('https://room/init', {method: 'POST', body: JSON.stringify({code, scen: o.scen === 'jj' ? 'jj' : '', ver: o.ver, side: o.side === 'C' ? 'C' : 'J', name: clean(o.name)})});
+        const r = await stub.fetch('https://room/init', {method: 'POST', body: JSON.stringify({code, scen: o.scen === 'jj' ? 'jj' : '', ver: o.ver, side: o.side === 'C' ? 'C' : 'J', name: clean(o.name), fog: o.fog === 'std' || o.fog === 'light' ? o.fog : ''})});
         if (r.status !== 409) return r;
       }
       return J({err: '房间码用完了，请再试一次'}, 503);
@@ -39,7 +39,7 @@ export class Room extends DurableObject {
     if (p === '/init') {
       if (await this.load()) return J({err: 'exists'}, 409);
       const o = await req.json();
-      this.room = newRoom({code: o.code, scen: o.scen, ver: o.ver});
+      this.room = newRoom({code: o.code, scen: o.scen, ver: o.ver, fog: o.fog});
       const token = makeToken(); this.room.seats[o.side] = {token, name: o.name || ''};
       await this.save();
       return J({code: o.code, side: o.side, token});
@@ -57,7 +57,7 @@ export class Room extends DurableObject {
   info() {
     const r = this.room, on = this.online();
     const seat = s => r.seats[s] ? {name: r.seats[s].name, online: on[s]} : null;
-    return {code: r.code, ver: r.ver, rules: r.st.ver, scen: r.st.scen || '', turn: r.st.turn, over: !!r.st.result, seats: {J: seat('J'), C: seat('C')}, watchers: on.w};
+    return {code: r.code, ver: r.ver, rules: r.st.ver, scen: r.st.scen || '', fog: r.st.fog || '', turn: r.st.turn, over: !!r.st.result, seats: {J: seat('J'), C: seat('C')}, watchers: on.w};
   }
   online() { const o = {J: false, C: false, w: 0}; for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.side) o[a.side] = true; else if (a.hello) o.w++; } return o; }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
