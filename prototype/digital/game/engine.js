@@ -204,7 +204,8 @@ class Game {
       }
       for (const [u, c] of add) st.units.splice(st.units.indexOf(u) + 1, 0, c);
     }
-    st.ver = o.ver === 'classic' ? 'classic' : 'cards';   // 两个版本：经典版（无卡牌、无特性）/ 卡牌版
+    st.ver = o.ver === 'classic' ? 'classic' : 'cards';
+    if (o.fog === 'light' || o.fog === 'std') st.fog = o.fog;   // 战争迷雾：只影响谁看得见什么，规则不变   // 两个版本：经典版（无卡牌、无特性）/ 卡牌版
     if (CAL.cards !== false && st.ver === 'cards') {
       st.crng = (seed ^ 0x5bd1e995) >>> 0; st.cardVP = 0;
       st.cards = {deck: {J: [], C: []}, hand: {J: [], C: []}, disc: {J: [], C: []}};
@@ -1131,8 +1132,62 @@ class Heap {
 function resText(r) { return r.replace(/A(\d)/, '攻损$1 ').replace(/D(\d)/, '守损$1 ').replace(/R(\d)/, '退$1').trim(); }
 function bandText(b) { return b.replace('J', '日方').replace('C', '中方'); }
 
+
+/* ---------------- 战争迷雾 ----------------
+   只决定“某一方看得见什么”，不改任何规则；电脑、引擎本身仍然看全图。
+   标准档：相邻=正面（番号、兵力），日方2格/中方3格内（民众情报）=背面（只知道有敌军），更远=看不到。
+   轻度档：敌军位置都看得到，只有相邻才翻到正面。
+   st.recon = {J: [格], C: [格]}：航空侦察等揭开的格，直接看正面（留给空中任务用）。 */
+const FOG_RANGE = {J: 2, C: 3};
+const FOG_HIDE = /运输|反应移动|入场|进入|拆成|抽出|并回|跟随|激活|到达|重建|断补给|撤出战场|疾病/;
+function fogMode(st) { return st && (st.fog === 'light' || st.fog === 'std') ? st.fog : 'off'; }
+// 返回 Map(id -> 'full' | 'back')；不在表里的 = 这一方看不到
+function fogVis(st, side) {
+  const out = new Map(), foe = [], eyes = new Set(), mode = fogMode(st);
+  for (const u of st.units) {
+    if (u.side === side || !isHex(u.loc) || mode === 'off') { out.set(u.id, 'full'); if (u.side === side && ground(u) && isHex(u.loc)) eyes.add(u.loc); }
+    else foe.push(u);
+  }
+  if (!foe.length) return out;
+  const recon = new Set((st.recon && st.recon[side]) || []), R = FOG_RANGE[side] || 2, E = [...eyes];
+  for (const u of foe) {
+    let d = 99; for (const h of E) { const x = dist(h, u.loc); if (x < d) { d = x; if (d <= 1) break; } }
+    if (d <= 1 || recon.has(u.loc)) out.set(u.id, 'full');
+    else if (mode === 'light' || d <= R) out.set(u.id, 'back');
+  }
+  return out;
+}
+// 这一方看到的格（自己部队周围 R 格 + 侦察格），用来决定显示哪些移动轨迹、情报淡影何时消失
+function fogSight(st, side) {
+  const s = new Set(), R = FOG_RANGE[side] || 2;
+  for (const u of st.units) if (u.side === side && ground(u) && isHex(u.loc)) { if (s.has(u.loc + '!')) continue; s.add(u.loc + '!');
+    const [c0, r0] = cr(u.loc); for (let c = c0 - R; c <= c0 + R; c++) for (let r = r0 - R - 1; r <= r0 + R + 1; r++) { if (c < 0 || r < 0 || c >= NC || r >= NR) continue; const h = hid(c, r); if (dist(h, u.loc) <= R) s.add(h); } }
+  for (const h of (st.recon && st.recon[side]) || []) s.add(h);
+  for (const k of [...s]) if (k.endsWith('!')) s.delete(k);
+  return s;
+}
+// 发给某一方（或观战者 side=null）的局面：看不到的敌军删掉；只看到背面的同格敌军合成一个无名标记。
+// 观战者只看到“双方彼此看到的”，免得观战的人给某一方报信。
+function fogView(st, side) {
+  const o = JSON.parse(JSON.stringify(st));
+  if (fogMode(st) === 'off' || st.result) return o;   // 对局结束就全部翻开
+  const V = {J: fogVis(st, 'J'), C: fogVis(st, 'C')};
+  const lv = u => side ? V[side].get(u.id) : (isHex(u.loc) ? V[other(u.side)].get(u.id) : 'full');
+  const keep = [], backs = new Map();
+  for (const u of o.units) {
+    const l = lv(u);
+    if (l === 'full') keep.push(u);
+    else if (l === 'back') { const k = u.side + u.loc; if (!backs.has(k)) backs.set(k, {id: 'fog:' + k, kind: 'unit', fog: 'back', side: u.side, loc: u.loc, name: '敌军', size: '', q: '', steps: 1, max: 1, temp: 0, a: 0, d: 0, m: 0, active: true}); }
+  }
+  o.units = keep.concat([...backs.values()]);
+  const seen = new Set(o.units.filter(u => isHex(u.loc)).map(u => u.side + u.loc));
+  o.moves = (o.moves || []).filter(m => (side && m[2] === side) || seen.has(m[2] + m[1]));
+  o.log = (o.log || []).filter(e => !(e.side && e.side !== side && FOG_HIDE.test(e.text)));
+  o.fogged = side || 'spec';
+  return o;
+}
 const WH = {init, Game, CARDS, cbase, AFTER_AIR, TRAITS, traitsOf, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, rootId, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
   get TERR() { return TERR; }, get ROAD() { return ROAD; }, get RAIL() { return RAIL; }, get BANK() { return BANK; }, get TOWNS() { return TOWNS; },
-  roadOf, railOf, VP, VPNAME, WUHAN, FORT, CITY, BLOCKS, MONTH, DATES, CRT, COLS, PHASE_NAME, C_ENTRY, resText, bandText};
+  fogMode, fogVis, fogSight, fogView, FOG_RANGE, FOG_HIDE, roadOf, railOf, VP, VPNAME, WUHAN, FORT, CITY, BLOCKS, MONTH, DATES, CRT, COLS, PHASE_NAME, C_ENTRY, resText, bandText};
 if (typeof module !== 'undefined' && module.exports) module.exports = WH; else root.WH = WH;
 })(typeof window !== 'undefined' ? window : globalThis);

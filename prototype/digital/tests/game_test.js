@@ -8,6 +8,7 @@ const toSetup = async p => { await p.click('[data-go="scn"]'); await p.click('.s
   const page = await browser.newPage({viewport: {width: 1400, height: 900}});
   const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(URL); await page.waitForFunction(() => window.__whGame && window.__whGame.ready());
+  await page.evaluate(() => localStorage.setItem('wh-fog', 'off')); await page.reload(); await page.waitForFunction(() => window.__whGame && window.__whGame.ready());   // 迷雾另有 fog_ui_test
   ok('开始页显示', await page.isVisible('#lobby'));
   // ---- AI模式，执日方 ----
   await toSetup(page); await page.selectOption('#aiSide', 'J'); await page.selectOption('#aiStyle', 'normal');

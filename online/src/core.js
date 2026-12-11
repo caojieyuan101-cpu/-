@@ -10,8 +10,8 @@ export const OPS = {doMove: true, doAttach: true, doBlockade: true, doRelease: t
   doAttack: false, doLoss: false, doHold: false, doAdvance: false, doEnd: false, doPlay: false, doAirCard: false, doReact: false};
 const UNDO_MAX = 40;
 
-export function newRoom({code, scen, ver, seed}) {
-  const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' ? 'cards' : 'classic', seed}).st;
+export function newRoom({code, scen, ver, seed, fog}) {
+  const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' ? 'cards' : 'classic', seed, fog: fog === 'std' || fog === 'light' ? fog : undefined}).st;
   const g = new WH.Game(st); g.index(); settle(g);
   return {code, st: g.st, ver: 1, seats: {J: null, C: null}, undo: {J: [], C: []}, created: Date.now(), updated: Date.now()};
 }
@@ -40,16 +40,22 @@ export function apply(room, side, msg) {
   try { err = g[msg.op](side, ...args); if (!err) settle(g); } catch (e) { room.st = JSON.parse(snap); console.error('apply', msg.op, e && e.stack); return {err: '操作无效'}; }
   if (err) { room.st = JSON.parse(snap); return {err}; }
   room.st = g.st;
+  // 迷雾下这一步发现了新敌军就不能撤销（不然可以“走一步看看再撤回”来侦察）
+  const scouted = before && WH.fogMode(room.st) !== 'off' && revealed(JSON.parse(snap), room.st, side);
   if (g.ph !== ph0 || room.st.turn !== t0) room.undo = {J: [], C: []};
-  else if (before) { room.undo[side].push(before); if (room.undo[side].length > UNDO_MAX) room.undo[side].shift(); }
+  else if (before && !scouted) { room.undo[side].push(before); if (room.undo[side].length > UNDO_MAX) room.undo[side].shift(); }
   else room.undo[side] = [];
   return bump(room);
 }
+function revealed(st0, st1, side) {   // 有没有新看到的敌军（或从背面翻到正面）
+  const k = st => { const s = new Set(); for (const [id, l] of WH.fogVis(st, side)) if (!id.startsWith('fog:') && st.units.some(u => u.id === id && u.side !== side && WH.isHex(u.loc))) s.add(id + l); return s; };
+  const a = k(st0); for (const x of k(st1)) if (!a.has(x)) return true; return false;
+}
 function bump(room) { room.ver += 1; room.updated = Date.now(); return {ok: true}; }
 
-// 发给某一方的局面：去掉随机数种子、牌堆顺序和对方手牌
+// 发给某一方的局面：去掉随机数种子、牌堆顺序和对方手牌；开了战争迷雾时只发这一方看得见的部队（观战者只看双方彼此看见的）
 export function redact(st, side) {
-  const o = JSON.parse(JSON.stringify(st));
+  const o = WH.fogView(st, side === 'J' || side === 'C' ? side : null);
   delete o.seed; delete o.rng; delete o.crng;
   if (o.cards) {
     for (const s of ['J', 'C']) {

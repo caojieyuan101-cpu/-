@@ -475,6 +475,13 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 .traits b{font-family:var(--serif)}
 .traits .h{color:var(--ink3);font-size:12px}
 .who .flag{width:30px;height:20px;float:right;margin:2px 64px 0 0;opacity:.85;filter:sepia(.35);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#fogCur{background:#0d0f0e;z-index:30}
+#fogCur .fogbox{background:#e4e3d4;color:#1d1b16;padding:26px 30px;max-width:420px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+#fogCur .fk{font-size:12px;letter-spacing:.2em;color:#5f5a4d;border-bottom:1px solid #1d1b16;padding-bottom:6px;margin-bottom:10px}
+#fogCur h2{font-family:var(--serif);font-weight:900;margin:6px 0 10px}#fogCur h2 b{color:#a8352a}
+.fogpick{display:flex;align-items:center;gap:10px;margin:8px 0 4px;flex-wrap:wrap}.fogpick .fl{font-weight:700}
+.fogpick .fopts{display:flex;gap:6px;flex-wrap:wrap}.fogpick .fo{padding:5px 10px;border:1px solid rgba(0,0,0,.3);background:transparent;color:inherit;cursor:pointer;text-align:left;line-height:1.25}
+.fogpick .fo small{display:block;font-size:11px;opacity:.7}.fogpick .fo.on{background:#2f2b22;color:#f4eedd;border-color:#2f2b22}
 #tele{position:absolute;left:12px;top:100px;z-index:4;opacity:0;transform:translateX(-20px);transition:opacity .4s,transform .4s;pointer-events:none}
 #tele.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
 #tele .tg{background:#e4e3d4;color:#1d1b16;border:1px solid #9a9680;width:300px;padding:12px 16px 14px;box-shadow:0 8px 20px rgba(0,0,0,.45);position:relative;font-size:13.5px}
@@ -729,6 +736,7 @@ details.help p{margin:6px 0 0}
       <button type="button" class="opt" data-ver="classic" role="radio"><b>经典版</b><span>纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和兵力。</span><i>无卡牌 · 无将领特性</i></button>
       <button type="button" class="opt" data-ver="cards" role="radio"><b>卡牌版</b><span>双方各有一副史实卡，有进攻卡、反应卡和事件卡，再加上12位将领和部队特性。防守方在对方回合也能出手。</span><i>中方16张 · 日方18张</i></button>
     </div>
+    <div class="fogpick"><span class="fl">战争迷雾</span><span class="fopts" role="radiogroup" aria-label="战争迷雾"><button type="button" class="fo" data-fog="off" role="radio">关<small>全图可见</small></button><button type="button" class="fo" data-fog="light" role="radio">轻度<small>看得到位置，相邻才知兵力</small></button><button type="button" class="fo" data-fog="std" role="radio">标准<small>相邻看正面，日2格/中3格看背面，更远看不到</small></button></span></div>
     <select id="scenSel" hidden><option value=""></option><option value="jj"></option></select><select id="verSel" hidden><option value="cards"></option><option value="classic"></option></select>
     <p class="mute" id="scenNote" hidden></p>
     <div class="step"><span class="no">贰</span>选对手</div>
@@ -794,6 +802,7 @@ details.help p{margin:6px 0 0}
     <div class="row" style="margin-top:10px"><button class="p" data-close>知道了</button></div>
   </div>
 </div>
+<div class="overlay" id="fogCur" hidden><div class="fogbox"><div class="fk">战争迷雾 · 交接</div><h2>请把电脑交给<b id="fogWho">中方</b></h2><p><span id="fogPrev">日方</span>的部署已经藏好。对方准备好了再点下面的按钮。</p><button class="p" id="fogGo">我是对方，开始</button></div></div>
 <div class="overlay" id="endbox" hidden>
   <div class="endwrap"><div class="endpst" id="endPst"></div><div class="card" id="endcard"></div></div>
 </div>
@@ -930,7 +939,7 @@ function names(){
 function chipSVG(h, list, sel, sc=1){
   const units = list.filter(u => u.kind === 'unit'); if (!units.length) return '';
   const J = units[0].side === 'J', [x, y] = center(h);
-  const steps = units.reduce((s, u) => s + eff(u), 0), allIn = !J && units.every(u => !u.active);
+  const steps = units.some(u => u.fog) ? '?' : units.reduce((s, u) => s + eff(u), 0), allIn = !J && units.every(u => !u.active);
   const bg = J ? '#dcb04a' : '#2f5577', fg = J ? '#24201a' : '#f4eedd', band = J ? '#6b2a1a' : '#14223a';
   const sup = list.length - units.length;
   return `<g class="pc chp" data-id="${esc(units[units.length-1].id)}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${sc.toFixed(3)})"${allIn ? ' opacity="0.7" filter="url(#gray)"' : ''}>
@@ -952,6 +961,10 @@ function counterSVG(u, x, y, sel){
   const tr = `transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"`;
   if (u.kind !== 'unit') {   // 支援标记：作战室黑底、黄铜双圈
     return `<g class="pc" data-id="${esc(u.id)}" ${tr}><g class="lift" opacity="${u.used?0.5:1}"><circle r="4.6" fill="#171a18" stroke="#b8913a" stroke-width="0.55" filter="url(#csh)"/><circle r="3.85" fill="none" stroke="#d8b865" stroke-width="0.2"/><text y="0.95" font-size="2.5" text-anchor="middle" font-weight="900" fill="#f4eedd" class="cs">${SUPN[u.kind]}</text>${sel ? '<circle class="ring" r="5.5" fill="none" stroke="#d8b865"/>' : ''}</g></g>`;
+  }
+  if (u.fog === 'back') {   // 迷雾：只看到背面——有敌军，番号、兵力不明
+    const J = u.side === 'J', bg = J ? '#a89060' : '#4f6478', band = J ? '#5b2a1e' : '#14223a';
+    return `<g class="pc fogpc" data-id="${esc(u.id)}" ${tr}><g class="lift"><rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="${J ? JEDGE : CEDGE}" filter="url(#csh)"/><rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="${bg}"/><rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="${band}"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="${band}"/><text x="0" y="-4.2" font-size="1.4" text-anchor="middle" font-weight="700" fill="#f4eedd">${J ? '日军' : '中国军'}</text><text x="0" y="3.6" font-size="6" text-anchor="middle" font-weight="900" fill="#f4eedd" fill-opacity="0.85" class="cn">?</text><rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="url(#hatch)" opacity="0.35"/><rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/>${sel ? '<rect class="ring" x="-6.85" y="-6.85" width="13.7" height="13.7" rx="1" fill="none" stroke="#d8b865"/>' : ''}</g></g>`;
   }
   // 第四版算子：模切纸板（右下厚边）、顶部色带、北约符号 + 竖排步数方块、压缩体攻防移
   const J = u.side === 'J';
@@ -1063,7 +1076,7 @@ const FX = (() => {
     raf = live ? requestAnimationFrame(tick) : 0;
   }
   function after(){
-    const st = g.st;
+    const st = VIEW || g.st;
     const lc = st.lastCombat; const ck = lc ? [lc.turn, lc.target, lc.die, lc.An.join(), lc.res].join('|') : '';
     const snap = {pos: cur, nMoves: (st.moves||[]).length, combat: ck, ph: g.ph, turn: st.turn, result: !!st.result, ev: Object.keys(st.events || {}).length, jDead: st.jDead};
     if (prev && (snap.ev > prev.ev || snap.jDead > prev.jDead)) extra(snap.jDead > prev.jDead ? null : Object.keys(st.events).find(k => st.events[k] === st.turn && !prev.evk.includes(k)));
@@ -1195,21 +1208,73 @@ function heroPieces(){
   sv.innerHTML = `<defs><filter id="csh2"><feDropShadow dx="0.5" dy="0.8" stdDeviation="0.45" flood-opacity="0.55"/></filter><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.12"/></linearGradient></defs>`
     + counterSVG(j, 0, 1, false).replace(/url\(#csh\)/g, 'url(#csh2)') + `<g transform="rotate(6 16 1)">${counterSVG(c, 16, 1, false).replace(/url\(#csh\)/g, 'url(#csh2)')}</g>`;
 }
+$('#fogGo').onclick = () => { ui.fogSide = ui.fogNext || ui.fogSide; $('#fogCur').hidden = true; clearSel(); ui.target = null; ui._fk = null; render(); };
 $('#btnSnd').onclick = () => { SND.on = !SND.on; $('#btnSnd').textContent = SND.on ? '♪ 开' : '♪ 关'; if (SND.on) SND.play('select'); };
+/* ---------- 战争迷雾（只管显示；规则引擎、电脑照常看全图） ----------
+   VIEW = 这一帧“我”看到的局面。联机服务器已经替每一方过滤好（st.fogged）；本地按视角现算。
+   同机对战：视角跟着阶段走，换人时先用交接页挡住地图。 */
+let VIEW = null, VG = null;
+function fogOn(){ return !!g && WH.fogMode(g.st) !== 'off' && !g.st.result; }
+function fogSide(){
+  if (!fogOn()) return undefined;
+  if (sess.mode === 'hot') return ui.fogSide || WH.phaseOwner(g.ph) || 'J';
+  return sess.sides.length === 1 ? sess.sides[0] : null;   // 观战：只看双方彼此看见的
+}
+function viewOf(){
+  VIEW = (!fogOn() || g.st.fogged) ? g.st : WH.fogView(g.st, fogSide());
+  VG = new WH.Game(VIEW); VG.index(); return VIEW;
+}
+const fogHide = e => { const s = fogSide(); return s !== undefined && e.side && e.side !== s && WH.FOG_HIDE.test(e.text); };
+// 情报淡影：看到过、现在出了视野的敌军，留一个虚线框和“第N回合”
+function fogGhosts(){
+  const side = fogSide(); if (!side || WH.fogMode(g.st) !== 'std') return '';
+  const mem = (ui.ghost = ui.ghost || {})[side] = ui.ghost[side] || new Map(), sight = WH.fogSight(VIEW, side), foe = WH.other(side), st = g.st;
+  const now = new Map(); for (const [h, l] of VG._idx) if (l[0].side === foe) now.set(h, l.some(u => u.fog) ? '?' : l.reduce((n, u) => n + eff(u), 0));
+  for (const [h, n] of now) mem.set(h, {t: st.turn, n});
+  for (const [h, m] of [...mem]) if ((!now.has(h) && sight.has(h)) || st.turn - m.t > 3) mem.delete(h);
+  let o = ''; const col = foe === 'J' ? '#8a5a1e' : '#22324a';
+  for (const [h, m] of mem) { if (now.has(h)) continue; const [x, y] = center(h);
+    o += `<g class="ghost" pointer-events="none" opacity="${Math.max(0.35, 0.8 - 0.15 * (st.turn - m.t))}"><rect x="${(x-5.5).toFixed(1)}" y="${(y-5.5).toFixed(1)}" width="11" height="11" rx="0.8" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="0.45" stroke-dasharray="1.2 0.8"/><text x="${x.toFixed(1)}" y="${(y+0.9).toFixed(1)}" font-size="3" text-anchor="middle" fill="${col}" font-weight="700">${m.n}</text><text x="${x.toFixed(1)}" y="${(y+4.4).toFixed(1)}" font-size="1.9" text-anchor="middle" fill="${col}">第${m.t}回合</text></g>`; }
+  return o;
+}
+// 地图上的日军控制色：看不见的地方只显示以前看到过的
+function fogCtl(jset){
+  const side = fogSide(); if (!side || side === 'J') return jset;
+  const mem = (ui.ctlMem = ui.ctlMem || new Set()), sight = WH.fogSight(VIEW, side), out = new Set();
+  for (const h of Object.keys(WH.VP)) if (jset.has(h)) out.add(h);
+  for (const h of jset) if (sight.has(h)) { mem.add(h); out.add(h); } else if (mem.has(h)) out.add(h);
+  for (const h of sight) if (!jset.has(h)) mem.delete(h);
+  return out;
+}
+// 同机对战换人：挡住地图，点了再看
+function fogCurtain(){
+  const el = $('#fogCur'); if (!el) return;
+  if (!fogOn() || sess.mode !== 'hot') { el.hidden = true; return; }
+  const o = WH.phaseOwner(g.ph);
+  if (!ui.fogSide) ui.fogSide = o || 'J';
+  if (o && o !== ui.fogSide && !g.st.pending) { ui.fogNext = o; $('#fogWho').textContent = SIDE[o]; $('#fogPrev').textContent = SIDE[ui.fogSide]; el.hidden = false; }
+}
+// 有没有新发现敌军（发现了就不能撤销那一步）
+function fogScouted(st0, st1, side){
+  if (WH.fogMode(st1) === 'off') return false;
+  const k = st => { const s = new Set(); for (const [id, l] of WH.fogVis(st, side)) { const u = st.units.find(x => x.id === id); if (u && u.side !== side && isHex(u.loc)) s.add(id + l); } return s; };
+  const a = k(st0); for (const x of k(st1)) if (!a.has(x)) return true; return false;
+}
 const OPTC = {move:'#b8913a', enter:'#b8913a', react:'#3c6684', rail:'#6e5a86', river:'#2f7a86'};
 function render(){
   if (!g || !geo) return;
-  g.index(); const st = g.st;
+  g.index(); const st = g.st; viewOf();
   // 日方控制格（含途经后留下的）
   let c = '';
   const jset = new Set(Object.entries(st.ctl).filter(([h,v]) => v === 'J').map(([h]) => h));
-  for (const [h,l] of g._idx) { if (l[0].side === 'J') jset.add(h); else jset.delete(h); }
-  for (const h of jset) c += `<polygon points="${pts(h,0.93)}" fill="#a8352a" fill-opacity="0.12" stroke="#a8352a" stroke-opacity="0.4" stroke-width="0.35"/>`;
+  for (const [h,l] of VG._idx) { if (l[0].side === 'J') jset.add(h); else jset.delete(h); }
+  for (const h of fogCtl(jset)) c += `<polygon points="${pts(h,0.93)}" fill="#a8352a" fill-opacity="0.12" stroke="#a8352a" stroke-opacity="0.4" stroke-width="0.35"/>`;
   $('#lCtl').innerHTML = c;
   // 控制区、补给
   let o = '';
-  if (ui.zoc) { const foe = WH.other(mySide()); for (const h of g.zoc(foe)) o += `<polygon points="${pts(h,0.8)}" fill="none" stroke="${foe==='J'?'#b3261e':'#2b5797'}" stroke-width="0.7" stroke-dasharray="1.2 0.8"/>`; }
-  if (ui.sup) { const s = mySide(); for (const h of g.supply(s)) o += `<polygon points="${pts(h,0.55)}" fill="${s==='J'?'#b58b1d':'#2b5797'}" fill-opacity="0.22"/>`; }
+  if (ui.zoc) { const foe = WH.other(mySide()); for (const h of VG.zoc(foe)) o += `<polygon points="${pts(h,0.8)}" fill="none" stroke="${foe==='J'?'#b3261e':'#2b5797'}" stroke-width="0.7" stroke-dasharray="1.2 0.8"/>`; }
+  if (ui.sup) { const s = mySide(); for (const h of VG.supply(s)) o += `<polygon points="${pts(h,0.55)}" fill="${s==='J'?'#b58b1d':'#2b5797'}" fill-opacity="0.22"/>`; }
+  o += fogGhosts();
   $('#lOver').innerHTML = o;
   // 可去的格
   let op = '';
@@ -1221,7 +1286,7 @@ function render(){
   // 对方本回合的移动轨迹
   let tr = '';
   const me = mySide();
-  for (const [f, t, s, how] of st.moves || []) {
+  for (const [f, t, s, how] of VIEW.moves || []) {
     if (sess.mode !== 'hot' && s === me) continue;
     const [x1,y1] = center(f), [x2,y2] = center(t);
     tr += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s==='J'?'#5b2a1e':'#22324a'}" stroke-width="0.9" stroke-opacity="0.75" stroke-dasharray="${how==='rail'||how==='river'?'2 1':''}" marker-end="url(#ah)"/>`;
@@ -1242,7 +1307,7 @@ function render(){
   const su = ui.sel && g.unit(ui.sel); if (su && isHex(su.loc)) hl += `<polygon points="${pts(su.loc)}" fill="none" stroke="#d8b865" stroke-width="0.8"/><polygon points="${pts(su.loc,0.88)}" fill="none" stroke="#b8913a" stroke-width="0.3"/>`;
   $('#lHl').innerHTML = hl; $('#lArw').innerHTML = arw;
   // 算子
-  const byHex = {}; for (const u of st.units) if (isHex(u.loc)) (byHex[u.loc] = byHex[u.loc] || []).push(u);
+  const byHex = {}; for (const u of VIEW.units) if (isHex(u.loc)) (byHex[u.loc] = byHex[u.loc] || []).push(u);
   let out = '', fanOut = ''; const chipK = (() => { const k = svg.getBoundingClientRect().width / view.w; return Math.min(1.5, Math.max(0.75, 21 / (13.2 * k))); })();
   ui.lod = lodNow();
   for (const [h, list] of Object.entries(byHex)) {
@@ -1262,7 +1327,7 @@ function render(){
   $('#lPcs').innerHTML = out; $('#lFan').innerHTML = fanOut;
   names();
   FX.after();
-  topbar(); renderPane(); renderHand(); showPlayedCard();
+  topbar(); renderPane(); renderHand(); showPlayedCard(); fogCurtain();
   // 轮到你的阶段一开始，镜头自动移到要操作的部队
   // 战斗中扣步/撤退/推进轮流让双方表态时不算换阶段，不然每打一仗镜头都会被拽走
   if (!st.pending) { const fk = st.turn + '|' + g.ph + '|' + (actor() || '');
@@ -1402,7 +1467,7 @@ function hoverInfo(h){
   if (WH.FORT[h]) bits.push('要塞');
   if (WH.CITY.has(h)) bits.push('城市');
   if (WH.TOWNS[h] && !WH.CITY.has(h)) bits.push('城镇');
-  const l = g.occ(h); if (l.length) bits.push(`${l.length}个算子${l.reduce((s,u)=>s+u.steps,0)}步／上限${g.cap(h)}`);
+  const l = VG ? VG.occ(h) : g.occ(h); if (l.some(u => u.fog)) bits.push('发现敌军（番号、兵力不明）'); else if (l.length) bits.push(`${l.length}个算子${l.reduce((s,u)=>s+u.steps,0)}步／上限${g.cap(h)}`);
   bits.push('控制：' + SIDE[g.control(h)]);
   const o = ui.opts[h]; if (o) bits.push({move:'移动消耗' + o.cost, react:'反应消耗' + o.cost, rail:'铁路运输', river:'江上运输' + (g.control(h) !== 'J' ? '（登陆）' : ''), enter:'从C框进入'}[o.how]);
   $('#hover').textContent = bits.join(' · ');
@@ -1443,7 +1508,7 @@ function peekStack(e, h){
   if (!g || e.pointerType === 'touch') return;
   if (e.target.closest && e.target.closest('#lFan')) return;
   let pk = null;
-  if (h && ui.lod !== 'far') { const n = g.st.units.filter(u => u.loc === h).length; if (n > 1) pk = h; }
+  if (h && ui.lod !== 'far') { const n = (VIEW || g.st).units.filter(u => u.loc === h).length; if (n > 1) pk = h; }
   if (pk !== ui.peek) { ui.peek = pk; render(); }
 }
 function clickHex(h, pid){
@@ -1467,7 +1532,7 @@ function clickHex(h, pid){
     if (/combat/.test(WH.phaseKind(g.ph)) && g.occ(h, WH.other(a)).length && g.attackers(a, h).length) { clearSel(); setTarget(h); ui.tab = 'act'; tabs(); render(); return; }
   }
   // 选格里的部队：再点同一格就换下一个
-  const here = st.units.filter(u => u.loc === h).sort((p,q) => ((p.kind==='unit')-(q.kind==='unit')) || (p.id < q.id ? 1 : -1)).reverse();
+  const here = (VIEW || st).units.filter(u => u.loc === h && !u.fog).sort((p,q) => ((p.kind==='unit')-(q.kind==='unit')) || (p.id < q.id ? 1 : -1)).reverse();
   if (!here.length) { clearSel(); ui.hex = h; render(); return; }
   let pick = pid && here.find(u => u.id === pid);
   const cur = here.findIndex(u => u.id === (ui.sel || ui.selSup));
@@ -1482,7 +1547,9 @@ function act(fn, undoable=false){
   const before = JSON.stringify(g.st);
   const err = fn();
   if (err) { toast(err); SND.play('error'); return; }
-  if (undoable) ui.undo.push(before); else ui.undo = [];
+  const scouted = undoable && fogOn() && fogScouted(JSON.parse(before), g.st, a);
+  if (scouted) toast('发现了敌军，这一步不能撤销');
+  if (undoable && !scouted) ui.undo.push(before); else ui.undo = [];
   clearSel(); afterAct();
 }
 async function afterAct(){
@@ -1512,7 +1579,7 @@ async function drive(){
 function showNewLog(){
   const L = g.st.log;
   if (ui.seen > L.length) ui.seen = 0;
-  for (let i = ui.seen; i < L.length; i++) { const e = L[i]; ticker(e); if (BIG.test(e.text)) toast(e.text, (/被消灭|打散/.test(e.text) ? 'cb ' : '') + (e.side || '')); }
+  for (let i = ui.seen; i < L.length; i++) { const e = L[i]; if (fogHide(e)) continue; ticker(e); if (BIG.test(e.text)) toast(e.text, (/被消灭|打散/.test(e.text) ? 'cb ' : '') + (e.side || '')); }
   ui.seen = L.length;
 }
 
@@ -1545,12 +1612,12 @@ function startLocal(mode, opts){
   sess = {mode, sides: mode === 'ai' ? [opts.side] : ['J','C']};
   const ctrl = mode === 'ai' ? {[opts.side]:'human', [WH.other(opts.side)]:'ai'} : {J:'human', C:'human'};
   const style = {J:'normal', C:'normal'}; if (mode === 'ai') style[WH.other(opts.side)] = opts.style;
-  FX.reset(); makeGame(WH.Game.create({ctrl, style, scen: $('#scenSel').value || undefined, ver: $('#verSel').value}).st); ui.seen = 0;
+  FX.reset(); ui.fogSide = null; ui.ghost = {}; ui.ctlMem = null; makeGame(WH.Game.create({ctrl, style, scen: $('#scenSel').value || undefined, ver: $('#verSel').value, fog: fogPick()}).st); ui.seen = 0;
   enterGame(); FX.almanac(g.st.turn);
 }
 function focusFront(){ fit(); const [x,y] = center('3124'); const w = geo.w/3; const r = svg.getBoundingClientRect(); setView({x:x-w/2, y:y-w*r.height/r.width/2, w, h:w*r.height/r.width});
-  if (!g) return; g.index(); const jh = [...g._idx].filter(([h,l]) => l[0].side === 'J').map(([h]) => h); if (!jh.length) return;
-  const ch = [...g._idx].filter(([h,l]) => l[0].side === 'C' && jh.some(j => dist(j, h) <= 4)).map(([h]) => h);
+  if (!g) return; g.index(); viewOf(); const I = VG._idx, jh = [...I].filter(([h,l]) => l[0].side === 'J').map(([h]) => h); if (!jh.length) return;
+  const ch = [...I].filter(([h,l]) => l[0].side === 'C' && jh.some(j => dist(j, h) <= 4)).map(([h]) => h);
   cancelAnimationFrame(camRaf); const v0 = view; frameHexes([...jh, ...ch], {zoomIn: r.width / w}); }
 function enterGame(){
   $('#lobby').hidden = true; $('#endbox').hidden = true; $('#btnClose').hidden = false;
@@ -1577,7 +1644,7 @@ async function openOnline(gid){
 async function createOnline(side){
   if (!db) { toast('这里连不上联机存储，只能用AI模式或同一台电脑'); return; }
   const gid = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-  const scen = $('#scenSel').value || undefined, ver = $('#verSel').value, game = WH.Game.create({ctrl:{J:'human', C:'human'}, scen, ver});
+  const scen = $('#scenSel').value || undefined, ver = $('#verSel').value, game = WH.Game.create({ctrl:{J:'human', C:'human'}, scen, ver, fog: fogPick()});
   const d = new Date(); const name = (ver === 'classic' ? '经典版 · ' : '卡牌版 · ') + (scen ? WH.SCENS[scen].name + ' · ' : '') + `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   await db.doc('wh_games/' + gid).set({id:gid, name, created:Date.now(), updated:Date.now(), seats:{J: side==='J'?myId:null, C: side==='C'?myId:null}, state: JSON.parse(JSON.stringify(game.st)), ver:0, turn:1, over:false});
   await openOnline(gid);
@@ -1654,8 +1721,8 @@ function frameHexes(hexes, {zoomIn = 0} = {}){
   if (nx === sx && ny === sy && Math.abs(w - view.w) < 1e-6) return;
   glide({x: nx, y: ny, w, h: hgt});
 }
-function frontHexes(side){ g.index(); const foe = [...g._idx].filter(([h, l]) => l[0].side !== side).map(([h]) => h);
-  return [...g._idx].filter(([h, l]) => l[0].side === side && l.some(u => u.kind === 'unit') && foe.some(f => dist(f, h) <= 3)).map(([h]) => h); }
+function frontHexes(side){ g.index(); const I = fogOn() && VG ? VG._idx : g._idx, foe = [...I].filter(([h, l]) => l[0].side !== side).map(([h]) => h);
+  return [...I].filter(([h, l]) => l[0].side === side && l.some(u => u.kind === 'unit') && foe.some(f => dist(f, h) <= 3)).map(([h]) => h); }
 function readyUnits(a){ const k = WH.phaseKind(g.ph);
   if (k === 'J-move') return g.units.filter(u => u.side === 'J' && u.army === g.armyOf(g.ph) && u.kind === 'unit' && isHex(u.loc) && !u.moved);
   if (k === 'C-move' || k === 'C-react') { const near = new Set(frontHexes('C')); return g.units.filter(u => u.side === 'C' && u.kind === 'unit' && isHex(u.loc) && u.active && !u.moved && !u.reacted && (k === 'C-move' || near.has(u.loc)) && Object.keys(g.moveOptions(u)).length); }
@@ -1761,20 +1828,20 @@ function resHTML(){
 }
 function actHTML(){
   const st = g.st; g.index();
-  const jh = [...g._idx].filter(([h,l]) => l[0].side === 'J').map(([h]) => h);
+  const jh = [...(fogOn() && VG ? VG._idx : g._idx)].filter(([h,l]) => l[0].side === 'J').map(([h]) => h);
   const cand = g.units.filter(u => u.side === 'C' && u.kind === 'unit' && !u.active && isHex(u.loc));
   const dj = u => jh.length ? Math.min(...jh.map(j => dist(j, u.loc))) : 99;
   cand.sort((p,q) => dj(p) - dj(q));
   let h = `<p>调令还剩 <b>${st.orders}</b> 张</p><div class="list">`;
-  for (const u of cand) { const c = g.activateCost(u); h += itemHTML(u, `<button data-do="activate" data-arg="${u.id}"${c > st.orders ? ' disabled' : ''}>激活（${c}张）</button>`).replace(esc(unitInfo(u)), `${esc(locName(u.loc))} · 距日军${dj(u)}格`); }
+  for (const u of cand) { const c = g.activateCost(u); h += itemHTML(u, `<button data-do="activate" data-arg="${u.id}"${c > st.orders ? ' disabled' : ''}>激活（${c}张）</button>`).replace(esc(unitInfo(u)), `${esc(locName(u.loc))} · ${dj(u) < 99 ? '距日军' + dj(u) + '格' : '附近未发现日军'}`); }
   return h + '</div>';
 }
 function cmoveList(a){
   const L = readyUnits(a); if (!L.length) return '<p class="mute">没有还能动的部队了。</p>';
-  const k = WH.phaseKind(g.ph); g.index(); const jh = [...g._idx].filter(([h,l]) => l[0].side === 'J').map(([h]) => h);
+  const k = WH.phaseKind(g.ph); g.index(); const jh = [...(fogOn() && VG ? VG._idx : g._idx)].filter(([h,l]) => l[0].side === 'J').map(([h]) => h);
   const dj = u => jh.length ? Math.min(...jh.map(j => dist(j, u.loc))) : 99; L.sort((p, q) => dj(p) - dj(q));
   return `<h3>${k === 'C-react' ? '可以反应的部队' : '还能动的部队'} <small>${L.length}</small></h3><div class="row" style="margin:-2px 0 6px"><button data-do="next">下一支 ▸</button><span class="mute">快捷键 N</span></div><div class="list">`
-    + L.map(u => itemHTML(u).replace(esc(unitInfo(u)), `${esc(locName(u.loc))} · 距日军${dj(u)}格`)).join('') + '</div>';
+    + L.map(u => itemHTML(u).replace(esc(unitInfo(u)), `${esc(locName(u.loc))} · ${dj(u) < 99 ? '距日军' + dj(u) + '格' : '附近未发现日军'}`)).join('') + '</div>';
 }
 function jmoveHTML(){
   const army = g.armyOf(g.ph);
@@ -1954,10 +2021,10 @@ function paneHex(){
   let out = '';
   if (h && isHex(h)) {
     const t = WH.TERR[h]; out += `<h3>${esc(locName(h))}</h3><p>${D.terrainName[t]}${WH.FORT[h]?' · 要塞':''}${WH.CITY.has(h)?' · 城市':''}${WH.VP[h]?' · 胜利点'+WH.VP[h]:''} · 控制：${SIDE[g.control(h)]} · 堆叠上限${g.cap(h)}步</p>`;
-    const l = g.units.filter(u => u.loc === h); out += l.length ? '<div class="list">' + l.map(u => itemHTML(u)).join('') + '</div>' : '<p class="mute">没有部队</p>';
+    const V = (VIEW || g.st).units, l = V.filter(u => u.loc === h && !u.fog); if (V.some(u => u.loc === h && u.fog)) out += '<p class="mute">发现敌军，番号和兵力不明。靠近到相邻格才能看清。</p>'; out += l.length ? '<div class="list">' + l.map(u => itemHTML(u)).join('') + '</div>' : '<p class="mute">没有部队</p>';
   } else out += '<p class="mute">在地图上点一个格。</p>';
   const boxes = ['C','D','REIN','RES','REBUILD','DEAD'];
-  for (const b of boxes) { const l = g.units.filter(u => u.loc === b); if (l.length) out += `<h3>${BOXN[b]}</h3><div class="list">` + l.map(u => itemHTML(u)).join('').replace(/<span class="r">/g, `<span class="r">${b==='REIN'?'':''}`) + '</div>'; }
+  for (const b of boxes) { const l = (VIEW || g.st).units.filter(u => u.loc === b); if (l.length) out += `<h3>${BOXN[b]}</h3><div class="list">` + l.map(u => itemHTML(u)).join('').replace(/<span class="r">/g, `<span class="r">${b==='REIN'?'':''}`) + '</div>'; }
   return out;
 }
 function paneVP(){
@@ -1972,7 +2039,7 @@ function paneVP(){
   return h;
 }
 function paneLog(){
-  const L = g.st.log.slice().reverse();
+  const L = g.st.log.filter(e => !fogHide(e)).reverse();
   return '<div class="log">' + L.map(e => `<div class="le ${e.side||''}"><small>第${e.turn}回合</small>${esc(e.text)}</div>`).join('') + '</div>';
 }
 function endHTML(){
@@ -2078,8 +2145,10 @@ function closeSheets(){ document.querySelectorAll('#lobby .sheet').forEach(e => 
 function openSheet(id){ closeSheets(); $(id).hidden = false; syncOpts(); }
 function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').checked = lsGet('wh-news') !== '0'; $('#optCal').checked = lsGet('wh-cal') !== '0'; $('#optCam').checked = lsGet('wh-cam') !== '0';
   $('#optSnd').checked = SND.on; $('#optVol').value = Math.round(SND.vol*100); $('#optVolN').textContent = Math.round(SND.vol*100); $('#optBoom').value = Math.round(SND.boom*100); $('#optBoomN').textContent = Math.round(SND.boom*100); }
+function fogPick(){ const v = lsGet('wh-fog') || 'std'; return v === 'off' ? undefined : v; }
+function pickFog(v){ document.querySelectorAll('#lobby [data-fog]').forEach(b => { const on = b.dataset.fog === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); }
 const pickOpt = (sel, attr, v) => { $(sel).value = v; document.querySelectorAll(`#lobby [data-${attr}]`).forEach(b => { const on = b.dataset[attr] === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
-pickOpt('#verSel', 'ver', lsGet('wh-ver') || 'cards'); pickOpt('#scenSel', 'scn', lsGet('wh-scn') || '');
+pickOpt('#verSel', 'ver', lsGet('wh-ver') || 'cards'); pickFog(lsGet('wh-fog') || 'std'); pickOpt('#scenSel', 'scn', lsGet('wh-scn') || '');
 $('#lobby').addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
   if (go) { const k = go.dataset.go; SND.play('select');
@@ -2088,6 +2157,7 @@ $('#lobby').addEventListener('click', e => {
     return goScr(k); }
   const sc = e.target.closest('.sc[data-scn]');
   if (sc) { pickOpt('#scenSel', 'scn', sc.dataset.scn); lsSet('wh-scn', sc.dataset.scn); SND.play('card'); return goScr('setup'); }
+  const fb = e.target.closest('[data-fog]'); if (fb) { pickFog(fb.dataset.fog); lsSet('wh-fog', fb.dataset.fog); SND.play('select'); return; }
   const vb = e.target.closest('[data-ver]');
   if (vb) { pickOpt('#verSel', 'ver', vb.dataset.ver); lsSet('wh-ver', vb.dataset.ver); SND.play('select'); return; }
   if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet')) return closeSheets();
@@ -2149,7 +2219,7 @@ const roomKey = c => 'wh-room-' + c;
 function myRooms(){ try { return JSON.parse(lsGet('wh-rooms') || '[]'); } catch(e) { return []; } }
 function rememberRoom(code){ const L = myRooms().filter(c => c !== code); L.unshift(code); lsSet('wh-rooms', JSON.stringify(L.slice(0, 8))); }
 async function srvCreate(side){
-  const r = await fetch('/api/rooms', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({side, scen: $('#scenSel').value || '', ver: $('#verSel').value, name: lsGet('wh-name') || ''})}).then(r => r.json()).catch(() => ({err: '连不上服务器'}));
+  const r = await fetch('/api/rooms', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({side, scen: $('#scenSel').value || '', ver: $('#verSel').value, fog: fogPick(), name: lsGet('wh-name') || ''})}).then(r => r.json()).catch(() => ({err: '连不上服务器'}));
   if (r.err) { toast(r.err); return; }
   lsSet(roomKey(r.code), JSON.stringify({token: r.token, side: r.side})); rememberRoom(r.code);
   srvJoin(r.code, true);
@@ -2219,7 +2289,7 @@ async function boot(){
   await showLobby();
   const rq = new URLSearchParams(location.search).get('room'); if (SRV && rq) srvJoin(rq);
 }
-window.__whGame = {FX, srvCreate, srvJoin, net, get g(){ return g; }, get sess(){ return sess; }, ui, actor, clickHex, drive, render, center, setView, fit, showEnd, ready: () => !!geo};
+window.__whGame = {FX, viewOf, fogSide, srvCreate, srvJoin, net, get g(){ return g; }, get sess(){ return sess; }, ui, actor, clickHex, drive, render, center, setView, fit, showEnd, ready: () => !!geo};
 boot();
 }
 </script>
