@@ -1,6 +1,7 @@
 // Cloudflare Worker：大厅接口 + 每局一个 Durable Object 房间（WebSocket，休眠时不计费）
 import {DurableObject} from 'cloudflare:workers';
 import {newRoom, apply, redact, makeCode, makeToken, validCode} from './core.js';
+import {LOCK, applyLock} from './lock.js';
 
 const J = (o, status = 200) => new Response(JSON.stringify(o), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
 const clean = s => String(s || '').replace(/[<>&"']/g, '').slice(0, 16);
@@ -8,12 +9,12 @@ const clean = s => String(s || '').replace(/[<>&"']/g, '').slice(0, 16);
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname;
-    if (p === '/api/ping') return J({ok: true, server: 'wuhan1938'});
+    if (p === '/api/ping') return J({ok: true, server: 'wuhan1938', lock: LOCK});
     if (p === '/api/rooms' && req.method === 'POST') {
       let o = {}; try { o = await req.json(); } catch (e) {}
       for (let i = 0; i < 6; i++) {
         const code = makeCode(), stub = env.ROOM.get(env.ROOM.idFromName(code));
-        const r = await stub.fetch('https://room/init', {method: 'POST', body: JSON.stringify({code, scen: o.scen === 'jj' ? 'jj' : '', ver: o.ver, side: o.side === 'C' ? 'C' : 'J', name: clean(o.name), fog: o.fog === 'std' || o.fog === 'light' ? o.fog : ''})});
+        const r = await stub.fetch('https://room/init', {method: 'POST', body: JSON.stringify(applyLock({code, scen: o.scen === 'jj' ? 'jj' : '', ver: o.ver, side: o.side === 'C' ? 'C' : 'J', name: clean(o.name), fog: o.fog === 'std' || o.fog === 'light' ? o.fog : ''}))});
         if (r.status !== 409) return r;
       }
       return J({err: '房间码用完了，请再试一次'}, 503);
@@ -57,7 +58,7 @@ export class Room extends DurableObject {
   info() {
     const r = this.room, on = this.online();
     const seat = s => r.seats[s] ? {name: r.seats[s].name, online: on[s]} : null;
-    return {code: r.code, ver: r.ver, rules: r.st.ver, scen: r.st.scen || '', fog: r.st.fog || '', turn: r.st.turn, over: !!r.st.result, seats: {J: seat('J'), C: seat('C')}, watchers: on.w};
+    return {code: r.code, ver: r.ver, rules: r.st.ver, enh: !!(r.st.opts && (r.st.opts.enh || r.st.opts.sup)), scen: r.st.scen || '', fog: r.st.fog || '', turn: r.st.turn, over: !!r.st.result, seats: {J: seat('J'), C: seat('C')}, watchers: on.w};
   }
   online() { const o = {J: false, C: false, w: 0}; for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.side) o[a.side] = true; else if (a.hello) o.w++; } return o; }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }

@@ -10,7 +10,8 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   await page.evaluate(() => { localStorage.setItem('wh-fog', 'off'); localStorage.setItem('wh-ver', 'classic'); localStorage.setItem('wh-cal', '0'); });
   await page.reload(); await page.waitForFunction(() => window.__whGame && window.__whGame.ready());
   await page.click('[data-go="scn"]'); await page.click('.sc[data-scn=""]');
-  await page.selectOption('#aiSide', 'C'); await page.click('#btnAI');
+  await page.selectOption('#aiSide', 'C'); await page.evaluate(() => { window.__whOpts = {enh: true, ord: true, lead: true}; });   // 旧增强规则（12-11 前）已不在开始页，只给旧存档用
+  await page.click('#btnAI');
   await page.evaluate(() => { window.__whGame.ui.speed = 0; });
   await page.waitForFunction(() => window.__whGame.actor() === 'C' && window.__whGame.g.ph === 'C-act', null, {timeout: 20000});
   let s = await page.evaluate(() => { const g = window.__whGame.g; return {ord: g.ord(), lead: g.lead(), hq: g.units.filter(u => u.kind === 'HQ').map(u => u.lid + '@' + u.loc).join(' '),
@@ -57,7 +58,7 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
     else if (st.a === 'C' && st.ph === 'C-react' && st.rx && !shotR) { shotR = true; await page.screenshot({path: '/tmp/w/l4_rx.png'}); await page.click('#btnEnd'); }
     else if (st.a === 'C' && st.ph === 'C-combat' && !shotC && st.o > 0) {
       const t = await page.evaluate(() => { const W = window.__whGame, g = W.g; for (const u of g.units) if (u.side === 'J' && u.kind === 'unit' && /^\d{4}$/.test(u.loc) && g.attackers('C', u.loc).length) { W.clickHex(u.loc); return u.loc; } return null; });
-      shotC = true; if (t) { cto = await page.evaluate(() => !!document.querySelector('input[data-sup="cto"]')); await page.screenshot({path: '/tmp/w/l5_cto.png'}); }
+      shotC = true; if (t) { await page.waitForTimeout(300); cto = await page.evaluate(() => !!document.querySelector('input[data-sup="cto"]')); await page.screenshot({path: '/tmp/w/l5_cto.png'}); }
       await page.click('#btnEnd');
     }
     else if (st.a) await page.click('#btnEnd');

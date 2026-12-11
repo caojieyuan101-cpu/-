@@ -7,11 +7,11 @@ export {WH};
 
 // 允许的操作；true = 本阶段内可以撤销（不含掷骰）
 export const OPS = {doMove: true, doAttach: true, doBlockade: true, doRelease: true, doActivate: true, doSplit: true, doMerge: true,
-  doAttack: false, doLoss: false, doHold: false, doAdvance: false, doEnd: false, doPlay: false, doAirCard: false, doReact: false, doBombard: false, doRecon: true, doIntercept: true, doOrder: true, doSkill: true};
+  doAttack: false, doLoss: false, doHold: false, doAdvance: false, doEnd: false, doPlay: false, doAirCard: false, doReact: false, doBombard: false, doRecon: true, doIntercept: true, doOrder: true, doSkill: true, doRepair: true};
 const UNDO_MAX = 40;
 
 export function newRoom({code, scen, ver, seed, fog}) {
-  const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' ? 'cards' : 'classic', seed, fog: fog === 'std' || fog === 'light' ? fog : undefined}).st;
+  const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' || ver === 'classic0' ? ver : 'classic', seed, fog: fog === 'std' || fog === 'light' ? fog : undefined}).st;
   const g = new WH.Game(st); g.index(); settle(g);
   return {code, st: g.st, ver: 1, seats: {J: null, C: null}, undo: {J: [], C: []}, created: Date.now(), updated: Date.now()};
 }

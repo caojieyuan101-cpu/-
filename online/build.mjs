@@ -4,7 +4,7 @@ const here = path.dirname(url.fileURLToPath(import.meta.url));
 const G = path.join(here, '..', 'prototype', 'digital', 'game');
 const pub = path.join(here, 'public'), gen = path.join(here, 'src', 'gen');
 fs.mkdirSync(pub, {recursive: true}); fs.mkdirSync(gen, {recursive: true});
-for (const f of ['engine.js', 'ai.js', 'rules.json', 'data.json', 'map.svg', 'posters.js', 'leaders.js']) fs.copyFileSync(path.join(G, f), path.join(pub, f));
+for (const f of ['engine.js', 'ai.js', 'rules.json', 'data.json', 'map.svg', 'posters.js', 'leaders.js', 'cover.jpg']) fs.copyFileSync(path.join(G, f), path.join(pub, f));
 // 页面里打上服务器标记，联机按钮就改走房间服务器
 const html = fs.readFileSync(path.join(G, 'index.html'), 'utf8').replace('<script src="posters.js"></script>', '<script>window.WH_SERVER = 1;</script><script src="posters.js"></script>');
 if (!html.includes('WH_SERVER = 1')) throw new Error('index.html 里找不到插入点');

@@ -1,5 +1,6 @@
 // 房间核心逻辑测试：node test/room_test.mjs（先 node build.mjs）
 import {newRoom, apply, redact, WH, makeCode, validCode} from '../src/core.js';
+import {LOCK, applyLock} from '../src/lock.js';
 let pass = 0, fail = 0; const ok = (n, c, i = '') => { c ? pass++ : fail++; console.log((c ? '通过 ' : '失败 ') + n + (i ? '  ' + i : '')); };
 
 for (const ver of ['classic', 'cards']) {
@@ -46,6 +47,20 @@ for (const ver of ['classic', 'cards']) {
   ok(`${ver}：发给玩家的局面没有随机数种子`, rj.rng === undefined && rj.seed === undefined && rj.crng === undefined);
   if (ver === 'cards') ok('cards：对方手牌被隐藏', rj.cards.hand.C.every(x => x === '?') && rj.cards.hand.J.every(x => x !== '?'));
   ok(`${ver}：终局后不能再操作`, !!apply(room, 'J', {op: 'doEnd', args: []}).err);
+}
+{ const r0 = newRoom({code: 'ABC235', ver: 'classic0', seed: 7}), r1 = newRoom({code: 'ABC236', ver: 'classic', seed: 7});
+  ok('经典版（原版规则）：不开增强、调令、将领', r0.st.ver === 'classic' && !r0.st.opts.enh && !r0.st.opts.ord && !r0.st.opts.lead && !r0.st.units.some(u => u.kind === 'HQ'));
+  ok('增强版：支援算子、调令开，将领关', r1.st.opts.sup && r1.st.opts.ord && !r1.st.opts.lead && !r1.st.units.some(u => u.kind === 'HQ'));
+  ok('不认识的版本按增强版建', newRoom({code: 'ABC237', ver: 'xx', seed: 7}).st.opts.sup === true); }
+if (LOCK) {   // 联机网站限定玩法：网页发来别的版本/剧本/迷雾也按 LOCK 建房
+  const has = k => k in LOCK;
+  for (const o of [{ver: 'classic', scen: 'jj', fog: 'std'}, {ver: 'cards', scen: '', fog: 'light'}, {ver: 'classic0', scen: 'jj'}, {}]) {
+    const a = applyLock({code: 'ABC238', seed: 7, ...o}), r = newRoom(a), st = r.st;
+    const verOk = !has('ver') || (LOCK.ver === 'cards' ? st.ver === 'cards' : st.ver === 'classic' && !!st.opts.sup === (LOCK.ver === 'classic') && !st.opts.enh);
+    const scenOk = !has('scen') || (st.scen || '') === LOCK.scen;
+    const fogOk = !has('fog') || WH.fogMode(st) === LOCK.fog;
+    ok(`限定 ${JSON.stringify(LOCK)}：网页发 ${JSON.stringify(o)} → 版本${verOk ? '对' : '错'} 剧本${scenOk ? '对' : '错'} 迷雾${fogOk ? '对' : '错'}`, verOk && scenOk && fogOk);
+  }
 }
 const c = makeCode(); ok('房间码格式', validCode(c), c);
 ok('房间码拒绝容易看错的字符', !validCode('O0I1L5'));

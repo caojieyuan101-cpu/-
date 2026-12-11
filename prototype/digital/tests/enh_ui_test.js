@@ -10,7 +10,8 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   await page.evaluate(() => { localStorage.setItem('wh-fog', 'off'); localStorage.setItem('wh-ver', 'classic'); localStorage.setItem('wh-cal', '0'); });
   await page.reload(); await page.waitForFunction(() => window.__whGame && window.__whGame.ready());
   await page.click('[data-go="scn"]'); await page.click('.sc[data-scn=""]');
-  await page.selectOption('#aiSide', 'J'); await page.click('#btnAI');
+  await page.selectOption('#aiSide', 'J'); await page.evaluate(() => { window.__whOpts = {enh: true, ord: true, lead: true}; });   // 旧增强规则（12-11 前）已不在开始页，只给旧存档用
+  await page.click('#btnAI');
   await page.evaluate(() => { window.__whGame.ui.speed = 0; });
   await page.waitForFunction(() => window.__whGame.actor() === 'J', null, {timeout: 20000});
   const W = 'window.__whGame';
