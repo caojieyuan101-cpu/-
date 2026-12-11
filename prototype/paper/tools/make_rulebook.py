@@ -1,4 +1,4 @@
-# 规则书第2版（经典版＋卡牌版）。生成 build/rulebook/rulebook.html，再用 print_rulebook.js 打印成 PDF。
+# 规则书第3版（第一部通用规则、第二部经典版增强规则、第三部卡牌版）。生成 build/rulebook/rulebook.html，再用 print_rulebook.js 打印成 PDF。
 # 素材：rb2_map.js → map.jpg；rb2_assets.js → counters.json、img/（海报、卡牌版界面）；rb_moves.js → moves.json；
 #       node 导出 engine.js 的 CARDS/TRAITS → cards.json（见 build_rulebook.sh）。
 # 数值按 digital/game/rules.json 与 engine.js 写；字体用思源宋/黑、站酷小薇、Barlow 压缩体（RB_FONTS 目录，不入库）。
@@ -247,6 +247,130 @@ def fig_retreat():
     return s + '</svg>'
 
 
+# ---------------- 第3版：经典版增强规则的插图 ----------------
+EN = json.load(open(os.path.join(OUT, 'enh.json')))
+LDATA = {x['id']: x for x in json.load(open(os.path.join(ROOT, '..', 'leaders', 'leaders.json')))['leaders']}
+
+
+def hcube(c, r):
+    z = r - (c - (c & 1)) // 2
+    return c, -c - z, z
+
+
+def hdist(a, b):
+    p, q = hcube(*a), hcube(*b)
+    return max(abs(p[0] - q[0]), abs(p[1] - q[1]), abs(p[2] - q[2]))
+
+
+def mdist(a, b):
+    return hdist((int(a[:2]) - 1, int(a[2:]) - 1), (int(b[:2]) - 1, int(b[2:]) - 1))
+
+
+def fig_cmd():
+    # 司令部指挥半径3格：半径内淡黄，半径外一支部队
+    cols, rows, c0 = 9, 7, (4, 3)
+    cells = {}
+    for c in range(cols):
+        for r in range(rows):
+            d = hdist((c, r), c0)
+            if d <= 3:
+                cells[(c, r)] = ('#f3e2b0' if d else '#e9c977', '')
+    s, CW, DD = hexgrid(cells, cols, rows)
+    def pc(c, r): return c * CW, r * DD + (DD / 2 if c % 2 else 0)
+    x, y = pc(*c0); s += counter('hq_okamura', x, y, 0.72)
+    for (c, r), k in [((2, 2), 'b1'), ((6, 4), 'b2'), ((5, 1), 'sfa')]:
+        x, y = pc(c, r); s += counter(k, x, y, 0.62)
+    x, y = pc(8, 6); s += counter('hata', x, y, 0.62)
+    s += f'<text x="{x:.1f}" y="{y - 9.5:.1f}" font-size="4.6" text-anchor="middle" fill="#9a2a17">半径外</text>'
+    x, y = pc(4, 0); s += f'<text x="{x:.1f}" y="{y - 6:.1f}" font-size="4.6" text-anchor="middle" fill="#6b5d3e">指挥半径3格</text>'
+    return s + '</svg>'
+
+
+def fig_fog():
+    # 同一局面在三档迷雾下日方看到什么：相邻1格、2格、4格各有一支中方部队
+    own, foes = (1, 2), [((2, 2), 'C12', 1), ((3, 1), 'c13', 2), ((5, 3), 'C44', 4)]
+    out = '<div class="fog3">'
+    for nm, sub in [('关', '全部看得到'), ('轻度', '位置都看得到，相邻才见番号'), ('标准', '相邻见正面，日2格/中3格见背面')]:
+        s, CW, DD = hexgrid({}, 7, 5)
+        def pc(c, r): return c * CW, r * DD + (DD / 2 if c % 2 else 0)
+        for c in range(7):
+            for r in range(5):
+                if nm == '标准' and hdist((c, r), own) <= 2:
+                    x, y = pc(c, r)
+                    s += f'<polygon points="{" ".join(f"{x + 10 * math.cos(math.radians(a)):.2f},{y + 10 * math.sin(math.radians(a)):.2f}" for a in range(0, 360, 60))}" fill="#fff6d8" fill-opacity=".75" stroke="#8a7a55" stroke-width=".5"/>'
+        x, y = pc(*own); s += counter('b1', x, y, 0.7)
+        for (c, r), k, d in foes:
+            x, y = pc(c, r)
+            if nm == '关' or d <= 1:
+                s += counter(k, x, y, 0.7)
+            elif nm == '轻度' or d <= 2:
+                s += counter('fogC', x, y, 0.7)
+            else:
+                s += f'<rect x="{x - 6:.1f}" y="{y - 6:.1f}" width="12" height="12" rx=".8" fill="none" stroke="#6b5d3e" stroke-width=".5" stroke-dasharray="1.4 1"/><text x="{x:.1f}" y="{y + 2:.1f}" font-size="5" text-anchor="middle" fill="#6b5d3e">?</text>'
+        out += f'<div>{s}</svg><b>{nm}</b><span>{sub}</span></div>'
+    return out + '</div>'
+
+
+def fig_break():
+    # 突破：攻下目标格后，推进的部队可以再走1格，进入不在中方控制区的空格（相邻关系与地图相同：单数列下移半格）
+    cells = {(2, 2): ('#f3c9b8', ''), (4, 1): ('#dfe6ee', ''), (3, 1): ('#efc9c0', '控制区'), (4, 2): ('#efc9c0', '控制区'), (3, 0): ('#efc9c0', '控制区'),
+             (3, 2): ('#d9ecd2', '可去'), (2, 3): ('#d9ecd2', '可去'), (2, 1): ('#d9ecd2', '可去')}
+    s, CW, DD = hexgrid(cells, 7, 5)
+    def pc(c, r): return c * CW, r * DD + (DD / 2 if c % 2 else 0)
+    x, y = pc(1, 2); s += counter('b1', x, y, 0.62)
+    x, y = pc(4, 1); s += counter('C44', x, y, 0.62)
+    (ax, ay), (bx, by), (cx, cy) = pc(1, 2), pc(2, 2), pc(3, 2)
+    s += f'<line x1="{ax + 5:.1f}" y1="{ay - 2.5:.1f}" x2="{bx - 3:.1f}" y2="{by:.1f}" stroke="#9a2a17" stroke-width="1.5" marker-end="url(#ah)"/>'
+    s += f'<line x1="{bx + 3:.1f}" y1="{by + 1:.1f}" x2="{cx - 4:.1f}" y2="{cy - .5:.1f}" stroke="#9a2a17" stroke-width="1.5" stroke-dasharray="2 1.2" marker-end="url(#ah)"/>'
+    s += f'<text x="{bx:.1f}" y="{by - 4:.1f}" font-size="4.2" text-anchor="middle" fill="#9a2a17">目标</text>'
+    return s + '</svg>'
+
+
+def fig_air():
+    # 九江一带：日方侦察区（红）与中方志愿队巡逻区（蓝），各3格
+    rc, pt = '2533', '2229'
+    hexes = [f'{c:02d}{r:02d}' for c in range(14, 33) for r in range(22, 40)]
+    inner = ''
+    for h in hexes:
+        if mdist(h, rc) <= 3:
+            inner += f'<polygon points="{corners(*center(h), .96)}" fill="#b3261e" fill-opacity=".16" stroke="#b3261e" stroke-width=".4"/>'
+        if mdist(h, pt) <= 3:
+            inner += f'<polygon points="{corners(*center(h), .96)}" fill="#2d5d9f" fill-opacity=".16" stroke="#2d5d9f" stroke-width=".4"/>'
+    for h, t, col in [(rc, '侦察区中心', '#9a2a17'), (pt, '巡逻区中心', '#2d5d9f')]:
+        x, y = center(h); inner += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="{col}"/><text x="{x:.1f}" y="{y - 5:.1f}" font-size="6.5" text-anchor="middle" fill="{col}" class="lbl">{t}</text>'
+    for h, n in [('2530', '九江'), ('2334', '德安'), ('2230', '瑞昌'), ('2829', '湖口')]:
+        inner += label(h, n, 'tw', 10, 6.5)
+    x0, y0 = center('1825'); x1, y1 = center('3037')
+    return mapview(x0, y0, x1 - x0, y1 - y0, inner)
+
+
+FT = EN['fireT']; FC = EN['fireCols']
+FRES = {'-': ('—', ''), 'D': ('打乱', 'fd'), 'L': ('减1步', 'fl')}
+fire_html = ('<table class="fire"><tr><th>骰</th>' + ''.join(f'<th>{c}</th>' for c in FC) + '</tr>' + ''.join(
+    f'<tr><th>{i + 1}</th>' + ''.join(f'<td class="{FRES[ch][1]}">{FRES[ch][0]}</td>' for ch in row) + '</tr>' for i, row in enumerate(FT)) + '</table>')
+
+
+def leader_card(L):
+    d = LDATA.get(L['id'], {})
+    side = 'J' if L['side'] == 'J' else 'C'
+    where = '地图上（司令部算子）' if L['role'] == 'map' else '场外长官（不放算子）'
+    arr = ''
+    if L['role'] == 'map' and L.get('arrive', 0) > 1:
+        arr = f'，第{L["arrive"]}回合到任'
+    if L['id'] == 'higashikuni':
+        arr = '，随第2军部队上图'
+    if L['id'] == 'baichongxi':
+        arr = f'，第{L["arrive"]}—{L["until"]}回合代理'
+    return (f'<div class="ld {side}"><img src="img/portraits/{L["id"]}.svg"><div class="ld-b">'
+            f'<div class="ld-n">{esc(L["name"])}<i>{esc(d.get("life", ""))}</i></div>'
+            f'<div class="ld-p">{esc(L["post"])} · {where}{arr}</div>'
+            f'<div class="ld-s">{esc(L["skill"])}</div><div class="ld-x">{esc(L["text"])}</div>'
+            f'<div class="ld-h">{esc(d.get("bio", ""))}</div></div></div>')
+
+
+LJ = [L for L in EN['leaders'] if L['side'] == 'J']
+LC = [L for L in EN['leaders'] if L['side'] == 'C']
+
 DEFS = ('<svg width="0" height="0" style="position:absolute"><defs>' + CTR['defs'] +
         '<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9a2a17"/></marker>'
         '<marker id="ahb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2d5d9f"/></marker>'
@@ -307,6 +431,7 @@ def trait_rows(side):
     return ''.join(f'<tr><td><b>{esc(t["name"])}</b></td><td>{esc(t["text"])}</td><td class="mute">{esc(t["hist"])}</td></tr>'
                    for t in TRAITS if TR_SIDE.get(t['k'], 'C') == side)
 BC = CAL['bandsClassic']; SBC = SC.get('bandsClassic') or SC['bands']
+BE3 = CAL['bandsEnh3']; SBE = SC.get('bandsEnh3') or SC['bandsEnh']   # 经典版（增强规则全开）的暂定胜负线
 def bands_div(b):
     return (f'<div class="bands"><div class="cb2">{b[3] - 1}及以下<br><b>中方大胜</b></div><div class="cb1">{b[3]}—{b[2] - 1}<br><b>中方小胜</b></div>'
             f'<div class="dr">{b[2]}—{b[1] - 1}<br><b>平局</b></div><div class="jb1">{b[1]}—{b[0] - 1}<br><b>日方小胜</b></div><div class="jb2">{b[0]}及以上<br><b>日方大胜</b></div></div>')
@@ -329,25 +454,27 @@ body = f'''
     <div class="cv-what">经典版<br>卡牌版</div>
     <div class="cv-meta">双人兵棋<br>1938年6月—10月<br>长江两岸与大别山北麓</div>
     <div class="cv-ctr">{ctr_svg(['b1', 'C12', 'c13'], 3.6)}</div>
-    <div class="cv-foot">第2版 · 2026年12月<br>数字版与实体版通用</div>
+    <div class="cv-foot">第3版 · 2026年12月<br>数字版与实体版通用</div>
   </div>
 </section>
 
 <section class="toc pb">
 <h2 class="nonum">目录</h2>
 <div class="toc2">
-<div><div class="tp">第一部　通用规则（经典版）</div>
+<div><div class="tp">第一部　通用规则</div>
 <ol>
 <li>概述</li><li>地图</li><li>算子</li><li>回合流程</li><li>移动</li><li>中方反应</li><li>战斗</li><li>补给</li><li>要塞与长江</li>
 <li>天气、疾病、恢复与补充</li><li>部队编制</li><li>激活、增援与预备</li><li>胜利</li><li>剧本</li>
 </ol></div>
-<div><div class="tp">第二部　卡牌版</div>
-<ol start="15"><li>卡牌版规则</li><li>中方卡牌</li><li>日方卡牌</li><li>部队特性与将领</li></ol>
-<div class="tp">第三部　其他</div>
-<ol start="19"><li>给新手的建议</li><li>术语表</li><li>设计笔记</li><li>数字版怎么玩</li></ol>
-<p class="mute" style="margin-top:3mm">书末附速查一页。</p></div>
+<div><div class="tp">第二部　经典版增强规则</div>
+<ol start="15"><li>炮兵与火力表</li><li>空中任务与突破</li><li>中方调令</li><li>将领与司令部</li><li>将领一览</li><li>战争迷雾</li></ol>
+<div class="tp">第三部　卡牌版</div>
+<ol start="21"><li>卡牌版规则</li><li>中方卡牌</li><li>日方卡牌</li><li>部队特性与将领</li></ol>
+<div class="tp">第四部　其他</div>
+<ol start="25"><li>给新手的建议</li><li>术语表</li><li>设计笔记</li><li>数字版怎么玩</li></ol>
+<p class="mute" style="margin-top:3mm">书末附速查两页。</p></div>
 </div>
-<div class="note"><b>怎么读这本书</b>　第一部是两种玩法共用的基础规则，单独用它就是<b>经典版</b>：纯粹的兵力、地形与补给推演。<b>卡牌版</b>在经典版上加两样东西：一副史实卡牌和部队特性，规则全在第二部，读完第一部再看。数字版里所有规则都由程序执行，先读第1、4、13章和第22章就能上手。灰底方框是例子，红线方框是容易弄错的地方。</div>
+<div class="note"><b>怎么读这本书</b>　第一部是两种玩法共用的基础规则。<b>经典版</b>＝第一部＋第二部：炮兵与火力、空中任务、中方调令、将领，围绕兵力、地形与补给推演。<b>卡牌版</b>＝第一部＋第三部：一副史实卡牌和部队特性。战争迷雾（第20章）两种都能选。数字版里所有规则都由程序执行，先读第1、4、13章和第28章就能上手。灰底方框是例子，红线方框是容易弄错的地方。第3版新增的是第二部。</div>
 <div class="pstrow">{poster('Defend')}{poster('Four')}{poster('JpRiver')}{poster('JpMount')}</div>
 <p class="mute" style="text-align:center">书中插图取自游戏内的木刻与石印海报，仿1938年前后的战时宣传画绘制。</p>
 </section>
@@ -371,21 +498,22 @@ body = f'''
 {tl}
 <h3>两种规则</h3>
 <table class="vers"><tr><th></th><th>经典版</th><th>卡牌版</th></tr>
-<tr><th>用到的规则</th><td>第1至14章</td><td>第1至14章，再加第15至18章</td></tr>
-<tr><th>特点</th><td>没有随机事件，胜负全看兵力调度、地形和补给</td><td>双方各有一副史实卡（中方{NC}张、日方{NJ}张），有进攻卡、反应卡和事件卡；部队带特性和将领。防守方在对方回合也能出手</td></tr>
-<tr><th>胜负线</th><td>第13章“经典版”一栏</td><td>第13章“卡牌版”一栏（数值不同）</td></tr>
+<tr><th>用到的规则</th><td>第1至20章</td><td>第1至14章，再加第21至24章（迷雾第20章可选）</td></tr>
+<tr><th>特点</th><td>没有卡牌和随机事件。日方有重炮、野炮、舰炮和飞机组成的火力，中方有调令（反击、破坏、预备队）；双方将领带司令部和技能</td><td>双方各有一副史实卡（中方{NC}张、日方{NJ}张），有进攻卡、反应卡和事件卡；部队带特性和将领。防守方在对方回合也能出手</td></tr>
+<tr><th>胜负线</th><td>第13章“经典版”一栏（暂定）</td><td>第13章“卡牌版”一栏（数值不同）</td></tr>
 <tr><th>适合</th><td>熟悉兵棋、想要纯推演的玩家</td><td>第一次玩、想要更多选择和故事感的玩家</td></tr>
 </table>
 <h3>数字版与实体版</h3>
-<p><b>数字版</b>在浏览器里打开就能玩，可以和电脑对打，也可以两个人联机或在同一台电脑上轮流下。移动范围、战斗比例、补给、胜利点都由程序算好（第22章）。<b>实体版</b>用打印的地图、算子和速查卡，规则完全相同，需要玩家自己计算和记录。</p>
+<p><b>数字版</b>在浏览器里打开就能玩，可以和电脑对打，也可以两个人联机或在同一台电脑上轮流下。移动范围、战斗比例、补给、胜利点都由程序算好（第28章）。<b>实体版</b>用打印的地图、算子和速查卡，规则完全相同，需要玩家自己计算和记录。</p>
 <h3>实体版组件</h3>
 <table class="kv">
 <tr><th>地图</th><td>1张（A1整张，或A4纸16张拼接）</td></tr>
 <tr><th>部队算子</th><td>日方{jcount}个（4步师团分成两个旅团），中方{ccount}个</td></tr>
 <tr><th>支援标记</th><td>日方重炮、战车、工兵共{scount}个</td></tr>
+<tr><th>经典版算子</th><td>野炮6个、中方炮兵团3个、司令部7个（数字版已有；实体版算子板待补）</td></tr>
 <tr><th>状态标记</th><td>未激活、已动、已反应、已战斗、断补给、破路、控制、回合、阻塞线突破</td></tr>
 <tr><th>速查卡</th><td>回合记录卡、回合流程卡、战斗卡、移动与补给卡、胜利卡、开局部署卡、部队登记表</td></tr>
-<tr><th>卡牌（卡牌版）</th><td>中方{NC}张、日方{NJ}张，牌面见第16、17章，可按牌面自行打印</td></tr>
+<tr><th>卡牌（卡牌版）</th><td>中方{NC}张、日方{NJ}张，牌面见第22、23章，可按牌面自行打印</td></tr>
 <tr><th>其他</th><td>六面骰1颗、铅笔</td></tr>
 </table>
 </section>
@@ -440,21 +568,21 @@ body = f'''
 <p>开局时很多中方军是<b>未激活</b>的（灰色，色带写“未激活”）：不能移动、进攻、反应、乘铁路，只能原地防守。用调令或日军靠近时激活（第12章）。</p>
 <h3>支援标记</h3>
 <div class="gallery"><div>{ctr_svg(['sart'])}<span>重炮</span></div><div>{ctr_svg(['stnk'])}<span>战车</span></div><div>{ctr_svg(['seng'])}<span>工兵</span></div></div>
-<p>日方的重炮、战车、工兵是圆形标记，不占堆叠、没有步数。移动阶段先点标记，再点3格内要跟随的本军部队，它就和那支部队一起行动，在战斗中提供栏数移动（第7章）。每个标记每回合只能在一次战斗中使用。舰队、航空点不放在地图上，数字版在面板里显示。</p>
+<p>日方的重炮、战车、工兵是圆形标记，不占堆叠、没有步数。移动阶段先点标记，再点3格内要跟随的本军部队，它就和那支部队一起行动，在战斗中提供栏数移动（第7章）。每个标记每回合只能在一次战斗中使用。舰队、航空点不放在地图上，数字版在面板里显示。经典版里重炮变成有火力和射程的炮兵算子，另有野炮、中方炮兵团和将领司令部（第15、18章）。</p>
 </section>
 
 <section class="pb">
 <h2>回合流程</h2>
 <p>每个回合按下面的顺序进行。数字版顶部有当前阶段，右侧面板有本回合的阶段条，做完的阶段会划掉。</p>
 <div class="flow">
-<div class="ph b"><b>一、回合开始</b><span>天气 → 江段打通 → 补给判定 → 疾病 → 增援 → <em>日方：预备与封锁</em> → <em>中方：调令</em> → 支援分配（航空点）</span></div>
-<div class="ph j"><b>二、日方第一军</b><span><em>选先动的军</em> → <em>移动</em> → <em class="c">中方反应</em> → <em>战斗</em></span></div>
-<div class="ph j"><b>三、日方第二军</b><span>另一个军：<em>移动</em> → <em class="c">中方反应</em> → <em>战斗</em>（第1至10回合第2军没有部队，跳过）</span></div>
-<div class="ph c"><b>四、中方</b><span><em class="c">铁路运输与移动</em> → <em class="c">战斗</em></span></div>
-<div class="ph b"><b>五、回合结束</b><span>修路 → 恢复临时步 → 补充 → 阻塞线 → 收尾（作废未用的航空点和调令，检查突然胜利）</span></div>
+<div class="ph b"><b>一、回合开始</b><span>天气 → 江段打通 → 补给判定 → 疾病 → 增援<i class="k">司令部到任</i> → <em>日方：预备与封锁</em><i class="k">侦察区</i> → <em class="c">中方：调令</em><i class="k">破坏 · 预备队 · 将领技能 · 巡逻区</i> → 支援分配（航空点）</span></div>
+<div class="ph j"><b>二、日方第11军</b><span><em>移动</em><i class="k">移司令部、配属炮兵</i> → <em class="c">中方反应</em><i class="k">预备队 · 反登陆 · 攻势区</i> → <em>战斗</em><i class="k">炮击 · 轰炸 · 突破</i></span></div>
+<div class="ph j"><b>三、日方第2军</b><span>同上：<em>移动</em> → <em class="c">中方反应</em> → <em>战斗</em>（第1至10回合第2军没有部队，跳过）</span></div>
+<div class="ph c"><b>四、中方</b><span><em class="c">铁路运输与移动</em><i class="k">跨江调兵</i> → <em class="c">战斗</em><i class="k">炮击 · 轰炸 · 反击令</i></span></div>
+<div class="ph b"><b>五、回合结束</b><span>恢复临时步 → 补充 → 阻塞线 → 收尾（作废未用的航空点和调令，检查突然胜利）<i class="k">日军修复破坏的道路</i></span></div>
 </div>
-<p class="mute">黄色是日方操作，蓝色是中方操作，灰色由程序或双方一起处理。</p>
-<div class="warn"><b>注意</b>　日方两个军分开行动：一个军移动、战斗完，才轮到另一个军。两个军的部队不能一起打同一次战斗。</div>
+<p class="mute">黄色是日方操作，蓝色是中方操作，灰色由程序或双方一起处理。<i class="k">红字小标</i>是经典版（第二部）才有的步骤。</p>
+<div class="warn"><b>注意</b>　日方两个军分开行动：第11军移动、战斗完，才轮到第2军。两个军的部队不能一起打同一次战斗。</div>
 </section>
 
 <section class="pb">
@@ -473,11 +601,11 @@ body = f'''
 <h3>堆叠</h3>
 <p>一格最多3个算子、合计8步；城市和要塞多2步（10步）。支援标记不算。移动途中可以穿过，停下时必须符合。</p>
 <h3>中方铁路运输</h3>
-<p>平汉、粤汉线和武汉轮渡。出发和到达都在铁路上，沿途不经过日方部队和日方控制区，距离不限。运过的部队本回合不能再移动和进攻。每回合合计6步，日方每用1个航空点封锁就少2步。</p>
+<p>平汉、粤汉线和武汉轮渡。出发和到达都在铁路上，沿途不经过日方部队和日方控制区，距离不限。运过的部队本回合不能再移动和进攻。每回合合计6步，日方每用1个航空点封锁就少2步。这是中方<b>唯一的过江办法</b>；经典版里每支跨江的部队还要花1张调令（第17章）。</p>
 <h3>日方江上运输</h3>
 <p>从D框或已打通江段的沿江格出发，到同一航道另一个沿江格，运后不能再移动。每回合两个军合计8步。可在没有中方部队的沿江格登陆；在中方控制区登陆需要该江段有舰队，当回合进攻左移1栏。</p>
-<h3>破路与修路</h3>
-<p>中方部队在公路格上花2点可以破路，该格按原地形计算。日方工兵标记不动，可移除所在格或相邻一格的破路；没有工兵时，日方部队整回合不动可移除所在格的破路。</p>
+<h3>破坏道路</h3>
+<p>第3版起取消了第1版的“破路”动作。经典版里中方用调令破坏公路（第17章）；卡牌版没有破坏道路。</p>
 </section>
 
 <section>
@@ -498,7 +626,7 @@ body = f'''
 <li>进攻方指定一个<b>目标格</b>，格里所有敌方部队一起防守。参战部队必须与目标格相邻。每个部队每个战斗阶段只打一次，每个目标格每个阶段只被打一次。</li>
 <li>进攻方先宣布支援，防守方再宣布。卡牌版：进攻方同时可选1张进攻卡，防守方看到后可打1张反应卡。</li>
 <li>算比例：攻方战斗力 ÷ 守方战斗力，向下取到表中的栏。低于1:2不能打。</li>
-<li>把所有栏数修正加起来，<b>净右移最多2栏</b>，左移不限。卡牌版里，卡牌带来的移栏另算，不受这个上限（第15章）。移到1:2以左不能打，移到6:1以右按6:1。</li>
+<li>把所有栏数修正加起来，<b>净右移最多2栏</b>，左移不限。卡牌版里，卡牌带来的移栏另算，不受这个上限（第21章）。移到1:2以左不能打，移到6:1以右按6:1。</li>
 <li>掷骰查战斗结果表。先扣损失，再撤退，最后推进。</li>
 </ol>
 <h3>战斗结果表</h3>
@@ -522,6 +650,7 @@ body = f'''
 <tr><td>战车</td><td>右1。目标格和战车所在格都是平原，或战车在公路上；打城市无效</td></tr>
 <tr><td>工兵</td><td>取消隔河左移；参加打要塞时右1；须与参战部队同格</td></tr>
 </table>
+<div class="note"><b>经典版</b>　重炮、舰炮和航空进攻不再右移栏，改为把火力加进攻力，或先炮击把守军打乱（第15、16章）；日方要在司令部指挥范围内才有这些支援（第18章）。中方还可以下反击令（第17章）。战车、工兵和防守航空照本表。</div>
 <h3>损失、撤退、坚守、推进</h3>
 <ul>
 <li><b>损失</b>由受损的一方自己决定扣哪个参战算子，一步一步扣（数字版会请你逐步点选；和电脑对打时电脑按“先平摊、再扣素质低的”自动分配）。战斗损失是永久损失。</li>
@@ -611,6 +740,7 @@ body = f'''
 <h3>调令与自动激活</h3>
 <p>中方每回合有调令：第1至4回合2张，第5回合起3张。每张激活1个军；田家镇要塞（第3组）和武汉卫戍（第9组）每个军要2张。没用完作废。</p>
 <p>自动激活：日方部队进入未激活算子3格以内，该算子立即激活；日方部队进入武汉三镇5格以内，武汉卫戍全部激活。</p>
+<p class="mute">经典版：调令还能下反击令、破坏道路、编预备队、跨江调兵（第17章），没用完的留到本回合结束；不在任何中方司令部3格内的军，激活多花1张（第18章）。</p>
 <h3>增援</h3>
 <p>增援在回合开始时放上地图（入场时间见第14章回合表）。日方第11军增援放在D框，用江上运输上地图；第2军增援放在C框，从合肥3906入场。中方第56、58军入场就是激活的。第146/147师第3回合结束时如还在地图上就撤出，不算损失。</p>
 <h3>华中派遣军预备</h3>
@@ -632,14 +762,16 @@ body = f'''
 <tr><td>日方永久损失</td><td>每步{CAL['jloss']}分</td><td class="n">−</td></tr>
 <tr><td>调用预备</td><td>见第12章</td><td class="n">−</td></tr>
 <tr><td>卡牌版：毒气</td><td>日方每打一次【毒气】</td><td class="n">−1</td></tr>
+<tr><td>经典版：焦土</td><td>中方每破坏一处胜利地点的道路</td><td class="n">＋1</td></tr>
+<tr><td>经典版：弃守保全</td><td>陈诚弃守武汉，撤出的中方部队每3步换回1分，最多3分（第19章）</td><td class="n">−</td></tr>
 <tr><td>武汉失守时间</td><td>日方第一次在回合结束时同时控制三镇：第16回合＋{WP['16']}、17＋{WP['17']}、18＋{WP['18']}、19＋{WP['19']}、20＋{WP['20']}、21回合{WP['21']}</td><td class="n">±</td></tr>
 </table>
 <p>控制：格里有哪方部队就归哪方；没有部队时归最后进入或经过的一方。</p>
-<div class="two"><div><h3>经典版胜负线</h3>{bands_div(BC)}</div><div><h3>卡牌版胜负线</h3>{bands_div(B)}</div></div>
-<p class="mute">两套线不同，是因为卡牌和特性改变了双方的平均得分：两台电脑对打时，卡牌版日方的得分普遍比经典版低，所以线也相应调低，让两种玩法都接近五五开。</p>
+<div class="two"><div><h3>经典版胜负线<i class="tmp">暂定</i></h3>{bands_div(BE3)}</div><div><h3>卡牌版胜负线</h3>{bands_div(B)}</div></div>
+<p class="mute">两套线不同，是因为两种玩法的平均得分不同：经典版的炮兵、空中任务和将领让日方推进得更快，得分更高，线也更高。<b>经典版的线是暂定值</b>，按两台电脑对打定的，等真人对局多了再调。</p>
 <h3>突然胜利（任何回合结束时检查）</h3>
 <ul><li>日方累计{CAL['jdeadSudden']}个师团被消灭（两个旅团都没了才算一个师团）：<b>中方大胜</b>。</li><li>日方在第{CAL.get('wuhanSudden', 15)}回合或更早控制汉口、汉阳、武昌：<b>日方大胜</b>。</li><li>同时出现时中方优先。</li></ul>
-<p class="mute">平衡：按以上数值两台电脑对打，经典版日方胜47%、平局6%、中方胜47%；卡牌版日方胜44%、平局9%、中方胜48%。</p>
+<p class="mute">平衡：按以上数值两台电脑对打，经典版（第二部规则全开）日方胜43%、平局11%、中方胜47%；卡牌版日方胜44%、平局9%、中方胜48%。</p>
 <div class="pstrow two2">{poster("EndCN", "结局海报·中方胜")}{poster("EndJP", "结局海报·日方胜")}</div>
 </section>
 
@@ -661,10 +793,10 @@ body = f'''
 <tr><th>增援提前</th><td>第106师团第3回合、第9师团（连同重炮、战车）第5回合、第27师团第7回合到D框</td></tr>
 <tr><th>胜利地点</th><td>{sc_vp}</td></tr>
 <tr><th>计分</th><td>第{SC['last']}回合结束时计分，不算武汉分。日方{SC['jdeadSudden']}个师团被消灭则中方突然大胜</td></tr>
-<tr><th>经典版胜负线</th><td>{bandtxt(SBC)}</td></tr>
+<tr><th>经典版胜负线</th><td>{bandtxt(SBE)}（暂定）</td></tr>
 <tr><th>卡牌版胜负线</th><td>{bandtxt(sb)}</td></tr>
 </table>
-<p class="mute">两台电脑对打：经典版日方胜51%、平局8%、中方胜41%。短剧本节奏快，适合先学规则。</p>
+<p class="mute">短剧本节奏快，适合先学规则。经典版短剧本的胜负线是暂定值，电脑对打日方胜61%、平局5%、中方胜33%，明显偏日方，等真人对局后再调。</p>
 </div>
 </section>
 
@@ -672,6 +804,166 @@ body = f'''
 <section class="pb part">
 <div class="part-in">
 <div class="part-k">第二部</div>
+<div class="part-t">经典版</div>
+<div class="part-s">炮兵与火力 · 空中任务 · 中方调令 · 将领 · 战争迷雾</div>
+<div class="prow">{''.join(f'<img src="img/portraits/{k}.svg">' for k in ['okamura', 'hatashige', 'higashikuni', 'xueyue', 'zhangfakui', 'sunlianzhong', 'lipinxian'])}</div>
+<div class="hqrow">{ctr_svg(['hq_okamura', 'hq_hatashige', 'hq_higashikuni', 'hq_xueyue', 'hq_zhangfakui', 'hq_sunlianzhong', 'hq_lipinxian'], 4.4)}</div>
+<div class="hqrow">{ctr_svg(['sart', 'sfa', 'cart'], 4.4)}</div>
+<p class="mute" style="text-align:center;margin-top:4mm">头像为自绘示意插画，不是照片。</p>
+</div>
+</section>
+
+<section class="pb">
+<h2>炮兵与火力表</h2>
+<p class="lead">1938年日军打开中国阵地，靠的是重炮、舰炮和飞机。经典版把这三样统一成<b>火力</b>，用同一张火力表结算：可以先炮击把守军打乱，也可以把火力直接加到步兵的进攻里。中方也有少量炮兵和飞机。</p>
+<table class="parts"><tr><th>第二部的规则</th><th>经典版</th><th>卡牌版</th></tr>
+<tr><td>炮兵与火力表（第15章）、空中任务与突破（第16章）、中方调令（第17章）、将领（第18、19章）</td><td>新开局默认全部使用</td><td>不用，按第7章的支援规则</td></tr>
+<tr><td>战争迷雾（第20章）</td><td colspan="2">两种版本都能选：关、轻度、标准</td></tr></table>
+<h3>炮兵算子</h3>
+<div class="gallery"><div>{ctr_svg(['sart'])}<span>日方重炮 5·3</span></div><div>{ctr_svg(['sfa'])}<span>日方野炮 3·2</span></div><div>{ctr_svg(['cart'])}<span>中方炮兵团 2·2</span></div><div>{ctr_svg(['sfa_used'])}<span>本回合已用</span></div></div>
+<p>圆形算子下方的数字是“火力·射程”。炮兵不占堆叠、没有步数，自己不能移动，跟着一支己方部队走（日方只跟本军部队）；在自己的移动阶段可以改跟3格内另一支部队。</p>
+<table><tr><th>火力来源</th><th>火力</th><th>射程</th><th>数量与限制</th></tr>
+<tr><td>日方重炮</td><td>5</td><td>3</td><td>4门：开局安庆1门；第7、9回合第11军各到1门，第11回合第2军1门。在不通公路的山地格不能射击</td></tr>
+<tr><td>日方野炮</td><td>3</td><td>2</td><td>6门，随第6、106、9、27、10、13师团入场</td></tr>
+<tr><td>中方炮兵团</td><td>2</td><td>2</td><td>3个：炮兵第1、2、3团，开局分别配属长江南岸（第4组）、南浔线（第6组）、武汉卫戍（第9组）</td></tr>
+<tr><td>舰炮</td><td>{EN['navf']}</td><td>—</td><td>每支舰队1次。目标在已打通江段的沿岸格；每个日方军阶段最多2次</td></tr>
+<tr><td>飞机</td><td>每点{EN['airf']}</td><td>—</td><td>轰炸或近距支援（第16章）</td></tr></table>
+<p>每门炮每回合只能用一次，<b>二选一</b>：炮击一个敌军格，或给一场进攻加火力。跟着的部队没了：同格有友军就改跟它，否则退到3格内最近的友军；3格内没有友军就留在原地，敌军部队一走进来就被<b>缴获</b>。</p>
+<h3>火力表</h3>
+<div class="two"><div>{fire_html}</div><div>
+<ol class="steps small">
+<li>在自己的战斗阶段选一个敌军格。它要在炮兵射程内，并且<b>看得见</b>：有己方部队在相邻格，或在日方航空侦察区里。</li>
+<li>把参加的炮兵、舰炮、飞机火力加起来，找栏。</li>
+<li>中方守的要塞或城市左1栏，山地左1栏，可以叠加。移出第一栏就不能打。</li>
+<li>掷骰查表。“减1步”由格里步数最多的算子承担，并且全格打乱。</li>
+</ol></div></div>
+<h3>打乱</h3>
+<div class="two"><div>
+<p>被打乱的部队：<b>防御力减半</b>（全格合计，向上取整）；<b>不能移动</b>，也不能乘火车、江上运输、反应；战后不能推进。打乱一直到这支部队自己的下一个移动阶段结束为止。</p>
+<p class="mute">所以要先炮击、再用步兵进攻：同一个战斗阶段里，被打乱的守军只剩一半防御力。中方在日方战斗阶段被打乱的部队，本回合中方移动阶段动不了。</p>
+</div><div class="gallery" style="justify-content:center"><div>{ctr_svg(['c12dg'])}<span>被打乱的第12军</span></div></div></div>
+<h3>火力支援进攻</h3>
+<p>进攻时可以把射程内的炮兵、一支舰队和1点近距支援飞机的火力<b>直接加到进攻力上</b>，但加上去的火力最多等于参战部队自身的进攻力（最多翻一倍）。经典版里重炮、舰炮、航空进攻不再右移栏；战车、工兵、防守航空仍按第7章。</p>
+<div class="ex"><b>例子　马当（经典版）</b>
+<p>日方第6师团推进到马当附近，第11军战斗阶段。马当要塞（3226）里是中方第72军。跟着第6师团的重炮（5）在射程内，一支舰队在第1江段（4）：合计火力9，8–11栏；要塞左1，到5–7栏。掷5，查表“打乱”：第72军防御力减半，下一个中方移动阶段也动不了。接着同一阶段用步兵进攻，守方防御只算一半。</p>
+<p>如果不炮击，也可以把这9点火力加进攻力：第6师团·一旅（2步，进攻8）最多只能加到16。哪种更划算，要看守军多强、能不能再补一刀。</p></div>
+<div class="warn"><b>将领限制</b>　日方炮击、轰炸的目标要在本军司令部4格内；进攻时如果参战部队都不在本军司令部3格内，就没有炮兵、航空、舰炮支援（第18章）。</div>
+</section>
+
+<section>
+<h2>空中任务与突破</h2>
+<p>航空点的数量见第7章和回合表（雨天减半）。经典版里航空点可以执行以下任务：</p>
+<table><tr><th>任务</th><th>谁</th><th>什么时候定</th><th>花费</th><th>效果</th></tr>
+<tr><td>封锁铁路</td><td>日</td><td>预备与封锁阶段</td><td>0–2点</td><td>每点让中方本回合铁路运量−2步</td></tr>
+<tr><td>侦察</td><td>日</td><td>预备与封锁阶段，选中心格</td><td>1点</td><td>中心3格内本回合都“看得见”：能炮击、轰炸；迷雾下敌军翻到正面；冈村宁次的技能要用它</td></tr>
+<tr><td>巡逻</td><td>中</td><td>调令阶段，选中心格</td><td>1点</td><td>苏联志愿队拦截日机（见下）</td></tr>
+<tr><td>轰炸</td><td>双方</td><td>自己战斗阶段</td><td>每点火力{EN['airf']}</td><td>和炮兵、舰炮一起查火力表；目标要看得见</td></tr>
+<tr><td>近距支援</td><td>双方</td><td>进攻时</td><td>每场最多1点</td><td>火力{EN['airf']}加进攻力（最多翻一倍）</td></tr>
+<tr><td>防守</td><td>双方</td><td>被进攻时自动</td><td>剩下的点</td><td>同第7章：每点左1栏，每次最多2点（山地1点）；中方只在守胜利地点、要塞、三镇时用</td></tr></table>
+<p class="mute">航空点在“支援分配”时发放，先扣封锁，再扣侦察和巡逻。点数不够时侦察、巡逻取消。</p>
+<div class="two"><figure>{fig_air()}<figcaption>图　红色是日方侦察区，蓝色是中方志愿队巡逻区，各以中心格算3格。在巡逻区里轰炸会被拦截。</figcaption></figure><div>
+<h3>苏联志愿队拦截</h3>
+<p>本回合日机<b>第一次</b>在巡逻区中心3格内轰炸或近距支援时，志愿队起飞拦截一次，掷骰：</p>
+<table class="kv"><tr><th>1—2</th><td>整批日机被击退</td></tr><tr><th>3—4</th><td>击退1架（1点）</td></tr><tr><th>5—6</th><td>没能拦住</td></tr></table>
+<p>被击退的航空点作废，火力相应减少；减到打不动就没有效果。每回合只拦截一次。</p>
+<p class="mute">史实：1938年苏联志愿航空队驻武汉、南昌，参加了4月29日、5月31日的武汉空战。</p></div></div>
+<h3>日方突破</h3>
+<div class="two"><div>{fig_break()}<p class="mute" style="text-align:center">实线：推进1格；虚线：突破再走1格。红色是中方控制区，不能进</p></div><div>
+<p>日方进攻把守方赶出目标格、推进进去以后（第7章），推进的部队可以<b>再走1格</b>。这一格要：</p>
+<ul><li>和目标格相邻，没有中方部队；</li><li>不在中方控制区（只能冲进缺口，不能贴着敌军走）；</li><li>不隔长江，堆叠放得下。</li></ul>
+<p>断补给或被打乱的部队不能推进，也就不能突破。中方没有突破。</p>
+</div></div>
+</section>
+
+<section class="pb">
+<h2>中方调令</h2>
+<p class="lead">中国军队兵多，但调动慢、派系多。经典版的调令除了激活部队，还能下反击令、破坏道路、编预备队，以及跨江调兵。调令数和以前一样（第1至4回合2张，第5回合起3张），在调令阶段领取。<b>没用完的留到本回合结束</b>，反击令和跨江调兵要在后面的阶段用；回合结束时作废。</p>
+<table><tr><th>用途</th><th>什么时候</th><th>花费</th><th>效果</th></tr>
+<tr><td>激活</td><td>调令阶段</td><td>1张（田家镇要塞、武汉卫戍2张；不在任何中方司令部3格内再+1）</td><td>同第12章</td></tr>
+<tr><td>反击令</td><td>中方战斗阶段，进攻时勾选</td><td>1张</td><td>右移1栏（算普通修正，受右2栏上限）。参战部队下回合<b>疲惫</b>，不能进攻。若这一击打掉守方步数，这些部队本阶段可以<b>乘胜追击</b>再打一次：左移1栏，不用调令</td></tr>
+<tr><td>破坏</td><td>调令阶段</td><td>1张</td><td>毁掉一处公路（见下）</td></tr>
+<tr><td>预备队</td><td>调令阶段，每回合1支</td><td>1张</td><td>指定一支已激活、没动过、不在日军控制区的部队：本回合反应阶段可以用<b>全部移动力</b>，可以坐铁路（占运量），不占2支反应名额</td></tr>
+<tr><td>跨江调兵</td><td>中方移动阶段（预备队在反应阶段）</td><td>每支1张</td><td>坐铁路经武汉过长江（陈诚·战区分属）</td></tr>
+<tr><td>将领技能</td><td>调令阶段</td><td>薛岳“合围”、白崇禧“调集重兵”各1张</td><td>第19章</td></tr></table>
+<h3>破坏道路</h3>
+<table class="kv">
+<tr><th>哪里</th><td>中方控制、没有日军的公路格，2格内有中方部队</td></tr>
+<tr><th>效果</th><td>日军进入这一格不算公路（按地形花费），再多花2点移动力。不影响补给</td></tr>
+<tr><th>数量</th><td>每回合最多{EN['demoTurn']}处，地图上同时最多{EN['demoMax']}处</td></tr>
+<tr><th>修复</th><td>回合结束时有日军部队停在破坏格上：当回合修好。日军控制了这一格但没停在上面：下一回合结束时修好。东久迩宫可以立即修好一处</td></tr>
+<tr><th>代价</th><td>破坏的是胜利地点（焦土）：日方+1分</td></tr></table>
+<p class="mute">卡牌版没有破坏道路，也没有第一版规则里的“破路”。</p>
+<div class="warn"><b>中方怎么过长江</b>　长江上没有桥，步行、反应、撤退都不能过江。中方部队只能在中方移动阶段<b>坐铁路经武汉过江</b>（平汉线—武汉轮渡—粤汉线），每支部队花1张调令，并占用铁路运量；铁路沿途不能经过日军部队和日军控制区。编成预备队的部队在反应阶段坐铁路也一样。日方靠江上运输过江（第5章）。</div>
+<div class="sides"><div class="sc"><b>调令怎么花</b><ul>
+<li>日军靠近3格会自动激活，调令先给离日军远、但守着要点的军。</li>
+<li>留1张给反击令：打孤立的日军旅团时右移1栏，再追一刀。</li>
+<li>破坏九江—德安、瑞昌—阳新这类主干公路，比破坏小路有用；焦土要扣分。</li></ul></div>
+<div class="sj"><b>日方怎么应对</b><ul>
+<li>主攻方向的破坏格派部队踩上去，当回合就修好。</li>
+<li>疲惫的中方部队下回合不能进攻，是推进的好时机。</li>
+<li>武汉附近的铁路一断，中方就过不了江。</li></ul></div></div>
+</section>
+
+<section class="pb">
+<h2>将领与司令部</h2>
+<p class="lead">经典版有11位将领。7位在地图上有<b>司令部算子</b>（日方冈村宁次、波田重一、东久迩宫，中方薛岳、张发奎、孙连仲、李品仙）；4位是场外长官（畑俊六、李宗仁、白崇禧、陈诚），不放算子，技能照样用。</p>
+<div class="gallery">{''.join(f'<div>{ctr_svg([k])}</div>' for k in ['hq_okamura', 'hq_hatashige', 'hq_higashikuni', 'hq_xueyue', 'hq_zhangfakui', 'hq_sunlianzhong', 'hq_lipinxian'])}<div>{ctr_svg(['hq_off'])}<span>指挥失效</span></div></div>
+<h3>司令部算子</h3>
+<table class="kv">
+<tr><th>性质</th><td>不占堆叠、没有步数、不能被攻击</td></tr>
+<tr><th>跟随</th><td>跟着一支己方部队走（日方只跟本军部队）。每回合可以在己方移动阶段改跟3格内另一支部队一次</td></tr>
+<tr><th>到任</th><td>开局在场：薛岳在德安、张发奎在九江、孙连仲在商城、李品仙在太湖附近，波田重一跟着波田支队。冈村宁次第4回合到任（第11军编成）；东久迩宫随第2军部队上图。军司令官到任之前，这个军全部算在指挥中（华中派遣军直辖）</td></tr>
+<tr><th>指挥半径</th><td>{EN['hqR']}格（数到司令部所在格的距离）。在半径内的部队“在指挥中”</td></tr>
+</table>
+<div class="two"><div>{fig_cmd()}<p class="mute" style="text-align:center">冈村宁次的司令部：淡黄色3格内的部队在指挥中，右下角的波田支队在半径外</p></div><div>
+<h3>在指挥中有什么用</h3>
+<table class="kv"><tr><th>中方</th><td>激活一个不在任何中方司令部3格内的军，多花1张调令</td></tr>
+<tr><th>日方</th><td>进攻时，参战部队至少一支在<b>本军</b>司令部3格内，才能用炮兵、航空、舰炮支援。炮击、轰炸的目标要在本军司令部4格内</td></tr></table>
+<h3>失守与后撤</h3>
+<p>敌军部队走进司令部所在格（同格没有己方部队）：司令部退到最近的己方部队，<b>本回合和下回合指挥失效</b>，半径内也不算在指挥中，技能也不能用。</p>
+<p>跟着的部队被消灭或撤出：同格有友军就改跟它；否则转到3格内最近的友军，指挥不断；3格内没有友军才后撤并失效。</p>
+</div></div>
+<div class="two"><div>
+<h3>技能</h3>
+<p>每位将领有一项技能（第19章），<b>每回合限用1次</b>。地图上的将领要司令部在图上、没有失效才能用。</p>
+<p>多数中方技能在调令阶段用；张发奎、孙连仲的技能在战斗中出现时使用；冈村宁次、东久迩宫的技能在本军移动或战斗阶段用。场外长官没有司令部，技能不受指挥半径和失守影响。</p></div>
+<figure class="shot"><img src="img/ui_lead.jpg"><figcaption>图　数字版的“将领”页：技能、取舍、反制和史实</figcaption></figure></div>
+</section>
+
+<section class="pb">
+<h2>将领一览</h2>
+<h3>日方</h3>
+<div class="lds">{''.join(leader_card(L) for L in LJ)}</div>
+<h3>中方</h3>
+<div class="lds">{''.join(leader_card(L) for L in LC)}</div>
+<div class="note"><b>第五战区谁当家</b>　李宗仁的技能只在第1回合有用。第{EN['leaders'][9]['arrive']}至{EN['leaders'][9]['until']}回合李宗仁因病离职，由副参谋总长白崇禧代理，这段时间用白崇禧的技能；第{EN['leaders'][9]['until'] + 1}回合李宗仁回任。</div>
+<div class="note"><b>弃守保全的细节</b>　陈诚下令后，三镇里的中方部队无视控制区撤到2格内的空格，三镇归日方（照常算胜利地点和武汉失守时间）。撤出的部队每3步给中方换回1分，最多3分。之后中方部队不能再开进三镇，打回来可以。全局只能用一次。</div>
+</section>
+
+<section>
+<h2>战争迷雾</h2>
+<p class="lead">真实的战场上，你只知道眼前的敌人。战争迷雾只改<b>谁看得见什么</b>，规则和掷骰都不变。两种版本都能用，开局时选：关、轻度、标准（数字版默认标准）。</p>
+{fig_fog()}
+<table><tr><th>档位</th><th>相邻1格</th><th>稍远</th><th>更远</th></tr>
+<tr><td>关</td><td>正面</td><td>正面</td><td>正面</td></tr>
+<tr><td>轻度</td><td>正面</td><td>背面</td><td>背面</td></tr>
+<tr><td>标准</td><td>正面</td><td>背面：日方{EN['fogRange']['J']}格内，中方{EN['fogRange']['C']}格内（民众情报）</td><td>看不到</td></tr></table>
+<div class="two"><div class="gallery" style="justify-content:center"><div>{ctr_svg(['fogC'])}<span>中方部队的背面</span></div><div>{ctr_svg(['fogJ'])}<span>日方部队的背面</span></div></div><div>
+<p><b>正面</b>：番号、素质、兵力都看得到。<b>背面</b>：只知道那里有敌军，一格里有几支都显示成一个“敌军”标记。距离从你最近的一支地面部队算起。</p></div></div>
+<ul>
+<li>日方航空侦察区里的敌军直接翻到正面（第16章）。炮击、轰炸仍然要“看得见”。</li>
+<li>标准档有<b>情报淡影</b>：看到过、后来走出视野的敌军，地图上留一个虚线框，写着最后见到的回合。</li>
+<li>对方的运输、反应、激活、增援入场等记录不出现在你的战报里。战斗、炮击的结果双方都看得到。</li>
+<li>同一台电脑轮流下时，换人前会出现交接页挡住地图；联机时服务器只把你看得见的东西发给你；观战者只看到双方彼此看到的。对局结束全部翻开。</li>
+<li>电脑对手按全图计算，不受迷雾影响。</li>
+<li>实体版很难隐藏算子，需要一名裁判或双方各一张地图，建议先关掉迷雾。</li>
+</ul>
+</section>
+
+
+<section class="pb part">
+<div class="part-in">
+<div class="part-k">第三部</div>
 <div class="part-t">卡牌版</div>
 <div class="part-s">一副史实卡牌 · 部队特性与将领</div>
 <div class="pstrow two2">{poster('Hatch')}{poster('Cover')}</div>
@@ -707,7 +999,7 @@ body = f'''
 <div class="ex"><b>例子　湖口再战</b>
 <p>还是第7章的湖口之战（为简单起见不计部队特性）：基础4:1，普通修正合计右1，到5:1。日方再打进攻卡【舰队集中】（目标在长江沿岸，右2），卡牌移栏另算，到6:1（最右一栏）。中方手里有反应卡【长江布雷】：攻方有舰炮支援，可以打。舰炮作废，普通修正从右1变成0；卡牌合计右2左1，净右1。最后是<b>5:1</b>。</p></div>
 <h3>部队特性与将领</h3>
-<p>卡牌版里，一些部队和整条战线有<b>特性</b>（第18章），多数以当时的指挥官命名。特性自动生效，它的移栏算在普通修正里，受净右移2栏的上限。数字版点部队就能在部队卡下方看到它的特性。</p>
+<p>卡牌版里，一些部队和整条战线有<b>特性</b>（第24章），多数以当时的指挥官命名。特性自动生效，它的移栏算在普通修正里，受净右移2栏的上限。数字版点部队就能在部队卡下方看到它的特性。</p>
 <h3>胜负</h3>
 <p>卡牌版用第13章“卡牌版胜负线”；短剧本见第14章。其余计分与经典版相同，另加【毒气】的扣分。</p>
 </section>
@@ -726,6 +1018,7 @@ body = f'''
 
 <section class="pb">
 <h2>部队特性与将领</h2>
+<p class="mute">这是卡牌版的将领特性（自动生效的修正）。经典版的将领、司令部和技能是另一套，见第18、19章。</p>
 <h3>日方</h3>
 <table class="tr"><tr><th>特性</th><th>效果</th><th>史实</th></tr>{trait_rows('J')}</table>
 <h3>中方</h3>
@@ -748,6 +1041,14 @@ body = f'''
 <li>调令先激活离日军近、又守着要点的部队；日军靠近3格以内会自动激活，不必浪费调令。</li>
 <li>日军的单个旅团只有2步。找机会从几个方向围住它，右移加断补给，比例会很好看。</li>
 <li>损失按每3步给日方1分，打不过就撤，把兵力留到田家镇和武汉外围。</li></ul></div></div>
+<h3>经典版的窍门</h3>
+<table class="kv">
+<tr><th>先炮击后进攻</th><td>打乱让守军防御减半，同一个战斗阶段再用步兵进攻；炮兵每回合只能用一次，想清楚是炮击还是加进攻力</td></tr>
+<tr><th>侦察开路</th><td>侦察区里不相邻的目标也能炮击、轰炸，迷雾下还能看清番号；冈村宁次的穿插也要靠它</td></tr>
+<tr><th>司令部跟主攻</th><td>日方部队离本军司令部超过3格就没有炮兵和飞机，司令部要跟着主攻方向走，也别让它孤零零暴露</td></tr>
+<tr><th>中方留调令</th><td>反击令、跨江调兵要在后面的阶段用，调令阶段别全花光</td></tr>
+<tr><th>巡逻守要点</th><td>志愿队巡逻区放在日军最可能轰炸的地方：要塞、九江、田家镇</td></tr>
+</table>
 <h3>卡牌版的窍门</h3>
 <table class="kv">
 <tr><th>留一张反应卡</th><td>中方手里总留一张【坚守令】这类反应卡，等日方打要塞、九江这样的硬仗时再用</td></tr>
@@ -779,7 +1080,14 @@ body = f'''
 <tr><th>补给源</th><td>补给线的终点：方框、港口、三镇等</td><th>断补给</th><td>找不到补给线；进攻左2</td></tr>
 <tr><th>旅团</th><td>日方师团的一半，2步</td><th>抽师</th><td>中方军临时分出1步的师</td></tr>
 <tr><th>守备</th><td>第116师团入场后只能在安庆附近，解除要扣分</td><th>突然胜利</th><td>回合结束时立即判定的胜负</td></tr>
-<tr><th>经典版</th><td>只用第一部规则的玩法</td><th>卡牌版</th><td>加上卡牌和部队特性的玩法</td></tr>
+<tr><th>经典版</th><td>第一部＋第二部规则的玩法</td><th>卡牌版</th><td>第一部＋第三部规则：卡牌和部队特性</td></tr>
+<tr><th>火力 / 火力表</th><td>炮兵、舰炮、飞机的打击力，相加后查火力表</td><th>打乱</th><td>防御减半、不能移动，到自己下次移动结束</td></tr>
+<tr><th>侦察区</th><td>日方花1个航空点标定的3格范围，算看得见</td><th>巡逻区</th><td>中方志愿队的3格范围，拦截日机一次</td></tr>
+<tr><th>近距支援</th><td>每场进攻最多1点飞机，火力加进攻力</td><th>突破</th><td>日方推进后再走1格，进不在控制区的空格</td></tr>
+<tr><th>反击令</th><td>中方进攻右1栏，参战部队下回合疲惫</td><th>乘胜追击</th><td>反击令打掉守方步数后再打一次，左1栏</td></tr>
+<tr><th>破坏</th><td>中方用调令毁掉公路，日军多花2点</td><th>预备队</th><td>反应阶段全移动力、可坐火车的一支部队</td></tr>
+<tr><th>司令部</th><td>将领的算子，指挥半径3格</td><th>在指挥中</th><td>在己方（日方为本军）司令部3格内</td></tr>
+<tr><th>正面 / 背面</th><td>迷雾下看得到番号兵力 / 只知道有敌军</td><th>情报淡影</th><td>走出视野的敌军留下的虚线框</td></tr>
 <tr><th>进攻卡 / 反应卡</th><td>进攻时用 / 被进攻时用的卡</td><th>事件卡</th><td>自己阶段直接打出的卡</td></tr>
 <tr><th>弃牌换航空</th><td>任一张牌弃掉换1个航空点</td><th>特性</th><td>部队或将领自带的修正，卡牌版才有</td></tr>
 </table>
@@ -790,6 +1098,7 @@ body = f'''
 <p>武汉会战是抗战中规模最大的会战之一，但在兵棋里很少被单独做成一款游戏。这个设计想抓住三件事：长江是日军的命脉，每打通一段江，日军的运输和补给就往上游延伸一截；中方兵力多但素质参差，派系复杂，调令和激活体现了指挥上的迟缓；时间对日方不利：疾病在8、9月最严重，武汉拿得越晚，日方得分越少，拖到第21回合还要倒扣。</p>
 <p>胜利点的设计让双方都有取舍：日方要快，又不能伤亡太大；中方要拖，又不能把部队打光。平局区间故意很窄，两台电脑对打的平局率在一成左右，大多数对局都会分出胜负。</p>
 <p>第2版加了卡牌版。经典版好推演，但试玩时大家觉得中方“只能等着挨打”，决策太少；卡牌给了防守方在对方回合出手的机会，也把马当布雷、万家岭、苏联志愿航空队这些史实故事带上了桌面。为了不让卡牌压过兵力和地形，普通修正封顶右2栏，只有卡牌能越过这条线，而且每战每方只有一张。</p>
+<p>第3版把经典版做厚了。12月的真人对局里日方明显打不动，试玩的同学建议加上空军轰炸和炮兵。1938年日军的优势本来就在火力：重炮、海军和航空兵，所以第3版把它们统一成一张火力表，也给中方配上调令和将领，让防守方的应对有花样：反击、焦土、预备队，以及陈诚“弃守保全”这样的抉择。将领技能都取自史实，比如冈村宁次依靠空中侦察派第106师团穿插、薛岳在万家岭合围、张发奎在长江南岸反登陆，每一项也都有取舍和反制。战争迷雾里中方看得比日方远，是民众情报的缘故。经典版的胜负线目前按电脑对打定为暂定值，真人对局多了再调。</p>
 <p>规则里有些地方为了好玩做了简化：中方的“军”通常包含2到3个师，游戏里按步数表示；日方师团在1938年多数是两旅团四联队的编制，所以默认分成两个旅团。部队数值、增援时间和部署位置都参考了公开的战史资料，数据缺口按合理推断补齐。</p>
 </section>
 
@@ -800,11 +1109,12 @@ body = f'''
 <h3>开一局</h3>
 <table class="kv">
 <tr><th>选剧本</th><td>武汉会战全役（21回合，约三小时）或马当—九江（10回合，约一小时）</td></tr>
-<tr><th>选规则</th><td>经典版或卡牌版（第1章）</td></tr>
+<tr><th>选规则</th><td>经典版（含第二部的火力、调令、将领）或卡牌版（第1章）</td></tr>
+<tr><th>战争迷雾</th><td>关、轻度、标准（第20章），默认标准</td></tr>
 <tr><th>选对手</th><td><b>AI模式</b>：和电脑对打，可选执日方或中方、电脑风格稳健或积极。<b>对抗模式</b>：两个人对打，可新建联机对局（发房间码或邀请链接给对手，断线可重连，也能观战），或在同一台电脑上轮流下</td></tr>
 <tr><th>设置</th><td>电脑速度、回合过场日历、每回合战报与号外、轮到你时自动移镜头；音效里可调总音量和炮声</td></tr>
 </table>
-{shot('ui_cards', '图　卡牌版对局：左边地图，右边卷宗面板，底部是手牌。选中的部队会列出能去的格和它的特性')}
+<div class="two">{shot('ui_jres', '图　经典版第1回合，日方“预备与封锁”阶段：调预备、封锁铁路、选侦察区')}{shot('ui_cards', '图　卡牌版对局：底部是手牌，选中的部队列出能去的格和它的特性')}</div>
 <h3>基本操作</h3>
 <table class="kv">
 <tr><th>地图</th><td>滚轮或双指缩放，拖动平移。“全图”看整个战场，缩小时每格显示一个色块（数字是总步数）</td></tr>
@@ -814,8 +1124,11 @@ body = f'''
 <tr><th>战斗</th><td>红色虚线框是能打的格。点目标，勾选参战部队、支援和进攻卡，面板显示最终比例；按住骰子摇一摇，松手掷出</td></tr>
 <tr><th>扣步</th><td>一叠里有几个算子要损失时，会请你逐步点选扣哪个</td></tr>
 <tr><th>出牌</th><td>点手牌看详情；事件卡点“打出”，任何牌都可以“换航空”。对方进攻你时，若有能用的反应卡，会弹出来问你</td></tr>
+<tr><th>炮击</th><td>经典版战斗阶段，点看得见的敌军格，在“炮击 / 轰炸”里勾选炮兵、舰炮和飞机，看好火力栏再掷骰</td></tr>
+<tr><th>侦察、巡逻</th><td>日方在“预备与封锁”阶段按“选侦察区”，中方在调令阶段按“选巡逻区”，再点地图上的中心格</td></tr>
+<tr><th>调令与技能</th><td>中方调令阶段的面板里有激活、破坏、预备队和将领技能；反击令在进攻面板里勾选</td></tr>
 <tr><th>撤销与结束</th><td>“撤销”取消本阶段刚做的移动；“结束阶段”进入下一阶段</td></tr>
-<tr><th>查看</th><td>面板四个页签：行动、格子、胜负（当前胜利点）、记录（全部战报）。“控制区”“补给”按钮在地图上显示范围；“速查”是游戏内的规则摘要</td></tr>
+<tr><th>查看</th><td>面板的页签：行动、格子、胜负（当前胜利点）、将领（经典版）、记录（全部战报）。“控制区”“补给”按钮在地图上显示范围；“速查”是游戏内的规则摘要</td></tr>
 </table>
 <h3>代入感</h3>
 <div class="two">{shot('ui_alm', '图　回合过场：每回合翻一页日历，配当周史实战事')}{shot('ui_doss', '图　部队档案与阶段电令：点部队看它的来历和本局战历')}</div>
@@ -837,9 +1150,9 @@ body = f'''
 <table><tr><th></th><th>日</th><th>中</th></tr><tr><td>平原 / 公路</td><td>1</td><td>1</td></tr><tr><td>丘陵、湖沼</td><td>2</td><td>2</td></tr><tr><td>山地</td><td>3</td><td>2</td></tr><tr><td>过河 / 雨天离路进丘陵山地</td><td>+1</td><td>+1</td></tr><tr><td>离开敌方控制区第一格</td><td>+2</td><td>+2</td></tr></table>
 <h3>胜负线</h3>
 <table><tr><th></th><th>日大胜</th><th>日小胜</th><th>平局</th><th>中小胜</th><th>中大胜</th></tr>
-<tr><td>经典版</td><td>{BC[0]}+</td><td>{BC[1]}—{BC[0]-1}</td><td>{BC[2]}—{BC[1]-1}</td><td>{BC[3]}—{BC[2]-1}</td><td>≤{BC[3]-1}</td></tr>
+<tr><td>经典版*</td><td>{BE3[0]}+</td><td>{BE3[1]}—{BE3[0]-1}</td><td>{BE3[2]}—{BE3[1]-1}</td><td>{BE3[3]}—{BE3[2]-1}</td><td>≤{BE3[3]-1}</td></tr>
 <tr><td>卡牌版</td><td>{B[0]}+</td><td>{B[1]}—{B[0]-1}</td><td>{B[2]}—{B[1]-1}</td><td>{B[3]}—{B[2]-1}</td><td>≤{B[3]-1}</td></tr></table>
-<p class="mute">日方{CAL['jdeadSudden']}个师团被灭 → 中方大胜；第{CAL.get('wuhanSudden', 15)}回合前拿下三镇 → 日方大胜。</p>
+<p class="mute">*暂定值。日方{CAL['jdeadSudden']}个师团被灭 → 中方大胜；第{CAL.get('wuhanSudden', 15)}回合前拿下三镇 → 日方大胜。</p>
 <h3>卡牌版</h3>
 <table><tr><td>抽牌</td><td>每回合2张（第1回合3张），上限5（日6）</td></tr><tr><td>每战</td><td>攻方1张进攻卡，守方1张反应卡</td></tr><tr><td>卡牌移栏</td><td>不受右2栏上限</td></tr><tr><td>弃1张</td><td>换1个航空点</td></tr></table>
 </div>
@@ -848,6 +1161,28 @@ body = f'''
 <h3>常用修正</h3>
 <table class="mods"><tr><td>丘陵、湖沼、城市</td><td>左1</td><td>山地</td><td>左2</td></tr><tr><td>要塞</td><td>左2</td><td>隔河 / 登陆</td><td>左1</td></tr><tr><td>攻方断补给</td><td>左2</td><td>守方断补给</td><td>右2</td></tr><tr><td>3格以上 / 包围</td><td>右1</td><td>每项支援</td><td>右1</td></tr></table>
 <p class="mute">净右移最多2栏。损失→撤退→推进。</p>
+</div></div>
+</section>
+
+<section class="pb quick">
+<h2 class="nonum">速查 · 经典版</h2>
+<div class="two">
+<div><h3>火力表</h3>
+{fire_html}
+<p class="mute">火力：重炮5（射程3）、野炮3（2）、中方炮兵团2（2）、舰炮{EN['navf']}、飞机每点{EN['airf']}。中方守要塞或城市左1，山地左1。目标要看得见：相邻或在侦察区。每门炮每回合一次：炮击，或加进攻力（最多翻倍）。</p>
+<h3>打乱</h3>
+<p class="mute">防御减半，不能移动、反应、坐车船，不能推进；到自己下一个移动阶段结束。</p>
+<h3>航空点</h3>
+<table><tr><td>封锁</td><td>日，0–2点，每点铁路−2步</td></tr><tr><td>侦察</td><td>日，1点，中心3格看得见</td></tr><tr><td>巡逻</td><td>中，1点，拦截一次：1–2全退 · 3–4退1架 · 5–6无效</td></tr><tr><td>轰炸</td><td>每点火力{EN['airf']}，查火力表</td></tr><tr><td>近距支援</td><td>每场最多1点，火力加进攻力</td></tr><tr><td>防守</td><td>每点左1，最多2点（山地1）</td></tr></table>
+<h3>突破</h3>
+<p class="mute">日方推进后再走1格：相邻、没有敌军、不在中方控制区。</p>
+</div>
+<div><h3>中方调令</h3>
+<table><tr><td>激活</td><td>1张（第3、9组2张；司令部半径外+1）</td></tr><tr><td>反击令</td><td>1张：右1，下回合疲惫；打掉步数可追击一次（左1）</td></tr><tr><td>破坏</td><td>1张：日军不算公路、+2点；每回合{EN['demoTurn']}处，最多{EN['demoMax']}处；得分城日+1</td></tr><tr><td>预备队</td><td>1张：反应阶段全移动力、可坐火车、不占名额</td></tr><tr><td>跨江</td><td>每支1张，只能坐铁路经武汉</td></tr></table>
+<p class="mute">没用完的调令留到回合结束。</p>
+<h3>将领（每回合1次）</h3>
+<table class="small">{''.join(f'<tr><td>{esc(L.get("short") or L["name"])}</td><td>{esc(L["skill"])}</td></tr>' for L in EN['leaders'])}</table>
+<p class="mute">司令部半径3格。日方半径外进攻无炮兵、航空、舰炮；炮击目标在本军司令部4格内。司令部所在格失守：后撤，到下回合结束失效。</p>
 </div></div>
 </section>
 
@@ -998,6 +1333,31 @@ section.part{height:263mm;display:flex;align-items:center;justify-content:center
 .part-t{font-family:"RS";font-weight:900;font-size:48pt;letter-spacing:12pt;margin:4mm 0 2mm;padding-left:12pt}
 .part-s{font-family:"RS";font-size:12pt;color:#5d5442;letter-spacing:2pt;margin-bottom:8mm}
 section.part .pstrow.two2{width:120mm}
+table.parts th:first-child,table.parts td:first-child{width:58%}
+.flow i.k{font-style:normal;font-family:"RH";font-size:7pt;color:#9a2a17;border:.2mm solid #c9877a;border-radius:.8mm;padding:0 1mm;margin-left:1mm;white-space:nowrap}
+p i.k{font-style:normal;font-family:"RH";font-size:7pt;color:#9a2a17;border:.2mm solid #c9877a;border-radius:.8mm;padding:0 1mm}
+h3 i.tmp{font-style:normal;font-family:"RH";font-size:8pt;font-weight:700;color:#fff4d6;background:#9a2a17;border-radius:.8mm;padding:.2mm 1.4mm;margin-left:2mm;vertical-align:1.5pt}
+.prow{display:flex;justify-content:center;gap:3mm;margin:6mm 0 5mm}
+.prow img{width:19mm;height:22.8mm;border:.3mm solid #6b5d3e;box-shadow:0 .6mm 1.4mm rgba(0,0,0,.3);background:#f6f1e3}
+.hqrow{display:flex;justify-content:center;margin:2mm 0}
+table.fire td,table.fire th{text-align:center;padding:1mm .6mm;font-size:8.2pt}
+table.fire tr th:first-child{width:8mm}
+table.fire td.fd{background:#f1e2b6;color:#6b4a10;font-weight:700}
+table.fire td.fl{background:#e9b7a6;color:#7a1d10;font-weight:700}
+.quick table.fire td,.quick table.fire th{font-size:7.2pt;padding:.6mm .3mm}
+svg .lbl{paint-order:stroke;stroke:#fff8e6;stroke-width:1.8;font-weight:900}
+.fog3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:2mm 0 3mm}
+.fog3>div{text-align:center;background:#fbf6e8;border:.25mm solid #b8a77d;border-radius:1mm;padding:2mm}
+.fog3 b{display:block;font-family:"RS";font-weight:900;font-size:11pt;margin-top:1mm}.fog3 span{font-size:7.8pt;color:#5a4c30}
+.lds{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm;margin:2mm 0 3mm}
+.ld{display:flex;gap:3mm;background:#fbf6e8;border:.25mm solid #b8a77d;border-left:1.4mm solid #4f6c87;border-radius:1mm;padding:2.5mm;break-inside:avoid}
+.ld.J{border-left-color:#a8823a}
+.ld img{width:20mm;height:24mm;flex:none;border:.25mm solid #8c836c;background:#f6f1e3}
+.ld-n{font-family:"RS";font-weight:900;font-size:12pt;line-height:1.2}.ld-n i{font-style:normal;font-family:"RH";font-weight:400;font-size:7.4pt;color:#6b5d3e;margin-left:1.5mm}
+.ld-p{font-family:"RH";font-size:7.4pt;color:#5a4c30;margin:.4mm 0 1mm}
+.ld-s{font-family:"RS";font-weight:900;font-size:9.6pt;color:#9a2a17}
+.ld-x{font-family:"RH";font-size:8pt;line-height:1.5;margin:.4mm 0 1mm}
+.ld-h{font-size:7.4pt;line-height:1.5;color:#5d5442;border-top:.2mm dashed #b8a77d;padding-top:1mm}
 '''
 
 doc = f'<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>武汉会战1938 · 规则书</title><style>{CSS}</style></head><body>{DEFS}{body}</body></html>'
