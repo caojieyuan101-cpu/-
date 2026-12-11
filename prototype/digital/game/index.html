@@ -247,6 +247,13 @@ td,th{border-color:#cdbf98}th{background:#e8dcbc}
 .steps span.J{border-bottom:2px solid #c8961a}.steps span.C{border-bottom:2px solid var(--blue)}
 .steps span.done{opacity:.5;text-decoration:line-through}
 .steps span.now{background:#3a2f1c;color:#fff4d6;font-weight:700}
+.ldr{display:grid;grid-template-columns:64px 1fr;gap:9px;background:#fffaf0;border:1px solid #cdbf98;border-radius:4px;padding:8px;margin-bottom:6px}
+.ldr.inc{grid-template-columns:1fr;margin-top:-2px}
+.ldr img{width:64px;height:77px;border:1px solid #8a7a55;background:#f4eedd}
+.ldr .nm{font-weight:800;font-size:15px}.ldr .nm small{font-weight:400;color:var(--mute);font-size:11px}
+.ldr .sk{margin-top:4px;font-size:13px}.ldr .sk b{color:#7a2a1a}.ldr .sk .tag{margin-left:6px;font-size:11px;background:#3a332b;color:#f4eedd;padding:0 4px;border-radius:2px}
+.ldr .bio{margin-top:5px;font-size:12px;color:#5a4e36;border-top:1px dashed #cdbf98;padding-top:4px}
+.sk1{margin:4px 0;font-size:13px}.sk1 b{color:#7a2a1a;margin-right:4px}.sk1 button{min-height:28px;font-size:12.5px;margin-left:4px}
 .ucard{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center;background:#fffaf0;border:1px solid #cdbf98;border-radius:4px;padding:8px;margin-bottom:6px}
 .ucard svg{width:70px;height:70px}
 .ucard .nm{font-weight:800;font-size:15px}
@@ -685,7 +692,7 @@ details.help p{margin:6px 0 0}
     <aside>
       <button id="drawer" aria-label="展开或收起面板"></button>
       <div class="tabs" role="tablist">
-        <button data-tab="act" class="on"><i>⚑</i>行动</button><button data-tab="hex"><i>⬡</i>格子</button><button data-tab="vp"><i>⚖</i>胜负</button><button data-tab="log"><i>☰</i>记录</button>
+        <button data-tab="act" class="on"><i>⚑</i>行动</button><button data-tab="hex"><i>⬡</i>格子</button><button data-tab="vp"><i>⚖</i>胜负</button><button data-tab="lead" id="tabLead" hidden><i>★</i>将领</button><button data-tab="log"><i>☰</i>记录</button>
       </div>
       <div class="pane" id="pane"></div>
     </aside>
@@ -803,6 +810,9 @@ details.help p{margin:6px 0 0}
     <p><b>火力表</b>：炮击、舰炮、轰炸共用一张表。火力相加找栏（1–2 / 3–4 / 5–7 / 8–11 / 12–16 / 17+），要塞或城市、山地各左移1栏，掷骰：无效、打乱、减1步并打乱。<b>打乱</b>：防御减半，到自己下一次移动结束前不能移动。目标要有己方部队在相邻格，或在日机侦察区（3格）内。</p>
     <p><b>炮兵</b>：日方重炮火力5射程3、野炮火力3射程2，中方炮兵团火力2射程2；舰炮火力4（江段打通后的沿江格）。每回合二选一：炮击，或把火力加到一场进攻的进攻力上（最多等于部队自身进攻力）。炮兵跟着部队走，部队没了就退到3格内的友军；只剩炮兵的格被敌军进入即被缴获。</p>
     <p><b>空中任务</b>：日方航空点可以封锁铁路、侦察（1点）、轰炸（每点火力4）、近距支援（每场最多1点）。中方苏联志愿队可巡逻一个区，拦截区内日机一次。日军进攻得手后可<b>突破</b>：推进时再走1格（不能进中方控制区）。</p>
+    <h3>中方调令与将领</h3>
+    <p><b>调令</b>：除了激活，还能下<b>反击令</b>（进攻右移1栏，参战部队下回合疲惫；打掉守方步数可乘胜追击再打一次，左移1栏）、<b>破坏</b>道路（日军经过没有公路加成、多花2点移动力；破坏得分城日方+1分）、指定<b>预备队</b>（反应阶段全移动力、不占名额）。没用完的留到回合结束。</p>
+    <p><b>将领</b>：司令部算子指挥半径3格。中方激活半径外的军多花1张调令；日军半径外的部队进攻没有炮兵、航空、舰炮支援。每位将领每回合1次技能，详见“将领”页。陈诚·战区分属：铁路跨长江调动每支多1张调令。</p>
     <h3>怎么赢</h3>
     <p>分数按日方算：占领的胜利地点（城名旁小方块里的数字）+ 中方损失 ÷ 3 − 日方损失 − 调用预备的扣分；越早拿下武汉三镇加分越多。到期按总分查胜负线，分高日方胜、分低中方胜。“胜负”页随时能看到“现在结束是什么结果”。</p>
     <h3>操作</h3>
@@ -816,6 +826,7 @@ details.help p{margin:6px 0 0}
 </div>
 
 <script src="posters.js"></script>
+<script src="leaders.js"></script>
 <script src="engine.js"></script>
 <script src="ai.js"></script>
 <script>
@@ -830,7 +841,7 @@ const JBAND = {'11军':'#5b2a1e','2军':'#4a3a22'};
 const CBANDS = {'中央军':'#22324a','桂军':'#4a5a3a','川军':'#6a4a2e','粤军':'#6a3a44','东北军':'#3a4a55','西北军':'#5a5040','滇军':'#2e5552','其他':'#55553a'};
 const CBAND = name => CBANDS[name] || '#3a4a55';
 const FACS = {'中央军':'中央','桂军':'桂','川军':'川','粤军':'粤','东北军':'东北','西北军':'西北','滇军':'滇','其他':'杂'};
-const SUPN = {ART:'重炮', TNK:'战车', ENG:'工兵'};
+const SUPN = {ART:'重炮', TNK:'战车', ENG:'工兵', HQ:'司令部'};
 const BOXN = {C:'C框（合肥以东）', D:'D框（长江下游）', REIN:'未入场', RES:'预备', DEAD:'已消灭', REBUILD:'重建区', WITHDRAWN:'已撤出'};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
@@ -873,6 +884,8 @@ function mySide(){ return sess.sides.length === 1 ? sess.sides[0] : (g.owner() |
 
 /* ---------- 地图 ---------- */
 const svg = $('#map'); let view = null;
+// 将领木刻头像（leaders.js）放进地图 defs，司令部算子用 <use> 引用，免得每次重画都塞一遍图片数据
+if (window.WHL) { const d = svg.querySelector('defs'); for (const [id, L] of Object.entries(WHL)) d.insertAdjacentHTML('beforeend', `<image id="pt_${id}" href="${L.pic}" width="200" height="240"/>`); }
 function setView(v){ view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
   const L = lodNow(); if (g && L !== ui.lod) { ui.lod = L; FX.reset(); render(); } else if (g) names(); }
 /* 缩放分级：每个地图单位不到3.3像素时（算子小于约40像素），一格的算子合成一个大色块 */
@@ -949,12 +962,12 @@ function chipSVG(h, list, sel, sc=1){
   const J = units[0].side === 'J', [x, y] = center(h);
   const steps = units.some(u => u.fog) ? '?' : units.reduce((s, u) => s + eff(u), 0), allIn = !J && units.every(u => !u.active);
   const bg = J ? '#dcb04a' : '#2f5577', fg = J ? '#24201a' : '#f4eedd', band = J ? '#6b2a1a' : '#14223a';
-  const sup = list.length - units.length;
+  const sup = list.length - units.length, hq = list.some(u => u.kind === 'HQ');
   return `<g class="pc chp" data-id="${esc(units[units.length-1].id)}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${sc.toFixed(3)})"${allIn ? ' opacity="0.7" filter="url(#gray)"' : ''}>
 <rect x="-6.6" y="-6.6" width="13.2" height="13.2" rx="1.6" fill="${bg}" stroke="${band}" stroke-width="1.1" filter="url(#csh)"/>
 <text y="3.1" font-size="8.6" text-anchor="middle" font-weight="700" fill="${fg}" class="cn">${steps}</text>
 ${units.length > 1 ? `<circle cx="6.2" cy="-6.2" r="2.6" fill="${band}" stroke="#fff" stroke-width="0.5"/><text x="6.2" y="-5.2" font-size="3" text-anchor="middle" fill="#fff" font-weight="800">${units.length}</text>` : ''}
-${sup ? `<circle cx="-6.2" cy="-6.2" r="1.8" fill="#171a18" stroke="#b8913a" stroke-width="0.5"/>` : ''}
+${sup ? `<circle cx="-6.2" cy="-6.2" r="1.8" fill="#171a18" stroke="#b8913a" stroke-width="0.5"/>` : ''}${hq ? `<circle cx="-6.2" cy="6.2" r="1.9" fill="#d8b865" stroke="#171a18" stroke-width="0.5"/>` : ''}
 ${sel ? '<rect class="ring" x="-7.6" y="-7.6" width="15.2" height="15.2" rx="2" fill="none" stroke="#d8b865"/>' : ''}</g>`;
 }
 function fit(){ const r = svg.getBoundingClientRect(); const k = Math.max(geo.w/r.width, (geo.h-40)/r.height);
@@ -967,6 +980,22 @@ new ResizeObserver(() => { if (!geo || !view) return; const r = svg.getBoundingC
 
 function counterSVG(u, x, y, sel){
   const tr = `transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"`;
+  if (u.kind === 'HQ') {   // 将领司令部：木刻头像 + 姓名，色带写所属；指挥失效时盖“后撤”，本回合用过技能打个“用”
+    const J = u.side === 'J', S = g && g.st, off = S && u.off >= S.turn, used = S && S.lskill && S.lskill[u.lid] === S.turn;
+    const band = J ? (JBAND[u.army] || '#5b2a1e') : '#22324a', nm = u.name, fs = nm.length <= 3 ? 2.1 : nm.length <= 4 ? 1.8 : 1.5;
+    return `<g class="pc${sel?' sel':''}" data-id="${esc(u.id)}" ${tr}><g class="lift"><g${off ? ' filter="url(#gray)"' : ''}>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="${J ? JEDGE : CEDGE}" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="${J ? '#e9dcb4' : '#d3dbe2'}"/>
+<rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="${band}"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="${band}"/>
+<text x="-5.3" y="-4.2" font-size="1.35" font-weight="700" fill="#f4eedd">司令部</text><text x="5.3" y="-4.2" font-size="1.35" text-anchor="end" font-weight="700" fill="#f4eedd">${esc(u.tag || '')}</text>
+<rect x="-2.95" y="-3.6" width="5.9" height="6.85" fill="#f4eedd" stroke="${band}" stroke-width="0.25"/><use href="#pt_${esc(u.lid)}" transform="translate(-2.67 -3.45) scale(0.0267)"/>
+<path d="M-5.2 3.1V-2.6H-3.6V-1.2H-4.6V3.1Z" fill="${band}" opacity="0.8"/>
+<text y="5.35" font-size="${fs}" text-anchor="middle" font-weight="800" fill="#24201a">${esc(nm)}</text>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/></g>
+${off ? '<text transform="rotate(-24)" y="1" font-size="2.6" text-anchor="middle" font-weight="900" fill="#a8352a" stroke="#f4eedd" stroke-width="0.35" paint-order="stroke">后撤</text>' : ''}
+${used ? '<g transform="translate(4.4 2.3)"><circle r="1.2" fill="#3a332b" stroke="#f4eedd" stroke-width="0.25"/><text y="0.5" font-size="1.4" fill="#f4eedd" text-anchor="middle" font-weight="700">用</text></g>' : ''}
+${sel ? '<rect class="ring" x="-6.85" y="-6.85" width="13.7" height="13.7" rx="1" fill="none" stroke="#d8b865"/>' : ''}</g></g>`;
+  }
   if (u.kind !== 'unit') {   // 支援标记：作战室黑底、黄铜双圈
     const cn = u.side === 'C', rim = cn ? '#6f8aa3' : '#b8913a', rim2 = cn ? '#9fb6c9' : '#d8b865';
     const fr = u.fire ? `<text y="3.05" font-size="1.55" text-anchor="middle" font-weight="700" fill="${rim2}" class="cn">${u.fire}·${u.rng}</text>` : '';
@@ -989,6 +1018,8 @@ function counterSVG(u, x, y, sel){
     else if (i < u.steps) pips += `<rect x="2.45" y="${yy}" width="${bh}" height="${bh}" fill="#c23a2b"/>`;
     else pips += `<rect x="2.6" y="${(+yy+0.15).toFixed(2)}" width="${bh-0.3}" height="${bh-0.3}" fill="none" stroke="${fg}" stroke-opacity="0.6" stroke-width="0.2"/>`; }
   const b = []; if (u.reacted) b.push(['反','#3c6684']); if (u.fought) b.push(['战','#a8352a']); if (u.oos) b.push(['断','#5b2a1e']); if (u.dg) b.push(['乱','#6b3f8c']);
+  { const S = g && g.st; if (S && S.opts && S.opts.enh) { if (u.tired >= S.turn) b.push(['疲','#7a6a4a']); if (u.pursue === S.turn) b.push(['追','#a8352a']); if (S.resv === u.id) b.push(['预','#2f7a86']); if (S.offU === u.id) b.push(['攻','#8a3a1a']); if (S.infil === u.id) b.push(['穿','#5b2a1e']); if (S.encircle && S.encircle.turn === S.turn && S.encircle.ids.includes(u.id)) b.push(['围','#22324a']); } }
+  b.splice(4);
   let badge = ''; b.forEach(([t,c],i) => { badge += `<g transform="translate(6.1 ${-4.4+i*2.8})"><circle r="1.25" fill="${c}" stroke="#f4eedd" stroke-width="0.3"/><text y="0.55" font-size="1.5" fill="#f4eedd" text-anchor="middle" font-weight="700">${t}</text></g>`; });
   const nato = `<rect x="-3.95" y="-2.95" width="5.6" height="3.5" fill="none" stroke="${fg}" stroke-width="0.32"/><path d="M-3.95 -2.95L1.65 0.55M1.65 -2.95L-3.95 0.55" stroke="${fg}" stroke-width="0.26"/>`;
   return `<g class="pc${sel?' sel':''}" data-id="${esc(u.id)}" ${tr}><g class="lift">
@@ -1297,6 +1328,26 @@ function fogScouted(st0, st1, side){
   const k = st => { const s = new Set(); for (const [id, l] of WH.fogVis(st, side)) { const u = st.units.find(x => x.id === id); if (u && u.side !== side && isHex(u.loc)) s.add(id + l); } return s; };
   const a = k(st0); for (const x of k(st1)) if (!a.has(x)) return true; return false;
 }
+function atkPhase(){ const k = WH.phaseKind(g.ph); return /combat/.test(k) || (k === 'C-react' && !!g.rxTargets && g.rxTargets().size > 0); }
+const _inR = {};
+function inR(h0){ return _inR[h0] || (_inR[h0] = Object.keys(WH.TERR).filter(h => dist(h, h0) <= WH.HQ_R)); }
+// 司令部指挥半径：轮到一方激活、移动或进攻时淡淡标出己方全部范围；选中司令部时描出它自己的范围
+function hqRadius(){
+  const st = g.st, k = WH.phaseKind(g.ph), a = actor(), su = ui.selSup && g.unit(ui.selSup);
+  let o = '';
+  if (a && ((a === 'C' && k === 'C-act') || (a === 'J' && /^J-(move|combat)$/.test(k)))) {
+    const cov = new Set(), col = a === 'J' ? '#8a6a1c' : '#2b5797';
+    for (const s of st.units) if (s.kind === 'HQ' && s.side === a && isHex(s.loc) && !(s.off >= st.turn) && (a === 'C' || s.army === g.armyOf(g.ph))) for (const h of inR(s.loc)) cov.add(h);
+    for (const h of cov) o += `<polygon points="${pts(h,1)}" fill="${col}" fill-opacity="0.07" pointer-events="none"/>`;
+  }
+  if (su && su.kind === 'HQ' && isHex(su.loc)) { const col = su.side === 'J' ? '#8a6a1c' : '#2b5797'; for (const h of inR(su.loc)) o += `<polygon points="${pts(h,0.96)}" fill="${col}" fill-opacity="0.1" stroke="${col}" stroke-opacity="0.5" stroke-width="0.3" pointer-events="none"/>`; }
+  return o;
+}
+function pickHexes(){ const p = ui.pick; if (!p) return [];
+  if (p.k === 'demo') return g.demoTargets();
+  if (p.k === 'repair') return Object.keys(g.st.demo || {}).filter(h => g.hqNear('higashikuni', h));
+  if (p.k === 'mass') return g.massHexes();
+  return []; }
 const OPTC = {move:'#b8913a', enter:'#b8913a', react:'#3c6684', rail:'#6e5a86', river:'#2f7a86'};
 function render(){
   if (!g || !geo) return;
@@ -1318,7 +1369,7 @@ function render(){
   for (const [h, v] of Object.entries(ui.opts)) op += `<polygon class="optHex" points="${pts(h,0.9)}" fill="${OPTC[v.how]}" fill-opacity="0.3" stroke="${OPTC[v.how]}" stroke-width="0.55" stroke-dasharray="1.4 0.7"/>`;
   for (const id of ui.supOpts) { const u = g.unit(id); op += `<polygon points="${pts(u.loc,0.9)}" fill="#b8913a" fill-opacity="0.3" stroke="#b8913a" stroke-width="0.5"/>`; }
   const a = actor();
-  if (a && /combat/.test(WH.phaseKind(g.ph)) && !st.pending) for (const h of targets(a)) if (h !== ui.target) op += `<polygon class="tgtHex" points="${pts(h,0.96)}" fill="url(#zhatch)" stroke="#a8352a" stroke-width="0.75" stroke-dasharray="1.6 0.9"/>`;
+  if (a && atkPhase() && !st.pending) for (const h of targets(a)) if (h !== ui.target) op += `<polygon class="tgtHex" points="${pts(h,0.96)}" fill="url(#zhatch)" stroke="#a8352a" stroke-width="0.75" stroke-dasharray="1.6 0.9"/>`;
   if (a && /combat/.test(WH.phaseKind(g.ph)) && !st.pending && g.enh && g.enh()) { const at = new Set(targets(a)); for (const h of g.fireTargets(a)) if (!at.has(h) && h !== ui.fireT) op += `<polygon points="${pts(h,0.9)}" fill="none" stroke="#6b3f8c" stroke-width="0.6" stroke-dasharray="0.8 0.8"/>`; }
   if (ui.fireT) op += `<polygon points="${pts(ui.fireT,1.02)}" fill="#6b3f8c" fill-opacity="0.12" stroke="#6b3f8c" stroke-width="1.1"/>`;
   if (st.pending && st.pending.kind === 'advance' && st.pending.two && actor() === st.pending.side && ui.adv.size) for (const h of g.adv2(st.pending.ctx.target, st.pending.side, [...ui.adv].map(i => g.unit(i)))) op += `<polygon points="${pts(h,0.9)}" fill="#d8b865" fill-opacity="${h === ui.adv2 ? 0.45 : 0.18}" stroke="#b8913a" stroke-width="0.6" stroke-dasharray="1.2 0.6"/>`;
@@ -1328,6 +1379,10 @@ function render(){
   if (rz && (mySide() === 'J' || st.reconC)) op += zone(rz, '#8a6a1c', '日机侦察区');
   if (iz && (mySide() === 'C' || (st.icpt && st.icpt.n === 0))) op += zone(iz, '#2b5797', '志愿队巡逻区', 1);   // 巡逻区对日方保密，拦截过才暴露
   for (const [t, hx, r] of st.fires || []) if (t === st.turn && r !== '-') { const [x, y] = center(hx); op += `<g opacity="0.55" pointer-events="none"><circle cx="${x - 2.6}" cy="${y + 3.4}" r="1.3" fill="#3a332b"/><circle cx="${x - 2.6}" cy="${y + 3.4}" r="0.7" fill="#120f0c"/><circle cx="${x + 3.2}" cy="${y + 2.6}" r="0.9" fill="#3a332b"/></g>`; }
+  // 破坏的道路（红叉）、司令部指挥半径、选点模式
+  for (const hx of Object.keys(st.demo || {})) { const [x, y] = center(hx); op += `<g pointer-events="none" transform="translate(${(x + 3.6).toFixed(1)} ${(y - 3.4).toFixed(1)})"><circle r="1.9" fill="#f4eedd" stroke="#a8352a" stroke-width="0.45"/><path d="M-1 -1L1 1M1 -1L-1 1" stroke="#a8352a" stroke-width="0.55" stroke-linecap="round"/></g>`; }
+  if (g.lead && g.lead()) op += hqRadius();
+  if (ui.pick && a) for (const hx of pickHexes()) op += `<polygon points="${pts(hx,0.9)}" fill="#a8352a" fill-opacity="${ui.pick.h === hx ? 0.4 : 0.2}" stroke="#a8352a" stroke-width="0.6" stroke-dasharray="1.2 0.6"/>`;
   $('#lOpt').innerHTML = op;
   // 对方本回合的移动轨迹
   let tr = '';
@@ -1373,6 +1428,7 @@ function render(){
   $('#lPcs').innerHTML = out; $('#lFan').innerHTML = fanOut;
   names();
   FX.after();
+  { const tl = $('#tabLead'), on = !!(g.lead && g.lead()); if (tl.hidden === on) tl.hidden = !on; if (!on && ui.tab === 'lead') { ui.tab = 'act'; tabs(); } }
   topbar(); renderPane(); renderHand(); showPlayedCard(); fogCurtain();
   // 轮到你的阶段一开始，镜头自动移到要操作的部队
   // 战斗中扣步/撤退/推进轮流让双方表态时不算换阶段，不然每打一仗镜头都会被拽走
@@ -1499,7 +1555,7 @@ $('#zZoc').onclick = () => { ui.zoc = !ui.zoc; $('#zZoc').classList.toggle('on',
 $('#zSup').onclick = () => { ui.sup = !ui.sup; $('#zSup').classList.toggle('on', ui.sup); render(); };
 document.addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,select,textarea')) return;
   if (e.key === 'Escape' && (ui.cardTgt || ui.cardSel)) { ui.cardTgt = null; ui.cardSel = null; render(); return; }
-  if (e.key === 'Escape') { if (!$('#refbox').hidden) { $('#refbox').hidden = true; return; } clearSel(); render(); }
+  if (e.key === 'Escape') { if (!$('#refbox').hidden) { $('#refbox').hidden = true; return; } ui.pick = null; clearSel(); render(); }
   else if ((e.key === 'n' || e.key === 'N') && g && actor()) nextUnit();
   else if (e.key === '?' ) $('#refbox').hidden = !$('#refbox').hidden; });
 $('#btnRef').onclick = () => { $('#refbox').hidden = false; };
@@ -1524,7 +1580,7 @@ function toast(text, cls=''){
   setTimeout(() => d.remove(), 4500);
 }
 /* 战报栏：每条记录都滚进这里；只有大事才另外弹出 */
-const BIG = /占领|被消灭|打散|突破|对局结束|到达|调用|撤出|进入重建|登陆/;
+const BIG = /占领|被消灭|打散|突破|对局结束|到达|调用|撤出|进入重建|登陆|合围|弃守|穿插|到任/;
 function ticker(e){
   const t = $('#tkText'); t.textContent = `第${e.turn}回合 · ${e.text}`; t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); const tk = $('#ticker'); tk.classList.add('fresh'); clearTimeout(tk._q); tk._q = setTimeout(() => tk.classList.remove('fresh'), 4000);
   $('#tkN').textContent = g ? `共${g.st.log.length}条` : '';
@@ -1573,6 +1629,12 @@ function clickHex(h, pid){
     const z = ui.pickZone; ui.pickZone = null; SND.play('select');
     act(() => z === 'recon' ? g.doRecon(a, h) : g.doIntercept(a, h), true); return;
   }
+  if (ui.pick && a && !st.pending) {   // 破坏 / 抢修 / 集结地
+    const p = ui.pick, ok = pickHexes().includes(h);
+    if (p.k === 'mass') { if (ok) { p.h = h; p.ids = []; ui.tab = 'act'; tabs(); render(); } else toast('集结地要选亮起的城镇（Esc 取消）'); return; }
+    ui.pick = null; if (!ok) { toast('这里不行，已取消'); render(); return; }
+    SND.play('select'); act(() => p.k === 'demo' ? g.doOrder(a, 'demo', h) : g.doSkill(a, 'higashikuni', h), true); return;
+  }
   if (st.pending && st.pending.kind === 'advance' && st.pending.two && st.pending.side === a && ui.adv.size) {   // 突破：点地图选第二格
     const o = g.adv2(st.pending.ctx.target, a, [...ui.adv].map(i => g.unit(i))); if (o.includes(h)) { ui.adv2 = ui.adv2 === h ? null : h; render(); return; }
   }
@@ -1584,7 +1646,7 @@ function clickHex(h, pid){
     if (ui.sel && ui.opts[h]) { act(() => g.doMove(a, ui.sel, h), true); return; }
     if (ui.sel && /move|react/.test(WH.phaseKind(g.ph)) && !st.units.some(x => x.loc === h)) { const su = g.unit(ui.sel); if (su && su.side === a) { toast(Object.keys(ui.opts).length ? '这一格去不了：只能去亮起的格（移动力、控制区、叠放限制）' : '走不了：' + whyStuck(su)); return; } }
     if (ui.selSup && ui.supOpts.length) { const u = ui.supOpts.map(i => g.unit(i)).find(x => x.loc === h); if (u) { act(() => g.doAttach(a, ui.selSup, u.id), true); return; } }
-    if (/combat/.test(WH.phaseKind(g.ph)) && g.occ(h, WH.other(a)).length && g.attackers(a, h).length) { clearSel(); setTarget(h); ui.tab = 'act'; tabs(); render(); return; }
+    if (atkPhase() && g.occ(h, WH.other(a)).length && g.attackers(a, h).length) { clearSel(); setTarget(h); ui.tab = 'act'; tabs(); render(); return; }
     if (/combat/.test(WH.phaseKind(g.ph)) && g.fireTargets(a).includes(h)) { clearSel(); setFire(h); ui.tab = 'act'; tabs(); render(); return; }
   }
   // 选格里的部队：再点同一格就换下一个
@@ -1714,12 +1776,14 @@ document.querySelector('.tabs').onclick = e => { const b = e.target.closest('but
   A.classList.remove('mini'); ui.tab = b.dataset.tab; tabs(); renderPane(); };
 $('#drawer').onclick = () => { const A = $('aside'); if (A.classList.contains('mini')) A.classList.remove('mini'); else if (!A.classList.contains('tall')) A.classList.add('tall'); else { A.classList.remove('tall'); A.classList.add('mini'); } };
 function sw(u){
+  if (u.kind === 'HQ') return `<span class="sw" style="background:#f4eedd;padding:0;overflow:hidden;border-top:5px solid ${u.side === 'J' ? '#5b2a1e' : '#22324a'}">${window.WHL && WHL[u.lid] ? `<img src="${WHL[u.lid].pic}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:top">` : '帅'}</span>`;
   if (u.kind !== 'unit') return `<span class="sw" style="background:#2e2a22;color:#ffe7a3;border-radius:50%">${SUPN[u.kind][0]}</span>`;
   const J = u.side === 'J', bg = J ? (JBG[u.q]||'#eee') : (CBG[u.q]||'#eee');
   const band = J ? (JBAND[u.army] || '#6b1d12') : CBAND(u.aff);
   return `<span class="sw" style="background:${bg};color:${J ? JFG : CFG};border-top:5px solid ${band}${!J && !u.active ? ';filter:saturate(.15);opacity:.8' : ''}">${esc(u.q)}</span>`;
 }
 function unitInfo(u){
+  if (u.kind === 'HQ') { const S = g.st; return `${WH.LBY[u.lid].skill.split(' ')[0]} · 半径${WH.HQ_R}格${u.off >= S.turn ? ' · 后撤，指挥失效' : ''}${S.lskill && S.lskill[u.lid] === S.turn ? ' · 技能已用' : ''}`; }
   if (u.kind !== 'unit') return `支援标记${u.follow ? '·跟随' + short(g.unit(u.follow).name) : ''}${u.used ? '·本回合已用' : ''}`;
   const f = []; if (u.side === 'C' && !u.active) f.push('未激活'); if (u.moved) f.push('已动'); if (u.reacted) f.push('已反应'); if (u.fought) f.push('已战斗'); if (u.oos) f.push('断补给');
   return `${u.a}-${u.d}-${u.m} · ${eff(u)}/${u.max}步${u.temp ? '（临时−' + u.temp + '）' : ''}${f.length ? ' · ' + f.join('、') : ''}`;
@@ -1728,7 +1792,7 @@ function itemHTML(u, extra=''){ return `<div class="it click${u.id===ui.sel||u.i
 function renderPane(){
   if (!g) return;
   const p = $('#pane');
-  p.innerHTML = ui.tab === 'act' ? paneAct() : ui.tab === 'hex' ? paneHex() : ui.tab === 'vp' ? paneVP() : paneLog();
+  p.innerHTML = ui.tab === 'act' ? paneAct() : ui.tab === 'hex' ? paneHex() : ui.tab === 'vp' ? paneVP() : ui.tab === 'lead' ? paneLead() : paneLog();
 }
 // 按住“掷骰”按钮时骰子在手里摇，松手（click）才真正掷出
 $('#pane').addEventListener('pointerdown', e => { const b = e.target.closest('button.roll'); if (b && !b.disabled) FX.shake(true); });
@@ -1742,8 +1806,9 @@ $('#pane').addEventListener('click', e => {
 $('#pane').addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.atk) { t.checked ? ui.atk.add(t.dataset.atk) : ui.atk.delete(t.dataset.atk); renderPane(); }
-  else if (t.dataset.sup) { const k = t.dataset.sup, id = t.dataset.id; if (k === 'nav') ui.choice.nav = t.checked; else { const L = ui.choice[k] = ui.choice[k] || []; if (t.checked) L.push(id); else ui.choice[k] = L.filter(x => x !== id); } renderPane(); }
+  else if (t.dataset.sup) { const k = t.dataset.sup, id = t.dataset.id; if (k === 'nav' || k === 'cto' || k === 'hata') ui.choice[k] = t.checked; else { const L = ui.choice[k] = ui.choice[k] || []; if (t.checked) L.push(id); else ui.choice[k] = L.filter(x => x !== id); } renderPane(); }
   else if (t.id === 'airSel') { ui.choice.air = +t.value; renderPane(); }
+  else if (t.dataset.mass && ui.pick) { const id = t.dataset.mass; if (t.checked) { if (ui.pick.ids.length >= 3) { toast('最多3支'); renderPane(); return; } ui.pick.ids.push(id); } else ui.pick.ids = ui.pick.ids.filter(x => x !== id); renderPane(); }
   else if (t.dataset.card !== undefined && t.name === 'acard') { ui.choice.card = t.dataset.card || null; renderPane(); }
   else if (t.id === 'blkSel') { act(() => g.doBlockade('J', +t.value), true); }
   else if (t.dataset.adv) { t.checked ? ui.adv.add(t.dataset.adv) : ui.adv.delete(t.dataset.adv); render(); }
@@ -1816,7 +1881,13 @@ function onDo(k, arg){
   if (k === 'play') { const c = WH.CARDS[WH.cbase(arg)]; if (c.target) { ui.cardTgt = arg; ui.cardSel = null; toast(`点地图上的${c.target === 'J' ? '日军' : '己方'}部队作为【${c.name}】的目标（Esc 取消）`); render(); return; } ui.cardSel = null; SND.play('card'); return act(() => g.doPlay(a, arg)); }
   if (k === 'aircard') { ui.cardSel = null; SND.play('card'); return act(() => g.doAirCard(a, arg)); }
   if (k === 'loss') { SND.play('flip'); return act(() => g.doLoss(a, arg)); }
-  if (k === 'hold') return act(() => g.doHold(a, arg === '1'));
+  if (k === 'hold') return act(() => g.doHold(a, arg === 'fast' ? 'fast' : arg === '1'));
+  if (k === 'pickm') { ui.pick = {k: arg}; clearSel(); toast(arg === 'demo' ? '点地图上亮起的公路格破坏（Esc 取消）' : arg === 'repair' ? '点亮起的被破坏道路抢修（Esc 取消）' : '点亮起的城镇作为集结地（Esc 取消）'); render(); return; }
+  if (k === 'pickoff') { ui.pick = null; render(); return; }
+  if (k === 'resv') { const id = ui.sel; return act(() => g.doOrder(a, 'resv', id), true); }
+  if (k === 'mass') { const p = ui.pick; ui.pick = null; return act(() => g.doSkill(a, 'baichongxi', p.h, p.ids), true); }
+  if (k === 'skill') { if (arg === 'chencheng' && !twice('aband', '弃守武汉不能撤销：再点一次确认')) return; const id = ui.sel; SND.play('card'); return act(() => g.doSkill(a, arg, id), arg !== 'chencheng'); }
+  if (k === 'lead') { const s = g.hq(arg); if (s && isHex(s.loc) && (VIEW || g.st).units.some(u => u.id === s.id)) { selectUnit(s.id); ui.hex = s.loc; centerOn(s.loc); render(); } return; }
   if (k === 'advance') { const ids = [...ui.adv], h2 = ui.adv2 || null; ui.adv = new Set(); ui.adv2 = null; return act(() => g.doAdvance(a, ids, h2)); }
   if (k === 'firet') { ui.target = null; if (arg) { setFire(arg); centerOn(arg); } else ui.fireT = null; render(); return; }
   if (k === 'fire') { const t = ui.fireT, fc = ui.fc; ui.fireT = null; FX.handRoll(); return act(() => g.doBombard(a, t, fc.guns, fc.nav, fc.air)); }
@@ -1847,6 +1918,14 @@ const HELP = {
   'J-combat': '红色虚线框是能打的中方格。点一个，勾选参战部队和支援，看比例后掷骰。比例低于1:2不能打。紫色虚线框能炮击或轰炸：先打乱守军（防御减半），再进攻更划算。炮兵、舰炮也可以直接把火力加到进攻力上，二选一。',
   'C-combat': '红色虚线框是能打的日军格。点一个，勾选参战部队，看比例后掷骰。已反应的军不能进攻。炮兵团可以支援进攻，或炮击相邻日军把它打乱（下回合不能动）。',
 };
+const HELP3 = {
+  'C-act': '调令还能下反击令、破坏道路、指定预备队（见下）。没用完的调令留到本回合结束，反击令和跨江铁路调动还要用。司令部半径外的军激活多花1张（淡蓝底色是指挥范围）。',
+  'C-react': '机动预备队用全部移动力反应，不占2个军的名额。张发奎、李品仙的技能可以在这里先打一仗。',
+  'C-move': '铁路跨长江调动每支多花1张调令（陈诚·战区分属）。中方司令部移动：点它，再点3格内的部队。',
+  'C-combat': '勾“反击令”花1张调令右移1栏，参战部队下回合疲惫；第一击打掉守方步数，这些部队还能乘胜追击再打一次（左移1栏）。',
+  'J-move': '司令部跟着部队走（淡黄底色是指挥范围）。第11军派了航空侦察后，冈村可以令一支部队寻隙穿插。',
+  'J-combat': '不在本军司令部3格内的部队进攻没有炮兵、航空、舰炮支援；炮击、轰炸目标要在司令部4格内。',
+};
 function paneAct(){
   const st = g.st, a = actor(), o = g.owner(), k = WH.phaseKind(g.ph);
   let h = '';
@@ -1858,12 +1937,14 @@ function paneAct(){
   if (st.pending && a) h += pendingHTML(a);
   else if (st.pending) h += `<p class="mute">${st.pending.kind === 'react' ? '对方在考虑要不要打反应卡' : st.pending.kind === 'loss' ? '对方正在挑选扣步的算子' : st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
   else if (a) {
-    if (HELP[k]) h += `<details class="help"${st.turn === 1 ? ' open' : ''}><summary>这一阶段怎么做</summary><p class="mute">${esc(HELP[k])}</p></details>`;
+    if (HELP[k]) h += `<details class="help"${st.turn === 1 ? ' open' : ''}><summary>这一阶段怎么做</summary><p class="mute">${esc(HELP[k])}${HELP3[k] && ((g.ord && g.ord()) || (g.lead && g.lead())) ? ' ' + esc(HELP3[k]) : ''}</p></details>`;
     if (k === 'J-res') h += resHTML();
     if (k === 'C-act') h += actHTML();
     if (k === 'J-move') h += jmoveHTML();
-    if (k === 'C-react') h += `<p>本次已反应 <b>${st.reactN}</b> / 2</p>` + cmoveList(a);
-    if (k === 'C-move') h += `<p>铁路运量还剩 <b>${st.rail_cap}</b> 步${st.blk ? '（日方封锁了' + st.blk + '点）' : ''}</p>` + cmoveList(a);
+    if (k === 'C-react') h += reactHTML(a);
+    if (k === 'C-move') h += `<p>铁路运量还剩 <b>${st.rail_cap}</b> 步${st.blk ? '（日方封锁了' + st.blk + '点）' : ''}${g.ord && g.ord() ? ` · 调令还剩 <b>${st.orders}</b> 张` : ''}</p>` + cmoveList(a);
+    if (k === 'J-combat' && g.lead && g.lead() && g.armyOf(g.ph) === '2军') h += jSkillHTML('2军', true);
+    if (k === 'C-combat' && g.ord && g.ord()) h += `<p>调令还剩 <b>${st.orders}</b> 张（反击令每次1张）</p>`;
     if (k === 'J-combat' || k === 'C-combat') h += combatHTML(a);
     h += `<div class="row" style="margin-top:10px"><button class="p" data-do="end">结束${esc(phaseLabel(g.ph))}</button></div>`;
   }
@@ -1901,9 +1982,53 @@ function actHTML(){
   if (g.enh && g.enh()) { const z = st.icptAt, cair = st.turn <= 8 ? 1 : (st.turn % 2 ? 1 : 0);
     h += `<h3>苏联志愿队</h3><p class="mute">${cair ? '本回合有1个中队（雨天不能飞）。' : '本回合没有飞机。'}选一个巡逻区：日机轰炸或支援进攻的目标在中心3格内时拦截一次，掷1–2整批击退、3–4击退1架。派去巡逻就不能用于防守。</p>`
       + (cair ? `<div class="row">${z ? `<span>巡逻区：<b>${esc(locName(z))}</b></span><button data-do="zone" data-arg="icpt">换一个</button><button data-do="zoneoff" data-arg="icpt">留作防守</button>` : `<button data-do="zone" data-arg="icpt">选巡逻区</button>`}</div>` : ''); }
-  h += `<p>调令还剩 <b>${st.orders}</b> 张</p><div class="list">`;
+  h += `<p>调令还剩 <b>${st.orders}</b> 张</p>`;
+  if (g.ord && g.ord()) h += ordHTML();
+  if (g.lead && g.lead()) h += cSkillHTML();
+  h += `${g.ord && g.ord() ? '<h3>激活</h3>' : ''}<div class="list">`;
   for (const u of cand) { const c = g.activateCost(u); h += itemHTML(u, `<button data-do="activate" data-arg="${u.id}"${c > st.orders ? ' disabled' : ''}>激活（${c}张）</button>`).replace(esc(unitInfo(u)), `${esc(locName(u.loc))} · ${dj(u) < 99 ? '距日军' + dj(u) + '格' : '附近未发现日军'}`); }
   return h + '</div>';
+}
+function ordHTML(){
+  const st = g.st, wd = g.orderWhy('demo'), wr = g.orderWhy('resv'), nd = Object.keys(st.demo || {}).length, su = ui.sel && g.unit(ui.sel);
+  let h = `<h3>调令</h3><details class="help"><summary>调令还能这样用</summary><p class="mute">反击令：中方进攻时勾选，花1张右移1栏，参战部队下回合疲惫（不能进攻）；第一击打掉守方步数，可以乘胜追击再打一次（左移1栏）。破坏：花1张毁掉一处中方控制的公路（2格内要有中方部队），日军经过没有公路加成、多花2点移动力；日军开进就修好，占住一回合也修好；破坏得分城日方+1分。预备队：花1张指定1支部队，反应阶段用全部移动力，不占2个军的名额。没用完的调令留到本回合结束。</p></details>`;
+  h += `<div class="sk1"><b>破坏</b>本回合${st.demoN || 0}/${WH.DEMO_TURN}处，图上${nd}/${WH.DEMO_MAX}处 <button data-do="pickm" data-arg="demo"${wd ? ' disabled' : ''}>选公路格</button>${wd ? ` <span class="mute">${esc(wd)}</span>` : ''}</div>`;
+  const r = st.resv && g.unit(st.resv), okR = !wr && su && su.kind === 'unit' && g.resvOptions().includes(su);
+  h += `<div class="sk1"><b>预备队</b>${r ? esc(short(r.name)) + (r.reacted ? '（已出动）' : '') : okR ? `<button data-do="resv">把${esc(short(su.name))}编为预备队</button>` : wr ? `<span class="mute">${esc(wr)}</span>` : '<span class="mute">先在地图上选一支已激活、不在日军控制区的部队</span>'}</div>`;
+  return h;
+}
+function cSkillHTML(){
+  const st = g.st, rows = [], su = ui.sel && g.unit(ui.sel);
+  if (g.off5() === 'lizongren' && st.redeploy > 0) rows.push(`<div class="sk1"><b>李宗仁·判断敌情</b>还能免费激活并重新部署 <b>${st.redeploy}</b> 支江北部队：点部队，再点亮起的格。</div>`);
+  { const w = g.skillWhy('xueyue'); if (!w) rows.push(`<div class="sk1"><b>薛岳·合围</b>孤军：${g.encTargets().map(u => esc(short(u.name))).join('、')}<button data-do="skill" data-arg="xueyue">合围（1张调令）</button></div>`); else if (g.hqOn('xueyue')) rows.push(`<div class="sk1 mute"><b>薛岳·合围</b>${esc(w)}</div>`); }
+  { const w = g.skillWhy('lipinxian'), ou = st.offU && g.unit(st.offU), ok = !w && su && su.kind === 'unit' && g.offOptions().includes(su);
+    if (ou) rows.push(`<div class="sk1"><b>李品仙·攻势区</b>攻势部队：${esc(short(ou.name))}（日军移动后可先打相邻日军）</div>`);
+    else if (g.hq('lipinxian')) rows.push(`<div class="sk1${w ? ' mute' : ''}"><b>李品仙·攻势区</b>${w ? esc(w) : ok ? `<button data-do="skill" data-arg="lipinxian">指定${esc(short(su.name))}为攻势部队</button>` : '选中他半径内一支已激活的部队，再来这里指定'}</div>`); }
+  if (g.off5() === 'baichongxi') { const w = g.skillWhy('baichongxi'), p = ui.pick && ui.pick.k === 'mass' ? ui.pick : null;
+    if (w) rows.push(`<div class="sk1 mute"><b>白崇禧·调集重兵</b>${esc(w)}</div>`);
+    else if (p && p.h) { const pool = g.massUnits(p.h);
+      rows.push(`<div class="sk1"><b>白崇禧·调集重兵</b>集结到${esc(locName(p.h))}，选最多3支：</div><div class="list">${pool.map(u => `<label class="it"><input type="checkbox" data-mass="${u.id}"${p.ids.includes(u.id) ? ' checked' : ''}>${sw(u)}<span>${esc(u.name)}</span><span class="r">${esc(locName(u.loc))}</span></label>`).join('') || '<p class="mute">沿公路、铁路没有能来的部队</p>'}</div><div class="row"><button class="p" data-do="mass"${p.ids.length ? '' : ' disabled'}>集中（1张调令）</button><button data-do="pickoff">取消</button></div>`); }
+    else rows.push(`<div class="sk1"><b>白崇禧·调集重兵</b>${p ? '点地图上亮起的城镇' : '<button data-do="pickm" data-arg="mass">选集结地</button>'}</div>`); }
+  if (!g.skillWhy('chencheng')) rows.push(`<div class="sk1"><b>陈诚·弃守保全</b><button data-do="skill" data-arg="chencheng">弃守武汉（全局1次）</button></div>`);
+  return rows.length ? '<h3>将领</h3>' + rows.join('') : '';
+}
+function jSkillHTML(army, combat){
+  const st = g.st, rows = [], su = ui.sel && g.unit(ui.sel);
+  if (!combat && army === '11军' && g.hq('okamura')) { const w = g.skillWhy('okamura'), iu = st.infil && g.unit(st.infil);
+    const ok = !w && su && su.side === 'J' && su.kind === 'unit' && su.army === '11军' && !su.moved && g.inCmd(su);
+    if (iu) rows.push(`<div class="sk1"><b>冈村·寻隙穿插</b>${esc(short(iu.name))}本回合可以穿过侦察区里没有中方部队的格子，无视中方控制区。</div>`);
+    else rows.push(`<div class="sk1${w ? ' mute' : ''}"><b>冈村·寻隙穿插</b>${w ? esc(w) : ok ? `<button data-do="skill" data-arg="okamura">令${esc(short(su.name))}穿插</button>` : '选中一支在指挥中、还没动的部队，再来这里'}</div>`); }
+  if (army === '2军' && g.hq('higashikuni') && isHex(g.hq('higashikuni').loc)) { const w = g.skillWhy('higashikuni'); rows.push(`<div class="sk1${w ? ' mute' : ''}"><b>东久迩宫·工兵抢修</b>${w ? esc(w) : '<button data-do="pickm" data-arg="repair">选一处破坏的道路</button>'}</div>`); }
+  const hqs = combat ? [] : g.units.filter(u => u.kind === 'HQ' && u.side === 'J' && u.army === army && isHex(u.loc));
+  if (hqs.length) rows.push(`<div class="mute" style="margin:4px 0">司令部跟着部队走：点司令部，再点${WH.HQ_R}格内的本军部队（每回合1次）。</div><div class="list">` + hqs.map(u => itemHTML(u)).join('') + '</div>');
+  return rows.length ? '<h3>将领</h3>' + rows.join('') : '';
+}
+function reactHTML(a){
+  const st = g.st; let h = `<p>本次已反应 <b>${st.reactN}</b> / 2</p>`;
+  const r = st.resv && g.unit(st.resv); if (r && isHex(r.loc)) h += `<p>机动预备队：<b>${esc(short(r.name))}</b>${r.reacted ? '（已出动）' : '：用全部移动力反应，不占名额'}</p>`;
+  const rx = g.rxTargets ? g.rxTargets() : new Map();
+  if (rx.size) h += `<h3>先发制人</h3><p class="mute">${[...new Set(rx.values())].map(v => v === 'cland' ? '张发奎·反登陆：相邻部队可以先打刚登陆的日军；打出守方损失，登陆部队本回合不能进攻。' : '李品仙·攻势区：攻势部队和同格部队可以先打相邻日军；打出守方损失或撤退，那支日军下回合断补给。').join('')}</p>` + combatHTML(a);
+  return h + cmoveList(a);
 }
 function cmoveList(a){
   const L = readyUnits(a); if (!L.length) return '<p class="mute">没有还能动的部队了。</p>';
@@ -1915,11 +2040,12 @@ function cmoveList(a){
 function jmoveHTML(){
   const army = g.armyOf(g.ph);
   const off = g.units.filter(u => u.side === 'J' && u.army === army && u.kind === 'unit' && (u.loc === 'C' || u.loc === 'D'));
-  const sups = g.units.filter(u => u.side === 'J' && u.kind !== 'unit' && u.army === army && (isHex(u.loc) || u.loc === 'C' || u.loc === 'D'));
+  const sups = g.units.filter(u => u.side === 'J' && u.kind !== 'unit' && u.kind !== 'HQ' && u.army === army && (isHex(u.loc) || u.loc === 'C' || u.loc === 'D'));
   let h = `<p>江上运输还剩 <b>${g.st.river_cap}</b> 步</p>`;
   if (off.length) { h += '<h3>地图外</h3><div class="list">'; for (const u of off) h += itemHTML(u, `<button data-do="pick" data-arg="${u.id}">${u.loc==='D'?'选上岸点':'选入场格'}</button>`).replace(esc(unitInfo(u)), esc(BOXN[u.loc])); h += '</div>'; }
   const notMoved = g.units.filter(u => u.side === 'J' && u.army === army && u.kind === 'unit' && isHex(u.loc) && !u.moved);
   if (notMoved.length) { h += `<h3>还没动的部队 <small>${notMoved.length}</small></h3><div class="row" style="margin:-2px 0 6px"><button data-do="next">下一支 ▸</button><span class="mute">快捷键 N</span></div><div class="list">` + notMoved.map(u => itemHTML(u)).join('') + '</div>'; }
+  if (g.lead && g.lead()) h += jSkillHTML(army);
   if (sups.length) { h += '<h3>支援标记</h3><div class="list">' + sups.map(u => itemHTML(u)).join('') + '</div>'; }
   return h;
 }
@@ -2010,9 +2136,30 @@ function traitHTML(u){
   if (!ts.length && !note) return '';
   return '<div class="traits">' + ts.map(t => `<div><b>${esc(t.name)}</b>　${esc(t.text)}<div class="h">${esc(t.hist)}</div></div>`).join('') + (note ? `<div class="h">${esc(note)}</div>` : '') + '</div>';
 }
+function leadState(L){
+  const st = g.st;
+  if (L.role === 'off') { if (L.id === 'lizongren') return g.off5() === 'lizongren' ? '主持第五战区' : '白崇禧代理中'; if (L.id === 'baichongxi') return g.off5() === 'baichongxi' ? '代理第五战区' : st.turn < L.arrive ? `第${L.arrive}回合起代理` : '已交还李宗仁'; return '场外指挥'; }
+  const s = (VIEW || st).units.find(u => u.id === 'L_' + L.id);
+  if (!s) return '位置不明'; if (s.loc === 'REIN') return `第${s.turn}回合到任`; if (s.off >= st.turn) return `后撤，到第${s.off}回合结束指挥失效`; return '司令部：' + locName(s.loc);
+}
+function leaderCard(lid, inCard){
+  const L = WH.LBY[lid], X = (window.WHL || {})[lid] || {}, st = g.st, used = st.lskill && st.lskill[lid] === st.turn;
+  const why = actor() === L.side ? g.skillWhy(lid) : undefined;
+  return `<div class="ldr ${L.side}${inCard ? ' inc' : ''}">${inCard ? '' : `<img src="${X.pic || ''}" alt="">`}<div>${inCard ? '' : `<div class="nm">${esc(L.name)} <small>${esc(X.life || '')}</small></div><div class="mute">${esc(L.post)} · ${esc(leadState(L))}</div>`}
+<div class="sk"><b>${esc(L.skill)}</b>${used ? '<span class="tag">本回合已用</span>' : ''}<div>${esc(L.text)}</div>${why === null ? '<div style="color:#3b6b3a">现在可以用</div>' : ''}${X.tradeoff ? `<div class="mute">取舍：${esc(X.tradeoff)}</div>` : ''}${X.counter && X.counter !== '—' ? `<div class="mute">反制：${esc(X.counter)}</div>` : ''}</div>
+${X.bio ? `<div class="bio">${esc(X.bio)}</div>` : ''}</div></div>`;
+}
+function paneLead(){
+  if (!(g.lead && g.lead())) return '<p class="mute">这局没有开将领规则。</p>';
+  let h = `<p class="mute">司令部算子指挥半径${WH.HQ_R}格。中方激活半径外的军多花1张调令；日军在本军司令部半径外的部队进攻没有炮兵、航空、舰炮支援（炮击、轰炸目标要在本军司令部${WH.HQ_R + 1}格内）。司令部跟着部队走：移动阶段点它，再点${WH.HQ_R}格内的部队，每回合1次。所在格失守就后撤，到下回合结束指挥失效。每位将领每回合最多用1次技能。头像为自绘示意。</p>`;
+  for (const sd of ['C', 'J']) { h += `<h3>${SIDE[sd]}</h3>`; for (const L of WH.LEADERS.filter(x => x.side === sd)) h += `<div class="click" data-do="lead" data-arg="${L.id}">${leaderCard(L.id)}</div>`; }
+  return h;
+}
 function ucardHTML(u){
   const mv = ui.sel && Object.keys(ui.opts).length ? ` · 能去${Object.keys(ui.opts).length}格` : '';
   const pic = `<svg viewBox="-7.5 -7.5 15 15">${counterSVG(u, 0, 0, false).replace(/class="pc[^"]*"/, '')}</svg>`;
+  if (u.kind === 'HQ') { const L = WH.LBY[u.lid], f = u.follow && g.unit(u.follow);
+    return `<div class="ucard">${pic}<div><div class="nm">${esc(L.name)}</div><div class="mute">${esc(L.post)}</div><div class="mute">${esc(locName(u.loc))}${f ? '，跟随' + esc(short(f.name)) : ''}${u.off >= g.st.turn ? ' · 后撤，到第' + u.off + '回合结束指挥失效' : ''}</div></div></div>` + leaderCard(u.lid, true); }
   if (u.kind !== 'unit') return `<div class="ucard">${pic}<div><div class="nm">${esc(u.name)}</div><div class="mute">${esc(unitInfo(u))}</div><div class="mute">位置：${esc(locName(u.loc))}</div></div></div>`;
   let bar = ''; for (let i = 0; i < u.max; i++) bar += `<i class="${i < eff(u) ? '' : i < u.steps ? 't' : 'x'}"></i>`;
   const f = []; if (u.side === 'C' && !u.active) f.push('未激活'); if (u.moved) f.push('已动'); if (u.reacted) f.push('已反应'); if (u.fought) f.push('已战斗'); if (u.oos) f.push('断补给'); if (u.temp) f.push('临时−' + u.temp);
@@ -2043,7 +2190,7 @@ function fireHTML(a){
 }
 function combatHTML(a){
   let h = '';
-  const tg = targets(a), ft = g.enh && g.enh() ? g.fireTargets(a) : [];
+  const tg = targets(a), ft = g.enh && g.enh() && /combat/.test(WH.phaseKind(g.ph)) ? g.fireTargets(a) : [];
   if (ui.fireT && ft.includes(ui.fireT)) return fireHTML(a);
   ui.fireT = null;
   if (!tg.length && !ft.length) return '<p>没有能打的格了，可以结束这个阶段。</p>';
@@ -2060,7 +2207,7 @@ function combatHTML(a){
   h += `<h3>进攻 ${esc(locName(t))} <button data-do="target" data-arg="" style="min-height:26px;font-size:12px">换目标</button></h3>`;
   h += '<div class="mute">守军</div><div class="list">' + defs.map(u => itemHTML(u)).join('') + '</div>';
   h += '<div class="mute" style="margin-top:6px">参战部队</div><div class="list">';
-  for (const u of all) h += `<label class="it"><input type="checkbox" data-atk="${u.id}"${ui.atk.has(u.id)?' checked':''}>${sw(u)}<span>${esc(u.name)}</span><span class="r">${u.a}×${eff(u)}${u.oos?' 断补给':''}</span></label>`;
+  for (const u of all) h += `<label class="it"><input type="checkbox" data-atk="${u.id}"${ui.atk.has(u.id)?' checked':''}>${sw(u)}<span>${esc(u.name)}</span><span class="r">${u.a}×${eff(u)}${u.oos?' 断补给':''}${u.pursue === g.st.turn ? ' 追击' : ''}</span></label>`;
   h += '</div>';
   const sel = all.filter(u => ui.atk.has(u.id));
   const av = g.supportAvail(a, sel.length ? sel : all, t);
@@ -2070,6 +2217,11 @@ function combatHTML(a){
   for (const id of (av.guns || [])) { const s = g.unit(id); h += `<label class="ck"><input type="checkbox" data-sup="guns" data-id="${id}"${(ui.choice.guns||[]).includes(id)?' checked':''}>${esc(s.tag)} ${s.fire}</label>`; }
   if (av.nav) h += `<label class="ck"><input type="checkbox" data-sup="nav"${ui.choice.nav?' checked':''}>舰炮${g.enh && g.enh() ? ' ' + WH.NAVF : ''}</label>`;
   h += '</div>';
+  if (av.cmd === false) h += '<div class="why">这些部队不在本军司令部指挥半径内：没有炮兵、航空、舰炮支援。</div>';
+  if (av.hata) h += `<label class="ck"><input type="checkbox" data-sup="hata"${ui.choice.hata !== false ? ' checked' : ''}>波田·溯江登陆（不受登陆左移，另加舰炮火力${WH.NAVF}）</label>`;
+  if (av.cto) h += `<label class="ck"><input type="checkbox" data-sup="cto"${ui.choice.cto ? ' checked' : ''}>反击令（1张调令：右移1栏，参战部队下回合疲惫）</label>`;
+  if (av.chase) h += '<div class="mute">乘胜追击：第二次进攻左移1栏，不用调令。</div>';
+  { const rk = WH.phaseKind(g.ph) === 'C-react' && g.rxKind(t); if (rk) h += `<div class="mute">${rk === 'cland' ? '张发奎·反登陆' : '李品仙·攻势区'}：这一仗不用调令，用掉他本回合的技能。</div>`; }
   if (!sel.length) return h + '<p>至少勾一个部队。</p>';
   { const pv0 = g.preview(a, t, [...ui.atk], Object.assign({}, ui.choice, {card: null}));
     const co = pv0 ? g.cardOptions(a, 'att', sel, t, pv0.sup) : [];
@@ -2108,7 +2260,8 @@ function pendingHTML(a){
   }
   if (p.kind === 'hold') {
     const defs = c.defs.map(i => g.unit(i));
-    return `<h3>坚守还是撤退？</h3><p>${esc(locName(c.target))}的守军要撤退${c.rr}格。这里可以坚守：不退，改为每退1格多损失1步（共${c.rr}步）。</p><div class="list">${defs.map(u => itemHTML(u)).join('')}</div><div class="row" style="margin-top:8px"><button class="p" data-do="hold" data-arg="1">坚守（再损${c.rr}步）</button><button data-do="hold" data-arg="0">撤退${c.rr}格</button></div>`;
+    const can = p.can || !p.fast;
+    return `<h3>${can ? '坚守还是撤退？' : '拼死阻击还是撤退？'}</h3><p>${esc(locName(c.target))}的守军要撤退${c.rr}格。${can ? `这里可以坚守：不退，改为每退1格多损失1步（共${c.rr}步）。` : ''}${p.fast ? '孙连仲在附近：可以拼死阻击，只多损1步、不撤退，进攻方也不能推进。' : ''}</p><div class="list">${defs.map(u => itemHTML(u)).join('')}</div><div class="row" style="margin-top:8px">${p.fast ? '<button class="p" data-do="hold" data-arg="fast">拼死阻击（再损1步）</button>' : ''}${can ? `<button class="p" data-do="hold" data-arg="1">坚守（再损${c.rr}步）</button>` : ''}<button data-do="hold" data-arg="0">撤退${c.rr}格</button></div>`;
   }
   const can = p.can.map(i => g.unit(i));
   if (!ui.adv.size) can.slice(0,1).forEach(u => ui.adv.add(u.id));
@@ -2132,7 +2285,7 @@ function paneHex(){
 function paneVP(){
   const v = g.vpParts(), st = g.st, sc = WH.SCN(st), VPT = sc ? sc.vp : WH.VP;
   let h = `<h3>当前胜利点</h3><div class="big">${v.total} <span style="font-size:15px;font-weight:400">（照现在结束：${WH.bandText(WH.Game.band(v.total, st))}）</span></div>`;
-  h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方永久损失${st.lossC}步 ÷ ${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${st.lossJ}步 × ${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr>${sc ? '' : `<tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr>`}</table>`;
+  h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方永久损失${st.lossC}步 ÷ ${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${st.lossJ}步 × ${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr>${v.demo ? `<tr><td>中方焦土破坏得分城</td><td class="num">+${v.demo}</td></tr>` : ''}${v.abandon ? `<tr><td>陈诚弃守武汉，保全兵力</td><td class="num">${v.abandon}</td></tr>` : ''}${sc ? '' : `<tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr>`}</table>`;
   const B = WH.Game.bandsOf(st), bd = (a, b) => a === b ? `${a}` : `${a}至${b}`;
   h += `<p class="mute">${sc ? `第${sc.last}回合结束时计分。` : ''}${B[0]}分以上日方大胜，${bd(B[1], B[0]-1)}日方小胜，${bd(B[2], B[1]-1)}平局，${bd(B[3], B[2]-1)}中方小胜，${B[3]-1}以下中方大胜。突然胜利：日方${sc ? sc.jdeadSudden : WH.CAL.jdeadSudden}个师团被消灭，中方大胜${sc ? '' : `；日方第${WH.CAL.wuhanSudden}回合前（含）拿下武汉三镇，日方大胜`}。日方已被消灭师团：${st.jDead}。</p>`;
   h += '<h3>胜利地点</h3><table>' + Object.entries(VPT).map(([k,p]) => `<tr><td>${esc(place(k))} ${k}</td><td class="num">${p}分</td><td>${SIDE[g.control(k)]}</td></tr>`).join('') + '</table>';
@@ -2315,7 +2468,7 @@ function deskSVG(){
 }
 /* ---------- 联机服务器（Cloudflare 房间）：页面从我们的服务器打开时启用 ---------- */
 let SRV = false;   // /api/ping 通了才是服务器版
-const WS_OPS = ['doMove','doAttach','doBlockade','doRelease','doActivate','doSplit','doMerge','doAttack','doLoss','doHold','doAdvance','doEnd','doPlay','doAirCard','doReact','doBombard','doRecon','doIntercept'];
+const WS_OPS = ['doOrder','doSkill','doMove','doAttach','doBlockade','doRelease','doActivate','doSplit','doMerge','doAttack','doLoss','doHold','doAdvance','doEnd','doPlay','doAirCard','doReact','doBombard','doRecon','doIntercept'];
 const net = {ws: null, code: '', token: '', tries: 0, timer: 0, ping: 0, info: null, undo: false, up: false, n: 0};
 const roomKey = c => 'wh-room-' + c;
 function myRooms(){ try { return JSON.parse(lsGet('wh-rooms') || '[]'); } catch(e) { return []; } }

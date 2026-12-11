@@ -5,6 +5,14 @@
 'use strict';
 const WH = root.WH || (typeof require !== 'undefined' ? require('./engine.js') : null);
 const {dist, nbrs, yz, land_dist, bank_side, onMap, eff, ground, VP, FORT, WUHAN, CITY} = WH;
+const rootOf = u => u.par || u.id;
+/* 司令部算子挪到3格内最合适的部队上：score(部队) 越大越好 */
+function placeHQ(g, s, score) {
+  const opts = g.supportOptions(s.id).map(i => g.unit(i)); if (!opts.length) return;
+  const cur = s.follow && g.unit(s.follow); let best = cur && onMap(cur) && cur.loc === s.loc ? cur : null, bv = best ? score(best) + 0.5 : -Infinity;
+  for (const u of opts) { const v = score(u); if (v > bv) { bv = v; best = u; } }
+  if (best && (best.id !== s.follow || best.loc !== s.loc)) { s.loc = best.loc; s.follow = best.id; }
+}
 
 const AXES = {
   '江北': ['3721', '3219', '2821', '2725', '2526', '2125', '1927', '1825', '1722', '1217', '0717', '0619'],
@@ -32,6 +40,12 @@ class JapanAI {
   }
   reserves(g) {
     const t = g.st.turn, p = this.reserves_policy;
+    if (g.lead && g.lead() && !g.st.reconAt && !g.st.rain && !g.armyUnled('11军') && g.hqOn('okamura')) {   // 冈村到任后派侦察，给寻隙穿插和炮击找目标
+      g.index(); const jl = g.units.filter(u => u.side === 'J' && ground(u) && u.army === '11军' && onMap(u)).map(u => u.loc);
+      const ch = [...g._idx].filter(([h, l]) => l[0].side === 'C').map(([h]) => h); let best = null;
+      for (const h of ch) { if (minDist(h, jl) > 3) continue; const v = ch.filter(x => dist(x, h) <= 3).length - minDist(h, jl) * 0.3; if (!best || v > best[0]) best = [v, h]; }
+      if (best) g.st.reconAt = best[1];
+    }
     const release = (uid, key) => { const u = g.unit(uid); if (u && u.loc === 'RES') { for (const x of g.units) if ((x.par || x.id) === uid) x.loc = 'D'; g.st.res[key] = true; g.inc('调用' + (u.name0 || u.name)); g.say('日方调用' + (u.name0 || u.name), 'J'); } };
     if (p === 'all') {
       if (t >= 9 && t <= 14) release('J18', 'r18');
@@ -109,10 +123,11 @@ class JapanAI {
     const key = {}; units.forEach(u => key[u.id] = dist(u.loc, this.objective(g, u)));
     units.sort((a, b) => key[a.id] - key[b.id]);
     this.targets = {};
+    if (g.lead && g.lead()) this.leaderMove(g, army, units, ez);
     for (const u of units) {
       if ((u.par || u.id) === 'J116' && !g.st.res.r116) continue;
       const obj = this.objective(g, u);
-      const rm = g.reach(u, null, false, ez);
+      const rm = g.reach(u, null, false, g.st.infil === u.id ? g.infilZoc() : ez);
       const tgt = this.target(g, u, obj, rm);
       this.targets[u.id] = tgt;
       let best = u.loc, bs = this.score(g, u, u.loc, tgt, sup);
@@ -124,6 +139,36 @@ class JapanAI {
       if (best !== u.loc) { g.move(u, best); ez = g.zoc('C'); }
     }
     this.move_support(g, army);
+    if (g.lead && g.lead()) this.moveHQ(g, army);
+  }
+  /* 将领：冈村寻隙穿插（选一支穿插后离目标近2格以上的部队）、东久迩宫抢修道路 */
+  leaderMove(g, army, units, ez) {
+    if (army === '11军' && !g.skillWhy('okamura')) {
+      const iz = g.infilZoc(); let best = null;
+      for (const u of units) {
+        if (rootOf(u) === 'J116' && !g.st.res.r116 || !g.inCmd(u) || u.steps < 2) continue;
+        const obj = this.objective(g, u), d = m => Math.min(...[...m].filter(([h]) => h === u.loc || g.stack_ok(h, u.steps, 1)).map(([h]) => land_dist(h, obj)));
+        const gain = d(g.reach(u, null, false, ez)) - d(g.reach(u, null, false, iz));
+        if (gain >= 2 && (!best || gain > best[0])) best = [gain, u];
+      }
+      if (best) g.doSkill('J', 'okamura', best[1].id);
+    }
+    if (army === '2军' && !g.skillWhy('higashikuni')) {
+      const mine = units.map(u => u.loc), hs = Object.keys(g.st.demo || {}).filter(h => g.hqNear('higashikuni', h));
+      if (hs.length) { hs.sort((a, b) => minDist(a, mine) - minDist(b, mine)); g.doSkill('J', 'higashikuni', hs[0]); }
+    }
+  }
+  /* 司令部：冈村跟着能罩住最多本军部队的那支（不贴着中方）；波田跟着波田支队；东久迩宫同理 */
+  moveHQ(g, army) {
+    g.index();
+    const mine = g.units.filter(u => u.side === 'J' && ground(u) && u.army === army && onMap(u));
+    for (const s of g.units) {
+      if (s.kind !== 'HQ' || s.side !== 'J' || s.army !== army || !onMap(s)) continue;
+      if (s.lid === 'hatashige') { const f = s.follow && g.unit(s.follow); if (f && rootOf(f) === 'JHATA') continue; }
+      const others = g.units.filter(x => x.kind === 'HQ' && x.side === 'J' && x !== s && x.army === army && onMap(x));
+      placeHQ(g, s, u => mine.filter(m => dist(m.loc, u.loc) <= WH.HQ_R && !others.some(o => dist(o.loc, m.loc) <= WH.HQ_R)).length
+        - (nbrs(u.loc).some(n => g.occ(n, 'C').length) ? 0.6 : 0) + (u.steps >= 2 ? 0.2 : 0));
+    }
   }
   target(g, u, obj, rm) {
     const d0 = dist(u.loc, obj); let best = null;
@@ -177,7 +222,7 @@ class JapanAI {
   }
   move_support(g, army) {
     for (const s of g.units) {
-      if (s.side !== 'J' || ground(s) || s.army !== army || s.used) continue;
+      if (s.side !== 'J' || ground(s) || s.army !== army || s.used || s.kind === 'HQ') continue;
       if (s.loc === 'C') {
         const tgt = g.units.filter(u => u.side === 'J' && ground(u) && u.army === army && onMap(u));
         if (tgt.length) { const u = minBy(tgt, x => dist(x.loc, '3906')); s.loc = u.loc; s.follow = u.id; }
@@ -226,7 +271,8 @@ class JapanAI {
   }
   support(g, att, h) {
     const sup = {}, T = WH.TERR, mtn = T[h] === 'm';
-    const air = Math.min(g.st.air.J, mtn ? 1 : (WH.CAL && WH.CAL.airAtk || 2)); if (air) sup.air_a = air;
+    const cmd = !(g.lead && g.lead()) || att.some(u => g.inCmd(u));   // 不在司令部指挥半径内：没有炮空支援
+    const air = cmd ? Math.min(g.st.air.J, mtn ? 1 : (WH.CAL && WH.CAL.airAtk || 2)) : 0; if (air) sup.air_a = air;
     const locs = new Set(att.map(u => u.loc));
     const mk = g.units.filter(s => s.side === 'J' && !ground(s) && locs.has(s.loc) && !s.used);
     const art = mk.filter(s => s.kind === 'ART' && !(T[s.loc] === 'm' && !WH.roadOf(s.loc).size)).slice(0, 2);
@@ -234,8 +280,9 @@ class JapanAI {
     const tnk = mk.filter(s => s.kind === 'TNK' && !CITY.has(h) && ((T[h] === 'p' && T[s.loc] === 'p') || WH.roadOf(s.loc).has(h))).slice(0, 1);
     if (tnk.length) sup.tnk = 1;
     if (mk.some(s => s.kind === 'ENG')) sup.eng = 1;
-    if (g.bankOpen(h) && g.st.fleets_free > 0) sup.nav_a = 1;
+    if (g.bankOpen(h) && g.st.fleets_free > 0 && cmd) sup.nav_a = 1;
     sup._mk = art.concat(tnk, mk.filter(s => s.kind === 'ENG').slice(0, 1));
+    if (g.lead && g.lead() && g.hataOK(att)) sup.hata = 1;
     if (g.enh()) {   // 增强规则：射程内的炮兵把火力加到进攻力上
       delete sup.art; sup._mk = sup._mk.filter(s => s.kind !== 'ART');
       const guns = g.supportAvail('J', att, h).guns.map(i => g.unit(i));
@@ -309,6 +356,7 @@ class ChinaAI {
       const ks = VPKEYS.filter(h => g.control(h) === 'C');
       if (ks.length) g.st.icptAt = minBy(ks, h => minDist(h, jh));
     }
+    if (g.ord && g.ord()) return this.orders(g, jh);
     const cand = g.units.filter(u => u.side === 'C' && ground(u) && !u.active && onMap(u));
     const key = {}; cand.forEach(u => key[u.id] = minDist(u.loc, jh));
     cand.sort((a, b) => key[a.id] - key[b.id]);
@@ -319,6 +367,60 @@ class ChinaAI {
       u.active = true; used += c; g.inc('调令使用', c); g.say('调令激活' + u.name, 'C');
     }
     g.inc('调令浪费', n - used);
+  }
+  /* 增强第3步：调令一回合内通用。先用将领技能，再激活受威胁的部队，留1张给反击令，多的编预备队、破坏道路 */
+  orders(g, jh) {
+    const st = g.st, L = g.lead(), thr = this.threats(g);
+    if (L && !g.skillWhy('chencheng') && this.shouldAbandon(g)) g.doSkill('C', 'chencheng');
+    if (L && !g.skillWhy('xueyue')) g.doSkill('C', 'xueyue');
+    if (L && !g.skillWhy('lizongren')) this.redeploy(g, thr);
+    const cand = g.units.filter(u => u.side === 'C' && ground(u) && !u.active && onMap(u));
+    const key = {}; cand.forEach(u => key[u.id] = minDist(u.loc, jh)); cand.sort((a, b) => key[a.id] - key[b.id]);
+    for (const u of cand) { if (key[u.id] > 6) break; const c = g.activateCost(u); if (c <= st.orders - (key[u.id] <= 4 ? 0 : 1)) g.doActivate('C', u.id); }
+    g.index();
+    if (L && !g.skillWhy('baichongxi') && st.orders >= 2) this.mass(g, thr, jh);
+    if (L && !g.skillWhy('lipinxian')) {
+      const ez = g.zoc('J'), op = g.offOptions().filter(u => minDist(u.loc, jh) <= 3 && !ez.has(u.loc));
+      const pw = u => g.occ(u.loc, 'C').reduce((t, x) => t + x.a * eff(x), 0);
+      if (op.length) { op.sort((a, b) => pw(b) - pw(a)); g.doSkill('C', 'lipinxian', op[0].id); }
+    }
+    if (st.orders >= 2 && !this.noResv) {   // 机动预备队：铁路边、离日军不远、不在受威胁点上的军
+      const ro = g.resvOptions().filter(u => !thr.has(u.loc) && minDist(u.loc, jh) <= 9 && minDist(u.loc, jh) >= 2 && u.steps >= 2);
+      const sc = u => (WH.railOf(u.loc).size ? 3 : 0) + u.steps - minDist(u.loc, jh) * 0.2;
+      if (ro.length) { ro.sort((a, b) => sc(b) - sc(a)); g.doOrder('C', 'resv', ro[0].id); }
+    }
+    if (st.orders >= 2 && !this.noDemo) {   // 破坏：日军前方2–4格的公路格，优先在进攻轴线上
+      const ax = new Set(Object.values(AXES).flat()), sc = WH.SCN(st), vpT = sc ? sc.vp : VP;
+      let best = null;
+      for (const h of g.demoTargets()) { const d = minDist(h, jh); if (d < 2 || d > 4 || h in vpT) continue; const v = (ax.has(h) ? 3 : 0) + (5 - d) + WH.roadOf(h).size * 0.3; if (!best || v > best[0]) best = [v, h]; }
+      if (best) g.doOrder('C', 'demo', best[1]);
+    }
+  }
+  shouldAbandon(g) {
+    if (g.st.turn < 19) return false;
+    let steps = 0, bad = false;
+    for (const w of WUHAN) { const d = g.occ(w, 'C'); if (!d.length) continue; steps += d.reduce((t, u) => t + u.steps, 0);
+      const D = d.reduce((t, u) => t + u.d * eff(u), 0), A = nbrs(w).filter(n => !yz(n, w)).reduce((t, n) => t + g.occ(n, 'J').reduce((q, u) => q + u.a * eff(u), 0), 0);
+      if (A >= 3 * Math.max(1, D)) bad = true; }
+    return bad && steps >= 3;
+  }
+  redeploy(g, thr) {   // 李宗仁·判断敌情：江北两支部队开到受威胁的要点
+    const pts = [...thr.entries()].filter(([h]) => bank_side(h) === 'N').sort((a, b) => b[1] - a[1]).map(([h]) => h);
+    for (const h of pts) {
+      if (g.st.redeploy <= 0) break;
+      if (g.occ(h, 'C').reduce((t, x) => t + x.steps, 0) >= 6) continue;
+      const us = g.units.filter(u => u.side === 'C' && ground(u) && onMap(u) && !u.moved && bank_side(u.loc) === 'N' && !thr.has(u.loc)).sort((a, b) => dist(a.loc, h) - dist(b.loc, h));
+      for (const u of us) { const o = g.moveOptions(u)[h]; if (o && o.how === 'redeploy') { g.doMove('C', u.id, h); break; } }
+    }
+  }
+  mass(g, thr, jh) {   // 白崇禧·调集重兵：把后方的江北部队集中到最受威胁要点附近的城镇
+    const pts = [...thr.entries()].filter(([h]) => bank_side(h) === 'N').sort((a, b) => b[1] - a[1]).map(([h]) => h); if (!pts.length) return;
+    const tgt = pts[0], hs = g.massHexes().filter(h => minDist(h, jh) >= 2); if (!hs.length) return;
+    hs.sort((a, b) => dist(a, tgt) - dist(b, tgt)); const h = hs[0]; if (dist(h, tgt) > 3) return;
+    const pool = g.massUnits(h).filter(u => !thr.has(u.loc) && minDist(u.loc, jh) >= 3 && dist(u.loc, h) >= 3).sort((a, b) => b.steps - a.steps);
+    const pick = []; let st = 0;
+    for (const u of pool) { if (pick.length >= 3) break; if (g.stack_ok(h, st + u.steps, pick.length + 1)) { pick.push(u.id); st += u.steps; } }
+    if (pick.length) g.doSkill('C', 'baichongxi', h, pick);
   }
   react(g) {
     if (this.style === 'static') return;
@@ -332,7 +434,7 @@ class ChinaAI {
     }
     hot.sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : 1));
     const sup = g.supply('C');
-    const avail = g.units.filter(u => u.side === 'C' && ground(u) && u.active && onMap(u) && !u.reacted && !u.moved && !ez.has(u.loc) && sup.has(u.loc) && eff(u) >= 1);
+    const avail = g.units.filter(u => u.side === 'C' && ground(u) && u.active && onMap(u) && !u.reacted && !u.moved && !ez.has(u.loc) && sup.has(u.loc) && eff(u) >= 1 && u.id !== g.st.resv);
     let n = 0;
     for (const [, , h] of hot) {
       if (n >= 2) break;
@@ -344,6 +446,18 @@ class ChinaAI {
         if (rm.has(h)) { g.move(u, h, 'react'); u.reacted = true; n += 1; g.inc('反应'); g.st.reactN += 1; break; }
       }
       ez = g.zoc('J');
+    }
+    if (g.ord && g.ord()) {   // 机动预备队：全移动力或铁路，补到最危险的格
+      const r = g.st.resv && g.unit(g.st.resv);
+      if (r && onMap(r) && !r.reacted && !r.moved) {
+        const mo = g.moveOptions(r);
+        for (const [w, , h] of hot) { if (-w < 2 && !(h in FORT || h in VP)) continue; const o = mo[h]; if (o) { g.doMove('C', r.id, h); break; } }
+      }
+    }
+    if (g.lead && g.lead()) for (const [h] of g.rxTargets()) {   // 反登陆 / 攻势区：够3:2就打
+      const atk = g.attackers('C', h); if (!atk.length) continue;
+      const o = g.odds(atk, h, g.buildSup('C', atk, h, {}).sup);
+      if (o.fin >= (g.rxKind(h) === 'off' ? 1 : 2)) g.doAttack('C', h, atk.map(u => u.id), {});
     }
   }
   move(g) {
@@ -390,16 +504,29 @@ class ChinaAI {
     g.st.rail_cap = rail_left;
     // 炮兵团：跟着的部队没了就配属给3格内最近、最靠前的中方部队
     for (const s of g.units) {
-      if (s.side !== 'C' || ground(s) || !onMap(s)) continue;
+      if (s.side !== 'C' || ground(s) || !onMap(s) || s.kind === 'HQ') continue;
       const f = s.follow && g.unit(s.follow);
       if (f && onMap(f) && f.loc === s.loc) continue;
       const opts = g.units.filter(u => u.side === 'C' && ground(u) && onMap(u) && dist(u.loc, s.loc) <= 3);
       if (opts.length) { const u = minBy(opts, x => minDist(x.loc, jh) * 10 + dist(x.loc, s.loc)); s.loc = u.loc; s.follow = u.id; }
     }
+    if (g.lead && g.lead()) {   // 司令部：罩住未激活的部队和前线，不贴着日军
+      g.index(); const cs = g.units.filter(u => u.side === 'C' && ground(u) && onMap(u)), T = WH.TERR;
+      for (const s of g.units) {
+        if (s.kind !== 'HQ' || s.side !== 'C' || !onMap(s)) continue;
+        placeHQ(g, s, u => {
+          let v = 0; for (const x of cs) if (dist(x.loc, u.loc) <= WH.HQ_R) { if (!x.active) v += 3; if (nbrs(x.loc).some(n => g.occ(n, 'J').length)) v += s.lid === 'sunlianzhong' && (T[x.loc] === 'h' || T[x.loc] === 'm') ? 2 : 1; }
+          if (s.lid === 'xueyue') v += jh.filter(h => dist(h, u.loc) <= WH.HQ_R + 1).length * 0.5;
+          if (s.lid === 'zhangfakui') v += Object.keys(WH.BANK).filter(h => dist(h, u.loc) <= WH.HQ_R).length * 0.2;
+          return v - (nbrs(u.loc).some(n => g.occ(n, 'J').length) ? 4 : 0);
+        });
+      }
+    }
   }
   combatStep(g) {
     if (this.style === 'static') return false;
     g.index();
+    if (g.ord && g.ord()) return this.combatOrd(g);
     const mine = g.units.filter(u => u.side === 'C' && ground(u) && u.active && onMap(u) && !u.fought && !u.reacted);
     const tg = new Map();
     for (const u of mine) for (const n of nbrs(u.loc)) if (g.occ(n, 'J').length && !yz(u.loc, n)) { if (!tg.has(n)) tg.set(n, []); tg.get(n).push(u); }
@@ -419,6 +546,23 @@ class ChinaAI {
     g.inc('中方进攻');
     return true;
   }
+  /* 增强第3步：反击令（+1栏，用剩下的调令）、乘胜追击（−1栏）。用引擎的 doAttack，规则只写一处 */
+  combatOrd(g) {
+    g.index(); let best = null;
+    const tg = new Map(); for (const [h] of g._idx) { if (g.occ(h, 'J').length) { const a = g.attackers('C', h); if (a.length) tg.set(h, a); } }
+    for (const [h, att] of tg) {
+      const ch = {air: 2, guns: g.supportAvail('C', att, h).guns};
+      const o = g.odds(att, h, g.buildSup('C', att, h, ch).sup);
+      const cto = !this.noCto && g.supportAvail('C', att, h).cto, o2 = cto ? g.odds(att, h, g.buildSup('C', att, h, Object.assign({cto: true}, ch)).sup) : o;
+      const use = o2.fin >= this.att_min && cto, f = use ? o2.fin : o.fin;
+      if (f >= this.att_min && (best === null || f > best[0])) best = [f, h, att, Object.assign({cto: use}, ch)];
+    }
+    if (!best) return g.enh() ? this.bombard(g) : false;
+    const [, h, att, ch] = best;
+    const err = g.doAttack('C', h, att.map(u => u.id), ch);
+    if (err) return false;
+    g.inc('中方进攻'); return true;
+  }
   /* 炮兵团：不进攻时炮击最逼近要点的日军，打乱它（下回合不能移动） */
   bombard(g) {
     let best = null;
@@ -433,9 +577,12 @@ class ChinaAI {
     if (!best) return false;
     return !g.doBombard('C', best[1], best[2].guns, false);
   }
-  hold(g, defs, h, rr) {
+  hold(g, defs, h, rr, p) {
+    const n = defs.reduce((s, u) => s + u.steps, 0);
+    if (p && p.fast && (n >= 2 || h in FORT || h in VP)) return 'fast';   // 孙连仲·拼死阻击：只多损1步
+    if (p && p.can === undefined && p.fast) return false;
     if (!(h in FORT || h in VP)) return false;
-    return defs.reduce((s, u) => s + u.steps, 0) > rr + 1;
+    return n > rr + 1;
   }
   advance() { return []; }
 }
