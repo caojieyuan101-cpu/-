@@ -132,6 +132,10 @@ aside{background:#f4f2e8 repeating-linear-gradient(0deg,rgba(120,100,60,.03) 0 2
 .fx.boom1{animation:boom 0.9s ease-out forwards}
 .fx.boom2{animation:boom 1.2s .1s ease-out both}
 .fx.flash{animation:flash .5s ease-out forwards}
+.fx.shell{stroke-dasharray:100;stroke-dashoffset:100;animation:shell .75s ease-in forwards,fade 2.2s ease-in forwards}
+@keyframes shell{to{stroke-dashoffset:0}}
+.fx.plane{animation:fade 2.2s ease-in forwards}
+@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
 @keyframes boom{from{transform:scale(.1);opacity:1}to{transform:scale(2.2);opacity:0}}
 @keyframes flash{from{opacity:.95}to{opacity:0}}
 .shake{animation:shake .35s linear}
@@ -1084,13 +1088,16 @@ const FX = (() => {
   function after(){
     const st = VIEW || g.st;
     const lc = st.lastCombat; const ck = lc ? [lc.turn, lc.target, lc.die, lc.An.join(), lc.res].join('|') : '';
-    const snap = {pos: cur, nMoves: (st.moves||[]).length, combat: ck, ph: g.ph, turn: st.turn, result: !!st.result, ev: Object.keys(st.events || {}).length, jDead: st.jDead};
+    const fk = st.lastFire ? st.lastFire.n : 0, ik = st.lastIcpt ? st.lastIcpt.n : 0;
+    const snap = {fk, ik, pos: cur, nMoves: (st.moves||[]).length, combat: ck, ph: g.ph, turn: st.turn, result: !!st.result, ev: Object.keys(st.events || {}).length, jDead: st.jDead};
     if (prev && (snap.ev > prev.ev || snap.jDead > prev.jDead)) extra(snap.jDead > prev.jDead ? null : Object.keys(st.events).find(k => st.events[k] === st.turn && !prev.evk.includes(k)));
     snap.evk = Object.keys(st.events || {});
     cur = {};
     if (prev) {
       if (snap.nMoves > prev.nMoves) { const m = st.moves[st.moves.length-1]; SND.play(m[3] === 'rail' ? 'rail' : m[3] === 'river' ? 'river' : 'move'); }
       if (ck && ck !== prev.combat) combat(lc);
+      if (ik && ik !== prev.ik) { const ic = st.lastIcpt; toast(`苏联志愿队拦截日机：掷${ic.die}，${ic.lost ? '击退' + ic.lost + '架' : '没拦住'}`, 'C'); }
+      if (fk && fk !== prev.fk && st.lastFire.die) fire(st.lastFire);
       const alm = snap.turn !== prev.turn && !snap.result && almanac(st.turn);
       if (snap.turn !== prev.turn && prev.turn) { const pt = prev.turn; if (alm) setTimeout(() => telegram(pt), ui.speed === 0 ? 2700 : 4300); else telegram(pt); }
       if (alm) {}
@@ -1143,6 +1150,30 @@ const FX = (() => {
     }, mine ? 520 : quick ? 250 : 750));
     diceT.push(setTimeout(() => { box.className = 'show out'; }, mine ? 2400 : quick ? 900 : 2600));
     diceT.push(setTimeout(() => { box.className = ''; }, mine ? 2800 : quick ? 1300 : 3000));
+  }
+  // 炮击/轰炸：炮弹弧线从炮位飞向目标，飞机从机场飞过去；然后爆炸、骰子
+  const AIRBASE = {J: ['3721', '2530'], C: ['0619']};
+  function fire(f){
+    const L = $('#lFx'), [tx, ty] = center(f.target), g1 = document.createElementNS('http://www.w3.org/2000/svg', 'g'); let h = '';
+    for (const fr of f.from || []) {
+      let sx, sy; if (fr === 'nav') { const w = Object.keys(WH.BANK).filter(b => WH.BANK[b].size && dist(b, f.target) <= 3); [sx, sy] = center(w.sort((p, q) => dist(p, f.target) - dist(q, f.target))[0] || f.target); sy += 4; } else [sx, sy] = center(fr);
+      const mx = (sx + tx) / 2, my = Math.min(sy, ty) - 6 - Math.hypot(tx - sx, ty - sy) * 0.25;
+      h += `<path class="fx shell" d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}" fill="none" stroke="#f2c14e" stroke-width="0.7" stroke-dasharray="2 1.4" pathLength="100"/>`;
+    }
+    if (f.planes) { const bases = AIRBASE[f.side].filter(b => g.control(b) === f.side), b = bases.sort((p, q) => dist(p, f.target) - dist(q, f.target))[0] || AIRBASE[f.side][0], [bx, by] = center(b);
+      for (let i = 0; i < f.planes; i++) { const ox = (i - (f.planes - 1) / 2) * 3;
+        h += `<g class="fx plane"><path d="M${bx + ox},${by} L${tx + ox},${ty - 3}" stroke="${f.side === 'J' ? '#8a6a1c' : '#2b5797'}" stroke-width="0.35" stroke-dasharray="1 1" opacity="0.7"/><text font-size="4.2" text-anchor="middle" fill="${f.side === 'J' ? '#5b2a1e' : '#22324a'}"><animateMotion dur="0.9s" fill="freeze" path="M${bx + ox},${by} L${tx + ox},${ty - 3}"/>✈</text></g>`; } }
+    g1.innerHTML = h; L.appendChild(g1); setTimeout(() => g1.remove(), 2400); SND.play('throw');
+    const box = $('#dice'), die = box.querySelector('.die'), res = box.querySelector('.res2');
+    diceT.forEach(clearTimeout); diceT = [];
+    box.querySelector('.hd').textContent = `${f.side === 'J' ? '日方' : '中方'}${f.kind} ${place(f.target)}`;
+    box.querySelector('.odds2').textContent = `火力 ${f.fire}  →  ${WH.FIRE_COLS[f.col]}栏`;
+    res.className = 'res2'; res.textContent = ''; box.className = 'show'; die.className = 'die roll';
+    const spin = setInterval(() => face(1 + Math.floor(Math.random()*6)), 70); diceT.push(spin);
+    diceT.push(setTimeout(() => { clearInterval(spin); face(f.die); die.className = 'die land'; res.textContent = WH.FIRE_RES[f.res]; res.className = 'res2 on';
+      boom(f.target, f.res === 'L' ? 'D1' : f.res === 'D' ? 'A1' : ''); SND.play(f.res === 'L' ? 'boom' : 'hit'); }, ui.speed === 0 ? 500 : 900));
+    diceT.push(setTimeout(() => { box.className = 'show out'; }, ui.speed === 0 ? 1300 : 2600));
+    diceT.push(setTimeout(() => { box.className = ''; }, ui.speed === 0 ? 1700 : 3000));
   }
   // 回合过场：撕一页日历，配当周史实（只是旁白，不影响规则）
   function almanac(t){
@@ -1292,10 +1323,10 @@ function render(){
   if (ui.fireT) op += `<polygon points="${pts(ui.fireT,1.02)}" fill="#6b3f8c" fill-opacity="0.12" stroke="#6b3f8c" stroke-width="1.1"/>`;
   if (st.pending && st.pending.kind === 'advance' && st.pending.two && actor() === st.pending.side && ui.adv.size) for (const h of g.adv2(st.pending.ctx.target, st.pending.side, [...ui.adv].map(i => g.unit(i)))) op += `<polygon points="${pts(h,0.9)}" fill="#d8b865" fill-opacity="${h === ui.adv2 ? 0.45 : 0.18}" stroke="#b8913a" stroke-width="0.6" stroke-dasharray="1.2 0.6"/>`;
   // 空中任务区：日方侦察区（土黄虚线圈）、苏联志愿队巡逻区（蓝虚线圈）；本回合弹坑
-  const zone = (hx, col, lab) => { const [x, y] = center(hx), r = geo.D * geo.unit * 3.2; return `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.05" stroke="${col}" stroke-width="0.6" stroke-dasharray="2 1.2"/><text x="${x}" y="${(y - r - 1).toFixed(1)}" font-size="3" text-anchor="middle" fill="${col}" font-weight="700">${lab}</text>`; };
+  const zone = (hx, col, lab, dn) => { const [x, y] = center(hx), r = geo.D * geo.unit * 3.2; return `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.05" stroke="${col}" stroke-width="0.6" stroke-dasharray="2 1.2"/><text x="${x}" y="${(dn ? y + r + 3.6 : y - r - 1).toFixed(1)}" font-size="3" text-anchor="middle" fill="${col}" font-weight="700" stroke="#f4eedd" stroke-width="0.6" paint-order="stroke">${lab}</text>`; };
   const rz = st.reconC || (st.reconAt && WH.phaseKind(g.ph) !== 'start' ? st.reconAt : null), iz = st.icpt && st.icpt.h || st.icptAt;
-  if (rz && (mySide() === 'J' || sess.mode === 'hot' || st.recon)) op += zone(rz, '#8a6a1c', '日机侦察区');
-  if (iz && (mySide() === 'C' || sess.mode === 'hot' || st.icpt)) op += zone(iz, '#2b5797', '志愿队巡逻区');
+  if (rz && (mySide() === 'J' || st.reconC)) op += zone(rz, '#8a6a1c', '日机侦察区');
+  if (iz && (mySide() === 'C' || (st.icpt && st.icpt.n === 0))) op += zone(iz, '#2b5797', '志愿队巡逻区', 1);   // 巡逻区对日方保密，拦截过才暴露
   for (const [t, hx, r] of st.fires || []) if (t === st.turn && r !== '-') { const [x, y] = center(hx); op += `<g opacity="0.55" pointer-events="none"><circle cx="${x - 2.6}" cy="${y + 3.4}" r="1.3" fill="#3a332b"/><circle cx="${x - 2.6}" cy="${y + 3.4}" r="0.7" fill="#120f0c"/><circle cx="${x + 3.2}" cy="${y + 2.6}" r="0.9" fill="#3a332b"/></g>`; }
   $('#lOpt').innerHTML = op;
   // 对方本回合的移动轨迹
@@ -1846,7 +1877,7 @@ function paneAct(){
         + mo.map(id => `<button data-do="merge" data-arg="${esc(id)}">并回：${esc(short(g.unit(id).name))}</button>`).join('') + '</div>';
       else if (su.side === a && (su.size === 'XX' || su.size === 'XXX') && /move/.test(k)) h += '<p class="mute" style="margin-top:-4px">拆分只能在部队还没动、没打过时进行，格里最多3个算子。</p>';
     } }
-  h += `<h3>本回合</h3><table><tr><th>航空点</th><td>日方 ${st.air.J} · 中方 ${st.air.C}</td></tr><tr><th>江段</th><td>已打通第${[...g.segs_open()].join('、')}段</td></tr><tr><th>江上运输</th><td>还剩${st.river_cap}步 · 舰炮${st.fleets_free}次</td></tr>${st.recon || st.icpt ? `<tr><th>空中</th><td>${st.recon ? '日机侦察' + esc(locName(st.reconC)) : ''}${st.recon && st.icpt ? ' · ' : ''}${st.icpt ? '志愿队巡逻' + esc(locName(st.icpt.h)) + (st.icpt.n ? '' : '（已出击）') : ''}</td></tr>` : ''}</table>`;
+  h += `<h3>本回合</h3><table><tr><th>航空点</th><td>日方 ${st.air.J} · 中方 ${st.air.C}</td></tr><tr><th>江段</th><td>已打通第${[...g.segs_open()].join('、')}段</td></tr><tr><th>江上运输</th><td>还剩${st.river_cap}步 · 舰炮${st.fleets_free}次</td></tr>${st.recon || (st.icpt && (mySide() === 'C' || !st.icpt.n)) ? `<tr><th>空中</th><td>${st.recon ? '日机侦察' + esc(locName(st.reconC)) : ''}${st.recon && st.icpt && (mySide() === 'C' || !st.icpt.n) ? ' · ' : ''}${st.icpt && (mySide() === 'C' || !st.icpt.n) ? '志愿队巡逻' + esc(locName(st.icpt.h)) + (st.icpt.n ? '' : '（已出击）') : ''}</td></tr>` : ''}</table>`;
   if (sess.mode !== 'online' && sess.mode === 'ai') h += `<div class="row" style="margin-top:8px"><label>电脑速度 <select id="speedSel"><option value="900"${ui.speed==900?' selected':''}>慢</option><option value="450"${ui.speed==450?' selected':''}>中</option><option value="120"${ui.speed==120?' selected':''}>快</option><option value="0"${ui.speed==0?' selected':''}>立刻</option></select></label></div>`;
   return h;
 }
@@ -2004,7 +2035,6 @@ function fireHTML(a){
   if (av.air) h += `<label>飞机 <select id="fAir">${[...Array(av.air+1).keys()].map(n => `<option value="${n}"${fc.air===n?' selected':''}>${n}架</option>`).join('')}</select> <span class="mute">每架${WH.AIRF}</span></label>`;
   h += '</div>';
   const p = g.firePlan(a, t, fc.guns, fc.nav, fc.air);
-  const ic = g.st.icpt; if (a === 'J' && p.planes && ic && ic.n > 0 && dist(ic.h, t) <= 3) h += '<p class="why">目标在苏联志愿队巡逻区内，飞机会被拦截。</p>';
   h += `<div class="ovs ${a}"><div class="a"><small>火力</small><b>${p.fire}</b></div><div class="x">→</div><div class="d"><small>栏</small><b>${p.col >= 0 ? WH.FIRE_COLS[p.col] : '—'}</b></div></div>`;
   if (p.why.length) h += `<div class="mute">${p.why.join('、')}各左移1栏</div>`;
   if (p.col >= 0) h += fireTableHTML(p.col);

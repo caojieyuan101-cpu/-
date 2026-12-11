@@ -7,7 +7,7 @@ export {WH};
 
 // 允许的操作；true = 本阶段内可以撤销（不含掷骰）
 export const OPS = {doMove: true, doAttach: true, doBlockade: true, doRelease: true, doActivate: true, doSplit: true, doMerge: true,
-  doAttack: false, doLoss: false, doHold: false, doAdvance: false, doEnd: false, doPlay: false, doAirCard: false, doReact: false};
+  doAttack: false, doLoss: false, doHold: false, doAdvance: false, doEnd: false, doPlay: false, doAirCard: false, doReact: false, doBombard: false, doRecon: true, doIntercept: true};
 const UNDO_MAX = 40;
 
 export function newRoom({code, scen, ver, seed, fog}) {
@@ -57,6 +57,9 @@ function bump(room) { room.ver += 1; room.updated = Date.now(); return {ok: true
 export function redact(st, side) {
   const o = WH.fogView(st, side === 'J' || side === 'C' ? side : null);
   delete o.seed; delete o.rng; delete o.crng;
+  // 空中任务：对方还没飞出去的侦察区/巡逻区保密；志愿队巡逻区拦截过才让日方知道
+  if (side !== 'J') delete o.reconAt;
+  if (side !== 'C') { delete o.icptAt; if (o.icpt && o.icpt.n > 0) delete o.icpt; }
   if (o.cards) {
     for (const s of ['J', 'C']) {
       o.cards.deck[s] = o.cards.deck[s].map(() => '?');
