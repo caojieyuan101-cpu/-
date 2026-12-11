@@ -51,11 +51,11 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
   // 一路打到第3回合；遇到反应阶段的先发制人、反击令就截图
   let shotR = false, shotC = false, cto = false;
   for (let i = 0; i < 80; i++) {
-    const st = await page.evaluate(() => { const W = window.__whGame, g = W.g; return {a: W.actor(), turn: g.st.turn, ph: g.ph, p: g.st.pending && g.st.pending.kind, fast: g.st.pending && g.st.pending.fast, rx: g.rxTargets().size}; });
-    if (st.turn >= 3) break;
+    const st = await page.evaluate(() => { const W = window.__whGame, g = W.g; return {a: W.actor(), turn: g.st.turn, ph: g.ph, p: g.st.pending && g.st.pending.kind, fast: g.st.pending && g.st.pending.fast, rx: g.rxTargets().size, o: g.st.orders}; });
+    if (st.turn >= 4) break;
     if (st.p && st.a) { if (st.p === 'advance') await page.click('button[data-do="advance"]'); else if (st.p === 'loss') await page.click('button[data-do="loss"]'); else if (st.p === 'hold') await page.click(st.fast ? 'button[data-do="hold"][data-arg="fast"]' : 'button[data-do="hold"][data-arg="0"]'); }
     else if (st.a === 'C' && st.ph === 'C-react' && st.rx && !shotR) { shotR = true; await page.screenshot({path: '/tmp/w/l4_rx.png'}); await page.click('#btnEnd'); }
-    else if (st.a === 'C' && st.ph === 'C-combat' && !shotC) {
+    else if (st.a === 'C' && st.ph === 'C-combat' && !shotC && st.o > 0) {
       const t = await page.evaluate(() => { const W = window.__whGame, g = W.g; for (const u of g.units) if (u.side === 'J' && u.kind === 'unit' && /^\d{4}$/.test(u.loc) && g.attackers('C', u.loc).length) { W.clickHex(u.loc); return u.loc; } return null; });
       shotC = true; if (t) { cto = await page.evaluate(() => !!document.querySelector('input[data-sup="cto"]')); await page.screenshot({path: '/tmp/w/l5_cto.png'}); }
       await page.click('#btnEnd');
@@ -63,9 +63,9 @@ const results = []; const ok = (name, cond, info='') => { results.push([cond ? '
     else if (st.a) await page.click('#btnEnd');
     await page.waitForTimeout(120);
   }
-  ok('中方战斗面板有反击令', !shotC || cto, String(cto));
+  ok('中方战斗面板有反击令', shotC && cto, String(cto));
   s = await page.evaluate(() => ({turn: window.__whGame.g.st.turn, stats: window.__whGame.g.st.stats}));
-  ok('打到第3回合', s.turn >= 3, JSON.stringify(Object.fromEntries(Object.entries(s.stats).filter(([k]) => /将领|破坏|预备|反击|司令部/.test(k)))));
+  ok('打到第4回合', s.turn >= 4, JSON.stringify(Object.fromEntries(Object.entries(s.stats).filter(([k]) => /将领|破坏|预备|反击|司令部/.test(k)))));
   ok('没有脚本错误', !errors.length, errors.slice(0, 3).join(' | '));
   for (const r of results) console.log(r.join('  '));
   console.log(`${results.filter(r => r[0] === 'PASS').length}/${results.length} 通过`);
