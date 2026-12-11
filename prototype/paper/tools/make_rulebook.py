@@ -1,6 +1,7 @@
-# 第13步：规则书。生成 build/rulebook/rulebook.html，再用 print_rulebook.js 打印成 PDF。
-# 插图全部是矢量：地图用数字版底图 map.svg 截取，算子用对战页的 counterSVG 导出（rb_assets.js → counters.json）。
-# 数值按 digital/game/rules.json（含第12步校准和好玩度调整）写。
+# 规则书第2版（经典版＋卡牌版）。生成 build/rulebook/rulebook.html，再用 print_rulebook.js 打印成 PDF。
+# 素材：rb2_map.js → map.jpg；rb2_assets.js → counters.json、img/（海报、卡牌版界面）；rb_moves.js → moves.json；
+#       node 导出 engine.js 的 CARDS/TRAITS → cards.json（见 build_rulebook.sh）。
+# 数值按 digital/game/rules.json 与 engine.js 写；字体用思源宋/黑、站酷小薇、Barlow 压缩体（RB_FONTS 目录，不入库）。
 import json, math, os, shutil, html
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
@@ -14,6 +15,8 @@ shutil.copy(os.path.join(GAME, 'map.svg'), os.path.join(OUT, 'map.svg'))
 G = D['geo']; CAL = R['cal']; SC = R['scen']['jj']
 TOWNS = R['towns']; VPN = {k: v[0] for k, v in D['vp'].items()}; VPV = {k: v[1] for k, v in D['vp'].items()}
 FORT = D['fort']
+CJ = json.load(open(os.path.join(OUT, 'cards.json')))
+CARDS = CJ['cards']; TRAITS = CJ['traits']
 esc = html.escape
 
 
@@ -282,29 +285,71 @@ TIMELINE = [('6/12', 1, '日军占安庆'), ('6/26', 3, '马当要塞失守'), (
             ('9/6', 13, '广济失守'), ('9/29', 16, '田家镇失守'), ('10/10', 18, '万家岭大捷'), ('10/12', 18, '信阳失守'), ('10/26', 20, '武汉三镇失守')]
 tl = '<div class="tl">' + ''.join(f'<div><b>{d}</b><i>第{t}回合</i><span>{esc(e)}</span></div>' for d, t, e in TIMELINE) + '</div>'
 
+# 卡牌版
+WIN = {'att': ('进攻卡', '自己进攻时，在进攻面板里选用'), 'def': ('反应卡', '被进攻时，掷骰前打出'), 'any': ('攻防卡', '进攻或防守时都能用'), 'now': ('事件卡', '自己的阶段里直接打出')}
+def card_html(c):
+    tag, _ = WIN[c['win']]
+    when = ''
+    if c['win'] == 'now':
+        when = '只在中方调令阶段' if c.get('when') == ['C-act'] else '航空分配之后，己方阶段'
+    return (f'<div class="gc {c["side"]} w-{c["win"]}"><div class="gc-t"><span>{tag}</span><i>×{c["n"]}</i></div>'
+            f'<div class="gc-n">{esc(c["name"])}</div><div class="gc-x">{esc(c["text"])}</div>'
+            + (f'<div class="gc-w">{when}</div>' if when else '') +
+            f'<div class="gc-h">{esc(c["hist"])}</div></div>')
+def card_grid(side):
+    cs = [c for c in CARDS if c['side'] == side]
+    order = {'att': 0, 'any': 1, 'def': 2, 'now': 3}
+    cs.sort(key=lambda c: order[c['win']])
+    return '<div class="gcs">' + ''.join(card_html(c) for c in cs) + '</div>'
+NC = sum(c['n'] for c in CARDS if c['side'] == 'C'); NJ = sum(c['n'] for c in CARDS if c['side'] == 'J')
+TR_SIDE = {'kumamoto': 'J', 'okamura': 'J', 'higashikuni': 'J', 'hata': 'J', 'hatasd': 'J', 'tokusetsu': 'J', 'matsuura': 'J'}
+def trait_rows(side):
+    return ''.join(f'<tr><td><b>{esc(t["name"])}</b></td><td>{esc(t["text"])}</td><td class="mute">{esc(t["hist"])}</td></tr>'
+                   for t in TRAITS if TR_SIDE.get(t['k'], 'C') == side)
+BC = CAL['bandsClassic']; SBC = SC.get('bandsClassic') or SC['bands']
+def bands_div(b):
+    return (f'<div class="bands"><div class="cb2">{b[3] - 1}及以下<br><b>中方大胜</b></div><div class="cb1">{b[3]}—{b[2] - 1}<br><b>中方小胜</b></div>'
+            f'<div class="dr">{b[2]}—{b[1] - 1}<br><b>平局</b></div><div class="jb1">{b[1]}—{b[0] - 1}<br><b>日方小胜</b></div><div class="jb2">{b[0]}及以上<br><b>日方大胜</b></div></div>')
+def bandtxt(b):
+    return f'{b[0]}+ 日大胜 · {b[1]}—{b[0] - 1} 日小胜 · {b[2]}—{b[1] - 1} 平 · {b[3]}—{b[2] - 1} 中小胜 · ≤{b[3] - 1} 中大胜'
+def poster(n, cap='', cls='pst'):
+    return f'<figure class="{cls}"><img src="img/poster_{n}.jpg">' + (f'<figcaption>{cap}</figcaption>' if cap else '') + '</figure>'
+def shot(n, cap):
+    return f'<figure class="shot"><img src="img/{n}.jpg"><figcaption>{cap}</figcaption></figure>'
+
 # ---------------- 正文 ----------------
 body = f'''
 <section class="cover">
-  <div class="cv-map">{mapview(250, 300, 330, 260, '', '100%', 'height:100%')}</div>
-  <div class="cv-tint"></div>
-  <div class="cv-in">
-    <div class="seal">一九<br>三八</div>
-    <h1>武汉会战</h1>
-    <div class="cv-sub">1938年6月—10月 · 长江两岸与大别山</div>
+  <div class="cv-desk"></div>
+  <div class="cv-print"><img src="img/poster_Main.jpg"></div>
+  <div class="cv-side">
+    <div class="cv-k">参谋本部 · 典藏</div>
+    <div class="cv-t">规则书</div>
     <div class="cv-line"></div>
-    <div class="cv-what">双人兵棋 · 规则书</div>
-    <div class="cv-ctr">{ctr_svg(['b1', 'b2', 'hata', 'C12', 'c13', 'c72'], 6.2)}</div>
-    <div class="cv-foot">数字版与实体版通用 · 第1版 · 2026年12月</div>
+    <div class="cv-what">经典版<br>卡牌版</div>
+    <div class="cv-meta">双人兵棋<br>1938年6月—10月<br>长江两岸与大别山北麓</div>
+    <div class="cv-ctr">{ctr_svg(['b1', 'C12', 'c13'], 3.6)}</div>
+    <div class="cv-foot">第2版 · 2026年12月<br>数字版与实体版通用</div>
   </div>
 </section>
 
 <section class="toc pb">
 <h2 class="nonum">目录</h2>
+<div class="toc2">
+<div><div class="tp">第一部　通用规则（经典版）</div>
 <ol>
 <li>概述</li><li>地图</li><li>算子</li><li>回合流程</li><li>移动</li><li>中方反应</li><li>战斗</li><li>补给</li><li>要塞与长江</li>
-<li>天气、疾病、恢复与补充</li><li>部队编制</li><li>激活、增援与预备</li><li>胜利</li><li>剧本</li><li>给新手的建议</li><li>术语表</li><li>设计笔记</li><li>数字版怎么玩</li>
-</ol>
-<div class="note"><b>怎么读这本书</b>　第1至4章是基础，读完就能开局；第5至13章是具体规则，打到哪里查哪里。数字版里所有规则都由程序执行，先读第1、4、13章和第15章就能上手。灰底方框是例子，红线方框是容易弄错的地方。</div>
+<li>天气、疾病、恢复与补充</li><li>部队编制</li><li>激活、增援与预备</li><li>胜利</li><li>剧本</li>
+</ol></div>
+<div><div class="tp">第二部　卡牌版</div>
+<ol start="15"><li>卡牌版规则</li><li>中方卡牌</li><li>日方卡牌</li><li>部队特性与将领</li></ol>
+<div class="tp">第三部　其他</div>
+<ol start="19"><li>给新手的建议</li><li>术语表</li><li>设计笔记</li><li>数字版怎么玩</li></ol>
+<p class="mute" style="margin-top:3mm">书末附速查一页。</p></div>
+</div>
+<div class="note"><b>怎么读这本书</b>　第一部是两种玩法共用的基础规则，单独用它就是<b>经典版</b>：纯粹的兵力、地形与补给推演。<b>卡牌版</b>在经典版上加两样东西：一副史实卡牌和部队特性，规则全在第二部，读完第一部再看。数字版里所有规则都由程序执行，先读第1、4、13章和第22章就能上手。灰底方框是例子，红线方框是容易弄错的地方。</div>
+<div class="pstrow">{poster('Defend')}{poster('Four')}{poster('JpRiver')}{poster('JpMount')}</div>
+<p class="mute" style="text-align:center">书中插图取自游戏内的木刻与石印海报，仿1938年前后的战时宣传画绘制。</p>
 </section>
 
 <section class="pb">
@@ -324,8 +369,15 @@ body = f'''
 <h3>史实进程</h3>
 <p class="mute">游戏里的时间和真实战役一一对应，可以拿来比较自己打得快还是慢。</p>
 {tl}
-<h3>两种版本</h3>
-<p><b>数字版</b>在浏览器里打开就能玩，可以和电脑对打，也可以两个人联机或在同一台电脑上轮流下。移动范围、战斗比例、补给、胜利点都由程序算好。<b>实体版</b>用打印的地图、算子和速查卡，规则完全相同，需要玩家自己计算和记录。</p>
+<h3>两种规则</h3>
+<table class="vers"><tr><th></th><th>经典版</th><th>卡牌版</th></tr>
+<tr><th>用到的规则</th><td>第1至14章</td><td>第1至14章，再加第15至18章</td></tr>
+<tr><th>特点</th><td>没有随机事件，胜负全看兵力调度、地形和补给</td><td>双方各有一副史实卡（中方{NC}张、日方{NJ}张），有进攻卡、反应卡和事件卡；部队带特性和将领。防守方在对方回合也能出手</td></tr>
+<tr><th>胜负线</th><td>第13章“经典版”一栏</td><td>第13章“卡牌版”一栏（数值不同）</td></tr>
+<tr><th>适合</th><td>熟悉兵棋、想要纯推演的玩家</td><td>第一次玩、想要更多选择和故事感的玩家</td></tr>
+</table>
+<h3>数字版与实体版</h3>
+<p><b>数字版</b>在浏览器里打开就能玩，可以和电脑对打，也可以两个人联机或在同一台电脑上轮流下。移动范围、战斗比例、补给、胜利点都由程序算好（第22章）。<b>实体版</b>用打印的地图、算子和速查卡，规则完全相同，需要玩家自己计算和记录。</p>
 <h3>实体版组件</h3>
 <table class="kv">
 <tr><th>地图</th><td>1张（A1整张，或A4纸16张拼接）</td></tr>
@@ -333,6 +385,7 @@ body = f'''
 <tr><th>支援标记</th><td>日方重炮、战车、工兵共{scount}个</td></tr>
 <tr><th>状态标记</th><td>未激活、已动、已反应、已战斗、断补给、破路、控制、回合、阻塞线突破</td></tr>
 <tr><th>速查卡</th><td>回合记录卡、回合流程卡、战斗卡、移动与补给卡、胜利卡、开局部署卡、部队登记表</td></tr>
+<tr><th>卡牌（卡牌版）</th><td>中方{NC}张、日方{NJ}张，牌面见第16、17章，可按牌面自行打印</td></tr>
 <tr><th>其他</th><td>六面骰1颗、铅笔</td></tr>
 </table>
 </section>
@@ -443,9 +496,9 @@ body = f'''
 <h3>步骤</h3>
 <ol class="steps">
 <li>进攻方指定一个<b>目标格</b>，格里所有敌方部队一起防守。参战部队必须与目标格相邻。每个部队每个战斗阶段只打一次，每个目标格每个阶段只被打一次。</li>
-<li>进攻方先宣布支援，防守方再宣布。</li>
+<li>进攻方先宣布支援，防守方再宣布。卡牌版：进攻方同时可选1张进攻卡，防守方看到后可打1张反应卡。</li>
 <li>算比例：攻方战斗力 ÷ 守方战斗力，向下取到表中的栏。低于1:2不能打。</li>
-<li>把所有栏数修正加起来，<b>净右移最多2栏</b>，左移不限。移到1:2以左不能打，移到6:1以右按6:1。</li>
+<li>把所有栏数修正加起来，<b>净右移最多2栏</b>，左移不限。卡牌版里，卡牌带来的移栏另算，不受这个上限（第15章）。移到1:2以左不能打，移到6:1以右按6:1。</li>
 <li>掷骰查战斗结果表。先扣损失，再撤退，最后推进。</li>
 </ol>
 <h3>战斗结果表</h3>
@@ -471,7 +524,7 @@ body = f'''
 </table>
 <h3>损失、撤退、坚守、推进</h3>
 <ul>
-<li><b>损失</b>由各方自己分配，但每个参战部队都先损失1步，才轮到同一部队损失第2步。战斗损失是永久损失。</li>
+<li><b>损失</b>由受损的一方自己决定扣哪个参战算子，一步一步扣（数字版会请你逐步点选；和电脑对打时电脑按“先平摊、再扣素质低的”自动分配）。战斗损失是永久损失。</li>
 <li><b>撤退</b>（见右下图）：防守方全部部队一起后退，路线由防守方选；不能进入敌方部队格、水域，不能越过长江。退进敌方控制区每格多损失1步（丙级2步）；无路可退时每少退1格多损失1步。</li>
 <li><b>坚守</b>：防守方在城市、要塞、丘陵或山地时，可以每“退1”多损失1步，留在原地。丙级不能坚守。</li>
 <li><b>推进</b>：目标格空出后，参战部队可以进入，最多1格，不受控制区限制；断补给的不能推进。</li>
@@ -500,6 +553,7 @@ body = f'''
 
 <section>
 <h2>要塞与长江</h2>
+{poster('Ochre', '', 'pst fr')}
 <p>长江上有四道<b>阻塞线</b>：马当（3226）、湖口（2829）、田家镇（田家镇1927和富池口1928都要拿下）、黄鄂（1322）。</p>
 <ol class="steps">
 <li>一道阻塞线的所有要塞格都被日方控制，就算<b>突破</b>。</li>
@@ -553,6 +607,7 @@ body = f'''
 
 <section class="pb">
 <h2>激活、增援与预备</h2>
+{poster('Green', '', 'pst fr')}
 <h3>调令与自动激活</h3>
 <p>中方每回合有调令：第1至4回合2张，第5回合起3张。每张激活1个军；田家镇要塞（第3组）和武汉卫戍（第9组）每个军要2张。没用完作废。</p>
 <p>自动激活：日方部队进入未激活算子3格以内，该算子立即激活；日方部队进入武汉三镇5格以内，武汉卫戍全部激活。</p>
@@ -576,15 +631,16 @@ body = f'''
 <tr><td>中方永久损失</td><td>每{CAL.get('cdiv', 3)}步1分（向下取整）</td><td class="n">＋</td></tr>
 <tr><td>日方永久损失</td><td>每步{CAL['jloss']}分</td><td class="n">−</td></tr>
 <tr><td>调用预备</td><td>见第12章</td><td class="n">−</td></tr>
+<tr><td>卡牌版：毒气</td><td>日方每打一次【毒气】</td><td class="n">−1</td></tr>
 <tr><td>武汉失守时间</td><td>日方第一次在回合结束时同时控制三镇：第16回合＋{WP['16']}、17＋{WP['17']}、18＋{WP['18']}、19＋{WP['19']}、20＋{WP['20']}、21回合{WP['21']}</td><td class="n">±</td></tr>
 </table>
 <p>控制：格里有哪方部队就归哪方；没有部队时归最后进入或经过的一方。</p>
-<div class="bands">
-<div class="cb2">{B[3] - 1}及以下<br><b>中方大胜</b></div><div class="cb1">{B[3]}—{B[2] - 1}<br><b>中方小胜</b></div><div class="dr">{B[2]}—{B[1] - 1}<br><b>平局</b></div><div class="jb1">{B[1]}—{B[0] - 1}<br><b>日方小胜</b></div><div class="jb2">{B[0]}及以上<br><b>日方大胜</b></div>
-</div>
+<div class="two"><div><h3>经典版胜负线</h3>{bands_div(BC)}</div><div><h3>卡牌版胜负线</h3>{bands_div(B)}</div></div>
+<p class="mute">两套线不同，是因为卡牌和特性改变了双方的平均得分：两台电脑对打时，卡牌版日方的得分普遍比经典版低，所以线也相应调低，让两种玩法都接近五五开。</p>
 <h3>突然胜利（任何回合结束时检查）</h3>
 <ul><li>日方累计{CAL['jdeadSudden']}个师团被消灭（两个旅团都没了才算一个师团）：<b>中方大胜</b>。</li><li>日方在第{CAL.get('wuhanSudden', 15)}回合或更早控制汉口、汉阳、武昌：<b>日方大胜</b>。</li><li>同时出现时中方优先。</li></ul>
-<p class="mute">平衡：按以上数值，两台电脑对打600局，日方胜48%，平局9%，中方胜43%。</p>
+<p class="mute">平衡：按以上数值两台电脑对打，经典版日方胜47%、平局6%、中方胜47%；卡牌版日方胜44%、平局9%、中方胜48%。</p>
+<div class="pstrow two2">{poster("EndCN", "结局海报·中方胜")}{poster("EndJP", "结局海报·日方胜")}</div>
 </section>
 
 <section class="pb">
@@ -597,16 +653,84 @@ body = f'''
 <h3>回合表</h3>
 <table class="small"><tr><th>回合</th><th>日期</th><th>雨天</th><th>日航</th><th>中航</th><th>调令</th><th>日方增援</th><th>中方增援</th><th>补充</th><th>武汉分</th></tr>{turn_rows}</table>
 <div class="scen">
+{poster('Madang', '', 'pst fr')}
 <h3>短剧本：马当—九江（约一小时）</h3>
 <p>{SC['last']}回合（6月12日—8月14日），只打长江沿线。日方要在8月14日前拿下马当、湖口和九江；中方要守住。</p>
 <table class="kv">
 <tr><th>部队</th><td>中方只用第1、2、4、6组；日方只有第11军。第2军、第101师团、预备师团、第56和58军都不上场</td></tr>
 <tr><th>增援提前</th><td>第106师团第3回合、第9师团（连同重炮、战车）第5回合、第27师团第7回合到D框</td></tr>
 <tr><th>胜利地点</th><td>{sc_vp}</td></tr>
-<tr><th>胜负</th><td>第{SC['last']}回合结束时计分，不算武汉分。{sb[0]}分及以上日方大胜，{sb[1]}—{sb[0] - 1}日方小胜，{sb[2]}—{sb[1] - 1}平局，{sb[3]}—{sb[2] - 1}中方小胜，{sb[3] - 1}及以下中方大胜。日方{SC['jdeadSudden']}个师团被消灭则中方突然大胜</td></tr>
+<tr><th>计分</th><td>第{SC['last']}回合结束时计分，不算武汉分。日方{SC['jdeadSudden']}个师团被消灭则中方突然大胜</td></tr>
+<tr><th>经典版胜负线</th><td>{bandtxt(SBC)}</td></tr>
+<tr><th>卡牌版胜负线</th><td>{bandtxt(sb)}</td></tr>
 </table>
-<p class="mute">两台电脑对打600局：日方胜42%，平局14%，中方胜45%。</p>
+<p class="mute">两台电脑对打：经典版日方胜51%、平局8%、中方胜41%。短剧本节奏快，适合先学规则。</p>
 </div>
+</section>
+
+
+<section class="pb part">
+<div class="part-in">
+<div class="part-k">第二部</div>
+<div class="part-t">卡牌版</div>
+<div class="part-s">一副史实卡牌 · 部队特性与将领</div>
+<div class="pstrow two2">{poster('Hatch')}{poster('Cover')}</div>
+</div>
+</section>
+
+<section class="pb">
+<h2>卡牌版规则</h2>
+<p class="lead">卡牌版用第一部的全部规则，再加一副史实卡牌和部队特性。卡牌让双方都有“在关键时刻出手”的机会：中方在日军进攻时可以打出反应卡顽强抵抗，日方可以集中航空、舰队或毒气打开缺口。每张牌都写着它背后的史实。</p>
+<h3>牌堆与手牌</h3>
+<table class="kv">
+<tr><th>牌堆</th><td>中方{NC}张、日方{NJ}张，各自洗匀，背面朝上</td></tr>
+<tr><th>抽牌</th><td>每回合开始时双方各抽2张；第1回合抽3张</td></tr>
+<tr><th>手牌上限</th><td>5张；日方6张（将领特性“畑俊六·统筹”）。到上限就不再抽</td></tr>
+<tr><th>洗牌</th><td>牌堆抽完时，把自己的弃牌堆洗匀成新牌堆</td></tr>
+<tr><th>保密</th><td>手牌不给对方看。用过的牌放进弃牌堆，正面朝上</td></tr>
+</table>
+<h3>四种牌</h3>
+<div class="kinds">
+<div class="k-att"><b>进攻卡</b><p>自己进攻时，在宣布支援时选用。每场战斗最多1张。</p></div>
+<div class="k-def"><b>反应卡</b><p>对方进攻你、掷骰之前，可以打1张。数字版会停下来问你。</p></div>
+<div class="k-any"><b>攻防卡</b><p>进攻或防守都能用，按当时的身份算。</p></div>
+<div class="k-now"><b>事件卡</b><p>在自己的移动或战斗阶段直接打出（航空点分配之后）。“调兵遣将”只在中方调令阶段打。</p></div>
+</div>
+<h3>出牌的细节</h3>
+<ul>
+<li>牌上的条件（“守方在丘陵或山地时才能打”等）不满足就不能打。</li>
+<li>卡牌的移栏<b>不受净右移2栏的上限</b>：先把地形、支援、特性等修正相加并封顶，再加上卡牌的移栏。</li>
+<li>“多损1步”“少损1步”在查表之后调整损失；“支援作废”在算比例之前取消对应支援。</li>
+<li><b>弃牌换航空</b>：任何一张牌都可以在航空点分配之后、自己的阶段里弃掉，换1个航空点，当回合有效。</li>
+<li>【毒气】每用一次，日方胜利点−1。</li>
+</ul>
+<div class="ex"><b>例子　湖口再战</b>
+<p>还是第7章的湖口之战（为简单起见不计部队特性）：基础4:1，普通修正合计右1，到5:1。日方再打进攻卡【舰队集中】（目标在长江沿岸，右2），卡牌移栏另算，到6:1（最右一栏）。中方手里有反应卡【长江布雷】：攻方有舰炮支援，可以打。舰炮作废，普通修正从右1变成0；卡牌合计右2左1，净右1。最后是<b>5:1</b>。</p></div>
+<h3>部队特性与将领</h3>
+<p>卡牌版里，一些部队和整条战线有<b>特性</b>（第18章），多数以当时的指挥官命名。特性自动生效，它的移栏算在普通修正里，受净右移2栏的上限。数字版点部队就能在部队卡下方看到它的特性。</p>
+<h3>胜负</h3>
+<p>卡牌版用第13章“卡牌版胜负线”；短剧本见第14章。其余计分与经典版相同，另加【毒气】的扣分。</p>
+</section>
+
+<section class="pb">
+<h2>中方卡牌</h2>
+<p class="mute">共{NC}张，“×2”表示同样的牌有2张。牌面左上角的颜色条：灰蓝＝中方。</p>
+{card_grid('C')}
+</section>
+
+<section class="pb">
+<h2>日方卡牌</h2>
+<p class="mute">共{NJ}张。牌面左上角的颜色条：土黄＝日方。</p>
+{card_grid('J')}
+</section>
+
+<section class="pb">
+<h2>部队特性与将领</h2>
+<h3>日方</h3>
+<table class="tr"><tr><th>特性</th><th>效果</th><th>史实</th></tr>{trait_rows('J')}</table>
+<h3>中方</h3>
+<table class="tr"><tr><th>特性</th><th>效果</th><th>史实</th></tr>{trait_rows('C')}</table>
+<p class="mute">同一场战斗里，中方的兵团将领特性（薛岳、张发奎、陈诚）只算一条：优先薛岳（丘陵、山地），其次张发奎（胜利点或要塞），再次陈诚。</p>
 </section>
 
 
@@ -624,6 +748,13 @@ body = f'''
 <li>调令先激活离日军近、又守着要点的部队；日军靠近3格以内会自动激活，不必浪费调令。</li>
 <li>日军的单个旅团只有2步。找机会从几个方向围住它，右移加断补给，比例会很好看。</li>
 <li>损失按每3步给日方1分，打不过就撤，把兵力留到田家镇和武汉外围。</li></ul></div></div>
+<h3>卡牌版的窍门</h3>
+<table class="kv">
+<tr><th>留一张反应卡</th><td>中方手里总留一张【坚守令】这类反应卡，等日方打要塞、九江这样的硬仗时再用</td></tr>
+<tr><th>卡牌突破封顶</th><td>普通修正已经右2栏时，进攻卡的移栏照样生效，是日方打硬点的关键</td></tr>
+<tr><th>没用的牌换航空</th><td>条件凑不齐的牌，弃掉换1个航空点；攻方每战只能用1点，多出来的留着防守</td></tr>
+<tr><th>毒气要算账</th><td>右2栏很诱人，但每次−1分；只在拿下高分地点时用</td></tr>
+</table>
 <h3>常见的误会</h3>
 <table class="kv">
 <tr><th>控制区</th><td>1步的算子（日方支队、中方抽出的师）没有控制区，挡不住敌人</td></tr>
@@ -634,7 +765,7 @@ body = f'''
 </table>
 </section>
 
-<section>
+<section class="pb">
 <h2>术语表</h2>
 <table class="gloss">
 <tr><th>步</th><td>兵力单位。损失按步计</td><th>控制区</th><td>2步以上算子相邻的6格</td></tr>
@@ -648,6 +779,9 @@ body = f'''
 <tr><th>补给源</th><td>补给线的终点：方框、港口、三镇等</td><th>断补给</th><td>找不到补给线；进攻左2</td></tr>
 <tr><th>旅团</th><td>日方师团的一半，2步</td><th>抽师</th><td>中方军临时分出1步的师</td></tr>
 <tr><th>守备</th><td>第116师团入场后只能在安庆附近，解除要扣分</td><th>突然胜利</th><td>回合结束时立即判定的胜负</td></tr>
+<tr><th>经典版</th><td>只用第一部规则的玩法</td><th>卡牌版</th><td>加上卡牌和部队特性的玩法</td></tr>
+<tr><th>进攻卡 / 反应卡</th><td>进攻时用 / 被进攻时用的卡</td><th>事件卡</th><td>自己阶段直接打出的卡</td></tr>
+<tr><th>弃牌换航空</th><td>任一张牌弃掉换1个航空点</td><th>特性</th><td>部队或将领自带的修正，卡牌版才有</td></tr>
 </table>
 </section>
 
@@ -655,22 +789,42 @@ body = f'''
 <h2>设计笔记</h2>
 <p>武汉会战是抗战中规模最大的会战之一，但在兵棋里很少被单独做成一款游戏。这个设计想抓住三件事：长江是日军的命脉，每打通一段江，日军的运输和补给就往上游延伸一截；中方兵力多但素质参差，派系复杂，调令和激活体现了指挥上的迟缓；时间对日方不利：疾病在8、9月最严重，武汉拿得越晚，日方得分越少，拖到第21回合还要倒扣。</p>
 <p>胜利点的设计让双方都有取舍：日方要快，又不能伤亡太大；中方要拖，又不能把部队打光。平局区间故意很窄，两台电脑对打的平局率在一成左右，大多数对局都会分出胜负。</p>
+<p>第2版加了卡牌版。经典版好推演，但试玩时大家觉得中方“只能等着挨打”，决策太少；卡牌给了防守方在对方回合出手的机会，也把马当布雷、万家岭、苏联志愿航空队这些史实故事带上了桌面。为了不让卡牌压过兵力和地形，普通修正封顶右2栏，只有卡牌能越过这条线，而且每战每方只有一张。</p>
 <p>规则里有些地方为了好玩做了简化：中方的“军”通常包含2到3个师，游戏里按步数表示；日方师团在1938年多数是两旅团四联队的编制，所以默认分成两个旅团。部队数值、增援时间和部署位置都参考了公开的战史资料，数据缺口按合理推断补齐。</p>
 </section>
 
 <section class="pb">
 <h2>数字版怎么玩</h2>
-<figure class="full"><img src="ui.jpg" style="width:100%;border:1px solid #6b5d3e"><figcaption>图3　数字版界面。左边是地图，右边是卷宗面板。</figcaption></figure>
+<p style="text-align:left">数字版是一个网页，电脑浏览器打开就能玩（手机也能看，但电脑上最舒服）。联机正式版地址：<b>wuhan1938.caojieyuan101.workers.dev</b>。</p>
+<div class="two">{shot('ui_title', '图　标题画面：开始作战、设置、音效、规则速查、继续存档')}{shot('ui_scn', '图　选剧本：全役21回合，或马当—九江短剧本')}</div>
+<h3>开一局</h3>
 <table class="kv">
-<tr><th>开始</th><td>开始页先选剧本，再选“AI模式”（和电脑对打）或“对抗模式”（联机或同一台电脑轮流）</td></tr>
-<tr><th>地图</th><td>滚轮或双指缩放，拖动平移。缩小时每格显示一个色块（数字是总步数），放大后显示完整算子</td></tr>
-<tr><th>移动</th><td>点自己的部队，亮起的格都能去：黄色走过去，青色江上运输，紫色铁路。点目标格即可</td></tr>
-<tr><th>叠放</th><td>点叠在一起的算子，整叠会横着摊开，再点要选的那个</td></tr>
-<tr><th>战斗</th><td>红色虚线框是能打的格。点目标，勾选参战部队和支援，面板显示进攻力、防御力和最终比例，再按“掷骰进攻”</td></tr>
-<tr><th>抽师</th><td>中方选中军后，面板“选中”里有抽师、并回按钮；日方没有这类按钮</td></tr>
-<tr><th>结束阶段</th><td>右上角“结束阶段”。“撤销”可以取消本阶段刚做的移动</td></tr>
-<tr><th>查看</th><td>面板四个页签：行动、格子（地形与堆叠）、胜负（当前胜利点）、记录（全部战报）。“控制区”“补给”按钮在地图上显示对应范围</td></tr>
+<tr><th>选剧本</th><td>武汉会战全役（21回合，约三小时）或马当—九江（10回合，约一小时）</td></tr>
+<tr><th>选规则</th><td>经典版或卡牌版（第1章）</td></tr>
+<tr><th>选对手</th><td><b>AI模式</b>：和电脑对打，可选执日方或中方、电脑风格稳健或积极。<b>对抗模式</b>：两个人对打，可新建联机对局（发房间码或邀请链接给对手，断线可重连，也能观战），或在同一台电脑上轮流下</td></tr>
+<tr><th>设置</th><td>电脑速度、回合过场日历、每回合战报与号外、轮到你时自动移镜头；音效里可调总音量和炮声</td></tr>
 </table>
+{shot('ui_cards', '图　卡牌版对局：左边地图，右边卷宗面板，底部是手牌。选中的部队会列出能去的格和它的特性')}
+<h3>基本操作</h3>
+<table class="kv">
+<tr><th>地图</th><td>滚轮或双指缩放，拖动平移。“全图”看整个战场，缩小时每格显示一个色块（数字是总步数）</td></tr>
+<tr><th>移动</th><td>点自己的部队，亮起的格都能去：黄色走过去，青色江上运输，紫色铁路。点目标格，或直接把算子拖过去</td></tr>
+<tr><th>叠放</th><td>点叠在一起的算子，整叠横着摊开，再点要选的那个；鼠标停在上面会预先摊开</td></tr>
+<tr><th>下一支</th><td>中方部队多，面板里有“还没动的部队”列表，按 N 跳到下一支</td></tr>
+<tr><th>战斗</th><td>红色虚线框是能打的格。点目标，勾选参战部队、支援和进攻卡，面板显示最终比例；按住骰子摇一摇，松手掷出</td></tr>
+<tr><th>扣步</th><td>一叠里有几个算子要损失时，会请你逐步点选扣哪个</td></tr>
+<tr><th>出牌</th><td>点手牌看详情；事件卡点“打出”，任何牌都可以“换航空”。对方进攻你时，若有能用的反应卡，会弹出来问你</td></tr>
+<tr><th>撤销与结束</th><td>“撤销”取消本阶段刚做的移动；“结束阶段”进入下一阶段</td></tr>
+<tr><th>查看</th><td>面板四个页签：行动、格子、胜负（当前胜利点）、记录（全部战报）。“控制区”“补给”按钮在地图上显示范围；“速查”是游戏内的规则摘要</td></tr>
+</table>
+<h3>代入感</h3>
+<div class="two">{shot('ui_alm', '图　回合过场：每回合翻一页日历，配当周史实战事')}{shot('ui_doss', '图　部队档案与阶段电令：点部队看它的来历和本局战历')}</div>
+<p>每回合开始有<b>战报电报</b>，重大战果出<b>号外</b>；每个阶段上方是<b>阶段电令</b>（如“军事委员会：着各部即行进入阵地”）。地图放在木桌上，配题签、图例、比例尺（1格约10公里）。</p>
+<div class="two">{shot('ui_end', '图　结局：胜负电报、计分和“本局对史实”，看你比历史快了还是慢了')}<div>
+<p><b>结局</b>：按胜方配结局海报，电报写明各项得分，并把每个要地的失守日期和史实对照（晚几周、早几周）。</p>
+<p><b>和电脑对打</b>：电脑执日方时会按史实路线分配目标、守住要地、凑够比例再打，节奏接近1938年的进程；执中方时会反应补强、守要塞和山地。</p>
+<p><b>存档</b>：单机对局自动保存，标题画面“继续存档”接着打。</p>
+</div></div>
 <div class="end">— 规则书完 —</div>
 </section>
 
@@ -682,7 +836,12 @@ body = f'''
 <h3>移动消耗</h3>
 <table><tr><th></th><th>日</th><th>中</th></tr><tr><td>平原 / 公路</td><td>1</td><td>1</td></tr><tr><td>丘陵、湖沼</td><td>2</td><td>2</td></tr><tr><td>山地</td><td>3</td><td>2</td></tr><tr><td>过河 / 雨天离路进丘陵山地</td><td>+1</td><td>+1</td></tr><tr><td>离开敌方控制区第一格</td><td>+2</td><td>+2</td></tr></table>
 <h3>胜负线</h3>
-<table><tr><td>日方大胜</td><td>{B[0]}+</td><td>日方小胜</td><td>{B[1]}—{B[0] - 1}</td></tr><tr><td>平局</td><td>{B[2]}—{B[1] - 1}</td><td>中方小胜</td><td>{B[3]}—{B[2] - 1}</td></tr><tr><td>中方大胜</td><td>{B[3] - 1}及以下</td><td colspan="2">日方{CAL['jdeadSudden']}个师团被灭 → 中方大胜</td></tr></table>
+<table><tr><th></th><th>日大胜</th><th>日小胜</th><th>平局</th><th>中小胜</th><th>中大胜</th></tr>
+<tr><td>经典版</td><td>{BC[0]}+</td><td>{BC[1]}—{BC[0]-1}</td><td>{BC[2]}—{BC[1]-1}</td><td>{BC[3]}—{BC[2]-1}</td><td>≤{BC[3]-1}</td></tr>
+<tr><td>卡牌版</td><td>{B[0]}+</td><td>{B[1]}—{B[0]-1}</td><td>{B[2]}—{B[1]-1}</td><td>{B[3]}—{B[2]-1}</td><td>≤{B[3]-1}</td></tr></table>
+<p class="mute">日方{CAL['jdeadSudden']}个师团被灭 → 中方大胜；第{CAL.get('wuhanSudden', 15)}回合前拿下三镇 → 日方大胜。</p>
+<h3>卡牌版</h3>
+<table><tr><td>抽牌</td><td>每回合2张（第1回合3张），上限5（日6）</td></tr><tr><td>每战</td><td>攻方1张进攻卡，守方1张反应卡</td></tr><tr><td>卡牌移栏</td><td>不受右2栏上限</td></tr><tr><td>弃1张</td><td>换1个航空点</td></tr></table>
 </div>
 <div><h3>战斗结果表</h3>
 {crt_html}
@@ -695,32 +854,39 @@ body = f'''
 '''
 
 CSS = '''
-@font-face{font-family:"WK";src:url("LXGWWenKai-Medium.ttf")}
-@font-face{font-family:"WKR";src:url("LXGWWenKai-Regular.ttf")}
+@font-face{font-family:"RS";font-weight:400;src:url("fonts/f4.ttf")}
+@font-face{font-family:"RS";font-weight:600;src:url("fonts/f5.ttf")}
+@font-face{font-family:"RS";font-weight:900;src:url("fonts/f6.ttf")}
+@font-face{font-family:"RH";font-weight:400;src:url("fonts/f2.ttf")}
+@font-face{font-family:"RH";font-weight:700;src:url("fonts/f3.ttf")}
+@font-face{font-family:"BN";font-weight:500;src:url("fonts/f0.ttf")}
+@font-face{font-family:"BN";font-weight:700;src:url("fonts/f1.ttf")}
 @page{size:A4;margin:17mm 16mm 18mm;background:#f3ecd8}
-@page:first{margin:0}
 *{box-sizing:border-box}
 html{background:#f3ecd8}
-body{margin:0;font-family:"WenQuanYi Zen Hei",sans-serif;font-size:9.6pt;line-height:1.62;color:#24201a;counter-reset:ch}
-h1,h2,h3,.lg,figcaption,.vp,.ft,.tw{font-family:"WK",serif}
+body{margin:0;font-family:"RS",serif;font-size:9.4pt;line-height:1.62;color:#24201a;counter-reset:ch}
+h1,h2,h3,.lg,.vp,.ft,.tw{font-family:"RS",serif;font-weight:900}
+figcaption{font-family:"RS",serif}
+table{font-family:"RH",sans-serif}
+th{font-weight:700}
 section{margin-top:9mm}
 section.pb{break-before:page;margin-top:0}
-section.cover{break-before:auto;height:297mm;width:210mm;position:relative;overflow:hidden;background:#1d2a20}
-.cv-map{position:absolute;inset:0}
-.cv-tint{position:absolute;inset:0;background:rgba(24,34,26,.5)}
-.cv-map svg{width:100%;height:100%}
-.cv-in{position:absolute;left:18mm;right:18mm;top:48mm;bottom:20mm;color:#f6e7c1;text-align:center}
-.cv-in .seal{width:30mm;height:30mm;margin:0 auto 10mm;border:2.4mm solid #b3261e;border-radius:3mm;color:#d23a2c;font-family:"WK";font-size:21pt;line-height:1.05;display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);background:rgba(246,231,193,.88)}
-.cv-in h1{font-size:62pt;letter-spacing:14pt;margin:0;text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.6);padding-left:14pt}
-.cv-sub{font-family:"WK";font-size:15pt;letter-spacing:3pt;margin-top:4mm;text-shadow:0 1px 3px #000}
-.cv-line{width:60mm;height:0;border-top:.6mm solid #e0b43a;margin:9mm auto}
-.cv-what{font-family:"WK";font-size:22pt;letter-spacing:6pt;color:#fff4d6;text-shadow:0 1px 4px #000}
-.cv-ctr{margin-top:22mm;display:flex;justify-content:center}
-.cv-ctr svg{filter:drop-shadow(0 2mm 2mm rgba(0,0,0,.5))}
-.cv-foot{position:absolute;bottom:0;left:0;right:0;font-size:9pt;letter-spacing:2pt;opacity:.85}
+section.cover{margin-top:0;break-before:auto;height:297mm;width:210mm;position:relative;overflow:hidden;background:#191816}
+.cv-desk{position:absolute;inset:0;background:radial-gradient(ellipse at 38% 45%,#2b2924 0%,#191816 70%)}
+.cv-print{position:absolute;left:16mm;top:24mm;width:118mm;padding:3.2mm;background:#efe6cf;box-shadow:0 3mm 8mm rgba(0,0,0,.6);transform:rotate(-1.2deg)}
+.cv-print img{display:block;width:100%}
+.cv-side{position:absolute;left:146mm;right:12mm;top:30mm;bottom:22mm;color:#e9dfc6}
+.cv-k{font-family:"RS";font-size:11pt;letter-spacing:4pt;color:#c2a25a}
+.cv-t{font-family:"RS";font-weight:900;font-size:40pt;line-height:1.2;writing-mode:vertical-rl;letter-spacing:10pt;margin:8mm 0 0 2mm;height:72mm}
+.cv-line{width:30mm;border-top:.5mm solid #b3261e;margin:6mm 0}
+.cv-what{font-family:"RS";font-weight:600;font-size:15pt;line-height:1.6;letter-spacing:3pt}
+.cv-meta{font-family:"RS";font-size:10pt;line-height:1.8;color:#b9ad92;margin-top:6mm}
+.cv-ctr{margin-top:10mm}
+.cv-ctr svg{filter:drop-shadow(0 1mm 1mm rgba(0,0,0,.6))}
+.cv-foot{position:absolute;bottom:0;left:0;font-family:"RS";font-size:9pt;line-height:1.7;color:#8f866f;letter-spacing:1pt}
 h2{font-size:22pt;margin:0 0 5mm;padding-bottom:2mm;border-bottom:.5mm solid #3a2f1c;position:relative;letter-spacing:2pt}
 h2:not(.nonum){counter-increment:ch}
-h2:not(.nonum)::before{content:counter(ch);display:inline-block;min-width:10mm;height:10mm;line-height:10mm;margin-right:4mm;text-align:center;background:#9a2a17;color:#fff4d6;font-size:15pt;border-radius:1mm;vertical-align:3pt}
+h2:not(.nonum)::before{content:counter(ch);font-family:"BN";font-weight:700;display:inline-block;min-width:10mm;height:10mm;line-height:10mm;margin-right:4mm;text-align:center;background:#9a2a17;color:#fff4d6;font-size:15pt;border-radius:1mm;vertical-align:3pt}
 h2::after{content:"";position:absolute;left:0;right:0;bottom:-1.6mm;border-bottom:.2mm solid #3a2f1c}
 h3{font-size:13pt;margin:5mm 0 2mm;color:#3a2f1c;break-after:avoid}
 h3::before{content:"";display:inline-block;width:1.2mm;height:4mm;background:#9a2a17;margin-right:2mm;vertical-align:-.6mm}
@@ -748,7 +914,7 @@ svg.map{background:#e4d8b4}
 svg.map .vp{fill:#9a2a17;font-weight:700;paint-order:stroke;stroke:#fff8e6;stroke-width:2.2}
 svg.map .ft{fill:#2b2a26;paint-order:stroke;stroke:#fff8e6;stroke-width:2}
 svg.map .tw{fill:#3a2f1c;paint-order:stroke;stroke:#fff8e6;stroke-width:1.8}
-svg text{font-family:"WK","WenQuanYi Zen Hei"}
+svg text{font-family:"RS",serif;font-weight:600}
 .terr{display:flex;gap:4mm;margin:1mm 0 2mm}
 .terr>div{text-align:center;font-size:8.6pt}.terr svg{width:20mm;height:20mm;display:block}
 .gallery{display:flex;gap:5mm;align-items:flex-end;margin:1mm 0 3mm;flex-wrap:wrap}
@@ -756,15 +922,15 @@ svg text{font-family:"WK","WenQuanYi Zen Hei"}
 .gallery svg{display:block;margin:0 auto}
 .flow{display:flex;flex-direction:column;gap:2mm;margin:3mm 0}
 .flow .ph{display:grid;grid-template-columns:34mm 1fr;border:.3mm solid #8a7a55;border-radius:1.2mm;overflow:hidden;background:#fbf6e8}
-.flow .ph b{font-family:"WK";font-size:11pt;padding:3mm;color:#fff4d6;display:flex;align-items:center}
+.flow .ph b{font-family:"RS";font-size:11pt;padding:3mm;color:#fff4d6;display:flex;align-items:center}
 .flow .ph span{padding:3mm 4mm;line-height:1.9}
-.flow .b b{background:#6b5d3e}.flow .j b{background:#9a7414}.flow .c b{background:#2d5d9f}
+.flow .b b{background:#5d5442}.flow .j b{background:#a8823a}.flow .c b{background:#4f6c87}
 .flow em{font-style:normal;background:#f1d98e;padding:.3mm 1.5mm;border-radius:.8mm}
 .flow em.c{background:#c9d8ef}
 .note,.warn,.ex,.scen{padding:3mm 4mm;margin:3mm 0;border-radius:1mm;break-inside:avoid}
 .note{background:#e9dfc2;border-left:1.4mm solid #6b5d3e}
 .warn{background:#fbf3e6;border:.35mm solid #b3261e}
-.warn b,.note b,.ex>b{font-family:"WK";font-size:10.5pt}
+.warn b,.note b,.ex>b{font-family:"RS";font-size:10.5pt}
 .ex{background:#e6dcc0;border:.25mm solid #a8956a}
 .ex svg.map{width:100%;border:.3mm solid #3a2f1c}
 .scen{background:#ece2c6;border:.4mm double #6b5d3e;margin-top:6mm}
@@ -772,35 +938,79 @@ svg text{font-family:"WK","WenQuanYi Zen Hei"}
 svg.hx{width:100%}
 .split{display:flex;flex-direction:column;gap:3mm;margin:2mm 0 3mm}
 .split>div{display:flex;align-items:center;gap:4mm;background:#fbf6e8;border:.25mm solid #b8a77d;border-radius:1mm;padding:2mm 3mm}
-.sp-t{width:48mm;font-family:"WK";font-size:10.5pt}
+.sp-t{width:48mm;font-family:"RS";font-size:10.5pt}
 .arr{font-size:16pt;color:#9a2a17}
 .sp-n{font-size:9pt;color:#5a4c30}
 .bands{display:grid;grid-template-columns:repeat(5,1fr);margin:3mm 0 4mm;text-align:center;font-size:8.6pt;break-inside:avoid}
-.bands>div{padding:2.5mm 1mm;color:#fff}.bands b{font-family:"WK";font-size:11.5pt}
-.cb2{background:#1d3f70}.cb1{background:#4777b8}.dr{background:#8a7a55}.jb1{background:#c8961a}.jb2{background:#8a5a08}
-.toc ol{font-family:"WK";font-size:14pt;line-height:2.15;columns:2;column-gap:12mm;padding-left:10mm;margin:6mm 0 10mm}
+.bands>div{padding:2.5mm 1mm;color:#fff}.bands b{font-family:"RS";font-size:11.5pt}
+.cb2{background:#2f4a63}.cb1{background:#6f8aa3}.dr{background:#8a7f68}.jb1{background:#c2a25a}.jb2{background:#86642a}
+.toc ol{font-family:"RS";font-size:14pt;line-height:2.15;columns:2;column-gap:12mm;padding-left:10mm;margin:6mm 0 10mm}
 .toc li::marker{color:#9a2a17;font-weight:700}
 .legend{break-inside:avoid;display:grid;grid-template-columns:1fr 1fr;gap:1.4mm 6mm;margin:1mm 0 3mm;font-size:8.6pt}
 .legend>div{display:flex;align-items:center;gap:3mm}.legend svg{width:16mm;height:8mm;flex:none}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:4mm 0}
 .sides>div{border-radius:1.2mm;padding:3mm 4mm;break-inside:avoid}
-.sides b{font-family:"WK";font-size:12pt;display:block;margin-bottom:1.5mm}
-.sj{background:#f4e3b0;border-top:1.6mm solid #9a7414}.sc{background:#d9e3f2;border-top:1.6mm solid #2d5d9f}
+.sides b{font-family:"RS";font-size:12pt;display:block;margin-bottom:1.5mm}
+.sj{background:#f1e6c4;border-top:1.6mm solid #b08d3e}.sc{background:#dde4ea;border-top:1.6mm solid #4f6c87}
 .sides ul{padding-left:4.5mm;margin:0}.sides p{margin:0}
 .tl{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm;margin:2mm 0 4mm}
 .tl>div{background:#fbf6e8;border:.25mm solid #b8a77d;border-left:1.2mm solid #9a2a17;padding:1.5mm 2mm;font-size:8pt;line-height:1.35}
-.tl b{font-family:"WK";font-size:10.5pt;color:#9a2a17;margin-right:1.5mm}.tl i{font-style:normal;color:#6b5d3e;font-size:7.5pt}.tl span{display:block}
+.tl b{font-family:"RS";font-size:10.5pt;color:#9a2a17;margin-right:1.5mm}.tl i{font-style:normal;color:#6b5d3e;font-size:7.5pt}.tl span{display:block}
 table.gloss th{width:20mm;background:#e4d6ae}
 .quick table{font-size:8pt}.quick table.crt td,.quick table.crt th{font-size:7.2pt;padding:.6mm .4mm}
 ol.steps.small li{font-size:8.8pt}
-svg .num{font-family:"WenQuanYi Zen Hei";paint-order:stroke;stroke:#fff8e6;stroke-width:1.6}
-.end{text-align:center;font-family:"WK";color:#6b5d3e;margin-top:10mm;letter-spacing:4pt}
+svg .num{font-family:"RH";paint-order:stroke;stroke:#fff8e6;stroke-width:1.6}
+.end{text-align:center;font-family:"RS";color:#6b5d3e;margin-top:10mm;letter-spacing:4pt}
+
+.toc2{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin-top:4mm}
+.toc2 ol{font-family:"RS";font-weight:600;font-size:12.5pt;line-height:2;padding-left:9mm;margin:1mm 0 4mm}
+.toc2 li::marker{color:#9a2a17;font-family:"BN";font-weight:700}
+.tp{font-family:"RS";font-size:12pt;color:#9a2a17;letter-spacing:2pt;border-bottom:.3mm solid #b8a77d;padding-bottom:1mm;margin-top:2mm}
+.pstrow{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin:5mm 0 2mm}
+.pstrow.two2{grid-template-columns:1fr 1fr;gap:6mm;width:52%;margin-left:auto;margin-right:auto}
+figure.pst{margin:0;break-inside:avoid}
+figure.pst img{display:block;width:100%;box-shadow:0 .8mm 2mm rgba(0,0,0,.35);border:.2mm solid #6b5d3e}
+figure.pst figcaption{font-size:8pt}
+figure.pst.fr{float:right;width:44mm;margin:1mm 0 3mm 6mm}
+figure.shot{margin:2mm 0 3mm;break-inside:avoid}
+figure.shot img{display:block;width:100%;border:.3mm solid #3a2f1c;box-shadow:0 .8mm 2mm rgba(0,0,0,.3)}
+figure.shot figcaption{font-size:8.2pt;text-align:left}
+table.vers th:first-child{width:22mm}
+table.tr td:first-child{width:30mm;white-space:nowrap}table.tr td:nth-child(3){width:58mm;font-size:8pt}
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:2mm 0 4mm}
+.kinds>div{background:#fbf6e8;border:.25mm solid #b8a77d;border-top:1.4mm solid #5d5442;padding:2mm 2.5mm;font-size:8.6pt;line-height:1.5}
+.kinds b{font-family:"RS";font-weight:900;font-size:11pt;display:block;margin-bottom:1mm}
+.kinds .k-att{border-top-color:#9a2a17}.kinds .k-def{border-top-color:#4f6c87}.kinds .k-any{border-top-color:#86642a}
+.kinds p{margin:0}
+.gcs{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.gc{background:#f6f1e3;border:.3mm solid #8c836c;border-radius:1.2mm;padding:0 3mm 2.6mm;position:relative;break-inside:avoid;box-shadow:0 .6mm 1.4mm rgba(0,0,0,.25);display:flex;flex-direction:column;min-height:46mm}
+.gc::before{content:"";display:block;height:2.2mm;margin:0 -3mm 2mm;border-radius:1.2mm 1.2mm 0 0;background:#6f8aa3}
+.gc.J::before{background:#a8823a}
+.gc-t{display:flex;justify-content:space-between;font-family:"RH";font-size:7.6pt;color:#6b6350}
+.gc-t i{font-style:normal;font-family:"BN";font-weight:700;font-size:10pt;color:#3a2f1c}
+.gc.w-def .gc-t span,.gc.w-any .gc-t span{color:#8a2a20}
+.gc-n{font-family:"RS";font-weight:900;font-size:15pt;line-height:1.25;margin:.6mm 0 1.6mm;color:#1d1b16}
+.gc-x{font-family:"RH";font-size:8.8pt;line-height:1.5;color:#24201a}
+.gc-w{font-family:"RH";font-size:7.4pt;color:#8a2a20;margin-top:1mm}
+.gc-h{margin-top:auto;padding-top:2mm;border-top:.2mm dashed #b8a77d;font-family:"RS";font-size:7.8pt;line-height:1.5;color:#5d5442}
+section.part{height:263mm;display:flex;align-items:center;justify-content:center;text-align:center}
+.part-k{font-family:"RS";font-size:14pt;letter-spacing:6pt;color:#9a2a17}
+.part-t{font-family:"RS";font-weight:900;font-size:48pt;letter-spacing:12pt;margin:4mm 0 2mm;padding-left:12pt}
+.part-s{font-family:"RS";font-size:12pt;color:#5d5442;letter-spacing:2pt;margin-bottom:8mm}
+section.part .pstrow.two2{width:120mm}
 '''
 
 doc = f'<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>武汉会战1938 · 规则书</title><style>{CSS}</style></head><body>{DEFS}{body}</body></html>'
 open(os.path.join(OUT, 'rulebook.html'), 'w').write(doc)
-for f in ['LXGWWenKai-Medium.ttf', 'LXGWWenKai-Regular.ttf']:
-    src = os.path.join('/tmp/fonts', f)
-    if os.path.exists(src) and not os.path.exists(os.path.join(OUT, f)):
-        shutil.copy(src, os.path.join(OUT, f))
+FD = os.environ.get('RB_FONTS', '/tmp/rbfonts'); os.makedirs(os.path.join(OUT, 'fonts'), exist_ok=True)
+# 字体按全书用到的字做子集：小文件，打印时不会退成 Type 3 字形
+from fontTools import subset as _ss
+_txt = ''.join(sorted(set(html.unescape(doc)) | set(chr(c) for c in range(32, 127)) | set('，。、；：？！“”‘’（）《》【】—…·０１２３４５６７８９＋－×÷≤≥→←')))
+for i in range(7):
+    f = f'f{i}.ttf'
+    if not os.path.exists(os.path.join(FD, f)):
+        continue
+    o = _ss.Options(); o.layout_features = ['*']; o.name_IDs = ['*']; o.notdef_outline = True
+    ft = _ss.load_font(os.path.join(FD, f), o); sub = _ss.Subsetter(o); sub.populate(text=_txt); sub.subset(ft)
+    _ss.save_font(ft, os.path.join(OUT, 'fonts', f), o)
 print('ok', os.path.join(OUT, 'rulebook.html'))
