@@ -748,7 +748,7 @@ details.help p{margin:6px 0 0}
       <button type="button" class="opt" data-ver="classic" role="radio"><b>增强版</b><span>经典版加支援算子（炮兵、飞机、舰艇、战车、工兵、要塞炮，在范围内把支援力加进战斗）和中方调令（反击令、破坏、预备队）。长江要一段一段打通。</span><i>经典版＋支援算子 · 调令</i></button>
       <button type="button" class="opt" data-ver="cards" role="radio"><b>卡牌版</b><span>双方各有一副史实卡，有进攻卡、反应卡和事件卡，再加上12位将领和部队特性。防守方在对方回合也能出手。</span><i>中方16张 · 日方18张</i></button>
     </div>
-    <p class="lock" id="lockNote" hidden>测试期间本网站只开放经典版 · 武汉会战全役（AI模式、同机、联机都一样）。</p>
+    <p class="lock" id="lockNote" hidden></p>
     <div class="fogpick"><span class="fl">战争迷雾</span><span class="fopts" role="radiogroup" aria-label="战争迷雾"><button type="button" class="fo" data-fog="off" role="radio">关<small>全图可见</small></button><button type="button" class="fo" data-fog="light" role="radio">轻度<small>看得到位置，相邻才知兵力</small></button><button type="button" class="fo" data-fog="std" role="radio">标准<small>相邻看正面，日2格/中3格看背面，更远看不到</small></button></span></div>
     <select id="scenSel" hidden><option value=""></option><option value="jj"></option></select><select id="verSel" hidden><option value="cards"></option><option value="classic0"></option><option value="classic"></option></select>
     <p class="mute" id="scenNote" hidden></p>
@@ -2464,16 +2464,22 @@ function closeSheets(){ document.querySelectorAll('#lobby .sheet').forEach(e => 
 function openSheet(id){ closeSheets(); $(id).hidden = false; syncOpts(); }
 function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').checked = lsGet('wh-news') !== '0'; $('#optCal').checked = lsGet('wh-cal') !== '0'; $('#optCam').checked = lsGet('wh-cam') !== '0';
   $('#optSnd').checked = SND.on; $('#optVol').value = Math.round(SND.vol*100); $('#optVolN').textContent = Math.round(SND.vol*100); $('#optBoom').value = Math.round(SND.boom*100); $('#optBoomN').textContent = Math.round(SND.boom*100); }
-function fogPick(){ const v = lsGet('wh-fog') || 'std'; return v === 'off' ? undefined : v; }
+function fogPick(){ const v = locked('fog') ? LOCK.fog : lsGet('wh-fog') || 'std'; return v === 'off' ? undefined : v; }
 function pickFog(v){ document.querySelectorAll('#lobby [data-fog]').forEach(b => { const on = b.dataset.fog === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); }
 const pickOpt = (sel, attr, v) => { $(sel).value = v; document.querySelectorAll(`#lobby [data-${attr}]`).forEach(b => { const on = b.dataset[attr] === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
-const LOCK = window.WH_LOCK || null;   // 联机网站群测期间只开放一个版本+剧本（online/src/lock.js 经 build.mjs 注入；服务器建房也按它强制）
-if (LOCK) {
-  document.querySelectorAll('#lobby .sc[data-scn]').forEach(b => b.hidden = b.dataset.scn !== LOCK.scen); $('#lobby .scards').classList.add('one');
-  document.querySelectorAll('#lobby .opt[data-ver]').forEach(b => b.hidden = b.dataset.ver !== LOCK.ver); $('#lobby .pick.ver').classList.add('one');
-  $('#lockNote').hidden = false;
+// 联机网站限定的玩法：启动时从服务器 /api/ping 读（来源 online/src/lock.js，服务器建房也按它强制）。Claude 里的对战页没有限定。
+let LOCK = null;
+const locked = k => !!LOCK && Object.hasOwn(LOCK, k);
+const LOCK_NAME = {ver: {classic0: '经典版', classic: '增强版', cards: '卡牌版'}, scen: {'': '武汉会战全役', jj: '马当—九江短剧本'}, fog: {off: '不开战争迷雾', light: '固定轻度迷雾', std: '固定标准迷雾'}};
+function lockUI(L){
+  LOCK = L && typeof L === 'object' ? L : null; if (!LOCK) return;
+  if (locked('scen')) { document.querySelectorAll('#lobby .sc[data-scn]').forEach(b => b.hidden = b.dataset.scn !== LOCK.scen); $('#lobby .scards').classList.add('one'); pickOpt('#scenSel', 'scn', LOCK.scen); }
+  if (locked('ver')) { document.querySelectorAll('#lobby .opt[data-ver]').forEach(b => b.hidden = b.dataset.ver !== LOCK.ver); $('#lobby .pick.ver').classList.add('one'); pickOpt('#verSel', 'ver', LOCK.ver); }
+  if (locked('fog')) $('#lobby .fogpick').hidden = true;
+  const parts = ['ver', 'scen', 'fog'].filter(locked).map(k => LOCK_NAME[k][LOCK[k]] || LOCK[k]);
+  if (parts.length) { $('#lockNote').textContent = `测试期间本网站限定：${parts.join(' · ')}（AI模式、同机、联机都一样）。`; $('#lockNote').hidden = false; }
 }
-pickOpt('#verSel', 'ver', LOCK ? LOCK.ver : lsGet('wh-ver') || 'classic'); pickFog(lsGet('wh-fog') || 'std'); pickOpt('#scenSel', 'scn', LOCK ? LOCK.scen : lsGet('wh-scn') || '');
+pickOpt('#verSel', 'ver', lsGet('wh-ver') || 'classic'); pickFog(lsGet('wh-fog') || 'std'); pickOpt('#scenSel', 'scn', lsGet('wh-scn') || '');
 $('#lobby').addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
   if (go) { const k = go.dataset.go; SND.play('select');
@@ -2481,10 +2487,10 @@ $('#lobby').addEventListener('click', e => {
     if (k === 'ref') { $('#refbox').hidden = false; return; }
     return goScr(k); }
   const sc = e.target.closest('.sc[data-scn]');
-  if (sc) { if (!LOCK) { pickOpt('#scenSel', 'scn', sc.dataset.scn); lsSet('wh-scn', sc.dataset.scn); } SND.play('card'); return goScr('setup'); }
+  if (sc) { if (!locked('scen')) { pickOpt('#scenSel', 'scn', sc.dataset.scn); lsSet('wh-scn', sc.dataset.scn); } SND.play('card'); return goScr('setup'); }
   const fb = e.target.closest('[data-fog]'); if (fb) { pickFog(fb.dataset.fog); lsSet('wh-fog', fb.dataset.fog); SND.play('select'); return; }
   const vb = e.target.closest('[data-ver]');
-  if (vb) { if (!LOCK) { pickOpt('#verSel', 'ver', vb.dataset.ver); lsSet('wh-ver', vb.dataset.ver); } SND.play('select'); return; }
+  if (vb) { if (!locked('ver')) { pickOpt('#verSel', 'ver', vb.dataset.ver); lsSet('wh-ver', vb.dataset.ver); } SND.play('select'); return; }
   if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet')) return closeSheets();
   const tr = e.target.closest('[data-try]'); if (tr) { const was = SND.on; SND.on = true; SND.play(tr.dataset.try); SND.on = was; }
 });
@@ -2611,6 +2617,7 @@ async function boot(){
   if (!myId) { myId = lsGet('wh-me') || ('local-' + Math.random().toString(36).slice(2,8)); lsSet('wh-me', myId); }
   if (room) { try { room.onPeers(ch => { const others = (ch.peers||[]).filter(p => !p.isMe && p.kind === 'viewer'); $('#online').textContent = others.length ? `另有${others.length}人在看这个页面` : ''; }, () => {}); } catch(e){} }
   SRV = !!window.WH_SERVER;   // 联机服务器部署时由 online/build.mjs 注入
+  if (SRV) lockUI(await fetch('/api/ping').then(r => r.json()).then(p => p.lock).catch(() => null));   // 服务器限定的玩法（online/src/lock.js）
   await showLobby();
   const rq = new URLSearchParams(location.search).get('room'); if (SRV && rq) srvJoin(rq);
 }
