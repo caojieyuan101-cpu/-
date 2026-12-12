@@ -1111,7 +1111,11 @@ class Game {
     if (!st.entered) { st.entered = true; this.enter(ph); if (st.result) return 'over'; if (!phaseOwner(ph)) { this.next(); } return 'progress'; }
     const o = phaseOwner(ph);
     if (!o) { this.next(); return 'progress'; }
-    if (st.ctrl[o] !== 'ai') return 'wait';
+    if (st.ctrl[o] !== 'ai') {   // 整改第三期：没事可做的阶段（每阶段开头查一次）自动跳过，战报记一笔
+      const key = st.turn + '/' + st.pi; if (st.idleChk === key) return 'wait';
+      st.idleChk = key; const why = this.idleWhy(ph); if (!why) return 'wait';
+      this.say(`${PHASE_NAME[phaseKind(ph)] || ph}${this.armyOf(ph) ? `（${this.armyOf(ph)}）` : ''}：${why}，自动跳过`, o); this.next(); return 'progress';
+    }
     if (st.cards && st.aiCardPh !== st.turn + ph) { st.aiCardPh = st.turn + ph; this.aiNowCards(o); }
     const ai = this.ai[o]; const k = phaseKind(ph); this.index();
     if (k === 'C-setup') this.endSetup();   // 电脑中方不改部署
@@ -1123,6 +1127,20 @@ class Game {
     else if (k === 'J-combat') { if (ai.combatStep(this, this.armyOf(ph))) return 'progress'; }
     else if (k === 'C-combat') { if (ai.combatStep(this)) return 'progress'; }
     this.index(); this.next(); return 'progress';
+  }
+  /* 真人的这个阶段有没有事可做；没有就返回原因（只在经典版第二期规则下用，卡牌版留着出牌的机会） */
+  idleWhy(ph) {
+    if (!this.p2() || this.st.pending) return null;
+    const k = phaseKind(ph), st = this.st; this.index();
+    const C = st.units.filter(u => u.side === 'C' && ground(u) && onMap(u));
+    if (k === 'C-act') return C.some(u => !u.active && this.activateCost(u) <= st.orders) ? null : st.orders ? '没有要激活的部队' : '没有调令';
+    if (k === 'C-react') return C.some(u => Object.keys(this.moveOptions(u)).length) ? null : '没有部队能反应';
+    if (k === 'J-combat' || k === 'C-combat') {
+      const side = k[0], foes = new Set(st.units.filter(u => u.side !== side && ground(u) && onMap(u)).map(u => u.loc));
+      for (const h of foes) if (this.attackers(side, h).length) return null;
+      return '没有能打的目标';
+    }
+    return null;
   }
   run(limit = 100000) { let r; while (limit-- > 0 && (r = this.step()) === 'progress'); return r; }
 

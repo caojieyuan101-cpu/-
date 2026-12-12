@@ -73,9 +73,10 @@ const goto = (g, pred, max = 200) => { for (let i = 0; i < max && !pred(g) && !g
 
 // ---------- 规1 放开反击 ----------
 { const g = mk(); run(g); g.doEnd('C'); run(g);
-  goto(g, x => /^J-combat/.test(x.ph));
-  // 摆一个局面：第6师团一旅在潜山东侧打第20军
+  goto(g, x => /^J-move/.test(x.ph));
+  // 摆一个局面：第6师团一旅在潜山东侧打第20军（移动阶段摆好，免得战斗阶段因为没目标被自动跳过）
   const j = put(g, 'J6', '3320'), c = g.unit('C20'); put(g, 'C146', '3018');   // 第20军独守潜山 3219
+  j.moved = true; goto(g, x => /^J-combat/.test(x.ph));
   g.unit('J6').fought = false; c.temp = 0;
   const att = g.attackers('J', '3219').map(u => u.id);
   t('日军能进攻潜山', att.includes('J6'), att.join());
