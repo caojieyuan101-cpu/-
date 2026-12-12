@@ -388,7 +388,7 @@ class JapanAI {
     if (g.sup && g.sup()) return this.combatSup(g, army, mine);
     if (g.enh() && this.bombard(g, army)) return true;
     const tg = new Map();
-    for (const u of mine) for (const n of nbrs(u.loc)) if (g.occ(n, 'C').length && !yz(u.loc, n)) { if (!tg.has(n)) tg.set(n, []); tg.get(n).push(u); }
+    for (const u of mine) for (const n of nbrs(u.loc)) if (g.occ(n, 'C').length && !yz(u.loc, n) && !(g.landBar && g.landBar(u, n))) { if (!tg.has(n)) tg.set(n, []); tg.get(n).push(u); }   // 第二期：刚登陆的部队不能打要塞
     let best = null;
     const pl = this.planOn(g);
     for (const [h, att] of tg) {

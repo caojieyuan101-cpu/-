@@ -5,7 +5,7 @@ let pass = 0, fail = 0; const ok = (n, c, i = '') => { c ? pass++ : fail++; cons
 
 // 1. 老写法（不带 lobby）：建房就能走，和以前一样；老房间没有 started 字段也按已开局算
 { const room = newRoom({code: 'ABC234', ver: 'classic0', seed: 7});
-  ok('不带 lobby 的房间直接能走', room.started === undefined && !apply(room, 'J', {op: 'doEnd', args: []}).err);
+  ok('不带 lobby 的房间直接能走（先是中方开局部署）', room.started === undefined && !apply(room, 'C', {op: 'doEnd', args: []}).err && !apply(room, 'J', {op: 'doEnd', args: []}).err);
   ok('已开局的房间不能再点准备', !!setReady(room, 'J', true).err); }
 
 // 2. 带 lobby：双方入座并都就绪才开局
@@ -25,11 +25,12 @@ let pass = 0, fail = 0; const ok = (n, c, i = '') => { c ? pass++ : fail++; cons
   r = setReady(room, 'J', true);
   ok('双方都就绪：开局', r.started === true && room.started === true && room.startedAt > 0);
   ok('开局后不能再改准备', !!setReady(room, 'C', false).err);
-  ok('开局后日方可以走', !apply(room, 'J', {op: 'doEnd', args: []}).err);
+  ok('开局后先是中方开局部署：日方还不能走', !!apply(room, 'J', {op: 'doEnd', args: []}).err && !apply(room, 'C', {op: 'doEnd', args: []}).err);
+  ok('中方部署完，日方可以走', !apply(room, 'J', {op: 'doEnd', args: []}).err);
   ok('开局后仍然按回合：还没轮到的日方被拒绝', !!apply(room, 'J', {op: 'doEnd', args: []}).err);
   // 用时：两步之间的等待算在走这一步的人头上，超过5分钟按5分钟
   room.updated = Date.now() - 90 * 1000; apply(room, 'C', {op: 'doEnd', args: []});
-  ok('用时记在走子一方头上', room.think.C >= 89000 && room.think.C <= 92000 && room.cmds.C === 1, JSON.stringify(room.think));
+  ok('用时记在走子一方头上', room.think.C >= 89000 && room.think.C <= 92000 && room.cmds.C === 2, JSON.stringify(room.think));
   const o = new WH.Game(room.st).owner();
   room.updated = Date.now() - 3600 * 1000; apply(room, o, {op: 'doEnd', args: []});
   ok('离开太久只算5分钟', room.think[o] - (o === 'C' ? 90000 : 0) <= 301000 + 2000, JSON.stringify(room.think));

@@ -23,6 +23,10 @@ ok('第三人观战', (await st(p3)).sides.length === 0);
 // 整改第一期：双方都点了“准备好了”才开局
 await p1.click('#roomcard [data-rm="ready"]'); await p2.click('#roomcard [data-rm="ready"]');
 await p1.waitForFunction(() => __whGame.net.info && __whGame.net.info.started === true, null, {timeout: 8000});
+// 整改第二期：开局先是中方部署，中方点完成后日方才走
+await p2.waitForFunction(() => __whGame.actor() === 'C' && __whGame.g.st.setup0, null, {timeout: 8000});
+await W(p2, () => __whGame.g.doEnd('C'));
+await p1.waitForFunction(() => __whGame.actor() === 'J', null, {timeout: 8000});
 ok('双方就绪后开局', await W(p1, () => __whGame.actor() === 'J'));
 // 日方找一支能动的部队移动
 const mv = await W(p1, () => { const g = __whGame.g; for (let k = 0; k < 1; k++) for (const u of g.st.units.filter(u => u.side === 'J' && u.kind === 'unit' && /^\d{4}$/.test(u.loc))) { const o = Object.keys(g.moveOptions(u)); if (o.length) return [u.id, o[0], u.loc]; } return null; });

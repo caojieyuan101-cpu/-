@@ -7,13 +7,16 @@ export {WH};
 
 // 允许的操作；true = 本阶段内可以撤销（不含掷骰）
 export const OPS = {doMove: true, doAttach: true, doBlockade: true, doRelease: true, doActivate: true, doSplit: true, doMerge: true,
-  doAttack: false, doLoss: false, doHold: false, doAdvance: false, doEnd: false, doPlay: false, doAirCard: false, doReact: false, doBombard: false, doRecon: true, doIntercept: true, doOrder: true, doSkill: true, doRepair: true};
+  doDeployReset: true, doAttack: false, doLoss: false, doHold: false, doAdvance: false, doEnd: false, doPlay: false, doAirCard: false, doReact: false, doBombard: false, doRecon: true, doIntercept: true, doOrder: true, doSkill: true, doRepair: true};
 const UNDO_MAX = 40;
 const IDLE_CAP = 5 * 60000;   // 算用时：两步之间隔了5分钟以上按5分钟算（人走开了）
 
 // lobby=true：先在房间里等，双方都入座并点了“准备好了”才开局（联机服务器建房都带这个；老房间没有 started 字段，按已开局算）
-export function newRoom({code, scen, ver, seed, fog, lobby}) {
-  const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' || ver === 'classic0' ? ver : 'classic', seed, fog: fog === 'std' || fog === 'light' ? fog : undefined}).st;
+// p2=false：不带整改第二期规则（online/src/lock.js 的 P2 开关）；handi：让分，加在日方胜利点上（负数＝让给中方），最多±5
+export function newRoom({code, scen, ver, seed, fog, lobby, p2, handi}) {
+  const opts = {}; if (p2 === false) opts.p2 = false;
+  const h = Math.max(-5, Math.min(5, Math.round(+handi) || 0)); if (h) opts.handi = h;
+  const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' || ver === 'classic0' ? ver : 'classic', seed, fog: fog === 'std' || fog === 'light' ? fog : undefined, opts}).st;
   const g = new WH.Game(st); g.index(); settle(g);
   const room = {code, st: g.st, ver: 1, seats: {J: null, C: null}, undo: {J: [], C: []}, created: Date.now(), updated: Date.now(), think: {J: 0, C: 0}, cmds: {J: 0, C: 0}};
   if (lobby) { room.started = false; room.ready = {J: false, C: false}; }
@@ -28,6 +31,44 @@ export function setReady(room, side, on) {
   if (room.seats.J && room.seats.C && room.ready.J && room.ready.C) { room.started = true; room.startedAt = Date.now(); room.updated = room.startedAt; }
   room.ver += 1;
   return {ok: true, started: room.started === true};
+}
+
+/* ---------- 换边再战 ----------
+   一局打完，双方都点了「换边再战」就在同一个房间再开一局：座位对调（座位口令跟着人走），让分也跟着人走（符号取反）。
+   两局各当一次日军，比谁当日军时的分数高；突然胜利按固定分算（日方：大胜线+10；中方：中方小胜线−10）。 */
+const SUDDEN = 10;
+export function seriesScore(st) {
+  const r = st.result; if (!r) return null;
+  if (!r.sudden) return r.vp;
+  const B = WH.Game.bandsOf(st), k = (WH.P2 && WH.P2.sudden) || SUDDEN;
+  return /^J/.test(r.band) ? Math.max(r.vp, B[0] + k) : Math.min(r.vp, B[3] - k);
+}
+// 一局的简要战果（房间里留着，算两局合计用）
+function gameLine(room) {
+  const st = room.st, r = st.result || {}, nm = s => (room.seats[s] && room.seats[s].name) || '';
+  return {no: room.game || 1, names: {J: nm('J'), C: nm('C')}, vp: r.vp ?? null, band: r.band || '', sudden: !!r.sudden, turn: r.turn || st.turn, score: seriesScore(st), handi: (st.opts && st.opts.handi) || 0};
+}
+function cfgOf(st) {   // 照上一局的玩法再开
+  const o = st.opts || {}, c0 = st.ver === 'classic' && !o.sup && !o.enh;
+  const opts = c0 ? {c2: !!o.c2, p2: !!o.p2} : {}; if (o.handi) opts.handi = -o.handi;
+  return {scen: st.scen || undefined, ver: st.ver !== 'classic' ? 'cards' : c0 ? 'classic0' : 'classic', fog: st.fog === 'std' || st.fog === 'light' ? st.fog : undefined, opts};
+}
+export function voteRematch(room, side, on) {
+  if (side !== 'J' && side !== 'C') return {err: '观战不能提议再战'};
+  if (!room.st.result) return {err: '这一局还没打完'};
+  room.again = room.again || {J: false, C: false}; room.again[side] = !!on;
+  if (!(room.again.J && room.again.C && room.seats.J && room.seats.C)) { room.ver += 1; return {ok: true}; }
+  (room.hist = room.hist || []).push(gameLine(room));
+  const g = WH.Game.create(Object.assign({ctrl: {J: 'human', C: 'human'}}, cfgOf(room.st))); g.index(); settle(g);
+  [room.seats.J, room.seats.C] = [room.seats.C, room.seats.J];
+  const now = Date.now();
+  Object.assign(room, {st: g.st, undo: {J: [], C: []}, again: null, logged: false, game: (room.game || 1) + 1, think: {J: 0, C: 0}, cmds: {J: 0, C: 0}, started: true, startedAt: now, updated: now});
+  room.ver += 1;
+  return {ok: true, swapped: true};
+}
+// 房间面板和终局页用：第几局、之前各局战果、谁点了再战
+export function seriesInfo(room) {
+  return {game: room.game || 1, hist: room.hist || [], again: room.again ? {J: !!room.again.J, C: !!room.again.C} : null, score: room.st.result ? seriesScore(room.st) : null};
 }
 
 // 自动阶段一直走到需要人操作
@@ -74,10 +115,13 @@ function bump(room, side) {
 
 // 一局结束后的战果摘要（对局记录用）：只有昵称和战果，没有座位口令、局面
 export function summary(room) {
-  const st = room.st, r = st.result || {}, g = new WH.Game(st), now = Date.now();
+  const st = room.st, r = st.result || {}, g = new WH.Game(st), now = Date.now(); g.index();
   const cnt = re => (st.log || []).filter(e => re.test(e.text)).length, nm = s => (room.seats[s] && room.seats[s].name) || '';
   const began = room.startedAt || room.created, mins = x => Math.round((x || 0) / 60000);
-  return {code: room.code, at: now, ver: st.ver, c2: !!(st.opts && st.opts.c2), enh: !!(st.opts && (st.opts.enh || st.opts.sup)), scen: st.scen || '', fog: st.fog || '',
+  const hist = room.hist || [], prev = (room.game || 1) % 2 === 0 ? hist[hist.length - 1] : null;   // 第2、4…局：带上同一轮的上一局，记录里能看两局合计
+  return {code: room.code, at: now, ver: st.ver, c2: !!(st.opts && st.opts.c2), p2: !!(st.opts && st.opts.p2), handi: (st.opts && st.opts.handi) || 0, deployed: st.deployed ?? null,
+    game: room.game || 1, score: seriesScore(st), prev: prev ? {names: prev.names, vp: prev.vp, band: prev.band, score: prev.score, sudden: prev.sudden} : null,
+    hankou: g.control('0619') === 'J', enh: !!(st.opts && (st.opts.enh || st.opts.sup)), scen: st.scen || '', fog: st.fog || '',
     names: {J: nm('J'), C: nm('C')}, band: r.band || '', vp: r.vp ?? null, sudden: !!r.sudden, turn: r.turn || st.turn,
     parts: g.vpParts(), events: Object.assign({}, st.events, st.wuhanTurn ? {'武汉': st.wuhanTurn} : {}), lossJ: st.lossJ || 0, lossC: st.lossC || 0, jDead: st.jDead || 0,
     atk: {J: cnt(/^日方进攻/), C: cnt(/^中方进攻/)}, react: (st.stats && st.stats['反应']) || 0,

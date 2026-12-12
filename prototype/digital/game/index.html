@@ -445,7 +445,10 @@ table{background:#fbf7ea}
 .why{margin:-2px 0 8px;padding:6px 9px;background:#f6e3d6;border-left:3px solid var(--red);color:#5b2a1e;font-size:13px}
 h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #refbox .card{width:min(720px,100%);background:var(--paper);padding:22px 28px 18px;max-height:92vh;overflow:auto}
-#refbox.noenh .enhOnly,#refbox.noc0 .c0Only{display:none}
+#refbox.noenh .enhOnly,#refbox.noc0 .c0Only,#refbox.nop2 .p2Only,#refbox.nop2w .p2Win,#refbox:not(.nop2w) .p2Off{display:none}
+.reqs{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;font-size:13px}.reqs .ok{color:#2c6b3a}.reqs .no{color:var(--red);font-weight:700}
+.dzh{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px;font-weight:700;font-size:14px}.dzh small{font-weight:400;color:var(--ink3)}.dzh button{margin-left:auto;min-height:24px;font-size:12px;padding:1px 8px}
+.series{margin:10px 0 4px;padding:8px 10px;border:1px solid var(--line);background:#fbf7ea}.series h3{margin-top:0}
 #roombox .card,#statbox .card{width:min(580px,100%);background:var(--paper);padding:22px 28px 18px;max-height:92vh;overflow:auto}
 #statbox .card{width:min(920px,100%)}
 #roombox .tghead,#statbox .tghead{font:700 12px/1 var(--num);letter-spacing:.3em;color:var(--red);border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px}
@@ -911,7 +914,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <div class="folder">
     <div class="step"><span class="no">壹</span>选规则</div>
     <div class="pick ver" role="radiogroup" aria-label="版本">
-      <button type="button" class="opt" data-ver="classic0" role="radio"><b>经典版</b><span>纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于调度和兵力。</span><i>部队各有数值 · 日军突破 · 国军渡江</i></button>
+      <button type="button" class="opt" data-ver="classic0" role="radio"><b>经典版</b><span id="c0Desc">纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于调度和兵力。</span><i id="c0Tag">部队各有数值 · 日军突破 · 国军渡江</i></button>
       <button type="button" class="opt" data-ver="classic" role="radio"><b>增强版</b><span>经典版加支援算子（炮兵、飞机、舰艇、战车、工兵、要塞炮，在范围内把支援力加进战斗）和中方调令（反击令、破坏、预备队）。长江要一段一段打通。</span><i>经典版＋支援算子 · 调令</i></button>
       <button type="button" class="opt" data-ver="cards" role="radio"><b>卡牌版</b><span>双方各有一副史实卡，有进攻卡、反应卡和事件卡，再加上12位将领和部队特性。防守方在对方回合也能出手。</span><i>中方16张 · 日方18张</i></button>
     </div>
@@ -923,7 +926,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <div class="modes">
       <div class="mode ai">
         <h4>AI模式</h4>
-        <p>你和电脑对打。</p>
+        <p>你和电脑对打。<span id="aiNote" hidden>电脑还没适配新规则：它不会自己摆开局部署，也不大会反击，先当练习用。</span></p>
         <div class="row" style="margin-bottom:6px"><label>我执 <select id="aiSide"><option value="J">日方（进攻）</option><option value="C">中方（防守）</option></select></label></div>
         <div class="row" style="margin-bottom:8px"><label>电脑风格 <select id="aiStyle"><option value="normal">稳健</option><option value="bold">积极</option></select></label></div>
         <button class="p" id="btnAI">开始</button>
@@ -931,7 +934,8 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
       <div class="mode vs">
         <h4>对抗模式</h4>
         <p>两个人对打。联机：各用一台电脑，打开这个页面就能看到同一局。</p>
-        <div class="row" style="margin-bottom:6px"><label>我执 <select id="vsSide"><option value="J">日方</option><option value="C">中方</option></select></label></div>
+        <div class="row" style="margin-bottom:6px"><label>我执 <select id="vsSide"><option value="J">日方</option><option value="C">中方</option></select></label><label>让分 <select id="vsHandi"><option value="0">不让分</option></select></label></div>
+        <p class="mute" style="margin:-2px 0 6px">让分：水平有差距时，让强的一方少几分。打完可以换边再战，两局合计。</p>
         <div class="row"><button class="p" id="btnVsOnline">新建联机对局</button><button id="btnHot">同一台电脑轮流下</button></div>
       </div>
     </div>
@@ -967,6 +971,8 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
 <div class="overlay" id="refbox" hidden>
   <div class="card refcard">
     <div class="tghead">参谋本部 · 回合流程速查</div>
+    <div class="p2Only"><h3>开局部署（只在开局，中方）</h3>
+    <p>开局前，中方可以把各防区的部队在<b>本防区内</b>重新摆放：点部队或直接拖，亮起的格都能放。不限时；摆完之前日方看到的是默认摆法。马当、湖口、汉口、汉阳、武昌各至少留1步守军；田家镇要塞的第2军、富池口的第54军不动。没激活的部队摆到哪里都还是没激活。不想摆，直接点「部署完成」就按史实开局。日军按史实固定开局。</p></div>
     <h3>每回合 = 一周，按这个顺序走</h3>
     <ol class="flow">
       <li><b>回合开始</b><span>自动：掷天气（雨天航空减半）、判定补给、日军疾病减员、增援入场；江上运输重置为 8 步。</span></li>
@@ -984,6 +990,9 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <p><b>部队各有数值</b>：按史实定。日军如第6师团 5-3-8、第9师团 4-4-8、波田支队和第10师团移动 9、特设的第101和106师团 3-2-8；国军如中央军主力第2、18、54、71军 2-3-7（守富金山、田家镇最顽强），桂军、第4军、第59军、第60军攻击 2，川军 1-2-6，武汉卫戍 1-2-5。1938年5月德国已断了对华军火、撤走顾问，这些军的老兵也在淞沪、南京打掉大半，甲级只代表整训底子和补充优先，不是德国装备。</p>
     <p><b>火力优势</b>：日军打没有甲级部队（战前整训最完整的7个军）的国军格，右移1栏。<b>溯江攻势</b>：第1—4回合，日军沿江进攻有舰炮支援时再右移1栏，登陆不左移。<b>加栏上限</b>：右移最多算4栏（原来2栏），飞机、重炮、战车、舰炮都算得上。<b>突破</b>：日军进攻得手、守军撤空，推进时可以再走1格（不能进国军控制区）。</p>
     <p><b>渡江</b>：国军部队在沿江格、不在日军控制区、这回合还没动，可以用整个移动阶段渡到对岸相邻的沿江格；那段江要还没被日舰打通，对岸没有日军。旧存档仍按原来的规则。</p>
+    <div class="p2Only"><p><b>反击</b>：这一回合被日军打过的国军部队，照样可以在中方战斗阶段进攻；只是回合结束时不恢复临时损失。反应过的军仍然不能进攻。</p>
+    <p><b>登陆与要塞</b>：日军部队登陆的那一回合，不能进攻要塞格（马当、湖口、田家镇、富池口、黄鄂），下一回合才可以；溯江攻势的加栏打要塞不算。</p>
+    <p><b>部队复核</b>：第74军改为甲级，第42军改为乙级，数值都是2-2-7；马当守军按史实改称第16军，武汉卫戍里原来的“第16军”改称第28师。</p></div>
     </div><div class="enhOnly"><h3>增强版：支援算子</h3>
     <p><b>一条规则</b>：炮兵、飞机、舰艇、战车、工兵、要塞炮是圆形算子，不占堆叠、没有步数、不能单独进攻或占格。在范围内的，进攻时勾选、防守时自动加入，把<b>支援力</b>加到己方战斗力上，加上去的最多等于己方地面部队自身战斗力（最多翻一倍）。每个每回合用一次，用后翻面。算子上印“支援力·范围”：<b>炮</b>＝和目标格相邻；<b>同</b>＝和参战部队同格；<b>空</b>＝离所在机场16格（中方14格）内；<b>舰</b>＝本江段沿岸格；<b>固</b>＝要塞炮。</p>
     <p><b>各自的限制</b>：重炮5（不通公路的山地不能用，离开公路移动加倍）；山炮3；毒气4（每用一次日方−1分）；战车3（平原或公路，打城市无效）；工兵2（取消隔河左移，可抢修所在格或相邻格被破坏的道路，用后翻面）；中方炮兵团2。飞机4：每回合开始整备（雨天日机只一半），山地每战最多1架、其他2架；预备阶段可派去封锁铁路（每架−2步运量）或转场；日机支援的格周围2格自动看清。中方飞机只拦截：日机支援打胜利点或要塞、在中方机场14格内时，自动作废1架。舰艇4：第11军移动阶段沿已打通的江段航行；要塞炮还在，日舰不能打这座要塞。支援算子不挨打，但敌军走进只剩炮兵、战车、工兵的格就缴获；部队撤退时同格的跟着撤。</p>
@@ -991,7 +1000,8 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <h3>增强版：中方调令</h3>
     <p><b>调令</b>：除了激活，还能下<b>反击令</b>（进攻右移1栏，参战部队下回合疲惫；打掉守方步数可乘胜追击再打一次，左移1栏）、<b>破坏</b>道路（日军经过没有公路加成、多花2点移动力；破坏得分城日方+1分）、指定<b>预备队</b>（反应阶段全移动力、不占名额）。<b>战区调动</b>：坐铁路经武汉过长江每支花1张。没用完的留到回合结束。疾病先落在断补给的日军身上。</p>
     </div><h3>怎么赢</h3>
-    <p>分数按日方算：占领的胜利地点（城名旁小方块里的数字）+ 中方损失 ÷ 3 − 日方损失 − 调用预备的扣分；越早拿下武汉三镇加分越多。到期按总分查胜负线，分高日方胜、分低中方胜。“胜负”页随时能看到“现在结束是什么结果”。</p>
+    <p class="p2Off">分数按日方算：占领的胜利地点（城名旁小方块里的数字）+ 中方损失 ÷ 3 − 日方损失 − 调用预备的扣分；越早拿下武汉三镇加分越多。到期按总分查胜负线，分高日方胜、分低中方胜。“胜负”页随时能看到“现在结束是什么结果”。</p>
+    <p class="p2Win" id="refWinP2"></p>
     <h3>操作</h3>
     <p><b>N</b> 选下一支还能动的部队 · <b>Esc</b> 取消选择 · <b>?</b> 打开/关闭本页 · 滚轮缩放、拖动地图 · 同一格再点一次换下一个算子</p>
     <div class="row" style="margin-top:10px"><button class="p" data-close>知道了</button></div>
@@ -1088,7 +1098,7 @@ function txt(x, y, s, fs, cls, extra=''){ return `<text class="${cls}" x="${x.to
 function names(){
   if (!geo || !view) return; const r = svg.getBoundingClientRect(); if (!r.width) return;
   const k = r.width / view.w, far = ui.lod === 'far', z = Math.min(1.8, Math.max(1, Math.sqrt(k / 4))), px = n => n * z / k;  // 放得越大字也稍大一点
-  const sc = g && WH.SCN(g.st), VPT = sc ? sc.vp : WH.VP, st = g && g.st;
+  const VPT = g ? g.vpTable() : WH.VP, st = g && g.st;
   const open = g ? g.segs_open() : new Set([1]);
   const occ = new Set(); for (const u of (st ? st.units : [])) occ.add(u.loc);
   let m = '', o = '';
@@ -1536,7 +1546,7 @@ function pickHexes(){ const p = ui.pick; if (!p) return [];
   if (p.k === 'erepair') return g.repairTargets(p.sid);
   if (p.k === 'mass') return g.massHexes();
   return []; }
-const OPTC = {move:'#b8913a', enter:'#b8913a', react:'#3c6684', rail:'#6e5a86', rrail:'#6e5a86', river:'#2f7a86', sail:'#2f7a86', rebase:'#8a6a1c', redeploy:'#3c6684'};
+const OPTC = {move:'#b8913a', enter:'#b8913a', react:'#3c6684', rail:'#6e5a86', rrail:'#6e5a86', river:'#2f7a86', sail:'#2f7a86', rebase:'#8a6a1c', redeploy:'#3c6684', ferry:'#2f7a86', deploy:'#b8913a'};
 function render(){
   if (!g || !geo) return;
   g.index(); const st = g.st; viewOf();
@@ -1555,6 +1565,11 @@ function render(){
   $('#lOver').innerHTML = o;
   // 可去的格
   let op = '';
+  if (ui.depZ && WH.phaseKind(g.ph) !== 'C-setup') ui.depZ = null;
+  if (WH.phaseKind(g.ph) === 'C-setup' && st.setup0) {   // 开局部署：选中部队（或点了“看范围”）时把防区描出来
+    const zu = ui.sel && g.unit(ui.sel), zs = zu && zu.side === 'C' && zu.id in st.setup0 ? g.deployZone(zu) : ui.depZ ? WH.depZone({id: '', group: ui.depZ}) : [];
+    for (const h of zs) op += `<polygon points="${pts(h,0.96)}" fill="#3c6684" fill-opacity="0.06" stroke="#3c6684" stroke-opacity="0.6" stroke-width="0.3" stroke-dasharray="0.8 0.8" pointer-events="none"/>`;
+  }
   for (const [h, v] of Object.entries(ui.opts)) op += `<polygon class="optHex" points="${pts(h,0.9)}" fill="${OPTC[v.how]}" fill-opacity="0.3" stroke="${OPTC[v.how]}" stroke-width="0.55" stroke-dasharray="1.4 0.7"/>`;
   for (const id of ui.supOpts) { const u = g.unit(id); op += `<polygon points="${pts(u.loc,0.9)}" fill="#b8913a" fill-opacity="0.3" stroke="#b8913a" stroke-width="0.5"/>`; }
   const a = actor();
@@ -1691,7 +1706,7 @@ svg.addEventListener('pointerdown', e => {
 function canLift(id){
   const a = actor(), u = g && g.unit(id); if (!a || !u || u.side !== a || g.st.pending || !isHex(u.loc)) return false;
   const k = WH.phaseKind(g.ph);
-  if (u.kind === 'unit') return /move|react/.test(k) && Object.keys(g.moveOptions(u)).length > 0;
+  if (u.kind === 'unit') return /move|react|setup/.test(k) && Object.keys(g.moveOptions(u)).length > 0;
   if (g.sup && g.sup()) return Object.keys(g.moveOptions(u)).length > 0;   // 支援算子版：支援算子自己移动
   return g.supportOptions(id).length > 0;
 }
@@ -1708,7 +1723,7 @@ function liftEnd(e, id){
   const h = hexAt(mx,my), u = g.unit(id);
   const mv = u.kind === 'unit' || (g.sup && g.sup());
   const ok = h && h !== u.loc && (mv ? !!ui.opts[h] : ui.supOpts.some(i => g.unit(i).loc === h));
-  if (!ok) { if (h && h !== u.loc) { SND.play('error'); toast(mv ? '这一格去不了：只能放在亮起的格里' : '只能放到可以配属的部队上'); } render(); return; }
+  if (!ok) { if (h && h !== u.loc) { SND.play('error'); toast(mv ? (WH.phaseKind(g.ph) === 'C-setup' ? '这一格不能摆：只能摆在亮起的格（本防区内）' : '这一格去不了：只能放在亮起的格里') : '只能放到可以配属的部队上'); } render(); return; }
   FX.dropAt(id, mx, my); clickHex(h);
 }
 svg.addEventListener('pointermove', e => {
@@ -1748,13 +1763,16 @@ $('#zSup').onclick = () => { ui.sup = !ui.sup; $('#zSup').classList.toggle('on',
 document.addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,select,textarea')) return;
   if ((e.key === ' ' || e.key === 'Escape' || e.key === 'Enter') && $('#tg2').classList.contains('show')) { e.preventDefault(); TG.hide(); return; }
   if (e.key === 'Escape' && (ui.cardTgt || ui.cardSel)) { ui.cardTgt = null; ui.cardSel = null; render(); return; }
-  if (e.key === 'Escape') { if (!$('#statbox').hidden) { $('#statbox').hidden = true; return; } if (!$('#roombox').hidden && !preGame()) { closeRoom(); return; } if (!$('#refbox').hidden) { $('#refbox').hidden = true; return; } if (ui.pick || ui.pickZone) { ui.pick = null; ui.pickZone = null; unpickToast(); } clearSel(); render(); }
+  if (e.key === 'Escape') { if (!$('#statbox').hidden) { $('#statbox').hidden = true; e.stopImmediatePropagation(); return; } if (!$('#roombox').hidden && !preGame()) { closeRoom(); return; } if (!$('#refbox').hidden) { $('#refbox').hidden = true; e.stopImmediatePropagation(); return; } if (ui.pick || ui.pickZone) { ui.pick = null; ui.pickZone = null; unpickToast(); } clearSel(); render(); }
   else if ((e.key === 'n' || e.key === 'N') && g && actor()) nextUnit();
   else if (e.key === '?' ) { if ($('#refbox').hidden) openRef(); else $('#refbox').hidden = true; } });
 // 速查按玩法显示：经典版不出增强版的两段，增强版、卡牌版不出经典版加强那一段
 function plainClassic(){ return !!g && g.st.ver === 'classic' && !(g.sup && g.sup()) && !(g.enh && g.enh()); }
 function openRef(){ const inGame = !!g && $('#lobby').hidden, c0 = inGame ? plainClassic() : $('#verSel').value === 'classic0', enh = inGame ? g.st.ver === 'classic' && !c0 : $('#verSel').value === 'classic';
-  $('#refbox').classList.toggle('noenh', !enh); $('#refbox').classList.toggle('noc0', !c0); $('#refbox').hidden = false; }
+  const p2 = inGame ? p2On() : c0 && P2ON && !!WH.P2, p2w = p2 && !(inGame ? WH.SCN(g.st) : $('#scenSel').value), R = WH.P2;   // 短剧本：部署和战斗规则照新的，计分不变
+  if (p2w) { const vt = Object.entries(R.vp).sort((a, b) => b[1] - a[1]).map(([h, v]) => place(h) + v).join('、');
+    $('#refWinP2').innerHTML = `分数按日方算，<b>占城和抢时间为主</b>：占领的胜利地点（${esc(vt)}）＋ 限期分（${R.deadline.map(([nm, t, v]) => `${esc(nm)}第${t}回合结束前拿下+${v}`).join('、')}）＋ 中方损失 ÷ ${R.cdiv} − 日方损失 − 调用预备的扣分 − 中方保全分（终局时每个还在地图上、有补给、不少于${R.keep.steps}步的甲级军−1，最多−${R.keep.max}）；越早拿下武汉三镇加分越多。有让分的局，让分直接加减在总分上。到期按总分查胜负线，分高日方胜、分低中方胜。“胜负”页随时能看到每一项和“现在结束是什么结果”。`; }
+  $('#refbox').classList.toggle('noenh', !enh); $('#refbox').classList.toggle('noc0', !c0); $('#refbox').classList.toggle('nop2', !p2); $('#refbox').classList.toggle('nop2w', !p2w); $('#refbox').hidden = false; }
 $('#btnRef').onclick = openRef;
 $('#refbox').addEventListener('click', e => { if (e.target.id === 'refbox' || e.target.closest('[data-close]')) $('#refbox').hidden = true; });
 
@@ -1762,14 +1780,14 @@ function hoverInfo(h){
   if (!h || !g) { $('#hover').textContent = '滚轮或双指缩放，拖动移动地图，点部队看它能去哪'; return; }
   const t = WH.TERR[h]; const bits = [h, D.terrainName[t]];
   if (place(h) !== h) bits.push(place(h));
-  if (WH.VP[h]) bits.push(`胜利点${WH.VP[h]}`);
+  { const vp = g.vpTable()[h]; if (vp) bits.push(`胜利点${vp}`); }
   if (WH.FORT[h]) bits.push('要塞');
   if (WH.CITY.has(h)) bits.push('城市');
   if (WH.TOWNS[h] && !WH.CITY.has(h)) bits.push('城镇');
   const l = VG ? VG.occ(h) : g.occ(h); if (l.some(u => u.fog)) bits.push('发现敌军（番号、兵力不明）'); else if (l.length) bits.push(`${l.length}个算子${l.reduce((s,u)=>s+u.steps,0)}步／上限${g.cap(h)}`);
   bits.push('控制：' + SIDE[g.control(h)]);
-  const o = ui.opts[h]; if (o) bits.push({move:'移动消耗' + o.cost, react:'反应消耗' + o.cost, rail:'铁路运输', river:'江上运输' + (g.control(h) !== 'J' ? '（登陆）' : ''), enter:'从C框进入', ferry:'渡江（用掉全部移动力）'}[o.how]);
-  $('#hover').textContent = bits.join(' · ');
+  const o = ui.opts[h]; if (o) bits.push({move:'移动消耗' + o.cost, react:'反应消耗' + o.cost, rail:'铁路运输', river:'江上运输' + (g.control(h) !== 'J' ? '（登陆）' : ''), enter:'从C框进入', ferry:'渡江（用掉全部移动力）', deploy:'开局部署：可以摆在这里'}[o.how]);
+  $('#hover').textContent = bits.filter(Boolean).join(' · ');
 }
 function unpickToast(){ for (const d of [...$('#toasts').children]) if (/Esc 取消/.test(d.textContent)) d.remove(); }
 function toast(text, cls=''){
@@ -1786,7 +1804,7 @@ function ticker(e){
 $('#tkLog').onclick = () => { ui.tab = 'log'; tabs(); renderPane(); if (window.matchMedia('(max-width:900px)').matches) $('aside').classList.remove('mini'); };
 
 /* ---------- 点击 ---------- */
-function clearSel(){ ui.sel = null; ui.opts = {}; ui.selSup = null; ui.supOpts = []; }
+function clearSel(){ ui.sel = null; ui.opts = {}; ui.selSup = null; ui.supOpts = []; ui.depZ = null; }
 function selectUnit(id){
   clearSel(); const u = g.unit(id); if (!u) return;
   if (u.kind !== 'unit' && !(g.sup && g.sup())) { ui.selSup = id; ui.supOpts = actor() === u.side ? g.supportOptions(id) : []; }
@@ -1843,7 +1861,7 @@ function clickHex(h, pid){
   }
   if (a && !st.pending) {
     if (ui.sel && ui.opts[h]) { act(() => g.doMove(a, ui.sel, h), true); return; }
-    if (ui.sel && /move|react/.test(WH.phaseKind(g.ph)) && !st.units.some(x => x.loc === h)) { const su = g.unit(ui.sel); if (su && su.side === a) { toast(Object.keys(ui.opts).length ? '这一格去不了：只能去亮起的格（移动力、控制区、叠放限制）' : '走不了：' + whyStuck(su)); return; } }
+    if (ui.sel && /move|react|setup/.test(WH.phaseKind(g.ph)) && !st.units.some(x => x.loc === h)) { const su = g.unit(ui.sel); if (su && su.side === a) { toast(Object.keys(ui.opts).length ? (WH.phaseKind(g.ph) === 'C-setup' ? '这一格不能摆：只能摆在亮起的格（本防区内）' : '这一格去不了：只能去亮起的格（移动力、控制区、叠放限制）') : '走不了：' + whyStuck(su)); return; } }
     if (ui.selSup && ui.supOpts.length) { const u = ui.supOpts.map(i => g.unit(i)).find(x => x.loc === h); if (u) { act(() => g.doAttach(a, ui.selSup, u.id), true); return; } }
     if (atkPhase() && g.occ(h, WH.other(a)).length && g.attackers(a, h).length) { clearSel(); setTarget(h); ui.tab = 'act'; tabs(); render(); return; }
     if (/combat/.test(WH.phaseKind(g.ph)) && g.fireTargets(a).includes(h)) { clearSel(); setFire(h); ui.tab = 'act'; tabs(); render(); return; }
@@ -1855,7 +1873,7 @@ function clickHex(h, pid){
   const cur = here.findIndex(u => u.id === (ui.sel || ui.selSup));
   if (!pick) pick = here[(cur + 1) % here.length];
   ui.hex = h; selectUnit(pick.id); render();
-  if (a && pick.kind === 'unit' && pick.side === a && /move|react/.test(WH.phaseKind(g.ph)) && !Object.keys(ui.opts).length) { const w = whyStuck(pick); if (w) toast('走不了：' + w); }
+  if (a && pick.kind === 'unit' && pick.side === a && /move|react|setup/.test(WH.phaseKind(g.ph)) && !Object.keys(ui.opts).length) { const w = whyStuck(pick); if (w) toast((WH.phaseKind(g.ph) === 'C-setup' ? '挪不了：' : '走不了：') + w); }
 }
 
 /* ---------- 执行操作 ---------- */
@@ -1926,11 +1944,21 @@ function makeGame(st){
   if (sess.mode === 'ai') { const s = st.ctrl.J === 'ai' ? 'J' : 'C'; g.ai[s] = s === 'J' ? new WHAI.JapanAI(st.style.J) : new WHAI.ChinaAI(st.style.C); g.ai[s].split = true; }
   ui.seen = st.log.length; clearSel(); ui.target = null; ui.undo = [];
 }
+// 开一局时带的规则选项：服务器把第二期关了就不带；让分只给两个人对打用
+let P2ON = true;
+function newOpts(handi){ const o = Object.assign({}, P2ON ? null : {p2: false}, handi ? {handi} : null, window.__whOpts); return Object.keys(o).length ? o : undefined; }
+function p2Lobby(){   // 开始页上跟第二期规则有关的字
+  const on = P2ON && !!WH.P2, c0 = $('#verSel').value === 'classic0';
+  $('#c0Desc').textContent = on ? '纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和调度。' : '纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于调度和兵力。';
+  $('#c0Tag').textContent = on ? '中方开局自己部署 · 占城和抢时间计分 · 部队各有数值' : '部队各有数值 · 日军突破 · 国军渡江';
+  $('#aiNote').hidden = !(on && c0);
+  if ($('#vsHandi').options.length < 2) { const mx = (WH.P2 && WH.P2.handi) || 5; let o = '<option value="0">不让分</option>'; for (let i = 1; i <= mx; i++) o += `<option value="${-i}">日方让${i}分</option>`; for (let i = 1; i <= mx; i++) o += `<option value="${i}">中方让${i}分</option>`; $('#vsHandi').innerHTML = o; }
+}
 function startLocal(mode, opts){
   sess = {mode, sides: mode === 'ai' ? [opts.side] : ['J','C']};
   const ctrl = mode === 'ai' ? {[opts.side]:'human', [WH.other(opts.side)]:'ai'} : {J:'human', C:'human'};
   const style = {J:'normal', C:'normal'}; if (mode === 'ai') style[WH.other(opts.side)] = opts.style;
-  FX.reset(); TG.reset(); ui.fogSide = null; ui.ghost = {}; ui.ctlMem = null; makeGame(WH.Game.create({ctrl, style, scen: $('#scenSel').value || undefined, ver: $('#verSel').value, fog: fogPick(), opts: window.__whOpts || undefined}).st);   // __whOpts：测试旧增强规则（火力表/将领）用 ui.seen = 0;
+  FX.reset(); TG.reset(); ui.fogSide = null; ui.ghost = {}; ui.ctlMem = null; makeGame(WH.Game.create({ctrl, style, scen: $('#scenSel').value || undefined, ver: $('#verSel').value, fog: fogPick(), opts: newOpts(mode === 'hot' ? +$('#vsHandi').value || 0 : 0)}).st);   // __whOpts：测试旧增强规则（火力表/将领）用 ui.seen = 0;
   enterGame(); FX.almanac(g.st.turn);
 }
 function focusFront(){ fit(); const [x,y] = center('3124'); const w = geo.w/3; const r = svg.getBoundingClientRect(); setView({x:x-w/2, y:y-w*r.height/r.width/2, w, h:w*r.height/r.width});
@@ -1962,7 +1990,7 @@ async function openOnline(gid){
 async function createOnline(side){
   if (!db) { toast('这里连不上联机存储，只能用AI模式或同一台电脑'); return; }
   const gid = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-  const scen = $('#scenSel').value || undefined, ver = $('#verSel').value, game = WH.Game.create({ctrl:{J:'human', C:'human'}, scen, ver, fog: fogPick()});
+  const scen = $('#scenSel').value || undefined, ver = $('#verSel').value, game = WH.Game.create({ctrl:{J:'human', C:'human'}, scen, ver, fog: fogPick(), opts: newOpts(+$('#vsHandi').value || 0)});
   const d = new Date(); const name = verName(game.st) + ' · ' + (scen ? WH.SCENS[scen].name + ' · ' : '') + `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   await db.doc('wh_games/' + gid).set({id:gid, name, created:Date.now(), updated:Date.now(), seats:{J: side==='J'?myId:null, C: side==='C'?myId:null}, state: JSON.parse(JSON.stringify(game.st)), ver:0, turn:1, over:false});
   await openOnline(gid);
@@ -1989,7 +2017,7 @@ function unitInfo(u){
   if (u.kind !== 'unit' && g.sup && g.sup()) { const R = {ART: '和目标相邻', TNK: '和参战部队同格', ENG: '和参战部队同格', AIR: `机场${u.rng || 16}格内`, NAV: '本江段沿岸', FG: '封住日舰'}[u.kind];   // 支援算子版
     return u.kind === 'FG' ? '要塞炮 · 在时日舰不能打这座要塞' : u.kind === 'AIR' && !u.fire ? `只拦截 · ${R}${u.used ? ' · 本回合不能飞' : ''}` : `支援力${u.fire} · ${R}${u.gas ? ' · 每用−1分' : ''}${u.used ? ' · 本回合已用' : ''}${u.moved ? ' · 已动' : ''}`; }
   if (u.kind !== 'unit') return `支援标记${u.follow ? '·跟随' + short(g.unit(u.follow).name) : ''}${u.used ? '·本回合已用' : ''}`;
-  const f = []; if (u.side === 'C' && !u.active) f.push('未激活'); if (u.moved) f.push('已动'); if (u.reacted) f.push('已反应'); if (u.fought) f.push('已战斗'); if (u.oos) f.push('断补给');
+  const f = []; if (u.side === 'C' && !u.active) f.push('未激活'); if (u.moved) f.push('已动'); if (u.reacted) f.push('已反应'); if (u.fought) f.push('已战斗'); if (u.hit) f.push('挨过打'); if (u.oos) f.push('断补给');
   return `${u.a}-${u.d}-${u.m} · ${eff(u)}/${u.max}步${u.temp ? '（临时−' + u.temp + '）' : ''}${f.length ? ' · ' + f.join('、') : ''}`;
 }
 function itemHTML(u, extra=''){ return `<div class="it click${u.id===ui.sel||u.id===ui.selSup?' sel':''}" data-pick="${esc(u.id)}">${sw(u)}<span>${esc(u.name)}</span><span class="r">${esc(unitInfo(u))}</span>${extra}</div>`; }
@@ -2005,7 +2033,7 @@ $('#pane').addEventListener('click', e => {
   const b = e.target.closest('[data-do]');
   if (b) { onDo(b.dataset.do, b.dataset.arg, b); return; }
   const it = e.target.closest('[data-pick]');
-  if (it && !e.target.closest('input,button,label')) { const u = g.unit(it.dataset.pick); selectUnit(u.id); if (isHex(u.loc)) { ui.hex = u.loc; centerOn(u.loc); } render(); }
+  if (it && !e.target.closest('input,button,label')) { const u = g.unit(it.dataset.pick); selectUnit(u.id); if (isHex(u.loc)) { ui.hex = u.loc; const zs = WH.phaseKind(g.ph) === 'C-setup' && g.st.setup0 && u.id in g.st.setup0 ? g.deployZone(u) : []; if (zs.length > 1) frameHexes(zs); else centerOn(u.loc); } render(); }
 });
 $('#pane').addEventListener('change', e => {
   const t = e.target;
@@ -2052,6 +2080,7 @@ function frameHexes(hexes, {zoomIn = 0} = {}){
 function frontHexes(side){ g.index(); const I = fogOn() && VG ? VG._idx : g._idx, foe = [...I].filter(([h, l]) => l[0].side !== side).map(([h]) => h);
   return [...I].filter(([h, l]) => l[0].side === side && l.some(u => u.kind === 'unit') && foe.some(f => dist(f, h) <= 3)).map(([h]) => h); }
 function readyUnits(a){ const k = WH.phaseKind(g.ph);
+  if (k === 'C-setup') return g.units.filter(u => u.side === 'C' && u.kind === 'unit' && isHex(u.loc) && g.deployOptions(u).length);
   if (k === 'J-move') return g.units.filter(u => u.side === 'J' && u.army === g.armyOf(g.ph) && u.kind === 'unit' && isHex(u.loc) && !u.moved);
   if (k === 'C-move' || k === 'C-react') { const near = new Set(frontHexes('C')); return g.units.filter(u => u.side === 'C' && u.kind === 'unit' && isHex(u.loc) && u.active && !u.moved && !u.reacted && (k === 'C-move' || near.has(u.loc)) && Object.keys(g.moveOptions(u)).length); }
   return []; }
@@ -2067,6 +2096,7 @@ function whyStuck(u){ const k = WH.phaseKind(g.ph), a = actor(); if (!a || !u ||
   if (u.side !== a) return '这是对方的部队';
   if (!isHex(u.loc)) return '';
   if (u.side === 'J') { if (k !== 'J-move') return '现在不是移动阶段'; if (u.army !== g.armyOf(g.ph)) return `现在是${g.armyOf(g.ph)}移动，${u.army}要等它的阶段`; if (u.moved) return '这支部队本阶段已经动过了'; return '周围的格都去不了（叠放上限或进不去）'; }
+  if (k === 'C-setup') { if (!g.st.setup0 || !(u.id in g.st.setup0)) return '这支部队不参加开局部署'; return g.deployZone(u).length <= 1 ? '这支部队开局位置固定，不能挪' : '防区里别的格都放不下了'; }
   if (k !== 'C-move' && k !== 'C-react') return '现在不是中方移动或反应阶段';
   if (!u.active) return '还没激活：要在调令阶段用调令激活，或日军走到3格内自动激活';
   if (u.reacted) return '本回合已经反应过，不能再动';
@@ -2077,6 +2107,8 @@ function centerOn(h){ frameHexes([h]); }
 function onDo(k, arg){
   const a = actor();
   if (k === 'end') return endPhase();
+  if (k === 'depreset') { ui.depZ = null; return act(() => g.doDeployReset(a), true); }
+  if (k === 'depzone') { clearSel(); ui.depZ = +arg; const zs = WH.depZone({id: '', group: +arg}); if (zs.length) frameHexes(zs); render(); return; }
   if (k === 'release') return act(() => g.doRelease(a, arg), true);
   if (k === 'activate') return act(() => g.doActivate(a, arg), true);
   if (k === 'target') { clearSel(); setTarget(arg); centerOn(arg); render(); return; }
@@ -2114,6 +2146,7 @@ function endPhase(){
   if (k === 'J-move' || k === 'C-move') {
     if (k === 'J-move' && g.units.some(u => u.side === 'J' && u.army === g.armyOf(g.ph) && (u.loc === 'C' || u.loc === 'D') && Object.keys(g.moveOptions(u)).length) && !twice('end' + g.ph, '地图外还有能上场的部队')) return;
   }
+  if (k === 'C-setup' && !g.deployLacks().length && !g.deployChanged() && !twice('endsetup', '还没调整过部署，要按默认摆法（史实开局）开始')) return;
   ui.target = null; act(() => g.doEnd(a));
 }
 $('#btnEnd').onclick = endPhase;
@@ -2133,6 +2166,15 @@ const HELP0 = {
   'J-combat': '红色虚线框是能打的中方格。点一个，勾选参战部队和支援（飞机、重炮、战车、舰炮），看比例后掷骰。比例低于1:2不能打。',
   'C-combat': '红色虚线框是能打的日军格。点一个，勾选参战部队，看比例后掷骰。反应过的军不能进攻。',
 };
+// 经典版第二期规则（开局部署、放开反击、登陆当回合不能打要塞）
+const HELPP = {
+  'C-setup': '开局前，把各防区的部队在本防区内重新摆：点部队（或直接拖），亮起的格都能放。不限时，日方看不到。马当、湖口、汉口、汉阳、武昌各至少留1步；田家镇的第2军、富池口的第54军不动。没激活的部队摆到哪里都还是没激活。',
+  'J-combat': HELP0['J-combat'] + '刚登陆的部队这一回合不能打要塞（马当、湖口、田家镇、富池口、黄鄂），下一回合才可以。',
+  'C-combat': '红色虚线框是能打的日军格。点一个，勾选参战部队，看比例后掷骰。这一回合被日军打过的部队照样可以反击（只是回合末不恢复临时损失）；反应过的军不能进攻。',
+};
+const p2On = () => !!g && !!g.p2 && g.p2();
+const cdivNow = () => p2On() && !WH.SCN(g.st) ? WH.P2.cdiv : WH.CAL.cdiv;
+const handiText = n => !n ? '' : n > 0 ? `中方让${n}分` : `日方让${-n}分`;
 const HELP3 = {
   'C-act': '调令还能下反击令、破坏道路、指定预备队（见下）。没用完的调令留到本回合结束，反击令和跨江铁路调动还要用。司令部半径外的军激活多花1张（淡蓝底色是指挥范围）。',
   'C-react': '机动预备队用全部移动力反应，不占2个军的名额。张发奎、李品仙的技能可以在这里先打一仗。',
@@ -2158,7 +2200,7 @@ const HELP3S = {
 function paneAct(){
   const st = g.st, a = actor(), o = g.owner(), k = WH.phaseKind(g.ph);
   let h = '';
-  if (st.result) return endHTML();
+  if (st.result) return endHTML() + seriesHTML();
   const who = preGame() ? '还没开局：双方都点「准备好了」才开始' : !o ? '自动进行中' : a ? `轮到你：${SIDE[o]}` : st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下……` : `等待${SIDE[o]}${sess.mode==='online' || sess.mode==='ws' ? '（对手）' : ''}操作`;
   const wk = st.turn + g.ph + !!a, fresh = ui._who !== wk; ui._who = wk;
   const flag = o === 'C' ? FLAG_C : o === 'J' ? FLAG_J : '';
@@ -2166,9 +2208,11 @@ function paneAct(){
   if (preGame()) h += '<div class="row" style="margin:6px 0 10px"><button class="p" data-do="roombox">打开房间面板</button></div>';
   if (st.pending && a) h += pendingHTML(a);
   else if (st.pending) h += `<p class="mute">${st.pending.kind === 'react' ? '对方在考虑要不要打反应卡' : st.pending.kind === 'loss' ? '对方正在挑选扣步的算子' : st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
+  else if (k === 'C-setup' && !a && !preGame()) h += '<p>中方正在摆开局部署，不限时。</p><p class="mute">摆完之前，你在地图上看到的是默认摆法（史实开局）；中方实际怎么摆，开局后才看得到。摆完由日方先走。</p>';
   else if (a) {
-    { const SPm = g.sup && g.sup(), H1 = SPm && HELPS[k] || plainClassic() && HELP0[k] || HELP[k], H3 = SPm ? HELP3S[k] : HELP3[k];
+    { const SPm = g.sup && g.sup(), H1 = SPm && HELPS[k] || p2On() && HELPP[k] || plainClassic() && HELP0[k] || HELP[k], H3 = SPm ? HELP3S[k] : HELP3[k];
       if (H1) h += `<details class="help"${st.turn === 1 ? ' open' : ''}><summary>这一阶段怎么做</summary><p class="mute">${esc(H1)}${H3 && ((g.ord && g.ord()) || (g.lead && g.lead())) ? ' ' + esc(H3) : ''}</p></details>`; }
+    if (k === 'C-setup' && st.setup0) h += setupHTML();
     if (k === 'J-res') h += resHTML();
     if (k === 'C-act') h += actHTML();
     if (k === 'J-move') h += jmoveHTML();
@@ -2177,13 +2221,14 @@ function paneAct(){
       + (g.sup && g.sup() ? (L => L.length ? `<h3>炮兵团</h3><p class="mute">点炮兵团再点亮起的格，可坐火车（占1步运量）。和目标格相邻就能支援攻守。</p><div class="list">${L.map(u => itemHTML(u)).join('')}</div>` : '')(g.units.filter(u => u.side === 'C' && u.kind === 'ART' && isHex(u.loc) && !u.moved)) : '');
     if (k === 'J-combat' && g.lead && g.lead() && g.armyOf(g.ph) === '2军') h += jSkillHTML('2军', true);
     if (k === 'C-combat' && g.ord && g.ord()) h += `<p>调令还剩 <b>${st.orders}</b> 张（反击令每次1张）</p>`;
-    if (k === 'J-combat' || k === 'C-combat') h += combatHTML(a);
-    h += `<div class="row" style="margin-top:10px"><button class="p" data-do="end">结束${esc(phaseLabel(g.ph))}</button></div>`;
+    if (k === 'J-combat' || k === 'C-combat') h += combatHTML(a) + (ui.target ? '' : landNote(a));
+    if (k !== 'C-setup') h += `<div class="row" style="margin-top:10px"><button class="p" data-do="end">结束${esc(phaseLabel(g.ph))}</button></div>`;
   }
   const lc = st.lastCombat; if (lc && lc.turn === st.turn) h += lastCombatHTML(lc);
   const su = ui.sel ? g.unit(ui.sel) : ui.selSup ? g.unit(ui.selSup) : null;
   if (su) { h += `<h3>选中</h3>` + ucardHTML(su);
-    if (a && su.kind === 'unit' && su.side === a && /move|react/.test(k) && !Object.keys(ui.opts).length) { const w = whyStuck(su); if (w) h += `<p class="why">走不了：${esc(w)}</p>`; }
+    if (a && su.kind === 'unit' && su.side === a && /move|react|setup/.test(k) && !Object.keys(ui.opts).length) { const w = whyStuck(su); if (w) h += `<p class="why">${k === 'C-setup' ? '挪不了' : '走不了'}：${esc(w)}</p>`; }
+    if (k === 'C-setup' && su.side === 'C' && su.kind === 'unit' && st.setup0 && su.id in st.setup0) { const zn = depName(su), n = Object.keys(ui.opts).length; h += `<p class="mute" style="margin-top:-4px">防区：${esc(zn)}${a && n ? `。蓝色虚线是防区范围，亮起的${n}格可以摆。` : ''}${su.loc !== st.setup0[su.id] ? ` 默认位置在${esc(locName(st.setup0[su.id]))}。` : ''}</p>`; }
     if (a === 'C' && su.side === 'C' && su.kind === 'unit' && k === 'C-react' && !su.reacted && Object.keys(ui.opts).length) h += '<p class="why">这支部队反应后，本回合不能再移动，也不能进攻。</p>';
     else if (su.side === 'C' && su.reacted && mySide() !== 'J') h += '<p class="why">已反应：本回合不能再移动，也不能进攻。</p>';
     if (a && su.kind === 'unit') {
@@ -2195,6 +2240,26 @@ function paneAct(){
   h += `<h3>本回合</h3><table><tr><th>${g.sup && g.sup() ? '可用飞机' : '航空点'}</th><td>${airNow(k)}</td></tr><tr><th>江段</th><td>已打通第${[...g.segs_open()].join('、')}段</td></tr><tr><th>江上运输</th><td>还剩${st.river_cap}步${g.sup && g.sup() ? '' : ' · 舰炮' + st.fleets_free + '次'}</td></tr>${st.recon || (st.icpt && (mySide() === 'C' || !st.icpt.n)) ? `<tr><th>空中</th><td>${st.recon ? '日机侦察' + esc(locName(st.reconC)) : ''}${st.recon && st.icpt && (mySide() === 'C' || !st.icpt.n) ? ' · ' : ''}${st.icpt && (mySide() === 'C' || !st.icpt.n) ? '志愿队巡逻' + esc(locName(st.icpt.h)) + (st.icpt.n ? '' : '（已出击）') : ''}</td></tr>` : ''}</table>`;
   if (sess.mode !== 'online' && sess.mode === 'ai') h += `<div class="row" style="margin-top:8px"><label>电脑速度 <select id="speedSel"><option value="900"${ui.speed==900?' selected':''}>慢</option><option value="450"${ui.speed==450?' selected':''}>中</option><option value="120"${ui.speed==120?' selected':''}>快</option><option value="0"${ui.speed==0?' selected':''}>立刻</option></select></label></div>`;
   return h;
+}
+/* ---- 开局部署（整改第二期）：中方在各防区内自由摆 ---- */
+function depName(u){ const DZ = WH.P2 && WH.P2.deploy; if (!DZ) return ''; const z = DZ.zones[u.group]; return (DZ.units && DZ.units[u.id] ? (g.deployZone(u).length <= 1 ? '位置固定' : (z ? z.name : '') + '（单独划定范围）') : z ? z.name : ''); }
+function setupHTML(){
+  const st = g.st, DZ = WH.P2.deploy, lack = g.deployLacks(), n = g.deployChanged(), had = new Set(Object.values(st.setup0));
+  let h = sess.mode === 'hot' ? '<p class="why">同一台电脑轮流下：摆的时候请日方先别看屏幕。</p>' : sess.mode === 'ai' ? '' : '<p class="mute">日方现在看不到你怎么摆，等多久都行。</p>';
+  h += '<div class="reqs">' + (DZ.min || []).filter(([hx]) => had.has(hx)).map(([hx, need, nm]) => { const have = g.occ(hx, 'C').reduce((t, u) => t + u.steps, 0); return `<span class="${have >= need ? 'ok' : 'no'}">${have >= need ? '✓' : '✗'} ${esc(nm)}至少${need}步（现有${have}）</span>`; }).join('') + '</div>';
+  h += `<div class="row" style="margin:8px 0"><button class="p" data-do="end"${lack.length ? ' disabled' : ''}>部署完成，开局</button><button data-do="depreset"${n ? '' : ' disabled'}>恢复默认摆法</button></div>`;
+  h += lack.length ? `<p class="why">还不能开局：${esc(lack.join('、'))}至少要留1步守军。</p>` : `<p class="mute">${n ? `已调整 ${n} 支部队。` : '现在是默认摆法（史实开局）。'}部署完成后日方先走。</p>`;
+  const by = {}; for (const u of g.units) if (u.side === 'C' && u.kind === 'unit' && u.id in st.setup0) (by[u.group] = by[u.group] || []).push(u);
+  for (const [key, z] of Object.entries(DZ.zones)) { const L = by[key]; if (!L || !L.length) continue;
+    h += `<div class="dzh">${esc(z.name)} <small>${L.length}支</small><button data-do="depzone" data-arg="${esc(key)}">看范围</button></div><div class="list">`
+      + L.map(u => itemHTML(u).replace(esc(unitInfo(u)), `${esc(locName(u.loc))}${u.loc !== st.setup0[u.id] ? ' · 已挪' : ''}${g.deployZone(u).length <= 1 ? ' · 固定' : ''}${u.active ? '' : ' · 未激活'}`)).join('') + '</div>'; }
+  return h;
+}
+// 刚登陆的日军这一回合不能打要塞：说明是谁、哪座要塞
+function landNote(a){
+  if (a !== 'J' || !p2On()) return ''; g.index(); const L = new Set();
+  for (const u of g.units) if (u.side === 'J' && u.kind === 'unit' && isHex(u.loc) && u.landed && u.army === g.armyOf(g.ph)) for (const nb of nbrs(u.loc)) if (g.landBar(u, nb) && g.occ(nb, 'C').length) L.add(`${short(u.name)}（${place(nb)}）`);
+  return L.size ? `<p class="why">刚登陆的部队这一回合不能打要塞：${esc([...L].join('、'))}。下一回合可以。</p>` : '';
 }
 function resHTML(){
   const opts = g.reserveOptions(); let h = '<h3>预备师团</h3>';
@@ -2301,7 +2366,7 @@ function jmoveHTML(){
   if (sups.length) { h += '<h3>支援标记</h3><div class="list">' + sups.map(u => itemHTML(u)).join('') + '</div>'; }
   return h;
 }
-const STEPN = {start:'开始', 'J-res':'预备', 'C-act':'调令', air:'支援', 'J-move':'移动', 'C-react':'反应', 'J-combat':'战斗', 'C-move':'中方移动', 'C-combat':'中方战斗', end:'结束'};
+const STEPN = {'C-setup':'部署', start:'开始', 'J-res':'预备', 'C-act':'调令', air:'支援', 'J-move':'移动', 'C-react':'反应', 'J-combat':'战斗', 'C-move':'中方移动', 'C-combat':'中方战斗', end:'结束'};
 function stepsHTML(){
   const st = g.st; let seq = st.seq.slice(); if (!seq.includes('end')) seq = seq.concat(['J-move|11军', 'C-react|11军', 'J-combat|11军', 'C-move', 'C-combat', 'end']);
   return '<div class="steps">' + seq.map((ph, i) => { const k = WH.phaseKind(ph), a = ph.split('|')[1], o = k === 'start' || k === 'air' || k === 'end' ? '' : k[0];
@@ -2359,18 +2424,22 @@ const DOSS = {
   C4: ['军长 欧震', '粤军', '北伐“铁军”的后身，参加万家岭合围。'], C8: ['军长 李玉堂', '中央军', ''],
   C66: ['军长 叶肇', '粤军', '参加万家岭合围，战后不久调回广东。'], C64: ['军长 李汉魂', '粤军', ''],
   C70: ['军长 李觉', '湘军', ''], C25: ['军长 王敬久', '中央军', ''],
-  C74: ['军长 俞济时', '中央军', '由德式整训师扩编，转战南浔线，十月在万家岭参加合围日军第106师团。'],
+  C74: ['军长 俞济时', '中央军', '1937年以第51师、第58师合编，淞沪、南京、兰封连番恶战。武汉会战转战南浔线，十月在万家岭张古山参加合围日军第106师团。'],
   C29: ['军长 陈安宝', '中央军', ''], C53: ['军长 万福麟', '东北军', ''],
   C60: ['军长 卢汉', '滇军', '台儿庄一役伤亡近半，补充后开赴武汉外围。'], C6: ['军长 甘丽初', '中央军', ''],
   C75: ['军长 周碞', '中央军', ''], C94: ['军长 郭忏', '中央军', '担任武汉卫戍。'],
-  C30: ['军长 田镇南', '西北军', ''], C42: ['军长 冯安邦', '西北军', ''], C26: ['军长 萧之楚', '鄂军', ''],
+  C30: ['军长 田镇南', '西北军', ''], C42: ['军长 冯安邦', '西北军 · 第2集团军', '孙连仲所部，台儿庄一役伤亡惨重，补入大量新兵；九月守大别山北麓小界岭一线。'], C26: ['军长 萧之楚', '鄂军', ''],
   C55: ['军长 曹福林', '西北军', ''], C87: ['军长 刘膺古', '中央军', ''], C77: ['军长 冯治安', '西北军', '原第29军所部，七七事变时驻守卢沟桥。'],
   C51: ['军长 于学忠', '东北军', ''], C71: ['军长 宋希濂', '中央军', '在富金山阻击日军第13师团十余日，是北路最顽强的一战。'],
   C59: ['军长 张自忠', '西北军', '临沂、徐州之战后转入大别山北麓作战。'], C1: ['军长 胡宗南', '中央军', '中央军精锐，扼守信阳一带。'],
   C45: ['军长 陈鼎勋', '川军 · 第22集团军', ''], C58: ['军长 孙渡', '滇军', '1938年在云南新编成，秋后开赴前线。']};
+// 第二期史实复核后改了番号的两支部队
+const DOSS_P2 = {
+  C72: ['军长 李韫珩', '第16军 · 马当湖口区守备', '1938年6月以第53师和第167师一部守马当至湖口一线。6月下旬日军波田支队在香口一带登陆，长山阵地的江防守备队苦战，援军未到，26日马当失守。'],
+  C16: ['师长 董钊', '中央军 · 第16军所属', '第16军的另一个师。军部与第53师在马当时，本师不在江防前线。']};
 function dossHTML(u){
   if (u.kind !== 'unit') return '';
-  const root = u.par || u.id, d = DOSS[root] || ['', '', ''], st = g && g.st, nm = u.name.split('·')[0];
+  const root = u.par || u.id, d = (p2On() && DOSS_P2[root]) || DOSS[root] || ['', '', ''], st = g && g.st, nm = u.name.split('·')[0];
   const org = d[1] || u.aff || '', note = d[2] || UNOTE[root] || (u.side === 'C' ? AFFNOTE[u.aff] || '' : '');
   const fam = id => id === root || (st && st.units.some(x => x.id === id && x.par === root));
   const R = st ? (st.combats || []).filter(c => c[2].some(fam) || c[3].some(fam)).slice(-4).map(c => {
@@ -2414,7 +2483,7 @@ function ucardHTML(u){
     return `<div class="ucard">${pic}<div><div class="nm">${esc(L.name)}</div><div class="mute">${esc(L.post)}</div><div class="mute">${esc(locName(u.loc))}${f ? '，跟随' + esc(short(f.name)) : ''}${u.off >= g.st.turn ? ' · 后撤，到第' + u.off + '回合结束指挥失效' : ''}</div></div></div>` + leaderCard(u.lid, true); }
   if (u.kind !== 'unit') return `<div class="ucard">${pic}<div><div class="nm">${esc(u.name)}</div><div class="mute">${esc(unitInfo(u))}</div><div class="mute">位置：${esc(locName(u.loc))}</div></div></div>`;
   let bar = ''; for (let i = 0; i < u.max; i++) bar += `<i class="${i < eff(u) ? '' : i < u.steps ? 't' : 'x'}"></i>`;
-  const f = []; if (u.side === 'C' && !u.active) f.push('未激活'); if (u.moved) f.push('已动'); if (u.reacted) f.push('已反应'); if (u.fought) f.push('已战斗'); if (u.oos) f.push('断补给'); if (u.temp) f.push('临时−' + u.temp);
+  const f = []; if (u.side === 'C' && !u.active) f.push('未激活'); if (u.moved) f.push('已动'); if (u.reacted) f.push('已反应'); if (u.fought) f.push('已战斗'); if (u.hit) f.push('本回合挨过打（还能反击，回合末不恢复）'); if (u.oos) f.push('断补给'); if (u.temp) f.push('临时−' + u.temp);
   return `<div class="ucard">${pic}<div><div class="nm">${esc(u.name)}</div>
 <div class="st"><b>${u.a}<small>攻</small></b><b>${u.d}<small>防</small></b><b>${u.m}<small>移</small></b><b>${eff(u)}/${u.max}<small>步</small></b></div>
 <div class="bar">${bar}</div><div class="mute" style="margin-top:3px">${esc(locName(u.loc))}${mv}${f.length ? ' · ' + f.join('、') : ''}</div></div></div>` + traitHTML(u) + dossHTML(u);
@@ -2548,7 +2617,7 @@ function paneHex(){
   const h = ui.hex || (ui.sel && g.unit(ui.sel).loc);
   let out = '';
   if (h && isHex(h)) {
-    const t = WH.TERR[h]; out += `<h3>${esc(locName(h))}</h3><p>${D.terrainName[t]}${WH.FORT[h]?' · 要塞':''}${WH.CITY.has(h)?' · 城市':''}${WH.VP[h]?' · 胜利点'+WH.VP[h]:''} · 控制：${SIDE[g.control(h)]} · 堆叠上限${g.cap(h)}步</p>`;
+    const t = WH.TERR[h]; out += `<h3>${esc(locName(h))}</h3><p>${D.terrainName[t]}${WH.FORT[h]?' · 要塞':''}${WH.CITY.has(h)?' · 城市':''}${g.vpTable()[h]?' · 胜利点'+g.vpTable()[h]:''} · 控制：${SIDE[g.control(h)]} · 堆叠上限${g.cap(h)}步</p>`;
     const V = (VIEW || g.st).units, l = V.filter(u => u.loc === h && !u.fog); if (V.some(u => u.loc === h && u.fog)) out += '<p class="mute">发现敌军，番号和兵力不明。靠近到相邻格才能看清。</p>'; out += l.length ? '<div class="list">' + l.map(u => itemHTML(u)).join('') + '</div>' : '<p class="mute">没有部队</p>';
   } else out += '<p class="mute">在地图上点一个格。</p>';
   const boxes = ['C','D','REIN','RES','REBUILD','DEAD'];
@@ -2556,20 +2625,27 @@ function paneHex(){
   return out;
 }
 function paneVP(){
-  const v = g.vpParts(), st = g.st, sc = WH.SCN(st), VPT = sc ? sc.vp : WH.VP;
+  const v = g.vpParts(), st = g.st, sc = WH.SCN(st), VPT = g.vpTable(), p2 = p2On() && !sc, P = WH.P2;
   let h = `<h3>当前胜利点</h3><div class="big">${v.total} <span style="font-size:15px;font-weight:400">（照现在结束：${WH.bandText(WH.Game.band(v.total, st))}）</span></div>`;
-  h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>中方永久损失${st.lossC}步 ÷ ${WH.CAL.cdiv}</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${st.lossJ}步 × ${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr>${v.demo ? `<tr><td>中方焦土破坏得分城</td><td class="num">+${v.demo}</td></tr>` : ''}${v.abandon ? `<tr><td>陈诚弃守武汉，保全兵力</td><td class="num">${v.abandon}</td></tr>` : ''}${sc ? '' : `<tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr>`}</table>`;
+  h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr>${p2 ? `<tr><td>限期攻占</td><td class="num">+${v.time || 0}</td></tr>` : ''}<tr><td>中方永久损失${st.lossC}步 ÷ ${cdivNow()}</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${st.lossJ}步 × ${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr>${p2 ? `<tr><td>中方保全的甲级军（每个−1，最多−${P.keep.max}）</td><td class="num">${v.keep || 0}</td></tr>` : ''}${v.handi ? `<tr><td>让分（${handiText(v.handi)}）</td><td class="num">${v.handi > 0 ? '+' : ''}${v.handi}</td></tr>` : ''}${v.demo ? `<tr><td>中方焦土破坏得分城</td><td class="num">+${v.demo}</td></tr>` : ''}${v.abandon ? `<tr><td>陈诚弃守武汉，保全兵力</td><td class="num">${v.abandon}</td></tr>` : ''}${sc ? '' : `<tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr>`}</table>`;
   const B = WH.Game.bandsOf(st), bd = (a, b) => a === b ? `${a}` : `${a}至${b}`;
   h += `<p class="mute">${sc ? `第${sc.last}回合结束时计分。` : ''}${B[0]}分以上日方大胜，${bd(B[1], B[0]-1)}日方小胜，${bd(B[2], B[1]-1)}平局，${bd(B[3], B[2]-1)}中方小胜，${B[3]-1}以下中方大胜。突然胜利：日方${sc ? sc.jdeadSudden : WH.CAL.jdeadSudden}个师团被消灭，中方大胜${sc ? '' : `；日方第${WH.CAL.wuhanSudden}回合前（含）拿下武汉三镇，日方大胜`}。日方已被消灭师团：${st.jDead}。</p>`;
   h += '<h3>胜利地点</h3><table>' + Object.entries(VPT).map(([k,p]) => `<tr><td>${esc(place(k))} ${k}</td><td class="num">${p}分</td><td>${SIDE[g.control(k)]}</td></tr>`).join('') + '</table>';
+  if (p2) {   // 第二期计分：限期分、保全分的明细
+    h += '<h3>限期攻占 <small>日方按期拿下加分</small></h3><table>' + P.deadline.map(([nm, t, pts]) => { const e = st.events[nm];
+      return `<tr><td>${esc(nm)}</td><td>第${t}回合结束前（${WH.DATES[t-1]}那一周）</td><td>${e && e <= t ? `第${e}回合拿下 <b>+${pts}</b>` : e ? `第${e}回合才拿下，没赶上` : st.turn > t ? '已过期' : `还剩${t - st.turn + 1}回合（+${pts}）`}</td></tr>`; }).join('') + '</table>';
+    const kl = new Set(g.keepList()), A = g.units.filter(u => u.side === 'C' && u.kind === 'unit' && u.q === P.keep.q && !u.par), sup = g.supply('C');
+    h += `<h3>中方保全 <small>终局时还在地图上、有补给、不少于${P.keep.steps}步的甲级军，每个让日方少1分</small></h3><table>` + A.map(u => { const fam = g.units.filter(x => (x.id === u.id || x.par === u.id) && isHex(x.loc)), n = fam.reduce((s, x) => s + x.steps, 0);
+      return `<tr><td>${esc(u.name0 || u.name)}</td><td>${fam.length ? esc(locName(fam[0].loc)) + ' · ' + n + '步' : (u.loc === 'REIN' ? '还没入场' : '不在地图上')}</td><td>${kl.has(u.id) ? '<b>算</b>' : !fam.length ? '不算' : n < P.keep.steps ? `不算：不足${P.keep.steps}步` : !fam.some(x => sup.has(x.loc)) ? '不算：断补给' : '不算'}</td></tr>`; }).join('') + `</table><p class="mute">现在算 ${kl.size} 个${kl.size > P.keep.max ? `，最多扣 ${P.keep.max} 分` : ''}。</p>`;
+  }
   h += '<h3>阻塞线</h3><table>' + WH.BLOCKS.map(([n]) => `<tr><td>${n}</td><td>${st.breach[n] !== undefined ? '第'+st.breach[n]+'回合突破' : '未突破'}</td></tr>`).join('') + '</table>';
   const ev = Object.entries(st.events); if (ev.length) h += '<h3>日军占领</h3><p>' + ev.map(([k,t]) => `${k}（${t}）`).join('、') + '</p>';
   return h;
 }
 function endHTML(){
-  const r = g.st.result, v = g.vpParts();
+  const r = g.st.result, v = g.vpParts(), p2 = p2On() && !WH.SCN(g.st);
   const w = r.band[0] === 'J' ? 'J' : r.band[0] === 'C' ? 'C' : '', seal = w ? `<div class="endseal ${w}">${w === 'J' ? '日方<br>胜' : '中方<br>胜'}</div>` : '<div class="endseal P">和</div>';
-  return `${seal}<div class="tghead">急电 · 参谋本部 · 第${r.turn}回合</div><h3>对局结束</h3><div class="big">${esc(WH.bandText(r.band))}</div><p>第${r.turn}回合结束，胜利点 ${r.vp}${r.sudden ? '（突然胜利）' : ''}。</p><table><tr><td>日方占领的胜利地点</td><td class="num">+${v.loc}</td></tr><tr><td>国军损失（每${WH.CAL.cdiv}步日方得1分）</td><td class="num">+${v.closs}</td></tr><tr><td>日军损失（每步日方扣${WH.CAL.jloss}分）</td><td class="num">${v.jloss}</td></tr><tr><td>日方调用预备兵力</td><td class="num">${v.res}</td></tr>${WH.SCN(g.st) ? '' : `<tr><td>武汉</td><td class="num">${v.wuhan}</td></tr>`}</table>`;
+  return `${seal}<div class="tghead">急电 · 参谋本部 · 第${r.turn}回合</div><h3>对局结束</h3><div class="big">${esc(WH.bandText(r.band))}</div><p>第${r.turn}回合结束，胜利点 ${r.vp}${r.sudden ? '（突然胜利）' : ''}。</p><table><tr><td>日方占领的胜利地点</td><td class="num">+${v.loc}</td></tr>${p2 ? `<tr><td>限期攻占（${WH.P2.deadline.filter(([nm, t]) => g.st.events[nm] && g.st.events[nm] <= t).map(x => x[0]).join('、') || '一处也没赶上'}）</td><td class="num">+${v.time || 0}</td></tr>` : ''}<tr><td>国军损失（每${cdivNow()}步日方得1分）</td><td class="num">+${v.closs}</td></tr><tr><td>日军损失（每步日方扣${WH.CAL.jloss}分）</td><td class="num">${v.jloss}</td></tr><tr><td>日方调用预备兵力</td><td class="num">${v.res}</td></tr>${p2 ? `<tr><td>中方保全的甲级军（${g.keepList().length}个，每个−1，最多−${WH.P2.keep.max}）</td><td class="num">${v.keep || 0}</td></tr>` : ''}${WH.SCN(g.st) ? '' : `<tr><td>武汉</td><td class="num">${v.wuhan}</td></tr>`}${v.handi ? `<tr><td>让分（${handiText(v.handi)}）</td><td class="num">${v.handi > 0 ? '+' : ''}${v.handi}</td></tr>` : ''}</table>${p2 && g.st.deployed != null ? `<p class="mute">开局部署：${g.st.deployed ? `中方调整了${g.st.deployed}支部队` : '中方按默认摆法开局'}。</p>` : ''}`;
 }
 // 史实失守日期与对应回合，用于号外旁注和终局对照
 const HFALL = [['马当', '6/26', 3], ['湖口', '7/4', 4], ['九江', '7/26', 7], ['瑞昌', '8/24', 11], ['六安', '8/28', 12], ['广济', '9/6', 13], ['田家镇', '9/29', 16], ['信阳', '10/12', 18], ['武汉', '10/25', 20]];
@@ -2584,7 +2660,23 @@ function histTable(){
   return `<div class="hist"><div class="hh">战役经过对照 · 本局对史实</div><table><tr><th>要地</th><th>史实失守</th><th>本局</th><th>差</th></tr>${rows}</table>`
     + `<p>史实中，中国军队以四个多月的抵抗换取了工厂、学校向西南迁移的时间，武汉于十月下旬弃守；南昌直到1939年3月才失守。</p></div>`;
 }
-function showEnd(){ SND.play('win'); $('#endcard').innerHTML = endHTML() + sumHTML() + histTable() + '<div class="row" style="margin-top:12px"><button class="p" id="endNew">回到开始页</button><button id="endX">看地图</button></div>'; $('#endPst').replaceChildren(endPoster()); $('#endbox').hidden = false;
+// 联机：两局合计（各执一次日方）和「换边再战」
+function seriesHTML(){
+  if (!sess || sess.mode !== 'ws' || !net.info || !net.info.series || !g || !g.st.result) return '';
+  const S = net.info.series, i = net.info, me = sess.sides[0], r = g.st.result; let h = '';
+  const prev = S.game % 2 === 0 ? S.hist[S.hist.length - 1] : null;
+  if (prev && S.score != null && prev.score != null) {
+    const a = prev.score, b = S.score, nA = prev.names.J || `第${prev.no}局的日方`, nB = (i.seats.J && i.seats.J.name) || `第${S.game}局的日方`;
+    h += `<h3>两局合计</h3><p class="mute" style="margin-top:-4px">两人各执一次日方，比谁当日军时分数高。</p><table><tr><td>第${prev.no}局　日方 ${esc(nA)}</td><td class="num">${a}分</td></tr><tr><td>第${S.game}局　日方 ${esc(nB)}</td><td class="num">${b}分</td></tr></table>`
+      + `<p><b>${a === b ? '两局打平' : `${esc(a > b ? nA : nB)} 胜出，多 ${Math.abs(a - b)} 分`}</b>${prev.sudden || r.sudden ? ' <span class="mute">（突然胜利按固定分折算）</span>' : ''}</p>`;
+  }
+  if (me) { const ag = S.again || {J: false, C: false}, opp = WH.other(me);
+    h += `<div class="row" style="margin-top:6px"><button class="${ag[me] ? '' : 'p'}" data-again="${ag[me] ? '0' : '1'}">${ag[me] ? '取消再战' : S.game % 2 ? '换边再战' : '再来一轮'}</button><span class="mute">${ag[me] ? '已提议，等对手也点。' : ag[opp] ? '对手提议换边再战：你点了就开下一局。' : `双方都点了，就在这个房间开下一局，你改执${SIDE[opp]}${i.handi ? '，让分跟着人走' : ''}。`}</span></div>`; }
+  else if (S.again && (S.again.J || S.again.C)) h += '<p class="mute">有一方提议换边再战。</p>';
+  return h ? `<div class="series">${h}</div>` : '';
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-again]'); if (b && sess && sess.mode === 'ws') netSend({t: 'again', on: b.dataset.again === '1'}); });
+function showEnd(){ SND.play('win'); $('#endcard').innerHTML = endHTML() + '<div id="endSeries">' + seriesHTML() + '</div>' + sumHTML() + histTable() + '<div class="row" style="margin-top:12px"><button class="p" id="endNew">回到开始页</button><button id="endX">看地图</button></div>'; $('#endPst').replaceChildren(endPoster()); $('#endbox').hidden = false;
   $('#endNew').onclick = () => { $('#endbox').hidden = true; showLobby(); }; $('#endX').onclick = () => $('#endbox').hidden = true; }
 
 /* ---------- 海报 ---------- */
@@ -2664,7 +2756,7 @@ $('#btnHot').onclick = () => startLocal('hot', {});
 // 主页面：标题画面 → 选剧本 → 规则与对手
 const SCN_NAME = {'': '武汉会战 · 全役', jj: '马当—九江 · 短剧本'};
 function goScr(k){ document.querySelectorAll('#lobby .scr').forEach(e => e.hidden = e.dataset.scr !== k); closeSheets();
-  if (k === 'setup') $('#scnChosen').textContent = SCN_NAME[$('#scenSel').value] || ''; }
+  if (k === 'setup') { $('#scnChosen').textContent = SCN_NAME[$('#scenSel').value] || ''; p2Lobby(); } }
 function closeSheets(){ document.querySelectorAll('#lobby .sheet').forEach(e => e.hidden = true); }
 function openSheet(id){ closeSheets(); $(id).hidden = false; syncOpts(); }
 function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').checked = lsGet('wh-news') !== '0'; $('#optCal').checked = lsGet('wh-cal') !== '0'; $('#optCam').checked = lsGet('wh-cam') !== '0';
@@ -2695,7 +2787,7 @@ $('#lobby').addEventListener('click', e => {
   if (sc) { if (!locked('scen')) { pickOpt('#scenSel', 'scn', sc.dataset.scn); lsSet('wh-scn', sc.dataset.scn); } SND.play('card'); return goScr('setup'); }
   const fb = e.target.closest('[data-fog]'); if (fb) { pickFog(fb.dataset.fog); lsSet('wh-fog', fb.dataset.fog); SND.play('select'); return; }
   const vb = e.target.closest('[data-ver]');
-  if (vb) { if (!locked('ver')) { pickOpt('#verSel', 'ver', vb.dataset.ver); lsSet('wh-ver', vb.dataset.ver); } SND.play('select'); return; }
+  if (vb) { if (!locked('ver')) { pickOpt('#verSel', 'ver', vb.dataset.ver); lsSet('wh-ver', vb.dataset.ver); } p2Lobby(); SND.play('select'); return; }
   if (e.target.closest('[data-close-sheet]') || e.target.classList.contains('sheet')) return closeSheets();
   const tr = e.target.closest('[data-try]'); if (tr) { const was = SND.on; SND.on = true; SND.play(tr.dataset.try); SND.on = was; }
 });
@@ -2749,13 +2841,13 @@ function deskSVG(){
 }
 /* ---------- 联机服务器（Cloudflare 房间）：页面从我们的服务器打开时启用 ---------- */
 let SRV = false;   // /api/ping 通了才是服务器版
-const WS_OPS = ['doOrder','doSkill','doMove','doAttach','doBlockade','doRelease','doActivate','doSplit','doMerge','doAttack','doLoss','doHold','doAdvance','doEnd','doPlay','doAirCard','doReact','doBombard','doRecon','doIntercept','doRepair'];
+const WS_OPS = ['doOrder','doSkill','doMove','doAttach','doBlockade','doRelease','doActivate','doSplit','doMerge','doAttack','doLoss','doHold','doAdvance','doEnd','doPlay','doAirCard','doReact','doBombard','doRecon','doIntercept','doRepair','doDeployReset'];
 const net = {ws: null, code: '', token: '', tries: 0, timer: 0, ping: 0, info: null, undo: false, up: false, n: 0};
 const roomKey = c => 'wh-room-' + c;
 function myRooms(){ try { return JSON.parse(lsGet('wh-rooms') || '[]'); } catch(e) { return []; } }
 function rememberRoom(code){ const L = myRooms().filter(c => c !== code); L.unshift(code); lsSet('wh-rooms', JSON.stringify(L.slice(0, 8))); }
 async function srvCreate(side){
-  const r = await fetch('/api/rooms', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({side, scen: $('#scenSel').value || '', ver: $('#verSel').value, fog: fogPick(), name: lsGet('wh-name') || ''})}).then(r => r.json()).catch(() => ({err: '连不上服务器'}));
+  const r = await fetch('/api/rooms', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({side, scen: $('#scenSel').value || '', ver: $('#verSel').value, fog: fogPick(), name: lsGet('wh-name') || '', handi: +$('#vsHandi').value || 0})}).then(r => r.json()).catch(() => ({err: '连不上服务器'}));
   if (r.err) { toast(r.err); return; }
   lsSet(roomKey(r.code), JSON.stringify({token: r.token, side: r.side})); rememberRoom(r.code);
   srvJoin(r.code, true);
@@ -2788,11 +2880,12 @@ function netMsg(m){
   if (m.t === 'welcome') {
     if (m.token) { net.token = m.token; lsSet(roomKey(m.code), JSON.stringify({token: m.token, side: m.side})); }
     else if (net.token) { lsDel(roomKey(m.code)); net.token = ''; toast('这个座位链接已经失效，你现在是观战'); }   // 座位链接里的口令对不上
-    sess.sides = m.side ? [m.side] : []; net.want = ''; return; }
+    sess.sides = m.side ? [m.side] : []; net.want = ''; if (m.swapped && m.side) toast(`换边再战：这一局你执${SIDE[m.side]}`); return; }
   if (m.t === 'err') { toast(m.msg); SND.play('error'); return; }
   if (m.t === 'room') { const was = net.info; net.info = m.info; net.skew = m.info.now ? Date.now() - m.info.now : 0; netStatus(); roomSync(was); return; }
   if (m.t === 'state') {
-    net.undo = !!m.undo; const sel = ui.sel, seen = ui.seen, first = net.first || !g;
+    net.undo = !!m.undo; const sel = ui.sel, seen = ui.seen, first = net.first || !g || (!!m.game && !!net.game && m.game !== net.game);   // 换边再战开了新的一局：当作刚进房间
+    if (m.game) net.game = m.game; if (first) ALERT.last = '';
     makeGame(m.st); ui.seen = first ? m.st.log.length : Math.min(seen, m.st.log.length);
     if (first) { net.first = false; FX.reset(); TG.reset(); $('#lobby').hidden = true; $('#endbox').hidden = true; $('#btnClose').hidden = false; ui.tab = 'act'; tabs(); focusFront(); }
     showNewLog(); if (sel && g.unit(sel)) selectUnit(sel); render();
@@ -2818,14 +2911,16 @@ function roomHTML(){
   const me = sess.sides[0] || null, pre = i.started === false, verN = i.rules === 'classic' ? (i.enh === false ? '经典版' : '增强版') : '卡牌版';
   const row = s => { const x = i.seats[s], mine = me === s;
     return `<div class="seat${mine ? ' me' : ''}"><b>${SIDE[s]}</b><span>${x ? esc(x.name || (mine ? '你' : '对手')) + (mine && x.name ? '（你）' : '') : '<span class="mute">空位，等对手进来</span>'}</span><span class="st${x && x.online ? ' on' : ''}">${x ? seatText(i, s) : ''}</span><span class="st${pre && x && i.ready[s] ? ' rd' : ''}">${pre && x ? (i.ready[s] ? '已就绪' : '未就绪') : ''}</span></div>`; };
-  let h = `<div class="tghead">联机房间 · ${verN} · ${i.scen ? '马当—九江短剧本' : '武汉会战全役'}</div>`;
+  const S = i.series || {game: 1, hist: []};
+  let h = `<div class="tghead">联机房间 · ${verN} · ${i.scen ? '马当—九江短剧本' : '武汉会战全役'}${i.handi ? ' · ' + handiText(i.handi) : ''}${S.game > 1 ? ` · 第${S.game}局` : ''}</div>`;
   h += `<div class="codeRow"><div><div class="mute">房间号</div><div class="code">${esc(i.code)}</div></div><span class="grow"></span><button class="p" data-rm="copy">复制邀请链接</button></div>`;
   h += '<p class="mute" style="margin:8px 0 0">把邀请链接或房间号发给对手，对方打开就能入座；之后再进来的人是观战。</p>';
   h += `<h3>座位</h3>${row('J')}${row('C')}${i.watchers ? `<p class="mute" style="margin:6px 0 0">另有${i.watchers}人观战</p>` : ''}`;
   if (me) h += `<div class="row" style="margin-top:12px"><label>你的昵称 <input type="text" id="rmName" maxlength="12" value="${esc(lsGet('wh-name') || '')}" placeholder="比如：老曹" style="width:140px"></label><button data-rm="name">保存</button><span class="mute">对手和对局记录里会看到</span></div>`;
-  if (pre) h += me ? `<div class="row" style="margin-top:14px"><button class="p big" data-rm="ready">${i.ready[me] ? '取消准备' : '我准备好了'}</button><span class="mute">${!i.seats.J || !i.seats.C ? '对手还没入座。可以先点准备，对手到了点准备就开局。' : i.ready[me] ? '等对手点「准备好了」。' : '双方都准备好就开局，日方先走。'}</span></div>`
+  if (pre) h += me ? `<div class="row" style="margin-top:14px"><button class="p big" data-rm="ready">${i.ready[me] ? '取消准备' : '我准备好了'}</button><span class="mute">${!i.seats.J || !i.seats.C ? '对手还没入座。可以先点准备，对手到了点准备就开局。' : i.ready[me] ? '等对手点「准备好了」。' : i.p2 ? '双方都准备好就开局：中方先摆开局部署（不限时），摆完日方先走。' : '双方都准备好就开局，日方先走。'}</span></div>`
     : '<p style="margin-top:12px">你在观战。双方就绪后开局。</p>';
-  else h += `<p class="mute" style="margin-top:12px">对局进行中：第${i.turn}回合${i.over ? '（已结束）' : i.owner ? '，轮到' + SIDE[i.owner] : ''}。</p>`;
+  else h += `<p class="mute" style="margin-top:12px">对局进行中：第${i.turn}回合${i.over ? '（已结束）' : i.setup ? '，中方在摆开局部署' : i.owner ? '，轮到' + SIDE[i.owner] : ''}。</p>`;
+  if (S.hist && S.hist.length) h += '<h3>这个房间打过的对局</h3><table>' + S.hist.map(x => `<tr><td>第${x.no}局</td><td>日方 ${esc(x.names.J || '—')} 对 中方 ${esc(x.names.C || '—')}</td><td>${esc(WH.bandText(x.band) || x.band || '—')}${x.sudden ? '（突然胜利）' : ''}</td><td class="num">${x.vp ?? '—'}分</td></tr>`).join('') + '</table>';
   if (me) h += `<div class="row" style="margin-top:10px"><label class="ck"><input type="checkbox" id="rmNotify"${lsGet('wh-notify') === '1' && window.Notification && Notification.permission === 'granted' ? ' checked' : ''}>轮到我时发浏览器通知</label><span class="mute">不开也会闪标签页标题「轮到你」</span></div>`;
   if (me) h += `<details class="help" style="margin-top:12px"><summary>换一台电脑或换浏览器接着下</summary><p class="mute">座位记在这个浏览器里。要在别处接着下，复制「我的座位链接」，在那边打开就坐回${SIDE[me]}的座位。<b>这个链接就是你的座位钥匙，不要发给别人。</b>自己一个人试玩两边，请用另一个浏览器或无痕窗口打开邀请链接（同一个浏览器的两个标签页是同一个座位）。</p><div class="row"><button data-rm="seat">复制我的座位链接</button></div></details>`;
   h += `<div class="row" style="margin-top:14px"><button data-rm="lobby">回大厅</button><span class="grow"></span><button data-rm="close">${pre ? '先看看地图' : '关闭'}</button></div>`;
@@ -2842,7 +2937,10 @@ function roomSync(was){
   const i = net.info, me = sess.sides[0], opp = me ? WH.other(me) : null;
   if (i.started === false && !net.roomShown) { net.roomShown = true; openRoom(); }
   else if (!$('#roombox').hidden) renderRoom();
-  if (was && was.started === false && i.started !== false) { closeRoom(); toast('双方就绪，开局！日方先走。'); SND.play('turn'); render(); turnAlert(); }
+  if (was && was.started === false && i.started !== false) { closeRoom(); toast(i.setup ? '双方就绪，开局！中方先摆开局部署，摆完日方先走。' : '双方就绪，开局！日方先走。'); SND.play('turn'); render(); turnAlert(); }
+  if (was && was.setup && !i.setup && i.started !== false && !i.over) { toast(me === 'J' ? '中方部署完成，轮到你：日方先走。' : '中方部署完成，日方先走。'); SND.play('turn'); }
+  if ($('#endSeries') && !$('#endbox').hidden) $('#endSeries').innerHTML = seriesHTML();
+  if (g && g.st.result && was && JSON.stringify(was.series) !== JSON.stringify(i.series)) { renderPane(); const ag = (i.series && i.series.again) || {}, wa = (was.series && was.series.again) || {}; if (opp && ag[opp] && !wa[opp] && !ag[me]) { toast(`对手（${SIDE[opp]}）提议换边再战`); SND.play('phase'); } }
   if (was && opp) { const a = was.seats[opp], b = i.seats[opp];
     if (!a && b) { toast(`对手（${SIDE[opp]}）入座了`); SND.play('phase'); }
     else if (a && b && a.online && !b.online) toast(`对手（${SIDE[opp]}）掉线了，等对方重连`);
@@ -2887,13 +2985,17 @@ function statsHTML(L){
   const n = L.length, w = L.filter(r => /^J/.test(r.band)).length, c = L.filter(r => /^C/.test(r.band)).length, avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '—';
   const ev = k => { const a = L.map(r => r.events && r.events[k]).filter(Boolean); return a.length ? `第${avg(a)}回合 <small>${a.length}/${n}局，史实第${HIST_T[k]}</small>` : `<small>还没丢过，史实第${HIST_T[k]}</small>`; };
   const day = t => { const d = new Date(t); return `${d.getMonth() + 1}月${d.getDate()}日`; }, nm = (r, s) => esc((r.names && r.names[s]) || '—');
-  const ptx = p => p ? `地点${p.loc} 歼敌${p.closs} 日损${p.jloss} 预备${p.res}${p.wuhan ? ' 武汉' + p.wuhan : ''}` : '';
+  const ptx = p => p ? `地点${p.loc}${p.time ? ' 限期' + p.time : ''} 歼敌${p.closs} 日损${p.jloss} 预备${p.res}${p.keep ? ' 保全' + p.keep : ''}${p.wuhan ? ' 武汉' + p.wuhan : ''}${p.handi ? ' 让分' + (p.handi > 0 ? '+' : '') + p.handi : ''}` : '';
+  const N2 = L.filter(r => r.p2), jw = a => a.filter(r => /^J/.test(r.band)).length, cw = a => a.filter(r => /^C/.test(r.band)).length, d0 = N2.filter(r => !r.deployed), d1 = N2.filter(r => r.deployed);
+  const p2line = N2.length ? `<p class="mute" style="margin:6px 0 2px">新规则（开局部署、城与时间计分）${N2.length}局：默认部署${d0.length}局（日方胜${jw(d0)}、中方胜${cw(d0)}），自己部署${d1.length}局（日方胜${jw(d1)}、中方胜${cw(d1)}）；汉口失守${N2.filter(r => r.hankou).length}局。老规则的局和新规则的局分数不能直接比。</p>` : '';
+  const dep = r => !r.p2 ? '<small>老规则</small>' : r.deployed ? `自己摆<br><small>动了${r.deployed}支</small>` : '默认';
+  const two = r => r.prev && r.prev.score != null && r.score != null ? `<br><small>两局合计：${esc(r.prev.names.J || '上局日方')} ${r.prev.score} 对 ${nm(r, 'J')} ${r.score}</small>` : '';
   const evs = r => Object.entries(r.events || {}).filter(([k]) => HIST_T[k]).sort((a, b) => a[1] - b[1]).map(([k, t]) => `${esc(k)}${t}`).join(' ') || '—';
   return head + `<div class="sumrow"><div>已记录<b>${n} 局</b></div><div>日方胜<b>${w}</b></div><div>平局<b>${n - w - c}</b></div><div>中方胜<b>${c}</b></div></div>`
     + `<div class="sumrow"><div>平均进攻次数<b>日 ${avg(L.map(r => r.atk ? r.atk.J : 0))} · 中 ${avg(L.map(r => r.atk ? r.atk.C : 0))}</b></div><div>平均损失（步）<b>日 ${avg(L.map(r => r.lossJ))} · 中 ${avg(L.map(r => r.lossC))}</b></div><div>平均用时（分钟）<b>日 ${avg(L.filter(r => r.mins).map(r => r.mins.J))} · 中 ${avg(L.filter(r => r.mins).map(r => r.mins.C))}</b></div><div>平均分数（日方）<b>${avg(L.filter(r => r.vp != null).map(r => r.vp))}</b></div></div>`
-    + `<p class="mute" style="margin:8px 0 2px">要地平均失守回合：${['马当', '湖口', '九江', '田家镇', '信阳', '武汉'].map(k => `${k} ${ev(k)}`).join('　')}</p>`
-    + `<table><tr><th>日期</th><th>日方 对 中方</th><th>结果</th><th>分数</th><th>失守回合</th><th>损失 日/中</th><th>进攻 日/中</th><th>用时 日/中</th></tr>`
-    + L.map(r => `<tr><td>${day(r.at)}<br><small>${esc(r.code || '')}</small></td><td>${nm(r, 'J')} 对 ${nm(r, 'C')}</td><td><b>${esc(WH.bandText(r.band || '') || r.band || '—')}</b><br><small>第${r.turn}回合${r.sudden ? ' · 突然胜利' : ''}</small></td><td><b>${r.vp ?? '—'}</b><br><small>${ptx(r.parts)}</small></td><td><small>${evs(r)}</small></td><td>${r.lossJ} / ${r.lossC}</td><td>${r.atk ? r.atk.J + ' / ' + r.atk.C : '—'}</td><td>${r.mins ? r.mins.J + ' / ' + r.mins.C + ' 分' : '—'}</td></tr>`).join('')
+    + p2line + `<p class="mute" style="margin:8px 0 2px">要地平均失守回合：${['马当', '湖口', '九江', '田家镇', '信阳', '武汉'].map(k => `${k} ${ev(k)}`).join('　')}</p>`
+    + `<table><tr><th>日期</th><th>日方 对 中方</th><th>结果</th><th>分数</th><th>部署</th><th>失守回合</th><th>损失 日/中</th><th>进攻 日/中</th><th>用时 日/中</th></tr>`
+    + L.map(r => `<tr><td>${day(r.at)}<br><small>${esc(r.code || '')}</small></td><td>${nm(r, 'J')} 对 ${nm(r, 'C')}${r.handi ? `<br><small>${handiText(r.handi)}</small>` : ''}</td><td><b>${esc(WH.bandText(r.band || '') || r.band || '—')}</b><br><small>${r.game > 1 ? `第${r.game}局 · ` : ''}第${r.turn}回合${r.sudden ? ' · 突然胜利' : ''}</small></td><td><b>${r.vp ?? '—'}</b><br><small>${ptx(r.parts)}</small>${two(r)}</td><td>${dep(r)}</td><td><small>${evs(r)}</small></td><td>${r.lossJ} / ${r.lossC}</td><td>${r.atk ? r.atk.J + ' / ' + r.atk.C : '—'}</td><td>${r.mins ? r.mins.J + ' / ' + r.mins.C + ' 分' : '—'}</td></tr>`).join('')
     + '</table><div class="row" style="margin-top:12px"><span class="mute">每局结束自动记录，最多显示最近300局。</span><span class="grow"></span><button class="p" data-close>关闭</button></div>';
 }
 async function openStats(){ $('#statcard').innerHTML = '<p>正在读取对局记录……</p>'; $('#statbox').hidden = false;
@@ -2920,7 +3022,8 @@ async function boot(){
   if (!myId) { myId = lsGet('wh-me') || ('local-' + Math.random().toString(36).slice(2,8)); lsSet('wh-me', myId); }
   if (room) { try { room.onPeers(ch => { const others = (ch.peers||[]).filter(p => !p.isMe && p.kind === 'viewer'); $('#online').textContent = others.length ? `另有${others.length}人在看这个页面` : ''; }, () => {}); } catch(e){} }
   SRV = !!window.WH_SERVER;   // 联机服务器部署时由 online/build.mjs 注入
-  if (SRV) lockUI(await fetch('/api/ping').then(r => r.json()).then(p => p.lock).catch(() => null));   // 服务器限定的玩法（online/src/lock.js）
+  if (SRV) { const pg = await fetch('/api/ping').then(r => r.json()).catch(() => null); lockUI(pg && pg.lock); P2ON = !(pg && pg.p2 === false); }   // 服务器限定的玩法、第二期规则开关（online/src/lock.js）
+  p2Lobby();
   await showLobby();
   const qs = new URLSearchParams(location.search), rq = qs.get('room'), sq = qs.get('seat');
   if (SRV && rq) {   // ?room=房间号 直接进房间；带 &seat=口令 的是“我的座位链接”：记下口令，坐回原来的座位（进房后地址栏里的口令会去掉）
@@ -3215,7 +3318,7 @@ function sumHTML(){
     for (const id of c[3]) { const u = g.unit(id); if (u && u.side === 'C') cnt[id] = (cnt[id] || 0) + 1; } }
   const jA = R.filter(c => { const u = g.unit(c[2][0]); return u && u.side === 'J'; }).length, cA = R.length - jA;
   const hero = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-  let h = `<div class="wsum"><div class="hh">战役总结</div><div class="tiles"><div>战斗<b>${R.length}</b><small>日军进攻${jA} · 国军反击${cA}</small></div><div>国军损失<b>${st.lossC || 0}步</b><small>每${WH.CAL.cdiv}步日方得1分</small></div><div>日军损失<b>${st.lossJ || 0}步</b><small>每步日方扣${WH.CAL.jloss}分</small></div><div>日军被歼<b>${st.jDead || 0}个师团</b><small>${(st.jDead || 0) >= 3 ? '中方突然胜利线' : '满3个中方突然胜利'}</small></div></div>`;
+  let h = `<div class="wsum"><div class="hh">战役总结</div><div class="tiles"><div>战斗<b>${R.length}</b><small>日军进攻${jA} · 国军反击${cA}</small></div><div>国军损失<b>${st.lossC || 0}步</b><small>每${cdivNow()}步日方得1分</small></div><div>日军损失<b>${st.lossJ || 0}步</b><small>每步日方扣${WH.CAL.jloss}分</small></div><div>日军被歼<b>${st.jDead || 0}个师团</b><small>${(st.jDead || 0) >= 3 ? '中方突然胜利线' : '满3个中方突然胜利'}</small></div></div>`;
   if (worst && worst[0]) { const c = worst[1], u = g.unit(c[2][0]), as = u ? u.side : 'J'; h += `<p>最惨烈的一战：第${WH_CN(c[0])}回合，${as === 'J' ? '日军' : '国军'}${esc(unitList(c[2]))}进攻${esc(placeN(c[1]))}，${esc(resPlain(c[6], as))}。</p>`; }
   if (hero) { const u = g.unit(hero[0]); if (u) h += `<p>坚守最多的部队：${esc(u.name)}，在${hero[1]}场战斗里担任守军${isHex(u.loc) ? '，坚持到战役结束' : ''}。</p>`; }
   return h + '</div>';

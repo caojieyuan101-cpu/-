@@ -7,6 +7,10 @@
 // 改完在部署文件夹运行 npx wrangler deploy 就生效。版本记录见 docs/版本迭代.md。
 export const LOCK = {ver: 'classic0', scen: '', fog: 'off'};
 
+// 整改第二期规则（经典版：开局部署、放开反击、登陆当回合不能打要塞、城与时间计分、史实复核）。
+// 线上出问题时把 true 改成 false 再部署：之后新开的局退回第一期的规则；已经开着的局不受影响。
+export const P2 = true;
+
 // 建房参数按 LOCK 改写（fog 'off' 在房间里存成空串 = 无迷雾）
 export function applyLock(o) {
   if (!LOCK) return o;

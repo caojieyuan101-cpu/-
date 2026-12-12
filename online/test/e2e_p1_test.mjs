@@ -29,7 +29,7 @@ ok('面板显示座位：日方是你，中方空位', /日方\s*你/.test(seats
 ok('开局前顶栏写“未开局”，结束阶段按钮不能点', /未开局/.test(await p1.innerText('#whoChip')) && await W(p1, () => document.querySelector('#btnEnd').disabled));
 const n0 = (await st(p1)).n;
 await W(p1, () => __whGame.g.doEnd('J')); await p1.waitForTimeout(500);
-ok('对手没到：房主走不了（服务器拒绝）', (await st(p1)).ph === 'J-res' && /还没开局/.test(await toasts(p1)), await toasts(p1));
+ok('对手没到：房主走不了（服务器拒绝）', (await st(p1)).ph === 'C-setup' && (await st(p1)).n === n0 && /还没开局/.test(await toasts(p1)), await toasts(p1));
 await p1.fill('#rmName', '老曹'); await p1.click('#roomcard [data-rm="name"]');
 await p1.click('#roomcard [data-rm="ready"]');
 ok('房主先点准备：显示已就绪，但还不开局', await sync(p1, () => /已就绪/.test(document.querySelector('#roomcard').innerText) && __whGame.net.info.started === false));
@@ -45,7 +45,9 @@ await p2.fill('#rmName', '同学'); await p2.click('#roomcard [data-rm="name"]')
 ok('对手没点准备时仍不能走', await W(p1, () => __whGame.actor() === null));
 await p2.click('#roomcard [data-rm="ready"]');
 ok('双方就绪：开局，面板自动收起', await sync(p1, () => __whGame.net.info.started === true && document.querySelector('#roombox').hidden) && await sync(p2, () => document.querySelector('#roombox').hidden));
-ok('开局后日方先走', await W(p1, () => __whGame.actor() === 'J') && await W(p2, () => __whGame.actor() === null));
+// 整改第二期：开局先是中方部署（不调整，直接完成），然后日方先走
+await sync(p2, () => __whGame.actor() === 'C' && !!__whGame.g.st.setup0); await W(p2, () => __whGame.g.doEnd('C'));
+ok('开局后（中方部署完）日方先走', await sync(p1, () => __whGame.actor() === 'J') && await W(p2, () => __whGame.actor() === null));
 ok('顶栏显示对手昵称和在线', /对手中方（同学）：在线/.test(await status(p1)) && /对手日方（老曹）：在线/.test(await status(p2)), await status(p1));
 
 // ---- 3. 轮到你提醒：对手切到别的窗口时，标签页标题闪「轮到你」 ----

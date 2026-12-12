@@ -4,7 +4,7 @@ const G = path.join(__dirname, '..', 'game');
 const WH = require(path.join(G, 'engine.js')), WHAI = require(path.join(G, 'ai.js'));
 WH.init(JSON.parse(fs.readFileSync(path.join(G, 'rules.json'), 'utf8')));
 let ok = 0, n = 0; const t = (name, c, info = '') => { n++; if (c) ok++; console.log(`${c ? 'PASS' : 'FAIL'}  ${name}  ${info}`); };
-const mk = (o = {}) => WH.Game.create(Object.assign({seed: 7, ver: 'classic0'}, o));
+const mk = (o = {}) => WH.Game.create(Object.assign({seed: 7, ver: 'classic0', opts: {p2: false}}, o));   // 这里只测经典版加强本身；第二期规则（p2）另见 p2_test.js
 const setPh = (g, ph, turn = 2) => { g.st.turn = turn; g.st.seq = ['start', 'J-res', 'C-act', 'air', ph]; g.st.pi = 4; g.st.entered = true; g.st.pending = null; g.index(); };
 const put = (g, id, h) => { g.unit(id).loc = h; g.index(); };
 const clearHex = (g, h, keep = []) => { for (const u of g.units) if (u.loc === h && !keep.includes(u.id)) u.loc = 'WITHDRAWN'; g.index(); };

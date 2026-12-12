@@ -11,8 +11,10 @@ const results = []; const ok = (name, cond, info = '') => { results.push([cond ?
   await page.evaluate(() => { localStorage.setItem('wh-fog', 'off'); localStorage.setItem('wh-cal', '0'); }); await page.reload(); await page.waitForFunction(() => window.__whGame && window.__whGame.ready());
   await page.click('[data-go="scn"]'); await page.click('.sc[data-scn=""]');
   const optTxt = await page.innerText('.opt[data-ver="classic0"]');
-  ok('开始页：经典版写“调度和兵力”，不再写“部署”', /调度和兵力/.test(optTxt) && !/部署/.test(optTxt), optTxt.replace(/\s+/g, ' '));
+  ok('开始页：有了开局部署，经典版写回“部署”', /部署和调度/.test(optTxt), optTxt.replace(/\s+/g, ' '));
   await page.click('.opt[data-ver="classic0"]'); await page.click('#btnHot');
+  await page.waitForFunction(() => window.__whGame.actor() === 'C' && window.__whGame.g.st.setup0);   // 第二期：先是中方开局部署
+  await page.click('#btnEnd'); await page.click('#btnEnd');   // 没调整部署：再点一次才按默认摆法开局
   await page.waitForFunction(() => window.__whGame.actor() === 'J');
   const pane = () => page.innerText('#pane');
   const noHex = t => !/(^|[^\d])\d{4}(?!\d)/.test(t);

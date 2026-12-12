@@ -8,7 +8,8 @@ let ok = 0, n = 0; const t = (name, c, info = '') => { n++; if (c) ok++; console
 // 1. 预备、调令阶段看到的是本回合的运输和舰炮数，不是上回合剩的
 { const g = WH.Game.create({seed: 11, ver: 'classic0', ctrl: {J: 'human', C: 'human'}});
   const run = () => { for (let i = 0; i < 5000; i++) if (g.step() !== 'progress') break; };
-  run(); t('开局停在日方预备阶段', g.ph === 'J-res' && g.st.turn === 1, g.ph);
+  run(); if (g.ph === 'C-setup') { g.doEnd('C'); run(); }   // 第二期起开局先有中方部署阶段
+  t('开局停在日方预备阶段', g.ph === 'J-res' && g.st.turn === 1, g.ph);
   // 走到第1回合日方移动，用掉运输和舰炮，再一路结束到第2回合
   g.doEnd('J'); run(); g.doEnd('C'); run();
   t('到日方移动', /^J-move/.test(g.ph), g.ph);
