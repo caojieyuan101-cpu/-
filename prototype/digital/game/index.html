@@ -2797,10 +2797,13 @@ async function listOnline(){
     $('#btnVsOnline').disabled = false; $('#btnStats').hidden = false;
     $('#lobbyMode').innerHTML = '新建对局会得到一个6位房间码和邀请链接，发给对手即可。也可以输入对手给你的房间码：';
     const codes = myRooms(), infos = await Promise.all(codes.map(c => fetch('/api/rooms/' + c).then(r => r.ok ? r.json() : null).catch(() => null)));
-    const seat = (i, s) => i.seats[s] ? (i.seats[s].name || '有人') + (i.seats[s].online ? '（在线）' : '') : '空';
+    const ago = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${Math.max(1, m)}分钟` : m < 2880 ? `${Math.round(m / 60)}小时` : `${Math.round(m / 1440)}天`; };
+    const seat = (i, s) => i.seats[s] ? (i.seats[s].name || '有人') + (i.seats[s].online ? '（在线）' : i.seats[s].off ? `（离线${ago((i.now || Date.now()) - i.seats[s].off)}）` : '（不在）') : '空';
+    const mine = i => { try { return JSON.parse(lsGet(roomKey(i.code)) || '{}').side; } catch(e) { return null; } };
+    infos.sort((a, b) => !a ? 1 : !b ? -1 : ((b.owner && b.owner === mine(b)) - (a.owner && a.owner === mine(a))) || (a.over - b.over));   // 轮到你的排前面，打完的排后面
     $('#games').innerHTML = `<div class="game"><span class="grow"><input id="roomCode" maxlength="6" placeholder="房间码" style="width:120px;text-transform:uppercase;letter-spacing:.2em"></span><button class="p" data-room="?">加入</button></div>`
       + infos.map((i, k) => { if (!i) return ''; let me = {}; try { me = JSON.parse(lsGet(roomKey(i.code)) || '{}'); } catch(e) {}
-        return `<div class="game"><span class="grow"><b>房间 ${esc(i.code)}</b> · ${i.rules === 'classic' ? (i.enh === false ? '经典版' : '增强版') : '卡牌版'}${i.scen ? ' · 短剧本' : ''} · 第${i.turn||1}回合${i.over ? ' · 已结束' : ''}${me.side ? ' · 你执' + SIDE[me.side] : ''}<br><span class="mute">日方：${esc(seat(i, 'J'))} · 中方：${esc(seat(i, 'C'))}</span></span><button data-copy="${esc(i.code)}">复制邀请链接</button><button class="p" data-room="${esc(i.code)}">进入</button></div>`; }).join('');
+        return `<div class="game"><span class="grow"><b>房间 ${esc(i.code)}</b> · ${i.rules === 'classic' ? (i.enh === false ? '经典版' : '增强版') : '卡牌版'}${i.scen ? ' · 短剧本' : ''} · 第${i.turn||1}回合${i.over ? ' · 已结束' : ''}${me.side ? ' · 你执' + SIDE[me.side] : ''}${i.started === false ? ' · 等双方就绪' : i.owner ? (me.side && i.owner === me.side ? ' · <b style="color:#a8352a">轮到你</b>' : ` · 轮到${me.side ? '对方' : SIDE[i.owner]}`) : ''}<br><span class="mute">日方：${esc(seat(i, 'J'))} · 中方：${esc(seat(i, 'C'))}</span></span><button data-copy="${esc(i.code)}">复制邀请链接</button><button class="p" data-room="${esc(i.code)}">进入</button></div>`; }).join('');
     return;
   }
   if (!db) { $('#lobbyMode').textContent = '这里连不上联机存储（只有在 Claude 里打开时才能联机）。AI模式和同一台电脑照常可用。'; $('#games').innerHTML = ''; $('#btnVsOnline').disabled = true; return; }
