@@ -25,7 +25,7 @@ const c1 = await mkCtx(), p1 = await mkPage(c1); await p1.goto(BASE); await read
 await p1.click('[data-go="scn"]'); await p1.click('.sc[data-scn=""]');
 const optTxt = (await p1.innerText('.opt[data-ver="classic0"]')).replace(/\s+/g, ' ');
 ok('开始页：经典版写回“部署”', /部署和调度/.test(optTxt) && /开局自己部署/.test(optTxt), optTxt);
-ok('开始页：人机入口标明电脑还没适配新规则', /电脑还没适配新规则/.test(await p1.innerText('.mode.ai')));
+ok('开始页：人机入口说明电脑适配情况', /提防反击/.test(await p1.innerText('.mode.ai')));
 await p1.selectOption('#vsHandi', '-2'); await p1.selectOption('#vsSide', 'J');
 await p1.click('#btnVsOnline');
 await p1.waitForFunction(() => /room=/.test(location.search) && __whGame.g && __whGame.net.info, null, {timeout: 15000});
