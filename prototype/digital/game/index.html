@@ -1609,6 +1609,7 @@ function render(){
   for (const hx of Object.keys(st.demo || {})) { const [x, y] = center(hx); op += `<g pointer-events="none" transform="translate(${(x + 3.6).toFixed(1)} ${(y - 3.4).toFixed(1)})"><circle r="1.9" fill="#f4eedd" stroke="#a8352a" stroke-width="0.45"/><path d="M-1 -1L1 1M1 -1L-1 1" stroke="#a8352a" stroke-width="0.55" stroke-linecap="round"/></g>`; }
   if (g.lead && g.lead()) op += hqRadius();
   if (ui.pick && a) for (const hx of pickHexes()) op += `<polygon points="${pts(hx,0.9)}" fill="#a8352a" fill-opacity="${ui.pick.h === hx ? 0.4 : 0.2}" stroke="#a8352a" stroke-width="0.6" stroke-dasharray="1.2 0.6"/>`;
+  for (const hx of ferryUnits()) { const [x, y] = center(hx); op += `<g transform="translate(${(x + 6.2).toFixed(1)} ${(y - 7.4).toFixed(1)})" pointer-events="none"><rect x="-2.6" y="-2.3" width="5.2" height="4.6" rx="0.8" fill="#2f7a86" stroke="#f4eedd" stroke-width="0.35"/><text y="1.3" font-size="3.4" text-anchor="middle" fill="#fff" font-weight="700">渡</text></g>`; }
   $('#lOpt').innerHTML = op;
   // 对方本回合的移动轨迹
   let tr = '';
@@ -1884,7 +1885,8 @@ function clickHex(h, pid){
     if (id) { SND.play('flip'); act(() => g.doLoss(a, id)); return; }
   }
   if (a && !st.pending) {
-    if (ui.sel && ui.opts[h]) { act(() => g.doMove(a, ui.sel, h), true); return; }
+    if (ui.sel && ui.opts[h]) { const ms = ui.stack ? stackMates(ui.sel).filter(id => { const o = g.moveOptions(g.unit(id))[h]; return o && o.how === ui.opts[h].how; }) : [];
+      act(() => { const e = g.doMove(a, ui.sel, h); if (e) return e; let n = 0; for (const id of ms) if (!g.doMove(a, id, h)) n++; if (ms.length) toast(n === ms.length ? `整叠${n + 1}支一起到了` : `一起走了${n + 1}支，${ms.length - n}支到不了或放不下`); return null; }, true); return; }
     if (ui.sel && /move|react|setup/.test(WH.phaseKind(g.ph)) && !st.units.some(x => x.loc === h)) { const su = g.unit(ui.sel); if (su && su.side === a) { toast(Object.keys(ui.opts).length ? (WH.phaseKind(g.ph) === 'C-setup' ? '这一格不能摆：只能摆在亮起的格（本防区内）' : '这一格去不了：只能去亮起的格（移动力、控制区、叠放限制）') : '走不了：' + whyStuck(su)); return; } }
     if (ui.selSup && ui.supOpts.length) { const u = ui.supOpts.map(i => g.unit(i)).find(x => x.loc === h); if (u) { act(() => g.doAttach(a, ui.selSup, u.id), true); return; } }
     if (atkPhase() && g.occ(h, WH.other(a)).length && g.attackers(a, h).length) { clearSel(); setTarget(h); ui.tab = 'act'; tabs(); render(); return; }
@@ -2061,6 +2063,7 @@ $('#pane').addEventListener('click', e => {
 });
 $('#pane').addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'stackChk') { ui.stack = t.checked; lsSet('wh-stack', t.checked ? '1' : '0'); return; }
   if (t.dataset.auto) { const s = t.dataset.auto, cur = g.autoOf(s), v = Object.assign({}, cur, {[t.dataset.k]: t.value}); const err = g.doAuto(s, v.hold, v.loss); if (err) toast(err); else { toast(v[t.dataset.k] === 'ask' ? '改回每次问你' : '防守预设已设好'); drive(); } return; }
   if (t.dataset.atk) { t.checked ? ui.atk.add(t.dataset.atk) : ui.atk.delete(t.dataset.atk); renderPane(); }
   else if (t.dataset.sup) { const k = t.dataset.sup, id = t.dataset.id; if (k === 'nav' || k === 'cto' || k === 'hata') ui.choice[k] = t.checked; else { const L = ui.choice[k] = ui.choice[k] || []; if (t.checked) L.push(id); else ui.choice[k] = L.filter(x => x !== id); } renderPane(); }
@@ -2129,6 +2132,14 @@ function whyStuck(u){ const k = WH.phaseKind(g.ph), a = actor(); if (!a || !u ||
   if (k === 'C-react') { if (g.st.reactN >= 2) return '本次反应已经用满2个军'; if (g.zoc('J').has(u.loc)) return '它在日军控制区里，不能反应移动'; if (!g.supply('C').has(u.loc)) return '没有补给，不能反应移动'; }
   return '周围的格都去不了（日军控制区挡住，或叠放已满）'; }
 function centerOn(h){ frameHexes([h]); }
+// 第三期 等6：同一格里还没动、能一起走的己方部队（不含反应：每回合只有2次）
+function stackMates(id){ if (ui.stack === undefined) ui.stack = lsGet('wh-stack') === '1'; const u = g.unit(id); if (!u || !isHex(u.loc) || !/move/.test(WH.phaseKind(g.ph))) return [];
+  return g.units.filter(x => x.id !== id && x.side === u.side && x.kind === 'unit' && x.loc === u.loc && !x.moved && Object.keys(g.moveOptions(x)).length).map(x => x.id); }
+// 能渡江的中方部队（中方移动阶段，地图上加“渡”字小旗）
+let _ferry = {k: '', s: new Set()};
+function ferryUnits(){ const k = g.st.turn + g.ph + (g.st.moves || []).length; if (_ferry.k === k) return _ferry.s;
+  const s = new Set(); if (WH.phaseKind(g.ph) === 'C-move' && actor() === 'C') for (const u of g.units) if (u.side === 'C' && u.kind === 'unit' && isHex(u.loc) && !u.moved && Object.values(g.moveOptions(u)).some(o => o.how === 'ferry')) s.add(u.loc);
+  return (_ferry = {k, s}).s; }
 // 第三期：对方上一个有动静的阶段（本回合或上回合末），给轨迹和“回放”用
 function prevOpp(){
   const V = VIEW || (g && g.st); if (!V || !V.prevMoves || !V.prevMoves.moves || !V.prevMoves.moves.length) return null;
@@ -2268,6 +2279,7 @@ function paneAct(){
   if (su) { h += `<h3>选中</h3>` + ucardHTML(su);
     if (a && su.kind === 'unit' && su.side === a && /move|react|setup/.test(k) && !Object.keys(ui.opts).length) { const w = whyStuck(su); if (w) h += `<p class="why">${k === 'C-setup' ? '挪不了' : '走不了'}：${esc(w)}</p>`; }
     if (k === 'C-setup' && su.side === 'C' && su.kind === 'unit' && st.setup0 && su.id in st.setup0) { const zn = depName(su), n = Object.keys(ui.opts).length; h += `<p class="mute" style="margin-top:-4px">防区：${esc(zn)}${a && n ? `。蓝色虚线是防区范围，亮起的${n}格可以摆。` : ''}${su.loc !== st.setup0[su.id] ? ` 默认位置在${esc(locName(st.setup0[su.id]))}。` : ''}</p>`; }
+    if (a && su.side === a && su.kind === 'unit' && /move/.test(k) && !su.moved) { const ms = stackMates(su.id); if (ms.length) h += `<label class="ck" style="margin:-2px 0 8px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="stackChk"${ui.stack ? ' checked' : ''}>整叠一起走（同格还有${ms.length}支：${ms.map(i => esc(short(g.unit(i).name))).join('、')}）</label>`; }
     if (a === 'C' && su.side === 'C' && su.kind === 'unit' && k === 'C-react' && !su.reacted && Object.keys(ui.opts).length) h += '<p class="why">这支部队反应后，本回合不能再移动，也不能进攻。</p>';
     else if (su.side === 'C' && su.reacted && mySide() !== 'J') h += '<p class="why">已反应：本回合不能再移动，也不能进攻。</p>';
     if (a && su.kind === 'unit') {
@@ -2341,7 +2353,9 @@ function actHTML(){
   if (g.ord && g.ord()) h += ordHTML();
   if (g.lead && g.lead()) h += cSkillHTML();
   h += `${g.ord && g.ord() ? '<h3>激活</h3>' : ''}<div class="list">`;
-  for (const u of cand) { const c = g.activateCost(u); h += itemHTML(u, `<button data-do="activate" data-arg="${u.id}"${c > st.orders ? ' disabled' : ''}>激活（${c}张）</button>`).replace(esc(unitInfo(u)), `${esc(locName(u.loc))} · ${dj(u) < 99 ? '距日军' + dj(u) + '格' : '附近未发现日军'}`); }
+  let left = st.orders; const sug = new Set(); for (const u of cand) { const c = g.activateCost(u); if (dj(u) <= 5 && c <= left) { sug.add(u.id); left -= c; } }
+  if (sug.size) h += `<p class="mute" style="margin-top:-4px">按离日军远近排。标“建议”的是离日军5格以内、调令够用的；日军走到3格以内的会自动激活。</p>`;
+  for (const u of cand) { const c = g.activateCost(u); h += itemHTML(u, `<button data-do="activate" data-arg="${u.id}"${c > st.orders ? ' disabled' : ''}>激活（${c}张）</button>`).replace(esc(unitInfo(u)), `${sug.has(u.id) ? '<b style="color:#a8352a">建议</b> · ' : ''}${esc(locName(u.loc))} · ${dj(u) < 99 ? '距日军' + dj(u) + '格' : '附近未发现日军'}`); }
   return h + '</div>';
 }
 function ordHTML(){
