@@ -10,7 +10,7 @@ let TERR, ROAD, RAIL, RIVER, YANGTZE, BANK, TOWNS, UNITS0, VALUES, NORTH;
 let SCENS = {}, C2U = {};   // 短剧本：rules.json 的 scen
 let P2R = null, DEP = null, _DZ = {};   // 整改第二期（opts.p2）：rules.json 的 p2——新计分、史实复核、开局部署的防区
 let P5R = null;
-let P6R = null;   // 人海有代价（opts.p6，12-13）：rules.json 的 p6——国军损失更值分、突然胜利要歼灭更多师团   // 自战复盘修正（opts.p5，12-12）：rules.json 的 p5——修补充/预览/江段/登陆等 bug，计分鼓励日军进攻
+let P6R = null;   // 人海有代价（opts.p6，12-13，试验中、默认不开）：rules.json 的 p6——国军损失更值分、突然胜利要歼灭更多师团；只有 opts.p6:true 才开   // 自战复盘修正（opts.p5，12-12）：rules.json 的 p5——修补充/预览/江段/登陆等 bug，计分鼓励日军进攻
 const SCN = st => (st && st.scen && SCENS[st.scen]) || null;
 const VP = {'0619': 4, '0721': 3, '0620': 2, '0402': 3, '2441': 3, '2530': 2, '1927': 2, '3721': 2, '3226': 1, '2829': 1};
 const VPNAME = {'0619': '汉口', '0721': '武昌', '0620': '汉阳', '0402': '信阳', '2441': '南昌', '2530': '九江', '1927': '田家镇', '3721': '安庆', '3226': '马当', '2829': '湖口'};
@@ -294,7 +294,7 @@ class Game {
   constructor(st) { this.st = st; this.byId = {}; st.units.forEach(u => this.byId[u.id] = u); this._idx = null; this.ai = {J: null, C: null}; this.onEvent = null; }
 
   static create(o = {}) {
-    if (o.ver === 'classic0') o = Object.assign({}, o, {ver: 'classic', opts: Object.assign({c2: true, p2: !!P2R, p5: !!P5R, p6: !!P6R}, o.opts, {enh: false, ord: false, lead: false, sup: false})});   // 老经典版＝经典版不加增强规则；c2＝群测后的经典版加强（旧存档没有这项＝老规则）
+    if (o.ver === 'classic0') o = Object.assign({}, o, {ver: 'classic', opts: Object.assign({c2: true, p2: !!P2R, p5: !!P5R}, o.opts, {enh: false, ord: false, lead: false, sup: false})});   // 老经典版＝经典版不加增强规则；c2＝群测后的经典版加强（旧存档没有这项＝老规则）
     const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
     const st = {v: 1, seed, rng: seed >>> 0, turn: 0, seq: [], pi: 0, entered: false, phase: '', rain: false,
       ctl: {}, breach: {}, lossJ: 0, lossC: 0, jDead: 0, wuhanTurn: 0, res: {r116: false, r18: false, r15: false},

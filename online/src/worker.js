@@ -11,7 +11,7 @@ const STATS = 'STATS-LOG';   // 对局记录存在同一个 Room 类的一个专
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname;
-    if (p === '/api/ping') return J({ok: true, server: 'wuhan1938', lock: LOCK, p2: P2 !== false, p5: P2 !== false && P5 !== false, p6: P2 !== false && P5 !== false && P6 !== false});
+    if (p === '/api/ping') return J({ok: true, server: 'wuhan1938', lock: LOCK, p2: P2 !== false, p5: P2 !== false && P5 !== false, p6: P2 !== false && P5 !== false && P6 === true});
     if (p === '/api/rooms' && req.method === 'POST') {
       let o = {}; try { o = await req.json(); } catch (e) {}
       for (let i = 0; i < 6; i++) {
@@ -46,7 +46,7 @@ export class Room extends DurableObject {
     if (p === '/init') {
       if (await this.load()) return J({err: 'exists'}, 409);
       const o = await req.json();
-      this.room = newRoom({code: o.code, scen: o.scen, ver: o.ver, fog: o.fog, lobby: true, p2: P2 !== false ? undefined : false, p5: P5 !== false ? undefined : false, p6: P6 !== false ? undefined : false, handi: o.handi});
+      this.room = newRoom({code: o.code, scen: o.scen, ver: o.ver, fog: o.fog, lobby: true, p2: P2 !== false ? undefined : false, p5: P5 !== false ? undefined : false, p6: P6 === true ? true : undefined, handi: o.handi});
       const token = makeToken(); this.room.seats[o.side] = {token, name: o.name || ''};
       await this.save();
       return J({code: o.code, side: o.side, token});

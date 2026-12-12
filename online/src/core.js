@@ -14,7 +14,7 @@ const IDLE_CAP = 5 * 60000;   // 算用时：两步之间隔了5分钟以上按5
 // lobby=true：先在房间里等，双方都入座并点了“准备好了”才开局（联机服务器建房都带这个；老房间没有 started 字段，按已开局算）
 // p2=false：不带整改第二期规则（online/src/lock.js 的 P2 开关）；handi：让分，加在日方胜利点上（负数＝让给中方），最多±5
 export function newRoom({code, scen, ver, seed, fog, lobby, p2, p5, p6, handi}) {
-  const opts = {}; if (p2 === false) opts.p2 = false; if (p5 === false) opts.p5 = false; if (p6 === false) opts.p6 = false;
+  const opts = {}; if (p2 === false) opts.p2 = false; if (p5 === false) opts.p5 = false; if (p6 === false) opts.p6 = false; else if (p6 === true) opts.p6 = true;
   const h = Math.max(-5, Math.min(5, Math.round(+handi) || 0)); if (h) opts.handi = h;
   const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' || ver === 'classic0' ? ver : 'classic', seed, fog: fog === 'std' || fog === 'light' ? fog : undefined, opts}).st;
   const g = new WH.Game(st); g.index(); settle(g);

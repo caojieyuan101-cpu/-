@@ -2091,8 +2091,8 @@ function makeGame(st){
   ui.seen = st.log.length; clearSel(); ui.target = null; ui.undo = [];
 }
 // 开一局时带的规则选项：服务器把第二期关了就不带；让分只给两个人对打用
-let P2ON = true, P5ON = true, P6ON = true;
-function newOpts(handi){ const o = Object.assign({}, P2ON ? null : {p2: false}, P5ON ? null : {p5: false}, P6ON ? null : {p6: false}, handi ? {handi} : null, window.__whOpts); return Object.keys(o).length ? o : undefined; }
+let P2ON = true, P5ON = true, P6ON = false;   // P6（人海有代价）试验中：服务器 ping 说开才开
+function newOpts(handi){ const o = Object.assign({}, P2ON ? null : {p2: false}, P5ON ? null : {p5: false}, P6ON ? {p6: true} : null, handi ? {handi} : null, window.__whOpts); return Object.keys(o).length ? o : undefined; }
 function p2Lobby(){   // 开始页上跟第二期规则有关的字
   const on = P2ON && !!WH.P2, c0 = $('#verSel').value === 'classic0';
   $('#c0Desc').textContent = on ? '纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和调度。' : '纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于调度和兵力。';
@@ -2346,7 +2346,7 @@ const HELPP = {
 };
 const p2On = () => !!g && !!g.p2 && g.p2();
 const cdivNow = () => g.scoreRule ? g.scoreRule().cdiv : p2On() && !WH.SCN(g.st) ? WH.P2.cdiv : WH.CAL.cdiv;
-const suddenNow = () => g.suddenN ? g.suddenN() : WH.CAL.jdeadSudden;   // 日军被歼几个师团中方突然胜利（12-13 起新开的全役局是4个）
+const suddenNow = () => g.suddenN ? g.suddenN() : WH.CAL.jdeadSudden;   // 日军被歼几个师团中方突然胜利（p6 试验局是4个）
 const jdivNow = () => g.scoreRule ? g.scoreRule().jdiv : 1 / WH.CAL.jloss;   // 日军每几步损失扣1分（12-12 起新开的局是2）
 const jlossLab = n => jdivNow() > 1 ? `${n}步 ÷ ${jdivNow()}` : `${n}步 × ${WH.CAL.jloss}`;
 const jlossEach = () => jdivNow() > 1 ? `每${jdivNow()}步日方扣1分` : `每步日方扣${WH.CAL.jloss}分`;
@@ -3340,7 +3340,7 @@ async function boot(){
   if (!myId) { myId = lsGet('wh-me') || ('local-' + Math.random().toString(36).slice(2,8)); lsSet('wh-me', myId); }
   if (room) { try { room.onPeers(ch => { const others = (ch.peers||[]).filter(p => !p.isMe && p.kind === 'viewer'); $('#online').textContent = others.length ? `另有${others.length}人在看这个页面` : ''; }, () => {}); } catch(e){} }
   SRV = !!window.WH_SERVER;   // 联机服务器部署时由 online/build.mjs 注入
-  if (SRV) { const pg = await fetch('/api/ping').then(r => r.json()).catch(() => null); lockUI(pg && pg.lock); P2ON = !(pg && pg.p2 === false); P5ON = !(pg && pg.p5 === false); P6ON = !(pg && pg.p6 === false); }   // 服务器限定的玩法、第二期规则开关（online/src/lock.js）
+  if (SRV) { const pg = await fetch('/api/ping').then(r => r.json()).catch(() => null); lockUI(pg && pg.lock); P2ON = !(pg && pg.p2 === false); P5ON = !(pg && pg.p5 === false); P6ON = !!(pg && pg.p6 === true); }   // 服务器限定的玩法、第二期规则开关（online/src/lock.js）
   p2Lobby();
   await showLobby();
   const qs = new URLSearchParams(location.search), rq = qs.get('room'), sq = qs.get('seat');

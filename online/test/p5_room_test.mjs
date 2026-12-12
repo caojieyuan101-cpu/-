@@ -9,13 +9,13 @@ const finish = room => { const g = new WH.Game(room.st); g.st.ctrl = {J: 'ai', C
 
 { const room = newRoom({code: 'P5AAAA', ver: 'classic0', seed: 3, lobby: true});
   ok('新房间（经典版）带 p5', room.st.opts.p5 === true && new WH.Game(room.st).p5());
-  ok('胜负线是新的（12-13 起带 p6）', WH.Game.bandsOf(room.st).join() === WH.P6.bands.join(), WH.Game.bandsOf(room.st).join());
+  ok('胜负线是新的', WH.Game.bandsOf(room.st).join() === WH.P5.bands.join(), WH.Game.bandsOf(room.st).join());
   const off = newRoom({code: 'P5BBBB', ver: 'classic0', seed: 3, lobby: true, p5: false});
   ok('lock.js P5=false：新房间不带 p5，仍有第二期规则', !off.st.opts.p5 && off.st.opts.p2 === true);
   const o2 = newRoom({code: 'P5CCCC', ver: 'classic0', seed: 3, lobby: true, p2: false});
   ok('第二期关掉时也不带 p5', !o2.st.opts.p5 && !o2.st.opts.p2);
-  const jj = newRoom({code: 'P5DDDD', ver: 'classic0', scen: 'jj', seed: 3, lobby: true, p6: false});
-  ok('短剧本房间带 p5、用短剧本的新线（关掉 p6 时）', jj.st.opts.p5 === true && WH.Game.bandsOf(jj.st).join() === '22,19,18,15');
+  const jj = newRoom({code: 'P5DDDD', ver: 'classic0', scen: 'jj', seed: 3, lobby: true});
+  ok('短剧本房间带 p5、用短剧本的新线', jj.st.opts.p5 === true && WH.Game.bandsOf(jj.st).join() === '22,19,18,15');
 }
 { const room = newRoom({code: 'P5EEEE', ver: 'classic0', seed: 5, lobby: true}); seat(room); finish(room);
   const s = summary(room); ok('对局记录有 p5 字段', s.p5 === true);

@@ -88,7 +88,7 @@ await shot(p1, 'p2-04-胜负页');
 await p1.click('.tabs button[data-tab="act"]');
 await p1.keyboard.press('?'); await p1.waitForTimeout(200);
 const ref = await p1.innerText('#refbox .card');
-ok('速查：开局部署、反击、登陆不能打要塞、新计分', /开局部署（只在开局/.test(ref) && /照样可以在中方战斗阶段进攻/.test(ref) && /不能进攻要塞格/.test(ref) && /占城和抢时间为主/.test(ref) && /中方损失 ÷ 2 − 日方损失 ÷ 2/.test(ref) && /日方4个师团被消灭/.test(ref));
+ok('速查：开局部署、反击、登陆不能打要塞、新计分', /开局部署（只在开局/.test(ref) && /照样可以在中方战斗阶段进攻/.test(ref) && /不能进攻要塞格/.test(ref) && /占城和抢时间为主/.test(ref) && /中方损失 ÷ 3 − 日方损失 ÷ 2/.test(ref));
 await p1.keyboard.press('Escape');
 
 // ---- 4. 打到结束 ----
@@ -106,7 +106,7 @@ const before = await fetch(BASE + 'api/stats').then(r => r.json());
 let t0 = Date.now(); let steps = await play(p1, p2);
 const end1 = await st(p1);
 ok('第一局打到结束', !!end1.res, `第${end1.turn}回合，${steps}步，${Math.round((Date.now() - t0) / 1000)}秒，${end1.res && end1.res.band} ${end1.res && end1.res.vp}分`);
-ok('结算页：新计分各项、让分、开局部署', await sync(p1, () => !document.querySelector('#endbox').hidden) && await W(p1, () => { const t = document.querySelector('#endcard').innerText; return /限期攻占/.test(t) && /中方保全的甲级军/.test(t) && /让分（日方让2分）/.test(t) && /中方调整了1支部队/.test(t) && /每2步日方得1分/.test(t) && /每2步日方扣1分/.test(t); }));
+ok('结算页：新计分各项、让分、开局部署', await sync(p1, () => !document.querySelector('#endbox').hidden) && await W(p1, () => { const t = document.querySelector('#endcard').innerText; return /限期攻占/.test(t) && /中方保全的甲级军/.test(t) && /让分（日方让2分）/.test(t) && /中方调整了1支部队/.test(t) && /每3步日方得1分/.test(t) && /每2步日方扣1分/.test(t); }));
 ok('结算页：有「换边再战」', await W(p1, () => !!document.querySelector('#endcard [data-again="1"]') && /换边再战/.test(document.querySelector('#endSeries').innerText)));
 await shot(p1, 'p2-05-结算与换边再战');
 let recs = null; for (let i = 0; i < 30; i++) { recs = await fetch(BASE + 'api/stats').then(r => r.json()); if (recs.games.length > before.games.length) break; await p1.waitForTimeout(200); }

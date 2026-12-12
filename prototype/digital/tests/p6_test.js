@@ -6,13 +6,14 @@ const WH = require(path.join(G, 'engine.js'));
 const RULES = JSON.parse(fs.readFileSync(path.join(G, 'rules.json'), 'utf8'));
 WH.init(RULES);
 let ok = 0, n = 0; const t = (name, c, info = '') => { n++; if (c) ok++; console.log(`${c ? 'PASS' : 'FAIL'}  ${name}  ${info}`); };
-const mk = (o = {}) => WH.Game.create(Object.assign({seed: 21, ver: 'classic0', ctrl: {J: 'human', C: 'human'}}, o));
+const mk = (o = {}) => WH.Game.create(Object.assign({seed: 21, ver: 'classic0', ctrl: {J: 'human', C: 'human'}}, o, {opts: Object.assign({p6: true}, o.opts)}));   // p6 试验中，默认不开，这里都显式打开
 const run = g => { for (let i = 0; i < 5000; i++) if (g.step() !== 'progress') break; };
 const P6 = RULES.p6;
 
 // ---------- 开关 ----------
 { const g = mk(); run(g);
-  t('经典版新开局默认带 p6', g.p6() && g.st.opts.p6 === true && g.p5());
+  t('opts.p6:true 打开', g.p6() && g.st.opts.p6 === true && g.p5());
+  const d = WH.Game.create({seed: 21, ver: 'classic0', ctrl: {J: 'human', C: 'human'}}); t('经典版新开局默认不带 p6（试验中）', !d.p6() && !('p6' in d.st.opts) && d.p5());
   const a = mk({opts: {p6: false}}); t('p6:false 关掉，仍是 p5', !a.p6() && !('p6' in a.st.opts) && a.p5());
   const b = mk({opts: {p5: false}}); t('p5 关掉时 p6 也不开', !b.p6() && !('p6' in b.st.opts));
   const c = mk({opts: {p2: false}}); t('第二期关掉时 p6 也不开', !c.p6() && !('p6' in c.st.opts));
