@@ -1098,7 +1098,7 @@ class Game {
     if (st.result) return 'over';
     if (st.pending) {
       const s = st.pending.side;
-      if (st.ctrl[s] !== 'ai') return 'wait';
+      if (st.ctrl[s] !== 'ai') return this.autoPending() ? 'progress' : 'wait';   // 第三期：防守预设能替人决定的就不等
       const ai = this.ai[s], p = st.pending;
       if (p.kind === 'react') { const c = this.aiDefCard(s, p.opts, p.att.map(i => this.unit(i)), p.target, p.sup); this.resolveReact(c); }
       else if (p.kind === 'loss') { this.st.pending = null; this.alloc(p.ids.map(i => this.unit(i)), p.n, p.why); p.ctx.lossQ.shift(); this.lossStep(p.ctx); }
@@ -1141,6 +1141,29 @@ class Game {
       return '没有能打的目标';
     }
     return null;
+  }
+  /* 整改第三期·防守预设：坚守 ask（每次问）/ fort（要塞和城市坚守，守得住才守；别处撤退）/ never；扣步 ask / auto（按电脑的办法分摊）。
+     不改规则，只替真人做本来就要做的决定，让对方不用干等。任一方随时可改，不算一步、不能撤销。 */
+  autoOf(side) { const a = this.st.auto && this.st.auto[side]; return {hold: (a && a.hold) || 'ask', loss: (a && a.loss) || 'ask'}; }
+  doAuto(side, hold, loss) {
+    if (side !== 'J' && side !== 'C') return '只有对局双方能设防守预设';
+    if (!['ask', 'fort', 'never'].includes(hold) || !['ask', 'auto'].includes(loss)) return '预设不对';
+    (this.st.auto = this.st.auto || {})[side] = {hold, loss};
+    this.autoPending(); return null;
+  }
+  holdAuto(p) {
+    const m = this.autoOf(p.side).hold; if (m === 'ask' || p.fast) return null;
+    if (m === 'never' || !p.can) return false;
+    const t = p.ctx.target, live = p.ctx.defs.map(i => this.unit(i)).filter(u => u && u.loc === t);
+    return (CITY.has(t) || t in FORT) && live.reduce((s, u) => s + u.steps, 0) > p.ctx.rr;   // 坚守后还剩兵才守
+  }
+  autoPending() {
+    const p = this.st.pending; if (!p || this.st.ctrl[p.side] === 'ai') return false;
+    if (p.kind === 'hold') { const d = this.holdAuto(p); if (d === null) return false; if (!d) this.say(`按防守预设撤退`, p.side); this.resolveHold(d); return true; }
+    if (p.kind === 'loss' && this.autoOf(p.side).loss === 'auto') {
+      this.st.pending = null; this.alloc(p.ids.map(i => this.unit(i)), p.n, p.why); p.ctx.lossQ.shift(); this.lossStep(p.ctx); return true;
+    }
+    return false;
   }
   run(limit = 100000) { let r; while (limit-- > 0 && (r = this.step()) === 'progress'); return r; }
 

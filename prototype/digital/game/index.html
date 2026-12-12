@@ -2037,6 +2037,7 @@ $('#pane').addEventListener('click', e => {
 });
 $('#pane').addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.auto) { const s = t.dataset.auto, cur = g.autoOf(s), v = Object.assign({}, cur, {[t.dataset.k]: t.value}); const err = g.doAuto(s, v.hold, v.loss); if (err) toast(err); else { toast(v[t.dataset.k] === 'ask' ? '改回每次问你' : '防守预设已设好'); drive(); } return; }
   if (t.dataset.atk) { t.checked ? ui.atk.add(t.dataset.atk) : ui.atk.delete(t.dataset.atk); renderPane(); }
   else if (t.dataset.sup) { const k = t.dataset.sup, id = t.dataset.id; if (k === 'nav' || k === 'cto' || k === 'hata') ui.choice[k] = t.checked; else { const L = ui.choice[k] = ui.choice[k] || []; if (t.checked) L.push(id); else ui.choice[k] = L.filter(x => x !== id); } renderPane(); }
   else if (t.id === 'airSel') { ui.choice.air = +t.value; renderPane(); }
@@ -2238,8 +2239,19 @@ function paneAct(){
       else if (su.side === a && (su.size === 'XX' || su.size === 'XXX') && /move/.test(k)) h += '<p class="mute" style="margin-top:-4px">拆分只能在部队还没动、没打过时进行，格里最多3个算子。</p>';
     } }
   h += `<h3>本回合</h3><table><tr><th>${g.sup && g.sup() ? '可用飞机' : '航空点'}</th><td>${airNow(k)}</td></tr><tr><th>江段</th><td>已打通第${[...g.segs_open()].join('、')}段</td></tr><tr><th>江上运输</th><td>还剩${st.river_cap}步${g.sup && g.sup() ? '' : ' · 舰炮' + st.fleets_free + '次'}</td></tr>${st.recon || (st.icpt && (mySide() === 'C' || !st.icpt.n)) ? `<tr><th>空中</th><td>${st.recon ? '日机侦察' + esc(locName(st.reconC)) : ''}${st.recon && st.icpt && (mySide() === 'C' || !st.icpt.n) ? ' · ' : ''}${st.icpt && (mySide() === 'C' || !st.icpt.n) ? '志愿队巡逻' + esc(locName(st.icpt.h)) + (st.icpt.n ? '' : '（已出击）') : ''}</td></tr>` : ''}</table>`;
+  h += autoHTML();
   if (sess.mode !== 'online' && sess.mode === 'ai') h += `<div class="row" style="margin-top:8px"><label>电脑速度 <select id="speedSel"><option value="900"${ui.speed==900?' selected':''}>慢</option><option value="450"${ui.speed==450?' selected':''}>中</option><option value="120"${ui.speed==120?' selected':''}>快</option><option value="0"${ui.speed==0?' selected':''}>立刻</option></select></label></div>`;
   return h;
+}
+/* ---- 防守预设（整改第三期）：对方进攻时坚守、扣步替你自动决定，对方不用等你 ---- */
+function autoHTML(){
+  if (!g || g.st.result || !g.autoOf) return '';
+  const ss = (sess.sides || []).filter(s => g.st.ctrl[s] !== 'ai'); if (!ss.length) return '';
+  const opt = (v, cur, t) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`;
+  return '<h3>防守预设</h3><p class="mute" style="margin-top:-4px">对方进攻时替你决定，对方就不用停下来等你。随时可改。</p>' + ss.map(s => { const a = g.autoOf(s);
+    return `<div class="row autoRow" style="margin:4px 0">${ss.length > 1 ? `<b style="min-width:2.5em">${SIDE[s]}</b>` : ''}<label>坚守 <select data-auto="${s}" data-k="hold">${opt('ask', a.hold, '每次问我')}${opt('fort', a.hold, '要塞和城市自动坚守')}${opt('never', a.hold, '一律撤退')}</select></label>`
+      + `<label>扣步 <select data-auto="${s}" data-k="loss">${opt('ask', a.loss, '每次问我')}${opt('auto', a.loss, '自动分摊')}</select></label></div>`; }).join('')
+    + '<p class="mute" style="font-size:12px">“要塞和城市自动坚守”：只在要塞、城市里，而且坚守后还剩兵才守；别处撤退。“自动分摊”：先平摊，再扣素质低的。</p>';
 }
 /* ---- 开局部署（整改第二期）：中方在各防区内自由摆 ---- */
 function depName(u){ const DZ = WH.P2 && WH.P2.deploy; if (!DZ) return ''; const z = DZ.zones[u.group]; return (DZ.units && DZ.units[u.id] ? (g.deployZone(u).length <= 1 ? '位置固定' : (z ? z.name : '') + '（单独划定范围）') : z ? z.name : ''); }
@@ -2841,7 +2853,7 @@ function deskSVG(){
 }
 /* ---------- 联机服务器（Cloudflare 房间）：页面从我们的服务器打开时启用 ---------- */
 let SRV = false;   // /api/ping 通了才是服务器版
-const WS_OPS = ['doOrder','doSkill','doMove','doAttach','doBlockade','doRelease','doActivate','doSplit','doMerge','doAttack','doLoss','doHold','doAdvance','doEnd','doPlay','doAirCard','doReact','doBombard','doRecon','doIntercept','doRepair','doDeployReset'];
+const WS_OPS = ['doOrder','doSkill','doMove','doAttach','doBlockade','doRelease','doActivate','doSplit','doMerge','doAttack','doLoss','doHold','doAdvance','doEnd','doPlay','doAirCard','doReact','doBombard','doRecon','doIntercept','doRepair','doDeployReset','doAuto'];
 const net = {ws: null, code: '', token: '', tries: 0, timer: 0, ping: 0, info: null, undo: false, up: false, n: 0};
 const roomKey = c => 'wh-room-' + c;
 function myRooms(){ try { return JSON.parse(lsGet('wh-rooms') || '[]'); } catch(e) { return []; } }

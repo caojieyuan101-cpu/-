@@ -7,7 +7,7 @@ export {WH};
 
 // 允许的操作；true = 本阶段内可以撤销（不含掷骰）
 export const OPS = {doMove: true, doAttach: true, doBlockade: true, doRelease: true, doActivate: true, doSplit: true, doMerge: true,
-  doDeployReset: true, doAttack: false, doLoss: false, doHold: false, doAdvance: false, doEnd: false, doPlay: false, doAirCard: false, doReact: false, doBombard: false, doRecon: true, doIntercept: true, doOrder: true, doSkill: true, doRepair: true};
+  doDeployReset: true, doAuto: false, doAttack: false, doLoss: false, doHold: false, doAdvance: false, doEnd: false, doPlay: false, doAirCard: false, doReact: false, doBombard: false, doRecon: true, doIntercept: true, doOrder: true, doSkill: true, doRepair: true};
 const UNDO_MAX = 40;
 const IDLE_CAP = 5 * 60000;   // 算用时：两步之间隔了5分钟以上按5分钟算（人走开了）
 
@@ -98,7 +98,8 @@ export function apply(room, side, msg) {
   room.st = g.st;
   // 迷雾下这一步发现了新敌军就不能撤销（不然可以“走一步看看再撤回”来侦察）
   const scouted = before && WH.fogMode(room.st) !== 'off' && revealed(JSON.parse(snap), room.st, side);
-  if (g.ph !== ph0 || room.st.turn !== t0) room.undo = {J: [], C: []};
+  if (msg.op === 'doAuto' && g.ph === ph0 && room.st.turn === t0) { /* 防守预设不算一步，不动撤销记录 */ }
+  else if (g.ph !== ph0 || room.st.turn !== t0) room.undo = {J: [], C: []};
   else if (before && !scouted) { room.undo[side].push(before); if (room.undo[side].length > UNDO_MAX) room.undo[side].shift(); }
   else room.undo[side] = [];
   return bump(room, side);

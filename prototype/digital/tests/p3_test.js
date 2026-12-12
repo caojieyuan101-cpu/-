@@ -50,4 +50,35 @@ const skipped = (g, nm) => g.st.log.some(e => e.text.includes(nm) && e.text.incl
   const WHAI = require(path.join(G, 'ai.js')); const g = mk({ctrl: {J: 'ai', C: 'ai'}}); g.ai.J = new WHAI.JapanAI('normal'); g.ai.C = new WHAI.ChinaAI('normal'); run(g);
   t('电脑对打不记“自动跳过”', !g.st.log.some(e => e.text.includes('自动跳过')));
 }
+
+// ---------- 等2 防守预设 ----------
+{ const g = mk(); run(g);
+  const P = (t, rr, ids) => ({kind: 'hold', side: 'C', can: true, ctx: {target: t, rr, defs: ids}});
+  t('默认每次问', g.autoOf('C').hold === 'ask' && g.holdAuto(P('2829', 1, ['C12'])) === null);
+  t('观战方不能设预设', typeof g.doAuto('S', 'fort', 'auto') === 'string');
+  t('不认识的预设被拒', typeof g.doAuto('C', 'yes', 'auto') === 'string');
+  g.doAuto('C', 'fort', 'ask');
+  t('要塞（湖口，3步守军）退1格：自动坚守', g.holdAuto(P('2829', 1, ['C12'])) === true);
+  t('要塞但坚守会全灭：撤退', g.holdAuto(P('2829', 3, ['C12'])) === false);
+  t('丘陵、山地不是要塞城市：撤退', g.holdAuto(P('3219', 1, ['C20'])) === false);
+  g.doAuto('C', 'never', 'ask'); t('一律撤退', g.holdAuto(P('2829', 1, ['C12'])) === false);
+  t('只改中方，日方仍是每次问', g.autoOf('J').hold === 'ask');
+}
+{ // 真打一仗：两个算子同守一格，扣步本来要中方点选；设了“自动分摊”就不停
+  let asked = 0, auto = 0, seen = 0, hit = false;
+  for (let s = 1; s <= 40 && seen < 3; s++) for (const mode of ['ask', 'auto']) {
+    const g = mk({seed: s}); run(g); g.doEnd('C'); run(g); endTo(g, /^J-move/);
+    const put = (id, h) => { const u = g.unit(id); u.loc = h; u.moved = true; return u; };
+    put('J6', '3320'); put('J6-b', '3320'); put('JHATA', '3219'.replace('3219', '3119')); put('C146', '3219'); g.unit('C20').loc = '3219'; g.index();
+    g.doAuto('C', 'ask', mode); endTo(g, /^J-combat/);
+    if (!/^J-combat/.test(g.ph)) continue;
+    const ids = g.attackers('J', '3219').map(u => u.id); if (!ids.length) continue;
+    g.doAttack('J', '3219', ids, {}); run(g);
+    const p = g.st.pending;
+    if (mode === 'ask') { hit = !!(p && p.kind === 'loss' && p.side === 'C'); if (hit) { asked++; seen++; } }
+    if (mode === 'auto' && hit && !(p && p.kind === 'loss' && p.side === 'C')) auto++;
+  }
+  t('不设预设时守方要点选扣步', asked > 0, `出现${asked}次`);
+  t('同一局面设了自动分摊，扣步不再停下来', auto === asked && asked > 0, `${auto}/${asked}`);
+}
 console.log(`${ok}/${n} 通过`);
