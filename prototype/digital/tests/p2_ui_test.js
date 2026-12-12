@@ -23,7 +23,7 @@ const results = []; const ok = (name, cond, info = '') => { results.push([cond ?
   ok('开始页：让分可选 日方让1—5、中方让1—5', await E(() => document.querySelector('#vsHandi').options.length === 11));
   await page.keyboard.press('?'); await page.waitForTimeout(150);
   const ref0 = await page.innerText('#refbox .card');
-  ok('开始页速查：有开局部署、新计分，没有“÷ 3”', /开局部署（只在开局/.test(ref0) && /占城和抢时间为主/.test(ref0) && /汉口8/.test(ref0) && !/中方损失 ÷ 3/.test(ref0));
+  ok('开始页速查：有开局部署、新计分（12-12 起：国损÷3、日损÷2）', /开局部署（只在开局/.test(ref0) && /占城和抢时间为主/.test(ref0) && /汉口8/.test(ref0) && /中方损失 ÷ 3 − 日方损失 ÷ 2/.test(ref0) && /长江依次打通/.test(ref0));
   await page.keyboard.press('Escape');
 
   // ---- 2. 同机对打：开局部署 ----
@@ -78,7 +78,7 @@ const results = []; const ok = (name, cond, info = '') => { results.push([cond ?
   const vp = await pane();
   ok('胜负页：让分（中方让3分）+3', /让分（中方让3分）\s*\+3/.test(vp));
   ok('胜负页：开局 安庆4 − 保全7 + 让分3 = 0', /当前胜利点\s*0/.test(vp) && /日方控制的胜利地点\s*\+4/.test(vp) && /最多−7）\s*-7/.test(vp), vp.split('\n').slice(0, 3).join(' '));
-  ok('胜负页：损失按÷5，地点表是加倍后的分值', /÷ 5/.test(vp) && /汉口 \d{4}\s*8分/.test(vp) && /马当 \d{4}\s*2分/.test(vp));
+  ok('胜负页：国军损失÷3、日军损失÷2，地点表是新分值', /÷ 3/.test(vp) && /日方永久损失0步 ÷ 2/.test(vp) && /汉口 \d{4}\s*8分/.test(vp) && /马当 \d{4}\s*3分/.test(vp) && /九江 \d{4}\s*6分/.test(vp));
   ok('胜负页：限期表三行，保全表列出七个甲级军', /九江\s*第8回合结束前/.test(vp) && /田家镇\s*第16回合结束前/.test(vp) && /信阳\s*第18回合结束前/.test(vp) && ['第2军', '第54军', '第52军', '第18军', '第8军', '第74军', '第71军'].every(k => vp.includes(k)) && /现在算 7 个/.test(vp));
   await shot('p2-ui-04-胜负页');
   ok('地图上汉口的分值小印是8', await E(() => [...document.querySelectorAll('#lNames .vpn')].some(e => e.textContent === '8') && ![...document.querySelectorAll('#lNames .vpn')].some(e => e.textContent === '1')));

@@ -52,7 +52,7 @@ const skipped = (g, nm) => g.st.log.some(e => e.text.includes(nm) && e.text.incl
 }
 
 // ---------- 等5 短剧本按新规则另定胜负线 ----------
-{ const j = mk({scen: 'jj'}), f = mk(), o = mk({scen: 'jj', opts: {p2: false}});
+{ const j = mk({scen: 'jj', opts: {p5: false}}), f = mk({opts: {p5: false}}), o = mk({scen: 'jj', opts: {p2: false}});   // 第二期的线；12-12 起新开的局见 p5_test.js
   t('短剧本（新规则）胜负线 23/20/19/16', WH.Game.bandsOf(j.st).join() === '23,20,19,16', WH.Game.bandsOf(j.st).join());
   t('全役仍是 26/20/18/12', WH.Game.bandsOf(f.st).join() === '26,20,18,12');
   t('短剧本关掉新规则：用原来的线', WH.Game.bandsOf(o.st).join() !== '23,20,19,16', WH.Game.bandsOf(o.st).join());

@@ -128,8 +128,8 @@ const goto = (g, pred, max = 200) => { for (let i = 0; i < max && !pred(g) && !g
   t('开关关掉时照旧：登陆当回合能打马当', o.attackers('J', '3226').some(u => u.id === 'JHATA'));
 }
 
-// ---------- 规3 计分 ----------
-{ const P = RULES.p2, g = mk(); run(g); g.doEnd('C'); run(g);
+// ---------- 规3 计分（第二期的换算；12-12 起新开的局另有 p5 计分，见 p5_test.js）----------
+{ const P = RULES.p2, g = mk({opts: {p5: false}}); run(g); g.doEnd('C'); run(g);
   const p0 = g.vpParts();
   t('地点分加倍：开局安庆4分', p0.loc === 4 && g.vpTable()['0619'] === 8 && g.vpTable()['3226'] === 2);
   t('地点分表每一项都是旧表的两倍', Object.keys(WH.VP).every(h => P.vp[h] === 2 * WH.VP[h]));
@@ -153,8 +153,8 @@ const goto = (g, pred, max = 200) => { for (let i = 0; i < max && !pred(g) && !g
   g.st.events['九江'] = 7; g.st.events['田家镇'] = 16; g.st.events['信阳'] = 18; t('三处都按期：+6', g.vpParts().time === 6);
   g.st.events['信阳'] = 19; t('信阳第19回合：只剩+4', g.vpParts().time === 4);
   // 让分
-  const h = mk({opts: {handi: 3}}); run(h); t('让分：日方+3计入总分', h.vpParts().handi === 3 && h.vpParts().total === p0.total + 3);
-  const h2 = mk({opts: {handi: -2}}); run(h2); t('让分：让给中方记负数', h2.vpParts().total === p0.total - 2);
+  const h = mk({opts: {handi: 3, p5: false}}); run(h); t('让分：日方+3计入总分', h.vpParts().handi === 3 && h.vpParts().total === p0.total + 3);
+  const h2 = mk({opts: {handi: -2, p5: false}}); run(h2); t('让分：让给中方记负数', h2.vpParts().total === p0.total - 2);
   t('不让分时没有这一项', !('handi' in p0));
   t('胜负线取第二期的', WH.Game.bandsOf(g.st).join() === P.bands.join(), P.bands.join('/'));
   const o = mk({opts: {p2: false}}); run(o); const q = o.vpParts();

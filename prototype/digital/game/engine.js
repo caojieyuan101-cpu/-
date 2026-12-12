@@ -9,6 +9,7 @@ const NC = 40, NR = 42;
 let TERR, ROAD, RAIL, RIVER, YANGTZE, BANK, TOWNS, UNITS0, VALUES, NORTH;
 let SCENS = {}, C2U = {};   // 短剧本：rules.json 的 scen
 let P2R = null, DEP = null, _DZ = {};   // 整改第二期（opts.p2）：rules.json 的 p2——新计分、史实复核、开局部署的防区
+let P5R = null;   // 自战复盘修正（opts.p5，12-12）：rules.json 的 p5——修补充/预览/江段/登陆等 bug，计分鼓励日军进攻
 const SCN = st => (st && st.scen && SCENS[st.scen]) || null;
 const VP = {'0619': 4, '0721': 3, '0620': 2, '0402': 3, '2441': 3, '2530': 2, '1927': 2, '3721': 2, '3226': 1, '2829': 1};
 const VPNAME = {'0619': '汉口', '0721': '武昌', '0620': '汉阳', '0402': '信阳', '2441': '南昌', '2530': '九江', '1927': '田家镇', '3721': '安庆', '3226': '马当', '2829': '湖口'};
@@ -142,7 +143,7 @@ function init(rules) {
   YANGTZE = new Map(Object.entries(rules.yangtze).map(([e, s]) => { const [a, b] = e.split(','); return [ekey(a, b), s]; }));
   BANK = {}; for (const [h, v] of Object.entries(rules.bank)) BANK[h] = new Set(v);
   TOWNS = rules.towns; UNITS0 = rules.units; VALUES = rules.values; SCENS = rules.scen || {}; C2U = (rules.c2 && rules.c2.units) || {};
-  P2R = rules.p2 || null; DEP = (P2R && P2R.deploy) || null; _DZ = {};
+  P2R = rules.p2 || null; DEP = (P2R && P2R.deploy) || null; _DZ = {}; P5R = (P2R && rules.p5) || null;
   NORTH = new Set(['0402']); const st = ['0402'];
   while (st.length) { const x = st.pop(); for (const y of nbrs(x)) if (!NORTH.has(y) && land(y) && !yz(x, y)) { NORTH.add(y); st.push(y); } }
 }
@@ -292,7 +293,7 @@ class Game {
   constructor(st) { this.st = st; this.byId = {}; st.units.forEach(u => this.byId[u.id] = u); this._idx = null; this.ai = {J: null, C: null}; this.onEvent = null; }
 
   static create(o = {}) {
-    if (o.ver === 'classic0') o = Object.assign({}, o, {ver: 'classic', opts: Object.assign({c2: true, p2: !!P2R}, o.opts, {enh: false, ord: false, lead: false, sup: false})});   // 老经典版＝经典版不加增强规则；c2＝群测后的经典版加强（旧存档没有这项＝老规则）
+    if (o.ver === 'classic0') o = Object.assign({}, o, {ver: 'classic', opts: Object.assign({c2: true, p2: !!P2R, p5: !!P5R}, o.opts, {enh: false, ord: false, lead: false, sup: false})});   // 老经典版＝经典版不加增强规则；c2＝群测后的经典版加强（旧存档没有这项＝老规则）
     const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
     const st = {v: 1, seed, rng: seed >>> 0, turn: 0, seq: [], pi: 0, entered: false, phase: '', rain: false,
       ctl: {}, breach: {}, lossJ: 0, lossC: 0, jDead: 0, wuhanTurn: 0, res: {r116: false, r18: false, r15: false},
@@ -308,6 +309,7 @@ class Game {
     if (st.opts.c2 && o.ver === 'classic' && !st.opts.sup && !st.opts.enh) for (const u of st.units) { const v = C2U[u.id]; if (v) [u.a, u.d, u.m] = v; }   // 经典版加强：每支部队按史实各有数值
     const P2 = !!(P2R && st.opts.p2 && st.opts.c2 && o.ver === 'classic' && !st.opts.sup && !st.opts.enh);
     if (!P2) delete st.opts.p2;
+    if (!P2 || !P5R || !st.opts.p5) delete st.opts.p5;   // p5 只在第二期规则上再开；旧存档没有这项，照旧
     if (P2) for (const u of st.units) { const v = (P2R.units || {})[u.id]; if (v) Object.assign(u, v); }   // 史实复核：第74军甲级、第42军乙级，马当守军改称第16军
     if (st.opts.handi) st.opts.handi = Math.max(-9, Math.min(9, Math.round(+st.opts.handi) || 0));   // 让分：加在日方胜利点上（负数＝让给中方）
     if (!st.opts.handi) delete st.opts.handi;
@@ -373,6 +375,10 @@ class Game {
     if (this.sup()) {   // 支援算子版：从下游依次打通；每道阻塞线突破后要舰艇在紧下游江段扫雷1回合（st.swept 记扫完的回合），下一回合起上游那段才通
       const sw = this.st.swept || {};
       for (let i = 0; i < BLOCKS.length; i++) { const t = sw[BLOCKS[i][0]]; if (t !== undefined && this.st.turn > t) o.add(i + 2); else break; }
+      return o;
+    }
+    if (this.p5()) {   // 只能从下游依次打通：马当没突破，湖口以上的江段也不通
+      for (let i = 0; i < BLOCKS.length; i++) { const t = this.st.breach[BLOCKS[i][0]]; if (t !== undefined && this.st.turn >= t + 2) o.add(i + 2); else break; }
       return o;
     }
     BLOCKS.forEach(([nm], i) => { const t = this.st.breach[nm]; if (t !== undefined && this.st.turn >= t + 2) o.add(i + 2); });
@@ -610,6 +616,11 @@ class Game {
     return true;
   }
   /* 防守方航空：双方都按固定办法自动分配（与 ai.py 的 def_air 相同） */
+  defAirN(side, h) {   // 会派几架（不扣点，预览用）
+    const cap = TERR[h] === 'm' ? 1 : 2;
+    if (side === 'J') return Math.min(this.st.air.J, cap);
+    return (h in FORT || h in VP || WUHAN.includes(h)) ? Math.min(this.st.air.C, cap) : 0;
+  }
   defAir(side, h) {
     const cap = TERR[h] === 'm' ? 1 : 2;
     if (side === 'J') { const a = Math.min(this.st.air.J, cap); this.st.air.J -= a; return a; }
@@ -894,13 +905,18 @@ class Game {
     const handi = (st.opts && st.opts.handi) || 0;   // 让分（正数加给日方，负数让给中方）
     const o = {loc, closs, jloss, res: -res, wuhan: w, card, demo, abandon: ab, gas, total: loc + closs + jloss - res + w + card + demo + ab + gas + handi};
     if (handi) o.handi = handi;
+    if (this.p5() && sc) {   // 第5条（短剧本）：地点、歼敌照旧，日军损失改成每 jdiv 步扣1分
+      o.jloss = -Math.floor(st.lossJ / P5R.jdiv);
+      o.total = loc + closs + o.jloss - res + card + demo + ab + gas + handi;
+    }
     if (this.p2() && !sc) {   // 第二期计分：城与时间为主——地点分加倍、歼敌5步1分、限期分、中方保全分
-      const P = P2R;
-      o.loc = Object.entries(P.vp).reduce((s, [h, v]) => s + (this.control(h) === 'J' ? v : 0), 0);
-      o.closs = Math.floor(st.lossC / P.cdiv);
+      const P = P2R, P5 = this.p5() ? P5R : null;   // 第5条：歼敌 cdiv 步1分、日军损失每 jdiv 步扣1分、要地分另定
+      o.loc = Object.entries(P5 && P5.vp || P.vp).reduce((s, [h, v]) => s + (this.control(h) === 'J' ? v : 0), 0);
+      o.closs = Math.floor(st.lossC / (P5 ? P5.cdiv : P.cdiv));
+      if (P5) o.jloss = -Math.floor(st.lossJ / P5.jdiv);
       o.time = (P.deadline || []).reduce((s, [nm, t, v]) => s + (st.events[nm] && st.events[nm] <= t ? v : 0), 0);
       o.keep = -this.keepN();
-      o.total = o.loc + o.closs + jloss - res + w + o.time + o.keep + handi;
+      o.total = o.loc + o.closs + o.jloss - res + w + o.time + o.keep + handi;
     }
     return o;
   }
@@ -912,7 +928,10 @@ class Game {
     return Object.keys(by).filter(id => by[id] >= K.steps);
   }
   keepN() { const K = P2R && P2R.keep; return K ? Math.min(K.max, this.keepList().length) : 0; }
-  vpTable() { const sc = SCN(this.st); return sc ? sc.vp : this.p2() ? P2R.vp : VP; }   // 现在这一局各得分地点值几分（界面、规则书用）
+  vpTable() { const sc = SCN(this.st); return sc ? sc.vp : this.p5() && P5R.vp ? P5R.vp : this.p2() ? P2R.vp : VP; }
+  /* 这一局的计分换算（界面、速查用）：每几步国军损失日方得1分、日军每几步损失扣1分 */
+  scoreRule() { const sc = SCN(this.st), p2 = this.p2() && !sc, p5 = this.p5();
+    return {cdiv: p2 ? (p5 ? P5R.cdiv : P2R.cdiv) : CAL.cdiv, jdiv: p5 ? P5R.jdiv : 1 / CAL.jloss, vp: this.vpTable(), p2, p5}; }   // 现在这一局各得分地点值几分（界面、规则书用）
   vp() { return this.vpParts().total; }
   // 终局回放的一帧（压成字符串，省地方）：部队“番号@格@步数”、日方控制的格、当时胜利点
   frame(t) { const st = this.st; this.index();
@@ -920,6 +939,7 @@ class Game {
       j: Object.keys(st.ctl).filter(h => st.ctl[h] === 'J').sort().join(' '), vp: this.vp()}; }
   static bandsOf(st) { const sc = SCN(st), cl = st && st.ver === 'classic', en = cl && st.opts && st.opts.enh, e3 = en && st.opts.ord && st.opts.lead, sp = cl && st.opts && st.opts.sup;
     if (sp) return sc ? (sc.bandsSup || sc.bandsEnh || sc.bands) : (CAL.bandsSup || CAL.bandsEnh3 || CAL.bands);
+    if (cl && st.opts && st.opts.c2 && st.opts.p2 && st.opts.p5 && !en && P5R && P5R.bands) return sc ? (sc.bandsP5 || sc.bandsP2 || sc.bandsC2 || sc.bands) : P5R.bands;   // 第5条：计分改了，胜负线另定
     if (cl && st.opts && st.opts.c2 && st.opts.p2 && !en && P2R && P2R.bands) return sc ? (sc.bandsP2 || sc.bandsC2 || sc.bandsClassic || sc.bands) : P2R.bands;   // 第三期：短剧本按新规则另定一条线
     if (cl && st.opts && st.opts.c2 && !en) return sc ? (sc.bandsC2 || sc.bandsClassic || sc.bands) : (CAL.bandsC2 || CAL.bandsClassic || CAL.bands);
     return sc ? (e3 && sc.bandsEnh3 || en && sc.bandsEnh || cl && sc.bandsClassic || sc.bands) : (e3 && CAL.bandsEnh3 || en && CAL.bandsEnh || cl && CAL.bandsClassic || CAL.bands); }
@@ -951,7 +971,7 @@ class Game {
     for (const u of this.st.units) {
       if (u.loc !== 'REIN' || u.turn !== t || u.kind === 'HQ') continue;
       if (u.side === 'J') {
-        if (rootId(u) === 'J116') u.loc = '3721';
+        if (rootId(u) === 'J116') u.loc = this.p5() && (this.index(), this.occ('3721', 'C').length) ? 'D' : '3721';   // 安庆在国军手里：先到D框，守备时只能江运回安庆附近
         else if (u.kind !== 'unit') u.loc = u.entry;
         else u.loc = u.army.includes('2军') ? 'C' : 'D';
         this.say(`${u.name}到达${{C: 'C框（合肥以东）', D: 'D框（长江下游）', '3721': '安庆'}[u.loc] || u.loc}`, 'J');
@@ -1000,9 +1020,10 @@ class Game {
     if (this.st.turn % 2 === 0) {
       const ezc = this.zoc('C');
       for (const army of ['11军', '2军']) {
-        const us = this.st.units.filter(u => u.side === 'J' && ground(u) && u.army === army && u.loc.length === 4 && u.steps < u.max && !u.oos && !ezc.has(u.loc));
+        const P5 = this.p5(), inMap = u => P5 ? isHex(u.loc) : u.loc.length === 4;   // 原来用 loc 长度判断在图上，'DEAD' 也是4个字，死部队反而先补
+        const us = this.st.units.filter(u => u.side === 'J' && ground(u) && u.army === army && inMap(u) && u.steps < u.max && !u.oos && !ezc.has(u.loc));
         if (us.length) { let u = us[0]; for (const x of us) if (x.steps - x.max < u.steps - u.max) u = x; u.steps += 1; this.inc('日方补充'); this.say(`${u.name}补充1步`, 'J'); }
-        else if (this.st.units.some(x => x.side === 'J' && x.army === army && x.loc.length === 4)) this.inc('日方补充浪费');
+        else if (this.st.units.some(x => x.side === 'J' && x.army === army && inMap(x))) this.inc('日方补充浪费');
       }
     }
   }
@@ -1192,7 +1213,7 @@ class Game {
     if (k === 'C-setup') { for (const h of this.deployOptions(u)) out[h] = {cost: 0, how: 'deploy'}; return out; }
     if (u.side === 'J' && k === 'J-move' && u.army === this.armyOf(ph) && !u.moved) {
       if (u.loc === 'C') { for (const h of C_ENTRY) if (this.stack_ok(h, u.steps, 1) && !this.occ(h, 'C').length) out[h] = {cost: 0, how: 'enter'}; return out; }
-      if (u.loc === 'D') { this.riverDests(u).forEach(h => out[h] = {cost: 0, how: 'river'}); return out; }
+      if (u.loc === 'D') { const gar = this.p5() && rootId(u) === 'J116' && !st.res.r116; this.riverDests(u).forEach(h => { if (!gar || dist(h, '3721') <= 1) out[h] = {cost: 0, how: 'river'}; }); return out; }
       if (!onMap(u)) return out;
       const garrison = rootId(u) === 'J116' && !st.res.r116;
       const rm = this.reach(u, null, false, st.infil === u.id ? this.infilZoc() : null);   // 冈村·寻隙穿插：侦察区里的空格不算中方控制区
@@ -1250,17 +1271,18 @@ class Game {
     if (u.dg) return [];
     const seen = new Set([u.loc]), stck = [u.loc];
     while (stck.length) { const x = stck.pop(); for (const y of railOf(x)) { if (seen.has(y) || this.occ(y, 'J').length || ez.has(y)) continue; seen.add(y); stck.push(y); } }
-    seen.delete(u.loc); return [...seen];
+    seen.delete(u.loc); return this.p5() ? [...seen].filter(h => land(h)) : [...seen];   // 铁路穿过的水格不能当目的地
   }
   /* 江上运输（ai.py 的 river 去掉选点部分） */
   riverMove(u, h) {
-    const st = this.st, landed = this.control(h) !== 'J', frm = u.loc;
+    const st = this.st, P5 = this.p5(); if (P5) this.index();
+    const landed = this.control(h) !== 'J' || (P5 && this.occ(h, 'J').some(x => x.landed)), frm = u.loc;   // 第5条：同一格后上岸的部队也算登陆
     u.loc = h; this.index(); u.moved = true; u.landed = landed;
     if (isHex(frm)) st.moves.push([frm, h, 'J', 'river', u.id]);
     st.ctl[h] = 'J'; st.river_cap -= u.steps; this.inc('江上运输步', u.steps);
     if (landed) this.inc('登陆');
     if (this.sup()) this.capture('J', h);
-    else for (const s of st.units) if (s.side === 'J' && !ground(s) && ((s.loc === 'D' && s.follow === null) || (s.follow === u.id && s.loc === frm))) { s.loc = h; s.follow = u.id; }
+    else for (const s of st.units) if (s.side === 'J' && !ground(s) && ((s.loc === 'D' && s.follow === null && (!P5 || frm === 'D')) || (s.follow === u.id && s.loc === frm))) { s.loc = h; s.follow = u.id; }
     this.auto_activate(); this.check_events();
     this.say(`${u.name}江上运输到${TOWNS[h] || h}${landed ? '（登陆）' : ''}`, 'J');
   }
@@ -1453,6 +1475,7 @@ class Game {
     const {sup} = this.buildSup(side, atk, target, choice);
     if (choice.card) sup.cardA = choice.card;
     if (this.sup()) this.supPlan(side, target, sup);   // 预览也算上守方自动支援和中方拦截
+    else if (this.p5()) { const n = this.defAirN(other(side), target); sup.air_d = n; return Object.assign(this.odds(atk, target, sup), {sup, dAir: n}); }   // 第5条：预览和掷骰同一套算法，守方飞机算在里面
     return Object.assign(this.odds(atk, target, sup), {sup});
   }
   doAttack(side, target, ids, choice = {}) {
@@ -1465,7 +1488,8 @@ class Game {
       if (this.odds(atk, target, sup).fin < 0) return '比例低于1:2，不能进攻';
       this.supCommit(side, target, sup); this.attack(atk, target, sup); return null;
     }
-    const o = this.odds(atk, target, sup); if (o.fin < 0) return '比例低于1:2，不能进攻';
+    const dN = this.p5() ? this.defAirN(other(side), target) : 0;
+    const o = this.odds(atk, target, dN ? Object.assign({}, sup, {air_d: dN}) : sup); if (o.fin < 0) return dN ? '算上对方飞机助守，比例低于1:2，不能进攻' : '比例低于1:2，不能进攻';
     this.st.air[side] -= sup.air_a || 0; if (sup.nav_a) this.st.fleets_free -= 1;
     used.forEach(i => this.unit(i).used = true);
     sup.air_d = this.defAir(other(side), target); sup.nav_d = 0;
@@ -1482,6 +1506,8 @@ class Game {
   c2() { return !!(this.st.opts && this.st.opts.c2) && this.st.ver === 'classic' && !this.sup() && !this.enh(); }
   /* 整改第二期（12-12 双人对战）：放开反击、登陆当回合不能打要塞、城与时间为主的计分、开局部署、让分。只在经典版加强上再开；旧存档没有这项，照旧 */
   p2() { return !!(P2R && this.st.opts && this.st.opts.p2) && this.c2(); }
+  /* 自战复盘修正（12-12）：日军补充不补死部队、预览算守方航空、江段从下游依次打通、同格后续登陆也算登陆、116增援不进国军格、计分改成鼓励日军进攻 */
+  p5() { return !!(P5R && this.st.opts && this.st.opts.p5) && this.p2(); }
   airCap(h) { return TERR[h] === 'm' ? 1 : (CAL.supAir || 2); }   // 山地格的战斗最多1架，其他2架
   keyHex(h) { const sc = SCN(this.st); return h in (sc ? sc.vp : VP) || h in FORT || WUHAN.includes(h); }
   /* 支援算子 s 能不能加进 h 的战斗；us＝己方参战的地面部队（防守时是守军） */
@@ -2031,7 +2057,7 @@ function fogView(st, side) {
   o.fogged = side || 'spec';
   return o;
 }
-const WH = {init, Game, get P2() { return P2R; }, depZone, CARDS, SUP_RNG, JFIELDS, CFIELDS, FGUNS, cbase, AFTER_AIR, TRAITS, traitsOf, LEADERS, LBY, HQ_R, DEMO_MAX, DEMO_TURN, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, rootId, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
+const WH = {init, Game, get P2() { return P2R; }, get P5() { return P5R; }, depZone, CARDS, SUP_RNG, JFIELDS, CFIELDS, FGUNS, cbase, AFTER_AIR, TRAITS, traitsOf, LEADERS, LBY, HQ_R, DEMO_MAX, DEMO_TURN, get CAL() { return CAL; }, get SCENS() { return SCENS; }, SCN, rootId, nbrs, dist, land, yz, river, land_dist, bank_side, road_dist, isHex, eff, ground, onMap, other, phaseKind, phaseOwner,
   get TERR() { return TERR; }, get ROAD() { return ROAD; }, get RAIL() { return RAIL; }, get BANK() { return BANK; }, get TOWNS() { return TOWNS; },
   fogMode, fogVis, fogSight, fogView, FOG_RANGE, FOG_HIDE, roadOf, railOf, FIRE_MIN, FIRE_COLS, FIRE_T, FIRE_RES, NAVF, AIRF, pname, VP, VPNAME, WUHAN, FORT, CITY, BLOCKS, MONTH, DATES, CRT, COLS, PHASE_NAME, C_ENTRY, resText, bandText};
 if (typeof module !== 'undefined' && module.exports) module.exports = WH; else root.WH = WH;

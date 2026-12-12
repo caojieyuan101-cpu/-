@@ -463,7 +463,7 @@ table{background:#fbf7ea}
 .why{margin:-2px 0 8px;padding:6px 9px;background:#f6e3d6;border-left:3px solid var(--red);color:#5b2a1e;font-size:13px}
 h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #refbox .card{width:min(720px,100%);background:var(--paper);padding:22px 28px 18px;max-height:92vh;overflow:auto}
-#refbox.noenh .enhOnly,#refbox.noc0 .c0Only,#refbox.nop2 .p2Only,#refbox.nop2w .p2Win,#refbox:not(.nop2w) .p2Off{display:none}
+#refbox.noenh .enhOnly,#refbox.noc0 .c0Only,#refbox.nop2 .p2Only,#refbox.nop5 .p5Only,#refbox.nop2w .p2Win,#refbox:not(.nop2w) .p2Off{display:none}
 .reqs{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;font-size:13px}.reqs .ok{color:#2c6b3a}.reqs .no{color:var(--red);font-weight:700}
 .dzh{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px;font-weight:700;font-size:14px}.dzh small{font-weight:400;color:var(--ink3)}.dzh button{margin-left:auto;min-height:24px;font-size:12px;padding:1px 8px}
 .series{margin:10px 0 4px;padding:8px 10px;border:1px solid var(--line);background:#fbf7ea}.series h3{margin-top:0}
@@ -1064,7 +1064,8 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <p><b>渡江</b>：国军部队在沿江格、不在日军控制区、这回合还没动，可以用整个移动阶段渡到对岸相邻的沿江格；那段江要还没被日舰打通，对岸没有日军。旧存档仍按原来的规则。</p>
     <div class="p2Only"><p><b>反击</b>：这一回合被日军打过的国军部队，照样可以在中方战斗阶段进攻；只是回合结束时不恢复临时损失。反应过的军仍然不能进攻。</p>
     <p><b>登陆与要塞</b>：日军部队登陆的那一回合，不能进攻要塞格（马当、湖口、田家镇、富池口、黄鄂），下一回合才可以；溯江攻势的加栏打要塞不算。</p>
-    <p><b>部队复核</b>：第74军改为甲级，第42军改为乙级，数值都是2-2-7；马当守军按史实改称第16军，武汉卫戍里原来的“第16军”改称第28师。</p></div>
+    <p><b>部队复核</b>：第74军改为甲级，第42军改为乙级，数值都是2-2-7；马当守军按史实改称第16军，武汉卫戍里原来的“第16军”改称第28师。</p>
+    <p class="p5Only"><b>长江依次打通</b>：阻塞线只能从下游往上一道道打通——马当没突破，湖口突破了上游也不通。同一回合后到同一格上岸的部队也算登陆。第116师团到场时安庆在国军手里，就先到D框，只能江运回安庆一带。<b>补给</b>：选中部队时，标「断」的格在补给范围外，停在那里下回合就断补给。</p></div>
     </div><div class="enhOnly"><h3>增强版：支援算子</h3>
     <p><b>一条规则</b>：炮兵、飞机、舰艇、战车、工兵、要塞炮是圆形算子，不占堆叠、没有步数、不能单独进攻或占格。在范围内的，进攻时勾选、防守时自动加入，把<b>支援力</b>加到己方战斗力上，加上去的最多等于己方地面部队自身战斗力（最多翻一倍）。每个每回合用一次，用后翻面。算子上印“支援力·范围”：<b>炮</b>＝和目标格相邻；<b>同</b>＝和参战部队同格；<b>空</b>＝离所在机场16格（中方14格）内；<b>舰</b>＝本江段沿岸格；<b>固</b>＝要塞炮。</p>
     <p><b>各自的限制</b>：重炮5（不通公路的山地不能用，离开公路移动加倍）；山炮3；毒气4（每用一次日方−1分）；战车3（平原或公路，打城市无效）；工兵2（取消隔河左移，可抢修所在格或相邻格被破坏的道路，用后翻面）；中方炮兵团2。飞机4：每回合开始整备（雨天日机只一半），山地每战最多1架、其他2架；预备阶段可派去封锁铁路（每架−2步运量）或转场；日机支援的格周围2格自动看清。中方飞机只拦截：日机支援打胜利点或要塞、在中方机场14格内时，自动作废1架。舰艇4：第11军移动阶段沿已打通的江段航行；要塞炮还在，日舰不能打这座要塞。支援算子不挨打，但敌军走进只剩炮兵、战车、工兵的格就缴获；部队撤退时同格的跟着撤。</p>
@@ -1072,7 +1073,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <h3>增强版：中方调令</h3>
     <p><b>调令</b>：除了激活，还能下<b>反击令</b>（进攻右移1栏，参战部队下回合疲惫；打掉守方步数可乘胜追击再打一次，左移1栏）、<b>破坏</b>道路（日军经过没有公路加成、多花2点移动力；破坏得分城日方+1分）、指定<b>预备队</b>（反应阶段全移动力、不占名额）。<b>战区调动</b>：坐铁路经武汉过长江每支花1张。没用完的留到回合结束。疾病先落在断补给的日军身上。</p>
     </div><h3>怎么赢</h3>
-    <p class="p2Off">分数按日方算：占领的胜利地点（城名旁小方块里的数字）+ 中方损失 ÷ 3 − 日方损失 − 调用预备的扣分；越早拿下武汉三镇加分越多。到期按总分查胜负线，分高日方胜、分低中方胜。“胜负”页随时能看到“现在结束是什么结果”。</p>
+    <p class="p2Off">分数按日方算：占领的胜利地点（城名旁小方块里的数字）+ 中方损失 ÷ 3 − 日方损失<span id="refJdiv0"></span> − 调用预备的扣分；越早拿下武汉三镇加分越多。到期按总分查胜负线，分高日方胜、分低中方胜。“胜负”页随时能看到“现在结束是什么结果”。</p>
     <p class="p2Win" id="refWinP2"></p>
     <h3>操作</h3>
     <p><b>N</b> 选下一支还能动的部队 · <b>Esc</b> 取消选择 · <b>?</b> 打开/关闭本页 · 滚轮缩放、拖动地图 · 同一格再点一次换下一个算子</p>
@@ -1705,6 +1706,9 @@ function render(){
     for (const h of zs) op += `<polygon points="${pts(h,0.96)}" fill="#3c6684" fill-opacity="0.06" stroke="#3c6684" stroke-opacity="0.6" stroke-width="0.3" stroke-dasharray="0.8 0.8" pointer-events="none"/>`;
   }
   for (const [h, v] of Object.entries(ui.opts)) op += `<polygon class="optHex" points="${pts(h,0.9)}" fill="${OPTC[v.how]}" fill-opacity="0.3" stroke="${OPTC[v.how]}" stroke-width="0.55" stroke-dasharray="1.4 0.7"/>`;
+  { const su = ui.sel && g.unit(ui.sel), ok = Object.keys(ui.opts);   // 走过去会断补给的格标“断”：冲过头一眼看得出
+    if (su && p2On() && WH.ground(su) && ok.length && /move|react/.test(WH.phaseKind(g.ph))) { const S = VG.supply(su.side);
+      const k = geo.R * geo.unit; for (const h of ok) if (!S.has(h)) { const [x0, y0] = center(h), x = (x0 + k * 0.52).toFixed(1), y = (y0 - k * 0.5).toFixed(1); op += `<g class="oosHex" pointer-events="none"><circle cx="${x}" cy="${y}" r="${(k * 0.24).toFixed(2)}" fill="#f4eedd" fill-opacity="0.92" stroke="#a8352a" stroke-width="0.35"/><text x="${x}" y="${(+y + k * 0.11).toFixed(1)}" font-size="${(k * 0.31).toFixed(2)}" text-anchor="middle" fill="#a8352a" font-weight="700">断</text></g>`; } } }
   for (const id of ui.supOpts) { const u = g.unit(id); op += `<polygon points="${pts(u.loc,0.9)}" fill="#b8913a" fill-opacity="0.3" stroke="#b8913a" stroke-width="0.5"/>`; }
   const a = actor();
   if (a && atkPhase() && !st.pending) for (const h of targets(a)) if (h !== ui.target) op += `<polygon class="tgtHex" points="${pts(h,0.96)}" fill="url(#zhatch)" stroke="#a8352a" stroke-width="0.75" stroke-dasharray="1.6 0.9"/>`;
@@ -1906,10 +1910,12 @@ document.addEventListener('keydown', e => { if (e.target.closest && e.target.clo
 // 速查按玩法显示：经典版不出增强版的两段，增强版、卡牌版不出经典版加强那一段
 function plainClassic(){ return !!g && g.st.ver === 'classic' && !(g.sup && g.sup()) && !(g.enh && g.enh()); }
 function openRef(){ const inGame = !!g && $('#lobby').hidden, c0 = inGame ? plainClassic() : $('#verSel').value === 'classic0', enh = inGame ? g.st.ver === 'classic' && !c0 : $('#verSel').value === 'classic';
-  const p2 = inGame ? p2On() : c0 && P2ON && !!WH.P2, p2w = p2 && !(inGame ? WH.SCN(g.st) : $('#scenSel').value), R = WH.P2;   // 短剧本：部署和战斗规则照新的，计分不变
-  if (p2w) { const vt = Object.entries(R.vp).sort((a, b) => b[1] - a[1]).map(([h, v]) => place(h) + v).join('、');
-    $('#refWinP2').innerHTML = `分数按日方算，<b>占城和抢时间为主</b>：占领的胜利地点（${esc(vt)}）＋ 限期分（${R.deadline.map(([nm, t, v]) => `${esc(nm)}第${t}回合结束前拿下+${v}`).join('、')}）＋ 中方损失 ÷ ${R.cdiv} − 日方损失 − 调用预备的扣分 − 中方保全分（终局时每个还在地图上、有补给、不少于${R.keep.steps}步的甲级军−1，最多−${R.keep.max}）；越早拿下武汉三镇加分越多。有让分的局，让分直接加减在总分上。到期按总分查胜负线，分高日方胜、分低中方胜。“胜负”页随时能看到每一项和“现在结束是什么结果”。`; }
-  $('#refbox').classList.toggle('noenh', !enh); $('#refbox').classList.toggle('noc0', !c0); $('#refbox').classList.toggle('nop2', !p2); $('#refbox').classList.toggle('nop2w', !p2w); $('#refbox').hidden = false; }
+  const p2 = inGame ? p2On() : c0 && P2ON && !!WH.P2, p2w = p2 && !(inGame ? WH.SCN(g.st) : $('#scenSel').value), R = WH.P2;
+  const p5 = inGame ? !!(g.p5 && g.p5()) : p2 && P5ON && !!WH.P5, R5 = p5 ? WH.P5 : null;   // 12-12 自战复盘修正：计分换算和要地分另定   // 短剧本：部署和战斗规则照新的，计分不变
+  if (p2w) { const vt = Object.entries(R5 && R5.vp || R.vp).sort((a, b) => b[1] - a[1]).map(([h, v]) => place(h) + v).join('、');
+    $('#refWinP2').innerHTML = `分数按日方算，<b>占城和抢时间为主</b>：占领的胜利地点（${esc(vt)}）＋ 限期分（${R.deadline.map(([nm, t, v]) => `${esc(nm)}第${t}回合结束前拿下+${v}`).join('、')}）＋ 中方损失 ÷ ${R5 ? R5.cdiv : R.cdiv} − 日方损失${R5 ? ' ÷ ' + R5.jdiv : ''} − 调用预备的扣分 − 中方保全分（终局时每个还在地图上、有补给、不少于${R.keep.steps}步的甲级军−1，最多−${R.keep.max}）；越早拿下武汉三镇加分越多。有让分的局，让分直接加减在总分上。到期按总分查胜负线，分高日方胜、分低中方胜。“胜负”页随时能看到每一项和“现在结束是什么结果”。`; }
+  $('#refJdiv0').textContent = p5 ? ' ÷ ' + WH.P5.jdiv : '';
+  $('#refbox').classList.toggle('noenh', !enh); $('#refbox').classList.toggle('noc0', !c0); $('#refbox').classList.toggle('nop2', !p2); $('#refbox').classList.toggle('nop5', !p5); $('#refbox').classList.toggle('nop2w', !p2w); $('#refbox').hidden = false; }
 $('#btnRef').onclick = openRef;
 $('#refbox').addEventListener('click', e => { if (e.target.id === 'refbox' || e.target.closest('[data-close]')) $('#refbox').hidden = true; });
 
@@ -2084,8 +2090,8 @@ function makeGame(st){
   ui.seen = st.log.length; clearSel(); ui.target = null; ui.undo = [];
 }
 // 开一局时带的规则选项：服务器把第二期关了就不带；让分只给两个人对打用
-let P2ON = true;
-function newOpts(handi){ const o = Object.assign({}, P2ON ? null : {p2: false}, handi ? {handi} : null, window.__whOpts); return Object.keys(o).length ? o : undefined; }
+let P2ON = true, P5ON = true;
+function newOpts(handi){ const o = Object.assign({}, P2ON ? null : {p2: false}, P5ON ? null : {p5: false}, handi ? {handi} : null, window.__whOpts); return Object.keys(o).length ? o : undefined; }
 function p2Lobby(){   // 开始页上跟第二期规则有关的字
   const on = P2ON && !!WH.P2, c0 = $('#verSel').value === 'classic0';
   $('#c0Desc').textContent = on ? '纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和调度。' : '纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于调度和兵力。';
@@ -2334,9 +2340,14 @@ const HELPP = {
   'C-setup': '开局前，把各防区的部队在本防区内重新摆：点部队（或直接拖），亮起的格都能放。不限时，日方看不到。马当、湖口、汉口、汉阳、武昌各至少留1步；田家镇的第2军、富池口的第54军不动。没激活的部队摆到哪里都还是没激活。',
   'J-combat': HELP0['J-combat'] + '刚登陆的部队这一回合不能打要塞（马当、湖口、田家镇、富池口、黄鄂），下一回合才可以。',
   'C-combat': '红色虚线框是能打的日军格。点一个，勾选参战部队，看比例后掷骰。这一回合被日军打过的部队照样可以反击（只是回合末不恢复临时损失）；反应过的军不能进攻。',
+  'J-move': HELP['J-move'] + '标「断」的格在补给范围外：停在那里，下回合开始就断补给——进攻左移2栏、打赢了也不能推进，连续两回合断补给永久损失1步。右下角「补给」按钮能看整片补给范围。',
+  'C-move': HELP['C-move'] + '标「断」的格在补给范围外（下回合开始断补给：进攻左移2栏，连续两回合永久损失1步）。',
 };
 const p2On = () => !!g && !!g.p2 && g.p2();
-const cdivNow = () => p2On() && !WH.SCN(g.st) ? WH.P2.cdiv : WH.CAL.cdiv;
+const cdivNow = () => g.scoreRule ? g.scoreRule().cdiv : p2On() && !WH.SCN(g.st) ? WH.P2.cdiv : WH.CAL.cdiv;
+const jdivNow = () => g.scoreRule ? g.scoreRule().jdiv : 1 / WH.CAL.jloss;   // 日军每几步损失扣1分（12-12 起新开的局是2）
+const jlossLab = n => jdivNow() > 1 ? `${n}步 ÷ ${jdivNow()}` : `${n}步 × ${WH.CAL.jloss}`;
+const jlossEach = () => jdivNow() > 1 ? `每${jdivNow()}步日方扣1分` : `每步日方扣${WH.CAL.jloss}分`;
 const handiText = n => !n ? '' : n > 0 ? `中方让${n}分` : `日方让${-n}分`;
 const HELP3 = {
   'C-act': '调令还能下反击令、破坏道路、指定预备队（见下）。没用完的调令留到本回合结束，反击令和跨江铁路调动还要用。司令部半径外的军激活多花1张（淡蓝底色是指挥范围）。',
@@ -2830,7 +2841,7 @@ function paneHex(){
 function paneVP(){
   const v = g.vpParts(), st = g.st, sc = WH.SCN(st), VPT = g.vpTable(), p2 = p2On() && !sc, P = WH.P2;
   let h = `<h3>当前胜利点</h3><div class="big">${v.total} <span style="font-size:15px;font-weight:400">（照现在结束：${WH.bandText(WH.Game.band(v.total, st))}）</span></div>`;
-  h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr>${p2 ? `<tr><td>限期攻占</td><td class="num">+${v.time || 0}</td></tr>` : ''}<tr><td>中方永久损失${st.lossC}步 ÷ ${cdivNow()}</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${st.lossJ}步 × ${WH.CAL.jloss}</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr>${p2 ? `<tr><td>中方保全的甲级军（每个−1，最多−${P.keep.max}）</td><td class="num">${v.keep || 0}</td></tr>` : ''}${v.handi ? `<tr><td>让分（${handiText(v.handi)}）</td><td class="num">${v.handi > 0 ? '+' : ''}${v.handi}</td></tr>` : ''}${v.demo ? `<tr><td>中方焦土破坏得分城</td><td class="num">+${v.demo}</td></tr>` : ''}${v.abandon ? `<tr><td>陈诚弃守武汉，保全兵力</td><td class="num">${v.abandon}</td></tr>` : ''}${sc ? '' : `<tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr>`}</table>`;
+  h += `<table style="margin-top:6px"><tr><td>日方控制的胜利地点</td><td class="num">+${v.loc}</td></tr>${p2 ? `<tr><td>限期攻占</td><td class="num">+${v.time || 0}</td></tr>` : ''}<tr><td>中方永久损失${st.lossC}步 ÷ ${cdivNow()}</td><td class="num">+${v.closs}</td></tr><tr><td>日方永久损失${jlossLab(st.lossJ)}</td><td class="num">${v.jloss}</td></tr><tr><td>调用预备</td><td class="num">${v.res}</td></tr>${p2 ? `<tr><td>中方保全的甲级军（每个−1，最多−${P.keep.max}）</td><td class="num">${v.keep || 0}</td></tr>` : ''}${v.handi ? `<tr><td>让分（${handiText(v.handi)}）</td><td class="num">${v.handi > 0 ? '+' : ''}${v.handi}</td></tr>` : ''}${v.demo ? `<tr><td>中方焦土破坏得分城</td><td class="num">+${v.demo}</td></tr>` : ''}${v.abandon ? `<tr><td>陈诚弃守武汉，保全兵力</td><td class="num">${v.abandon}</td></tr>` : ''}${sc ? '' : `<tr><td>武汉三镇全部攻占${st.wuhanTurn?'（第'+st.wuhanTurn+'回合）':''}</td><td class="num">${v.wuhan>=0?'+':''}${v.wuhan}</td></tr>`}</table>`;
   const B = WH.Game.bandsOf(st), bd = (a, b) => a === b ? `${a}` : `${a}至${b}`;
   h += `<p class="mute">${sc ? `第${sc.last}回合结束时计分。` : ''}${B[0]}分以上日方大胜，${bd(B[1], B[0]-1)}日方小胜，${bd(B[2], B[1]-1)}平局，${bd(B[3], B[2]-1)}中方小胜，${B[3]-1}以下中方大胜。突然胜利：日方${sc ? sc.jdeadSudden : WH.CAL.jdeadSudden}个师团被消灭，中方大胜${sc ? '' : `；日方第${WH.CAL.wuhanSudden}回合前（含）拿下武汉三镇，日方大胜`}。日方已被消灭师团：${st.jDead}。</p>`;
   h += '<h3>胜利地点</h3><table>' + Object.entries(VPT).map(([k,p]) => `<tr><td>${esc(place(k))} ${k}</td><td class="num">${p}分</td><td>${SIDE[g.control(k)]}</td></tr>`).join('') + '</table>';
@@ -2841,14 +2852,14 @@ function paneVP(){
     h += `<h3>中方保全 <small>终局时还在地图上、有补给、不少于${P.keep.steps}步的甲级军，每个让日方少1分</small></h3><table>` + A.map(u => { const fam = g.units.filter(x => (x.id === u.id || x.par === u.id) && isHex(x.loc)), n = fam.reduce((s, x) => s + x.steps, 0);
       return `<tr><td>${esc(u.name0 || u.name)}</td><td>${fam.length ? esc(locName(fam[0].loc)) + ' · ' + n + '步' : (u.loc === 'REIN' ? '还没入场' : '不在地图上')}</td><td>${kl.has(u.id) ? '<b>算</b>' : !fam.length ? '不算' : n < P.keep.steps ? `不算：不足${P.keep.steps}步` : !fam.some(x => sup.has(x.loc)) ? '不算：断补给' : '不算'}</td></tr>`; }).join('') + `</table><p class="mute">现在算 ${kl.size} 个${kl.size > P.keep.max ? `，最多扣 ${P.keep.max} 分` : ''}。</p>`;
   }
-  h += '<h3>阻塞线</h3><table>' + WH.BLOCKS.map(([n]) => `<tr><td>${n}</td><td>${st.breach[n] !== undefined ? '第'+st.breach[n]+'回合突破' : '未突破'}</td></tr>`).join('') + '</table>';
+  h += `<h3>阻塞线${g.p5 && g.p5() ? ' <small>突破后隔一回合上游那段江才通；只能从下游依次打通（马当没突破，湖口以上也不通）</small>' : ''}</h3><table>` + WH.BLOCKS.map(([n]) => `<tr><td>${n}</td><td>${st.breach[n] !== undefined ? '第'+st.breach[n]+'回合突破' : '未突破'}</td></tr>`).join('') + '</table>';
   const ev = Object.entries(st.events); if (ev.length) h += '<h3>日军占领</h3><p>' + ev.map(([k,t]) => `${k}（${t}）`).join('、') + '</p>';
   return h;
 }
 function endHTML(){
   const r = g.st.result, v = g.vpParts(), p2 = p2On() && !WH.SCN(g.st);
   const w = r.band[0] === 'J' ? 'J' : r.band[0] === 'C' ? 'C' : '', seal = w ? `<div class="endseal ${w}">${w === 'J' ? '日方<br>胜' : '中方<br>胜'}</div>` : '<div class="endseal P">和</div>';
-  return `${seal}<div class="tghead">急电 · 参谋本部 · 第${r.turn}回合</div><h3>对局结束</h3><div class="big">${esc(WH.bandText(r.band))}</div><p>第${r.turn}回合结束，胜利点 ${r.vp}${r.sudden ? '（突然胜利）' : ''}。</p><table><tr><td>日方占领的胜利地点</td><td class="num">+${v.loc}</td></tr>${p2 ? `<tr><td>限期攻占（${WH.P2.deadline.filter(([nm, t]) => g.st.events[nm] && g.st.events[nm] <= t).map(x => x[0]).join('、') || '一处也没赶上'}）</td><td class="num">+${v.time || 0}</td></tr>` : ''}<tr><td>国军损失（每${cdivNow()}步日方得1分）</td><td class="num">+${v.closs}</td></tr><tr><td>日军损失（每步日方扣${WH.CAL.jloss}分）</td><td class="num">${v.jloss}</td></tr><tr><td>日方调用预备兵力</td><td class="num">${v.res}</td></tr>${p2 ? `<tr><td>中方保全的甲级军（${g.keepList().length}个，每个−1，最多−${WH.P2.keep.max}）</td><td class="num">${v.keep || 0}</td></tr>` : ''}${WH.SCN(g.st) ? '' : `<tr><td>武汉</td><td class="num">${v.wuhan}</td></tr>`}${v.handi ? `<tr><td>让分（${handiText(v.handi)}）</td><td class="num">${v.handi > 0 ? '+' : ''}${v.handi}</td></tr>` : ''}</table>${p2 && g.st.deployed != null ? `<p class="mute">开局部署：${g.st.deployed ? `中方调整了${g.st.deployed}支部队` : '中方按默认摆法开局'}。</p>` : ''}`;
+  return `${seal}<div class="tghead">急电 · 参谋本部 · 第${r.turn}回合</div><h3>对局结束</h3><div class="big">${esc(WH.bandText(r.band))}</div><p>第${r.turn}回合结束，胜利点 ${r.vp}${r.sudden ? '（突然胜利）' : ''}。</p><table><tr><td>日方占领的胜利地点</td><td class="num">+${v.loc}</td></tr>${p2 ? `<tr><td>限期攻占（${WH.P2.deadline.filter(([nm, t]) => g.st.events[nm] && g.st.events[nm] <= t).map(x => x[0]).join('、') || '一处也没赶上'}）</td><td class="num">+${v.time || 0}</td></tr>` : ''}<tr><td>国军损失（每${cdivNow()}步日方得1分）</td><td class="num">+${v.closs}</td></tr><tr><td>日军损失（${jlossEach()}）</td><td class="num">${v.jloss}</td></tr><tr><td>日方调用预备兵力</td><td class="num">${v.res}</td></tr>${p2 ? `<tr><td>中方保全的甲级军（${g.keepList().length}个，每个−1，最多−${WH.P2.keep.max}）</td><td class="num">${v.keep || 0}</td></tr>` : ''}${WH.SCN(g.st) ? '' : `<tr><td>武汉</td><td class="num">${v.wuhan}</td></tr>`}${v.handi ? `<tr><td>让分（${handiText(v.handi)}）</td><td class="num">${v.handi > 0 ? '+' : ''}${v.handi}</td></tr>` : ''}</table>${p2 && g.st.deployed != null ? `<p class="mute">开局部署：${g.st.deployed ? `中方调整了${g.st.deployed}支部队` : '中方按默认摆法开局'}。</p>` : ''}`;
 }
 // 史实失守日期与对应回合，用于号外旁注和终局对照
 const HFALL = [['马当', '6/26', 3], ['湖口', '7/4', 4], ['九江', '7/26', 7], ['瑞昌', '8/24', 11], ['六安', '8/28', 12], ['广济', '9/6', 13], ['田家镇', '9/29', 16], ['信阳', '10/12', 18], ['武汉', '10/25', 20]];
@@ -3292,8 +3303,8 @@ function statsHTML(L){
   const day = t => { const d = new Date(t); return `${d.getMonth() + 1}月${d.getDate()}日`; }, nm = (r, s) => esc((r.names && r.names[s]) || '—');
   const ptx = p => p ? `地点${p.loc}${p.time ? ' 限期' + p.time : ''} 歼敌${p.closs} 日损${p.jloss} 预备${p.res}${p.keep ? ' 保全' + p.keep : ''}${p.wuhan ? ' 武汉' + p.wuhan : ''}${p.handi ? ' 让分' + (p.handi > 0 ? '+' : '') + p.handi : ''}` : '';
   const N2 = L.filter(r => r.p2), jw = a => a.filter(r => /^J/.test(r.band)).length, cw = a => a.filter(r => /^C/.test(r.band)).length, d0 = N2.filter(r => !r.deployed), d1 = N2.filter(r => r.deployed);
-  const p2line = N2.length ? `<p class="mute" style="margin:6px 0 2px">新规则（开局部署、城与时间计分）${N2.length}局：默认部署${d0.length}局（日方胜${jw(d0)}、中方胜${cw(d0)}），自己部署${d1.length}局（日方胜${jw(d1)}、中方胜${cw(d1)}）；汉口失守${N2.filter(r => r.hankou).length}局。老规则的局和新规则的局分数不能直接比。</p>` : '';
-  const dep = r => !r.p2 ? '<small>老规则</small>' : r.deployed ? `自己摆<br><small>动了${r.deployed}支</small>` : '默认';
+  const p2line = N2.length ? `<p class="mute" style="margin:6px 0 2px">新规则（开局部署、城与时间计分）${N2.length}局：默认部署${d0.length}局（日方胜${jw(d0)}、中方胜${cw(d0)}），自己部署${d1.length}局（日方胜${jw(d1)}、中方胜${cw(d1)}）；汉口失守${N2.filter(r => r.hankou).length}局。${N2.some(r => r.p5) ? `其中12月12日晚起的新计分（国军损失3步1分、日军损失2步扣1分）${N2.filter(r => r.p5).length}局（日方胜${jw(N2.filter(r => r.p5))}、中方胜${cw(N2.filter(r => r.p5))}）。` : ''}老规则、第二期计分、新计分三种局的分数不能直接比。</p>` : '';
+  const dep = r => !r.p2 ? '<small>老规则</small>' : (r.p5 ? '' : '<small>二期计分</small><br>') + (r.deployed ? `自己摆<br><small>动了${r.deployed}支</small>` : '默认');
   const two = r => r.prev && r.prev.score != null && r.score != null ? `<br><small>两局合计：${esc(r.prev.names.J || '上局日方')} ${r.prev.score} 对 ${nm(r, 'J')} ${r.score}</small>` : '';
   const evs = r => Object.entries(r.events || {}).filter(([k]) => HIST_T[k]).sort((a, b) => a[1] - b[1]).map(([k, t]) => `${esc(k)}${t}`).join(' ') || '—';
   return head + `<div class="sumrow"><div>已记录<b>${n} 局</b></div><div>日方胜<b>${w}</b></div><div>平局<b>${n - w - c}</b></div><div>中方胜<b>${c}</b></div></div>`
@@ -3327,7 +3338,7 @@ async function boot(){
   if (!myId) { myId = lsGet('wh-me') || ('local-' + Math.random().toString(36).slice(2,8)); lsSet('wh-me', myId); }
   if (room) { try { room.onPeers(ch => { const others = (ch.peers||[]).filter(p => !p.isMe && p.kind === 'viewer'); $('#online').textContent = others.length ? `另有${others.length}人在看这个页面` : ''; }, () => {}); } catch(e){} }
   SRV = !!window.WH_SERVER;   // 联机服务器部署时由 online/build.mjs 注入
-  if (SRV) { const pg = await fetch('/api/ping').then(r => r.json()).catch(() => null); lockUI(pg && pg.lock); P2ON = !(pg && pg.p2 === false); }   // 服务器限定的玩法、第二期规则开关（online/src/lock.js）
+  if (SRV) { const pg = await fetch('/api/ping').then(r => r.json()).catch(() => null); lockUI(pg && pg.lock); P2ON = !(pg && pg.p2 === false); P5ON = !(pg && pg.p5 === false); }   // 服务器限定的玩法、第二期规则开关（online/src/lock.js）
   p2Lobby();
   await showLobby();
   const qs = new URLSearchParams(location.search), rq = qs.get('room'), sq = qs.get('seat');
@@ -3372,6 +3383,7 @@ function unitList(ids, max = 3){ const ns = [...new Set(ids.map(id => g.unit(id)
 function defAirN(a, t){ const d = WH.other(a), cap = WH.TERR[t] === 'm' ? 1 : 2; if (d === 'J') return Math.min(g.st.air.J || 0, cap); if (WH.FORT[t] || WH.VP[t] || WH.WUHAN.includes(t)) return Math.min(g.st.air.C || 0, cap); return 0; }
 function truePv(a, t, ids, choice){
   const pv = g.preview(a, t, ids, choice); if (!pv) return null;
+  if (pv.dAir !== undefined) return pv;   // 新开的局：引擎预览已经算上守方飞机
   if (g.sup && g.sup()) return Object.assign(pv, {dAir: 0});
   const n = defAirN(a, t); if (!n) return Object.assign(pv, {dAir: 0});
   const sel = g.attackers(a, t).filter(u => ids.includes(u.id)), o = g.odds(sel, t, Object.assign({}, pv.sup, {air_d: n}));
@@ -3623,7 +3635,7 @@ function sumHTML(){
     for (const id of c[3]) { const u = g.unit(id); if (u && u.side === 'C') cnt[id] = (cnt[id] || 0) + 1; } }
   const jA = R.filter(c => { const u = g.unit(c[2][0]); return u && u.side === 'J'; }).length, cA = R.length - jA;
   const hero = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-  let h = `<div class="wsum"><div class="hh">战役总结</div><div class="tiles"><div>战斗<b>${R.length}</b><small>日军进攻${jA} · 国军反击${cA}</small></div><div>国军损失<b>${st.lossC || 0}步</b><small>每${cdivNow()}步日方得1分</small></div><div>日军损失<b>${st.lossJ || 0}步</b><small>每步日方扣${WH.CAL.jloss}分</small></div><div>日军被歼<b>${st.jDead || 0}个师团</b><small>${(st.jDead || 0) >= 3 ? '中方突然胜利线' : '满3个中方突然胜利'}</small></div></div>`;
+  let h = `<div class="wsum"><div class="hh">战役总结</div><div class="tiles"><div>战斗<b>${R.length}</b><small>日军进攻${jA} · 国军反击${cA}</small></div><div>国军损失<b>${st.lossC || 0}步</b><small>每${cdivNow()}步日方得1分</small></div><div>日军损失<b>${st.lossJ || 0}步</b><small>${jlossEach()}</small></div><div>日军被歼<b>${st.jDead || 0}个师团</b><small>${(st.jDead || 0) >= 3 ? '中方突然胜利线' : '满3个中方突然胜利'}</small></div></div>`;
   if (worst && worst[0]) { const c = worst[1], u = g.unit(c[2][0]), as = u ? u.side : 'J'; h += `<p>最惨烈的一战：第${WH_CN(c[0])}回合，${as === 'J' ? '日军' : '国军'}${esc(unitList(c[2]))}进攻${esc(placeN(c[1]))}，${esc(resPlain(c[6], as))}。</p>`; }
   if (hero) { const u = g.unit(hero[0]); if (u) h += `<p>坚守最多的部队：${esc(u.name)}，在${hero[1]}场战斗里担任守军${isHex(u.loc) ? '，坚持到战役结束' : ''}。</p>`; }
   return h + '</div>';
