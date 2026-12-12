@@ -777,6 +777,11 @@ details.help p{margin:6px 0 0}
 /* 美4：面板正文换成中等字重宋体，和标题一套；粗体仍用标题那套真粗体 */
 .pane,.card,.sheet .sbox,#chatBox,#roombox{font-family:'WHBody','WHSerif','Noto Serif SC','Source Han Serif SC','Songti SC','STSong','SimSun',serif;font-weight:500}
 .pane b,.pane strong,.card b,.card strong,.sheet .sbox b,#roombox b,.pane button.p,.card button.p,.sheet .sbox button.p{font-family:var(--serif);font-weight:700}
+#rpbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;width:min(640px,calc(100% - 120px));background:var(--paper);border:1px solid #bfb08a;box-shadow:0 10px 26px rgba(0,0,0,.5);padding:10px 14px;color:var(--ink);font-family:'WHBody',var(--serif)}
+#rpbar .rt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#rpbar .rt b{font-family:var(--serif);font-weight:900;font-size:17px;letter-spacing:.06em}#rpbar .rt span{font-size:13px;color:var(--ink2)}
+#rpbar .rh{font-size:13px;line-height:1.5;color:var(--ink2);margin:4px 0 6px;min-height:2.9em}#rpbar .rh i{font-style:normal;font-weight:700;color:var(--red);margin-right:6px}
+#rpbar input{width:100%;accent-color:#a8352a}#rpbar .rc{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}#rpbar .rc button{min-height:30px;padding:3px 12px}
+body.replaying #phbar,body.replaying #chat,body.replaying #tgStamp,body.replaying #ticker{display:none!important}
 #chat{position:absolute;left:8px;bottom:50px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:300px}
 #chatBtn{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:var(--paper);color:var(--ink);border:1px solid #bfb08a;font:900 17px/1 var(--serif);position:relative;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #chatBtn.on{background:#2a2114;color:#f3e6c2}
@@ -890,6 +895,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
       <div id="banner"><div class="bx" data-from="TELEGRAM · 参谋本部"></div></div>
       <div id="dice"><div class="pan"><div class="hd"></div><div class="odds2"></div><div class="die"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="res2"></div></div></div>
       <div id="cbt"></div><div id="tg2"></div><button id="tgStamp" hidden title="重看上一回合的电报"><span>电</span><span>报</span></button>
+      <div id="rpbar" hidden><div class="rt"><b id="rpT"></b><span id="rpV"></span></div><div class="rh" id="rpH"></div><input type="range" id="rpS" min="0" max="0" value="0"><div class="rc"><button id="rpPrev" title="上一回合">◀</button><button id="rpPlay">暂停</button><button id="rpNext" title="下一回合">▶</button><button id="rpPic">导出长图</button><button id="rpX" class="p">结束回放</button></div></div>
       <div id="chat" hidden><div id="chatPop"></div><div id="chatBox" hidden><div id="chatList"></div><div id="chatPh"></div><form id="chatF"><input id="chatIn" maxlength="60" placeholder="说一句，回车发送" autocomplete="off"><button class="p">发</button></form></div><button id="chatBtn" title="和对手说话（预设短语或一行字）">言<b id="chatN" hidden></b></button></div>
     </div>
     <aside>
@@ -2011,6 +2017,7 @@ async function push(){
 }
 function verName(st){ return st.ver !== 'classic' ? '卡牌版' : st.opts && (st.opts.enh || st.opts.sup) ? '增强版' : '经典版'; }
 function makeGame(st){
+  if (RP.on) RP.stop(true);
   g = new WH.Game(st);
   if (sess && sess.mode === 'ws') wsWrap(g);
   if (sess.mode === 'ai') { const s = st.ctrl.J === 'ai' ? 'J' : 'C'; g.ai[s] = s === 'J' ? new WHAI.JapanAI(st.style.J) : new WHAI.ChinaAI(st.style.C); g.ai[s].split = true; }
@@ -2094,6 +2101,7 @@ function unitInfo(u){
 }
 function itemHTML(u, extra=''){ return `<div class="it click${u.id===ui.sel||u.id===ui.selSup?' sel':''}" data-pick="${esc(u.id)}">${sw(u)}<span>${esc(u.name)}</span><span class="r">${esc(unitInfo(u))}</span>${extra}</div>`; }
 function renderPane(){
+  if (RP.on) { $('#pane').innerHTML = RP.pane(); return; }
   if (!g) return;
   const p = $('#pane');
   p.innerHTML = ui.tab === 'act' ? paneAct() : ui.tab === 'hex' ? paneHex() : ui.tab === 'vp' ? paneVP() : ui.tab === 'lead' ? paneLead() : paneLog();
@@ -2811,8 +2819,10 @@ function seriesHTML(){
   return h ? `<div class="series">${h}</div>` : '';
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-again]'); if (b && sess && sess.mode === 'ws') netSend({t: 'again', on: b.dataset.again === '1'}); });
-function showEnd(){ SND.play('win'); $('#endcard').innerHTML = endHTML() + '<div id="endSeries">' + seriesHTML() + '</div>' + sumHTML() + histTable() + '<div class="row" style="margin-top:12px"><button class="p" id="endNew">回到开始页</button><button id="endX">看地图</button></div>'; $('#endPst').replaceChildren(endPoster()); $('#endbox').hidden = false;
-  $('#endNew').onclick = () => { $('#endbox').hidden = true; showLobby(); }; $('#endX').onclick = () => $('#endbox').hidden = true; }
+function showEnd(){ SND.play('win'); $('#endcard').innerHTML = endHTML() + '<div id="endSeries">' + seriesHTML() + '</div>' + sumHTML() + histTable() + '<div class="row" style="margin-top:12px"><button class="p" id="endNew">回到开始页</button><button id="endRp" title="按回合播放战线推移">▶ 回放整局</button><button id="endPic" title="战线推移、胜利点曲线和史实对照，存成一张图发群">导出长图</button><button id="endX">看地图</button></div>'; $('#endPst').replaceChildren(endPoster()); $('#endbox').hidden = false;
+  $('#endNew').onclick = () => { $('#endbox').hidden = true; showLobby(); }; $('#endX').onclick = () => $('#endbox').hidden = true;
+  $('#endRp').hidden = $('#endPic').hidden = !(g.st.frames && g.st.frames.length > 1);
+  $('#endRp').onclick = () => RP.start(); $('#endPic').onclick = () => RP.picture(); }
 
 /* ---------- 海报 ---------- */
 function WH_DT(x){ const [m, d] = String(x).split('/'); return `${WH_CN(m)}月${WH_CN(d)}日`; }
@@ -3034,6 +3044,78 @@ function netMsg(m){
     turnAlert();
   }
 }
+/* ---- 终局回放（整改第四期 美2）：引擎每回合结束记一帧（部队、日方控制格、胜利点），
+   回放时临时换一个只读的局面来画地图，结束后换回原局面 ---- */
+var RP = {on: false,
+  frames(){ return (RP.G0 || g).st.frames || []; },
+  stateAt(f){ const st = JSON.parse(JSON.stringify(RP.base)), at = {};
+    for (const s of f.u ? f.u.split(';') : []) { const [id, loc, n] = s.split('@'); at[id] = [loc, +n]; }
+    for (const u of st.units) { if (u.kind !== 'unit') { if (WH.isHex ? WH.isHex(u.loc) : /^\d{4}$/.test(u.loc)) u.loc = 'RP'; continue; }
+      const a = at[u.id]; if (a) { u.loc = a[0]; u.steps = a[1]; u.dg = u.oos = u.fought = u.reacted = u.moved = u.hit = false; u.active = true; } else if (/^\d{4}$/.test(u.loc)) u.loc = 'RP'; }
+    st.ctl = {}; for (const h of f.j ? f.j.split(' ') : []) st.ctl[h] = 'J';
+    st.turn = Math.max(1, f.t); st.moves = []; delete st.prevMoves; delete st.setup0; st.pending = null; st.log = []; st.fog = ''; delete st.fogged;
+    return st; },
+  start(){ const fr = (g.st.frames || []); if (fr.length < 2) { toast('这一局没有回放记录（旧版本开的局）'); return; }
+    RP.G0 = g; RP.base = JSON.parse(JSON.stringify(g.st)); RP.on = true; RP.i = 0; $('#endbox').hidden = true; $('#rpbar').hidden = false; document.body.classList.add('replaying');
+    $('#rpS').max = fr.length - 1; ui.tab = 'act'; tabs(); fit(); RP.show(0); RP.play(true); },
+  pane(){ const f = RP.frames()[RP.i] || {}, J = new Set(f.j ? f.j.split(' ') : []), on = {}; for (const s of f.u ? f.u.split(';') : []) { const [id, loc] = s.split('@'); if (id[0] === 'J') on[loc] = 1; }
+    const vpt = g.vpTable(), rows = Object.entries(vpt).sort((a, b) => b[1] - a[1]).map(([h, v]) => { const j = J.has(h) || on[h]; return `<tr><td>${esc(place(h))}</td><td class="num">${v}分</td><td style="color:${j ? '#a8352a' : '#2f5577'}">${j ? '日方' : '中方'}</td></tr>`; }).join('');
+    return `<h3>回放 · ${f.t ? `第${f.t}回合结束` : '开局'}</h3><p>这时的胜利点：<b>${f.vp}</b>（终局 ${RP.G0 && RP.G0.st.result ? RP.G0.st.result.vp : '—'}）。地图上是那时双方部队的位置和日方占领的地方。</p><h3>要地归属</h3><table>${rows}</table><p class="mute">拖动下方进度条跳到任意回合；“导出长图”把战线推移、胜利点曲线和史实对照存成一张图。</p>`; },
+  show(i){ const fr = RP.frames(); i = Math.max(0, Math.min(fr.length - 1, i)); RP.i = i; const f = fr[i];
+    g = new WH.Game(RP.stateAt(f)); g.index(); ui.sel = null; ui.selSup = null; render();
+    const t = f.t, last = fr[fr.length - 1].t, ev = t ? (HIST[t - 1] || ['', '']) : ['开局', '1938年6月，日军攻占安庆，准备沿长江两岸西进武汉。'];
+    $('#rpT').textContent = t ? `第${t}回合结束 · ${WH.DATES[t - 1]}` : '开局（第1回合前）'; $('#rpV').textContent = `胜利点 ${f.vp}${t === last && RP.G0.st.result ? ' · 终局' : ''}`;
+    $('#rpH').innerHTML = `<i>史实这一周：${esc(ev[0])}</i>${esc(ev[1])}`; $('#rpS').value = i; },
+  play(on){ clearInterval(RP.tm); RP.tm = null; if (on === undefined) on = !RP.playing; RP.playing = on; $('#rpPlay').textContent = on ? '暂停' : '播放';
+    if (on) { if (RP.i >= RP.frames().length - 1) RP.show(0); RP.tm = setInterval(() => { if (RP.i >= RP.frames().length - 1) { RP.play(false); return; } RP.show(RP.i + 1); }, 1500); } },
+  stop(silent){ clearInterval(RP.tm); RP.tm = null; RP.on = false; RP.playing = false; $('#rpbar').hidden = true; document.body.classList.remove('replaying');
+    if (RP.G0 && !silent) { g = RP.G0; render(); } RP.G0 = null; },
+  // 长图：标题、胜利点曲线、六个时刻的战线小图、史实对照表。用 canvas 现画，不依赖地图图片
+  picture(){ const G = RP.G0 || g, st = G.st, fr = st.frames || []; if (fr.length < 2) { toast('这一局没有回放记录'); return; }
+    const W = 1200, pick = [...new Set([0, .2, .4, .6, .8, 1].map(x => Math.round(x * (fr.length - 1))))], cols = 3, rows = Math.ceil(pick.length / cols);
+    const mw = Math.floor((W - 120 - 2 * 30) / cols), mh = Math.round(mw * geo.h / geo.w), H = 300 + 290 + rows * (mh + 50) + 420;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    const SER = `'WHSerif','Noto Serif SC','Songti SC','SimSun',serif`, BOD = `'WHBody','WHSerif','Noto Serif SC','Songti SC','SimSun',serif`;
+    c.fillStyle = '#f4eedd'; c.fillRect(0, 0, W, H); c.fillStyle = '#24201a';
+    c.font = `900 46px ${SER}`; c.fillText('投鞭断流 · 对局复盘', 60, 90);
+    const r = st.result || {}, names = (net && net.info && sess && sess.mode === 'ws') ? ['J', 'C'].map(s => net.info.seats[s] ? `${SIDE[s]} ${net.info.seats[s].name || ''}` : SIDE[s]).join('　对　') : '';
+    c.font = `700 26px ${SER}`; c.fillStyle = '#a8352a'; c.fillText(r.band ? WH.bandText(r.band) : '对局未结束', 60, 140);
+    c.font = `500 20px ${BOD}`; c.fillStyle = '#5c5446'; c.fillText(`${WH.SCN(st) ? WH.SCN(st).name || '短剧本' : '武汉会战全役'} · 第${r.turn || st.turn}回合结束 · 胜利点 ${r.vp ?? fr[fr.length - 1].vp}${r.sudden ? '（突然胜利）' : ''}`, 60, 176);
+    if (names) c.fillText(names, 60, 206);
+    c.strokeStyle = '#24201a'; c.lineWidth = 3; c.beginPath(); c.moveTo(60, 236); c.lineTo(W - 60, 236); c.stroke(); c.lineWidth = 1; c.beginPath(); c.moveTo(60, 242); c.lineTo(W - 60, 242); c.stroke();
+    // 胜利点曲线
+    let y0 = 280; c.font = `700 22px ${SER}`; c.fillStyle = '#24201a'; c.fillText('胜利点（每回合结束）', 60, y0); y0 += 20;
+    const vs = fr.map(f => f.vp), lo = Math.min(0, ...vs), hi = Math.max(10, ...vs), gx = i => 100 + i * (W - 180) / Math.max(1, fr.length - 1), gy = v => y0 + 190 - (v - lo) / (hi - lo) * 180;
+    const bands = (G.st && WH.Game.bandsOf ? null : null); c.strokeStyle = '#cbbd97'; c.lineWidth = 1; c.font = `500 14px ${BOD}`; c.fillStyle = '#8c8270';
+    for (let v = Math.ceil(lo / 10) * 10; v <= hi; v += 10) { c.beginPath(); c.moveTo(100, gy(v)); c.lineTo(W - 80, gy(v)); c.stroke(); c.fillText(String(v), 60, gy(v) + 5); }
+    c.strokeStyle = '#a8352a'; c.lineWidth = 3; c.beginPath(); fr.forEach((f, i) => i ? c.lineTo(gx(i), gy(f.vp)) : c.moveTo(gx(i), gy(f.vp))); c.stroke();
+    c.fillStyle = '#5c5446'; fr.forEach((f, i) => { if (i % 2 === 0 || i === fr.length - 1) c.fillText(f.t ? `T${f.t}` : '开局', gx(i) - 12, y0 + 216); });
+    // 战线小图
+    let y1 = y0 + 290; c.font = `700 22px ${SER}`; c.fillStyle = '#24201a'; c.fillText('战线推移（红＝日方控制，黄块日军，蓝块国军）', 60, y1 - 14);
+    const TC = {p: '#e6dcbc', h: '#d9cba3', m: '#c6b48a', s: '#b9cdc6', w: '#9fbfd4'};
+    pick.forEach((fi, k) => { const f = fr[fi], ox = 60 + (k % cols) * (mw + 30), oy = y1 + Math.floor(k / cols) * (mh + 50), sc = mw / geo.w;
+      const J = new Set(f.j ? f.j.split(' ') : []), U = {}; for (const s of f.u ? f.u.split(';') : []) { const [id, loc, n] = s.split('@'); const side = id[0] === 'J' ? 'J' : 'C'; (U[loc] = U[loc] || {J: 0, C: 0})[side] += +n; }
+      c.save(); c.translate(ox, oy); c.scale(sc, sc);
+      for (const [h, t] of Object.entries(WH.TERR)) { const [x, y] = center(h), R = geo.R * geo.unit; c.beginPath(); for (let a = 0; a < 6; a++) { const an = Math.PI / 3 * a; c[a ? 'lineTo' : 'moveTo'](x + R * Math.cos(an), y + R * Math.sin(an)); } c.closePath();
+        const jj = (J.has(h) || (U[h] && U[h].J)) && t !== 'w'; c.fillStyle = jj ? '#d9826f' : TC[t] || '#e6dcbc'; c.fill(); }
+      for (const [h, o] of Object.entries(U)) { const [x, y] = center(h), s = 3 + Math.min(5, (o.J || o.C)); c.fillStyle = o.J ? '#c8961a' : '#2f5577'; c.fillRect(x - s, y - s, 2 * s, 2 * s); }
+      c.restore(); c.font = `700 13px ${SER}`; c.fillStyle = '#24201a';
+      for (const h of Object.keys(g.vpTable()).filter(h => place(h) !== '汉阳')) { const [x, y] = center(h), px = ox + x * sc, py = oy + y * sc; c.beginPath(); c.arc(px, py, 2.6, 0, 7); c.fill(); c.fillText(place(h), px + 4, py - 3); }
+      c.strokeStyle = '#24201a'; c.lineWidth = 1.5; c.strokeRect(ox, oy, mw, mh);
+      c.font = `700 18px ${SER}`; c.fillStyle = '#24201a'; c.fillText(f.t ? `第${f.t}回合 · ${WH.DATES[f.t - 1]}` : '开局', ox, oy + mh + 26); c.font = `500 15px ${BOD}`; c.fillStyle = '#5c5446'; c.fillText(`胜利点 ${f.vp}`, ox + mw - 90, oy + mh + 26); });
+    // 史实对照
+    let y2 = y1 + rows * (mh + 50) + 40; c.font = `700 22px ${SER}`; c.fillStyle = '#24201a'; c.fillText('要地失守：本局对史实', 60, y2); y2 += 14;
+    const last = WH.SCN(st) ? WH.SCN(st).last : 21, ev = Object.assign({}, st.events, st.wuhanTurn ? {'武汉': st.wuhanTurn} : {});
+    c.font = `500 17px ${BOD}`; HFALL.filter(h => h[2] <= last).forEach((h, i) => { const t = ev[h[0]], d = t ? t - h[2] : null, yy = y2 + 30 + i * 30;
+      if (i % 2 === 0) { c.fillStyle = 'rgba(36,32,26,.05)'; c.fillRect(60, yy - 21, W - 120, 30); }
+      c.fillStyle = '#24201a'; c.fillText(h[0], 76, yy); c.fillText(`史实 ${h[1]}`, 300, yy); c.fillText(t ? `本局 ${WH.DATES[t - 1]}` : '本局 守住', 520, yy);
+      c.fillStyle = d === null || d > 0 ? '#2f5577' : d < 0 ? '#a8352a' : '#5c5446'; c.fillText(d === null ? '—' : d === 0 ? '与史实同一周' : d > 0 ? `比史实晚${d}周` : `比史实早${-d}周`, 760, yy); });
+    c.font = `500 14px ${BOD}`; c.fillStyle = '#8c8270'; c.fillText(`投鞭断流 · ${new Date().toLocaleDateString('zh-CN')}`, 60, H - 30);
+    const a = document.createElement('a'); a.download = `投鞭断流-复盘-${(sess && sess.code) || 'local'}.png`; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); RP.lastPic = a.href; toast('长图已保存'); }
+};
+$('#rpPrev').onclick = () => { RP.play(false); RP.show(RP.i - 1); }; $('#rpNext').onclick = () => { RP.play(false); RP.show(RP.i + 1); };
+$('#rpPlay').onclick = () => RP.play(); $('#rpX').onclick = () => { RP.stop(); showEnd(); }; $('#rpPic').onclick = () => RP.picture();
+$('#rpS').oninput = e => { RP.play(false); RP.show(+e.target.value); };
 /* ---- 聊天（整改第四期 美3）：预设短语＋一行字，只在联机房间里有；观战只看 ---- */
 var CHAT = {list: [], ph: [], open: false, unread: 0,
   who(m){ const me = sess && sess.sides[0]; return m.s === me ? '我' : (m.n || SIDE[m.s]); },

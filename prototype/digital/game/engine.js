@@ -914,6 +914,10 @@ class Game {
   keepN() { const K = P2R && P2R.keep; return K ? Math.min(K.max, this.keepList().length) : 0; }
   vpTable() { const sc = SCN(this.st); return sc ? sc.vp : this.p2() ? P2R.vp : VP; }   // 现在这一局各得分地点值几分（界面、规则书用）
   vp() { return this.vpParts().total; }
+  // 终局回放的一帧（压成字符串，省地方）：部队“番号@格@步数”、日方控制的格、当时胜利点
+  frame(t) { const st = this.st; this.index();
+    return {t, u: st.units.filter(u => isHex(u.loc) && u.kind === 'unit').map(u => `${u.id}@${u.loc}@${u.steps}`).join(';'),
+      j: Object.keys(st.ctl).filter(h => st.ctl[h] === 'J').sort().join(' '), vp: this.vp()}; }
   static bandsOf(st) { const sc = SCN(st), cl = st && st.ver === 'classic', en = cl && st.opts && st.opts.enh, e3 = en && st.opts.ord && st.opts.lead, sp = cl && st.opts && st.opts.sup;
     if (sp) return sc ? (sc.bandsSup || sc.bandsEnh || sc.bands) : (CAL.bandsSup || CAL.bandsEnh3 || CAL.bands);
     if (cl && st.opts && st.opts.c2 && st.opts.p2 && !en && P2R && P2R.bands) return sc ? (sc.bandsP2 || sc.bandsC2 || sc.bandsClassic || sc.bands) : P2R.bands;   // 第三期：短剧本按新规则另定一条线
@@ -1023,6 +1027,7 @@ class Game {
       st.phase = 'C-setup'; st.setup0 = {};
       for (const u of st.units) if (u.side === 'C' && ground(u) && isHex(u.loc)) st.setup0[u.id] = u.loc;
     } else if (k === 'start') {
+      if (!st.frames) st.frames = []; if (st.turn === 1 && !st.frames.length) st.frames.push(this.frame(0));   // 第四期：终局回放用，开局一帧
       const m = MONTH[st.turn - 1];
       for (const u of st.units) { u.moved = u.fought = u.reacted = u.landed = false; u.used = false; if (u.hit) u.hit = false; }
       st.rain = 1 + Math.floor(rnd(st) * 6) <= RAIN_MAX[m];
@@ -1086,6 +1091,7 @@ class Game {
         st.result = {vp: v, band: r || Game.band(v, st), sudden: !!r, turn: st.turn};
         this.say(`对局结束：${bandText(st.result.band)}（胜利点${v}）`);
       }
+      if (st.frames) st.frames.push(this.frame(st.turn));   // 每回合结束一帧：图上部队、日方控制格、胜利点
     }
   }
   next() {
@@ -2006,6 +2012,7 @@ function fogView(st, side) {
     st = JSON.parse(JSON.stringify(st)); for (const u of st.units) if (u.id in st.setup0) u.loc = st.setup0[u.id];
   }
   const o = JSON.parse(JSON.stringify(st));
+  if (!st.result) delete o.frames;   // 回放的帧打完才发（里面有全部部队位置）
   if (fogMode(st) === 'off' || st.result) return o;   // 对局结束就全部翻开
   const V = {J: fogVis(st, 'J'), C: fogVis(st, 'C')};
   const lv = u => side ? V[side].get(u.id) : (isHex(u.loc) ? V[other(u.side)].get(u.id) : 'full');
