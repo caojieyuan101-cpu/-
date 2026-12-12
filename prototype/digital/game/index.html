@@ -2871,7 +2871,7 @@ function closeSheets(){ document.querySelectorAll('#lobby .sheet').forEach(e => 
 function openSheet(id){ closeSheets(); $(id).hidden = false; syncOpts(); }
 function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').checked = lsGet('wh-news') !== '0'; $('#optCal').checked = lsGet('wh-cal') !== '0'; $('#optCam').checked = lsGet('wh-cam') !== '0'; $('#optTimer').value = lsGet('wh-timer') || '0';
   $('#optSnd').checked = SND.on; $('#optVol').value = Math.round(SND.vol*100); $('#optVolN').textContent = Math.round(SND.vol*100); $('#optBoom').value = Math.round(SND.boom*100); $('#optBoomN').textContent = Math.round(SND.boom*100); }
-function fogPick(){ const v = locked('fog') ? LOCK.fog : lsGet('wh-fog') || 'std'; return v === 'off' ? undefined : v; }
+function fogPick(){ const v = locked('fog') ? LOCK.fog : lsGet('wh-fog') || 'off'; return v === 'off' ? undefined : v; }
 function pickFog(v){ document.querySelectorAll('#lobby [data-fog]').forEach(b => { const on = b.dataset.fog === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); }
 const pickOpt = (sel, attr, v) => { $(sel).value = v; document.querySelectorAll(`#lobby [data-${attr}]`).forEach(b => { const on = b.dataset[attr] === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
 // 联机网站限定的玩法：启动时从服务器 /api/ping 读（来源 online/src/lock.js，服务器建房也按它强制）。Claude 里的对战页没有限定。
@@ -2886,7 +2886,7 @@ function lockUI(L){
   const parts = ['ver', 'scen', 'fog'].filter(locked).map(k => LOCK_NAME[k][LOCK[k]] || LOCK[k]);
   if (parts.length) { $('#lockNote').textContent = `测试期间本网站限定：${parts.join(' · ')}（AI模式、同机、联机都一样）。`; $('#lockNote').hidden = false; }
 }
-pickOpt('#verSel', 'ver', lsGet('wh-ver') || 'classic'); pickFog(lsGet('wh-fog') || 'std'); pickOpt('#scenSel', 'scn', lsGet('wh-scn') || '');
+pickOpt('#verSel', 'ver', lsGet('wh-ver') || 'classic'); pickFog(lsGet('wh-fog') || 'off'); pickOpt('#scenSel', 'scn', lsGet('wh-scn') || '');
 $('#lobby').addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
   if (go) { const k = go.dataset.go; SND.play('select');

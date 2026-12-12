@@ -5,9 +5,10 @@ const rq = createRequire(import.meta.url); rq('../../prototype/digital/game/engi
 const WHAI = rq('../../prototype/digital/game/ai.js');
 let pass = 0, fail = 0; const ok = (n, c, i = '') => { c ? pass++ : fail++; console.log((c ? '通过 ' : '失败 ') + n + (i ? '  ' + i : '')); };
 const hex = h => /^\d{4}$/.test(h);
-for (const fog of ['std', 'light']) {
-  const room = newRoom({code: 'X', ver: 'classic', seed: 21, fog});
-  ok(`${fog}：房间记住迷雾档`, room.st.fog === fog);
+// 第四期放开迷雾：经典版第二期规则（开局部署、上一阶段轨迹）也要测
+for (const [fog, ver, p2] of [['std', 'classic'], ['light', 'classic'], ['std', 'classic0', true], ['light', 'classic0', true]]) {
+  const room = newRoom({code: 'X', ver, seed: 21, fog, p2});
+  ok(`${ver}${p2 ? '（第二期规则）' : ''} ${fog}：房间记住迷雾档`, room.st.fog === fog);
   let leaks = [], checks = 0, hidden = 0, n = 0;
   const check = () => {
     for (const side of ['J', 'C', null]) {
@@ -22,18 +23,21 @@ for (const fog of ['std', 'light']) {
         if (side && !mine.some(h => WH.dist(h, u.loc) <= 1) && !(room.st.recon && room.st.recon[side] || []).includes(u.loc)) leaks.push(`${side}看到了不相邻的敌军正面 ${u.id}@${u.loc}`);
       }
       if (side) { const ids = new Set(v.units.map(u => u.id)); hidden += room.st.units.filter(u => u.side !== side && hex(u.loc) && !ids.has(u.id)).length;
-        for (const m of v.moves) if (m[2] !== side && !v.units.some(u => u.side === m[2] && u.loc === m[1])) leaks.push('移动轨迹指向看不见的格'); }
+        for (const m of v.moves) if (m[2] !== side && !v.units.some(u => u.side === m[2] && u.loc === m[1])) leaks.push('移动轨迹指向看不见的格');
+        const pm = (v.prevMoves && v.prevMoves.moves) || [];
+        for (const m of pm) if (m[2] !== side && m[4] && !v.units.some(u => u.id === m[4] && !u.fog)) leaks.push('上一阶段轨迹带了看不见的部队 ' + m[4]);
+        if (room.st.ph === 'C-setup' && side === 'J') for (const u of v.units) if (u.side === 'C' && hex(u.loc) && !u.fog) leaks.push('部署时日方看到了中方 ' + u.id); }
     }
   };
   while (!room.st.result && n++ < 200000) {
     const g = new WH.Game(room.st); g.index(); room.st.ctrl = {J: 'ai', C: 'ai'};
     g.ai.J = new WHAI.JapanAI('normal'); g.ai.C = new WHAI.ChinaAI('normal');
-    g.step(); room.st = g.st; if (n % 100 === 0 && !room.st.result) check();
+    g.step(); room.st = g.st; if ((n % (p2 ? 20 : 100) === 0 || room.st.ph === 'C-setup') && !room.st.result) check();
   }
-  ok(`${fog}：${checks}次检查，服务器发出的数据没有越过视野`, !leaks.length, leaks.slice(0, 3).join('；'));
-  if (fog === 'std') ok(`${fog}：确实藏起了部队`, hidden > 0, `累计藏起 ${hidden} 个`);
+  ok(`${ver}${p2 ? '/p2' : ''} ${fog}：${checks}次检查，服务器发出的数据没有越过视野`, !leaks.length, leaks.slice(0, 3).join('；'));
+  if (fog === 'std') ok(`${ver} ${fog}：确实藏起了部队`, hidden > 0, `累计藏起 ${hidden} 个`);
   const end = redact(room.st, 'J');
-  ok(`${fog}：终局全部翻开`, end.units.length === room.st.units.length);
+  ok(`${ver} ${fog}：终局全部翻开`, end.units.length === room.st.units.length);
 }
 // 侦察撤销：日方走一步如果新看到中方部队，这一步不能撤销；没发现就可以撤销
 {
