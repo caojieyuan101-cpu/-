@@ -130,6 +130,20 @@ aside{background:#f4f2e8 repeating-linear-gradient(0deg,rgba(120,100,60,.03) 0 2
 .fx.rip{animation:rip .45s ease-out forwards}
 @keyframes rip{from{transform:scale(.2);opacity:.9}to{transform:scale(1.6);opacity:0}}
 .fx.boom1{animation:boom 0.9s ease-out forwards}
+/* 整改第四期 美1：战斗动画（每场不超过2秒；“立刻”速度压到约0.7秒；设置里可关） */
+.cfx .arw{stroke-dasharray:100;stroke-dashoffset:100;animation:pdraw2 calc(.45s*var(--k,1)) ease-out forwards,fade2 calc(1.9s*var(--k,1)) ease-in forwards}
+.cfx .odd{animation:oddIn calc(.3s*var(--k,1)) calc(.25s*var(--k,1)) ease-out both,fade2 calc(1.9s*var(--k,1)) ease-in forwards}
+.cfx .ink{transform-box:fill-box;transform-origin:center;animation:ink calc(1.6s*var(--k,1)) calc(.45s*var(--k,1)) ease-out both}
+.cfx .lossn{animation:lossUp calc(1.5s*var(--k,1)) ease-out both}
+.cfx .rtr{stroke-dasharray:2 1.3;animation:fade2 calc(2s*var(--k,1)) ease-in forwards}
+.cfx .stamp{transform-box:fill-box;transform-origin:center;animation:stampIn calc(.35s*var(--k,1)) ease-out both,fade2 calc(2.6s*var(--k,1)) ease-in forwards}
+@keyframes pdraw2{to{stroke-dashoffset:0}}
+@keyframes fade2{0%,72%{opacity:1}100%{opacity:0}}
+@keyframes oddIn{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+@keyframes ink{0%{transform:scale(.2);opacity:0}25%{opacity:.75}100%{transform:scale(2.1) translate(0,-2px);opacity:0}}
+@keyframes lossUp{0%{opacity:0;transform:translateY(1px)}15%{opacity:1}75%{opacity:1;transform:translateY(-5px)}100%{opacity:0;transform:translateY(-7px)}}
+@keyframes stampIn{from{transform:scale(2.4) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(-14deg);opacity:.92}}
+@media (prefers-reduced-motion:reduce){.cfx *{animation-duration:.01s!important}}
 .fx.boom2{animation:boom 1.2s .1s ease-out both}
 .fx.flash{animation:flash .5s ease-out forwards}
 .fx.shell{stroke-dasharray:100;stroke-dashoffset:100;animation:shell .75s ease-in forwards,fade 2.2s ease-in forwards}
@@ -997,6 +1011,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <div class="srow"><span>回合过场<small>每回合翻一页日历，配当周史实战事</small></span><label class="tg"><input type="checkbox" id="optCal"><i></i></label></div>
     <div class="srow"><span>每回合战报与号外<small>回合开始的电报和重大战果的号外</small></span><label class="tg"><input type="checkbox" id="optNews"><i></i></label></div>
     <div class="srow"><span>轮到你时移镜头<small>自动把地图移到你的部队</small></span><label class="tg"><input type="checkbox" id="optCam"><i></i></label></div>
+    <div class="srow"><span>战斗动画<small>进攻箭头、炮火墨烟、减员红字、撤退虚线、失守印章</small></span><label class="tg"><input type="checkbox" id="optCfx"><i></i></label></div>
     <div class="srow"><span>阶段计时<small>顶上显示本阶段已用时间，超过就提醒一次，不罚</small></span><select id="optTimer"><option value="0">关</option><option value="3">3分钟提醒</option><option value="5">5分钟提醒</option><option value="10">10分钟提醒</option><option value="-1">只显示不提醒</option></select></div>
     <div class="row" style="margin-top:14px"><button class="p" data-close-sheet>好</button></div>
   </div></div>
@@ -1374,7 +1389,15 @@ const FX = (() => {
     const st = VIEW || g.st;
     const lc = st.lastCombat; const ck = lc ? [lc.turn, lc.target, lc.die, lc.An.join(), lc.res].join('|') : '';
     const fk = st.lastFire ? st.lastFire.n : 0, ik = st.lastIcpt ? st.lastIcpt.n : 0;
-    const snap = {fk, ik, pos: cur, nMoves: (st.moves||[]).length, combat: ck, ph: g.ph, turn: st.turn, result: !!st.result, ev: Object.keys(st.events || {}).length, jDead: st.jDead};
+    const stp = {}; for (const u of st.units) if (u.kind === 'unit' && !u.fog && isHex(u.loc)) stp[u.id] = [WH.eff(u), u.loc];
+    const snap = {fk, ik, pos: cur, nMoves: (st.moves||[]).length, combat: ck, ph: g.ph, turn: st.turn, result: !!st.result, ev: Object.keys(st.events || {}).length, jDead: st.jDead, stp};
+    if (prev && prev.stp && cfxOn() && !RP.on && snap.turn === prev.turn) {
+      for (const [id, [e0, h0]] of Object.entries(prev.stp)) { const now = stp[id], p = prev.pos[id] || center(h0);
+        if (now && now[0] < e0) lossFx(...(cur[id] || p), '−' + (e0 - now[0]));
+        else if (!now) { const u = g.unit(id); if (u && (u.loc === 'DEAD' || u.steps <= 0)) lossFx(p[0], p[1], '歼'); } }
+      for (const m of (st.moves || []).slice(prev.nMoves)) if (m[3] === 'retreat') retreatFx(m);
+      if (snap.ev > prev.ev) for (const k of Object.keys(st.events || {})) if (!prev.evk.includes(k)) { const h = Object.keys(g.vpTable()).concat(Object.keys(WH.FORT)).find(x => place(x) === k); if (h) stampFx(h, '失守'); }
+    }
     if (prev && (snap.ev > prev.ev || snap.jDead > prev.jDead)) extra(snap.jDead > prev.jDead ? null : Object.keys(st.events).find(k => st.events[k] === st.turn && !prev.evk.includes(k)));
     snap.evk = Object.keys(st.events || {});
     cur = {};
@@ -1425,7 +1448,7 @@ const FX = (() => {
     diceT.forEach(clearTimeout); diceT = [];
     if (shaking) { clearInterval(shaking); shaking = null; }
     const mine = hand; hand = false;
-    $('#dice').className = ''; CB.roll(c, mine); setTimeout(() => boom(c.target, c.res), mine ? 480 : ui.speed === 0 ? 260 : 700); return;
+    $('#dice').className = ''; CB.roll(c, mine); if (cfxOn()) arrow(c); setTimeout(() => boom(c.target, c.res), mine ? 480 : ui.speed === 0 ? 260 : 700); return;
     const box = $('#dice'), die = box.querySelector('.die'), res = box.querySelector('.res2');
     box.querySelector('.hd').textContent = `${c.aside === 'J' ? '日方' : '中方'}进攻 ${place(c.target)}`;
     box.querySelector('.odds2').textContent = `${c.Av} : ${c.Dv}  →  ${WH.COLS[c.fin]}`;
@@ -1509,8 +1532,28 @@ const FX = (() => {
     if (red) el.firstChild.querySelector('.whp-in > div').style.background = '#efe2c4';
     el.className = 'show'; SND.play('turn'); clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 8000);
   }
+  // 战斗动画（美1）：红铅笔箭头从进攻方画向目标格，目标格上写兵力比
+  const cfxK = () => ui.speed === 0 ? 0.4 : 1;
+  function cfxLayer(html, ms){ const g1 = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g1.setAttribute('class', 'cfx'); g1.style.setProperty('--k', cfxK()); g1.innerHTML = html; $('#lFx').appendChild(g1); setTimeout(() => g1.remove(), ms * cfxK() + 100); return g1; }
+  function arrow(c){
+    const [tx, ty] = center(c.target), from = [...new Set((c.A || []).map(id => { const u = g.unit(id); return u && isHex(u.loc) && u.loc !== c.target ? u.loc : null; }).filter(Boolean))];
+    let h = '';
+    for (const f of from.slice(0, 4)) { const [sx, sy] = center(f), dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1, ex = tx - dx / d * 4.2, ey = ty - dy / d * 4.2, mx = (sx + ex) / 2 - dy / d * 2.2, my = (sy + ey) / 2 + dx / d * 2.2;
+      const ang = Math.atan2(ey - my, ex - mx), a1 = ang + 2.6, a2 = ang - 2.6;
+      h += `<path class="arw" d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="#a8352a" stroke-width="1.5" stroke-linecap="round" pathLength="100" opacity=".85"/>`
+        + `<path class="arw" d="M${(ex + Math.cos(a1) * 2.4).toFixed(1)},${(ey + Math.sin(a1) * 2.4).toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)} L${(ex + Math.cos(a2) * 2.4).toFixed(1)},${(ey + Math.sin(a2) * 2.4).toFixed(1)}" fill="none" stroke="#a8352a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pathLength="100" opacity=".85"/>`; }
+    if (c.Av != null && c.Dv != null) h += `<text class="odd" x="${tx.toFixed(1)}" y="${(ty - 7.4).toFixed(1)}" font-size="4.4" text-anchor="middle" font-weight="900" fill="#a8352a" stroke="#f4eedd" stroke-width="0.7" paint-order="stroke" style="font-family:var(--num)">${c.Av}:${c.Dv}</text>`;
+    cfxLayer(h, 2000);
+  }
+  // 减员红字、被消灭“歼”、撤退蓝虚线、失守印章（after() 比较前后两帧时调用）
+  function lossFx(x, y, t){ cfxLayer(`<text class="lossn" x="${(x + 4).toFixed(1)}" y="${(y + 2.5).toFixed(1)}" font-size="${t === '歼' ? 5 : 5.4}" text-anchor="middle" font-weight="900" fill="#c23a2b" stroke="#f4eedd" stroke-width="0.8" paint-order="stroke" style="font-family:${t === '歼' ? 'var(--serif)' : 'var(--num)'}">${t}</text>`, 1600); }
+  function retreatFx(m){ const [sx, sy] = center(m[0]), [ex, ey] = center(m[1]), ang = Math.atan2(ey - sy, ex - sx);
+    cfxLayer(`<path class="rtr" d="M${sx.toFixed(1)},${sy.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)}" stroke="#2f5577" stroke-width="1.1" fill="none"/><path class="rtr" d="M${(ex - Math.cos(ang - .5) * 2.6).toFixed(1)},${(ey - Math.sin(ang - .5) * 2.6).toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)} L${(ex - Math.cos(ang + .5) * 2.6).toFixed(1)},${(ey - Math.sin(ang + .5) * 2.6).toFixed(1)}" stroke="#2f5577" stroke-width="1.1" fill="none" style="stroke-dasharray:none"/>`, 2100); }
+  function stampFx(h, t){ const [x, y] = center(h);
+    cfxLayer(`<g class="stamp"><rect x="${(x - 7).toFixed(1)}" y="${(y - 3.6).toFixed(1)}" width="14" height="7.2" fill="none" stroke="#b3261e" stroke-width="0.8"/><rect x="${(x - 6.2).toFixed(1)}" y="${(y - 2.8).toFixed(1)}" width="12.4" height="5.6" fill="none" stroke="#b3261e" stroke-width="0.3"/><text x="${x.toFixed(1)}" y="${(y + 1.9).toFixed(1)}" font-size="5" text-anchor="middle" font-weight="900" fill="#b3261e" style="font-family:var(--serif);letter-spacing:.6px">${t}</text></g>`, 2700); }
   function boom(h, res){
     const [x, y] = center(h), L = $('#lFx');
+    if (cfxOn()) cfxLayer([...Array(/D/.test(res) ? 4 : 2)].map((_, i) => `<circle class="ink" cx="${(x + (Math.random() - .5) * 5).toFixed(1)}" cy="${(y + (Math.random() - .5) * 4).toFixed(1)}" r="${(2.2 + Math.random() * 1.6).toFixed(1)}" fill="#2a2622" fill-opacity=".55" style="animation-delay:${(i * 90 * cfxK()).toFixed(0)}ms"/>`).join(''), 2200);
     const big = /D/.test(res);
     const g1 = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g1.innerHTML = `<circle class="fx flash" cx="${x}" cy="${y}" r="${big?9:6}" fill="url(#fire)"/>`
@@ -1526,6 +1569,7 @@ const FX = (() => {
     c.setAttribute('points', pts(h, 0.95)); c.setAttribute('class', 'fx rip'); c.setAttribute('fill', '#fff'); c.setAttribute('fill-opacity', '0.35'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '0.6');
     $('#lFx').appendChild(c); setTimeout(() => c.remove(), 500);
   }
+  function cfxOn(){ return lsGet('wh-cfx') !== '0'; }
   function dropAt(id, x, y){ if (prev) prev.pos[id] = [x, y]; delete anim[id]; }
   // 回放：按顺序把每支部队从出发格滑到到达格（同一支走了几段就接着滑）
   function replay(ms){
@@ -2907,7 +2951,7 @@ function goScr(k){ document.querySelectorAll('#lobby .scr').forEach(e => e.hidde
   if (k === 'setup') { $('#scnChosen').textContent = SCN_NAME[$('#scenSel').value] || ''; p2Lobby(); } }
 function closeSheets(){ document.querySelectorAll('#lobby .sheet').forEach(e => e.hidden = true); }
 function openSheet(id){ closeSheets(); $(id).hidden = false; syncOpts(); }
-function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').checked = lsGet('wh-news') !== '0'; $('#optCal').checked = lsGet('wh-cal') !== '0'; $('#optCam').checked = lsGet('wh-cam') !== '0'; $('#optTimer').value = lsGet('wh-timer') || '0';
+function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').checked = lsGet('wh-news') !== '0'; $('#optCal').checked = lsGet('wh-cal') !== '0'; $('#optCam').checked = lsGet('wh-cam') !== '0'; $('#optTimer').value = lsGet('wh-timer') || '0'; $('#optCfx').checked = lsGet('wh-cfx') !== '0';
   $('#optSnd').checked = SND.on; $('#optVol').value = Math.round(SND.vol*100); $('#optVolN').textContent = Math.round(SND.vol*100); $('#optBoom').value = Math.round(SND.boom*100); $('#optBoomN').textContent = Math.round(SND.boom*100); }
 function fogPick(){ const v = locked('fog') ? LOCK.fog : lsGet('wh-fog') || 'off'; return v === 'off' ? undefined : v; }
 function pickFog(v){ document.querySelectorAll('#lobby [data-fog]').forEach(b => { const on = b.dataset.fog === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); }
@@ -2943,6 +2987,7 @@ $('#optSpeed').onchange = e => { ui.speed = +e.target.value; lsSet('wh-speed', e
 $('#optNews').onchange = e => lsSet('wh-news', e.target.checked ? '1' : '0');
 $('#optCal').onchange = e => lsSet('wh-cal', e.target.checked ? '1' : '0');
 $('#optCam').onchange = e => lsSet('wh-cam', e.target.checked ? '1' : '0');
+$('#optCfx').onchange = e => lsSet('wh-cfx', e.target.checked ? '1' : '0');
 $('#optTimer').onchange = e => { lsSet('wh-timer', e.target.value); ui.phT = null; topbar(); };
 $('#optSnd').onchange = e => { SND.on = e.target.checked; $('#btnSnd').textContent = SND.on ? '♪ 开' : '♪ 关'; if (SND.on) SND.play('select'); };
 $('#optVol').oninput = e => { SND.vol = +e.target.value / 100; $('#optVolN').textContent = e.target.value; };
