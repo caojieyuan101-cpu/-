@@ -39,6 +39,7 @@ class JapanAI {
     this.sAssign = true; this.sHold = true; this.sRiver = true; this.sLean = true; this.objs = {}; this.goalCol = 7; this.load = 3;
     // 群测加强（经典版原版规则）：移动前先编组进攻、算上中方飞机助守；'auto'＝只在经典版原版规则下开
     this.plan = 'auto'; this.planGoal = 5; this.done = new Set();
+    this.p2fear = 3; this.tm = null;   // 第二期适配：国军能压上来的进攻力达到这格防御的3倍就算危险（对打试过2.2太保守、4太冒失）
   }
   reserves(g) {
     const t = g.st.turn, p = this.reserves_policy;
@@ -135,7 +136,7 @@ class JapanAI {
       g.index();
       for (const u of units) if (onMap(u) && !u.moved && u.steps >= 4 && (u.loc in VP || u.loc in FORT) && g.occ(u.loc, 'J').length === 1 && this.objective(g, u) !== u.loc && g.splitOptions(u).some(o => o[0] === 'rgt')) g.doSplit('J', u.id, 'rgt');
     }
-    g.index(); ez = g.zoc('C');
+    g.index(); ez = g.zoc('C'); this.tm = this.p2Ai(g) ? this.threatMap(g) : null;
     units = units.filter(u => onMap(u) && !u.moved);
     if (this.sAssign) this.assign(g, units);
     const key = {}; units.forEach(u => key[u.id] = dist(u.loc, this.objective(g, u)));
@@ -148,6 +149,7 @@ class JapanAI {
       if (this.done.has(u)) continue;
       const obj = this.objective(g, u);
       const rm = g.reach(u, null, false, g.st.infil === u.id ? g.infilZoc() : ez);
+      if (this.p2Ai(g) && (eff(u) <= 1 || u.oos) && this.fallBack(g, u, rm, sup, obj)) { ez = g.zoc('C'); continue; }
       const tgt = this.target(g, u, obj, rm);
       this.targets[u.id] = tgt;
       let best = u.loc, bs = this.score(g, u, u.loc, tgt, sup);
@@ -160,6 +162,35 @@ class JapanAI {
     }
     this.move_support(g, army);
     if (g.lead && g.lead()) this.moveHQ(g, army);
+  }
+  /* 第二期规则（挨打后能反击）适配：算国军这一回合能压上来打哪些格——每支已激活的国军按它能走到的格，
+     把相邻格都记上它的进攻力（同一支只记一次）。p2Ai 只在第二期规则（g.p2()）下开，老玩法完全不变。 */
+  p2Ai(g) { return this.adapt !== false && !!(g.p2 && g.p2()); }
+  threatMap(g) {
+    g.index(); const ez = g.zoc('J'), tm = new Map();
+    for (const c of g.units) {
+      if (c.side !== 'C' || !ground(c) || !c.active || !onMap(c) || eff(c) <= 0) continue;
+      const R = g.reach(c, null, false, ez), hit = new Set();
+      for (const x of [c.loc, ...R.keys()]) for (const n of nbrs(x)) if (!yz(x, n)) hit.add(n);
+      const v = eff(c) * c.a; for (const n of hit) tm.set(n, (tm.get(n) || 0) + v);
+    }
+    return tm;
+  }
+  defVal(g, h, extra = 0) { const t = WH.TERR[h], k = (t === 'm' ? 2 : t === 'h' || t === 's' ? 1.5 : 1) * (FORT[h] ? 2 : CITY.has(h) ? 1.5 : 1);
+    return (g.occ(h, 'J').reduce((s, x) => s + eff(x) * x.d, 0) + extra) * k; }
+  // 这一格（加上 extra 的防御）会不会被国军凑到约2:1以上
+  exposed(g, h, extra = 0) { const tm = this.tm || (this.tm = this.threatMap(g)); return (tm.get(h) || 0) >= this.p2fear * Math.max(1, this.defVal(g, h, extra)); }
+  // 第二期：只剩1步或断了补给的旅团先退——找有补给、威胁小、最好有自己人的格，等补充
+  fallBack(g, u, rm, sup, obj) {
+    const tm = this.tm || new Map(); let best = null;
+    for (const h of [u.loc, ...rm.keys()]) {
+      if (h !== u.loc && !g.stack_ok(h, u.steps, 1)) continue;
+      const here = h === u.loc, friends = g.occ(h, 'J').filter(x => x !== u).reduce((t, x) => t + eff(x) * x.d, 0);
+      const v = (this.exposed(g, h, here ? 0 : eff(u) * u.d) ? 60 : 0) + (sup.has(h) ? 0 : 40) + (tm.get(h) || 0) / 4 - friends + land_dist(h, obj) * 0.5;
+      if (!best || v < best[0]) best = [v, h];
+    }
+    if (!best || best[1] === u.loc) return false;
+    g.move(u, best[1]); return true;
   }
   planOn(g) { return this.plan === 'auto' ? g.st.ver === 'classic' && !(g.sup && g.sup()) && !g.enh() && !(g.lead && g.lead()) : !!this.plan; }
   /* 中方飞机助守（与引擎 defAir 相同，但不扣点）：要塞、得分点、武汉才有 */
@@ -175,7 +206,7 @@ class JapanAI {
   planAttacks(g, army, units, ez, sup) {
     g.index();
     const sc = WH.SCN(g.st), done = new Set();
-    const free = units.filter(u => onMap(u) && !u.moved && !(rootOf(u) === 'J116' && !g.st.res.r116));
+    const free = units.filter(u => onMap(u) && !u.moved && !(rootOf(u) === 'J116' && !g.st.res.r116) && !(this.p2Ai(g) && (eff(u) <= 1 || u.oos)));   // 第二期：残旅、断补给的先退，不派去打
     const pin = new Set(free.filter(u => this.pinned(g, u)));   // 守要地的：只能打威胁要地的（2格内）中方
     const R = new Map(free.map(u => [u, g.reach(u, null, false, g.st.infil === u.id ? g.infilZoc() : ez)]));
     const C = [...g._idx].filter(([h, l]) => l.length && l[0].side === 'C').map(([h]) => h);
@@ -199,10 +230,11 @@ class JapanAI {
           for (const n of nbrs(h)) if (rm.has(n) && !yz(n, h) && !g.occ(n, 'C').length && room(n, u)) sp.push(n);
           if (!sp.length) continue;
           // 危险格：周围（不算目标格）中方进攻力 ≥ 这格日军防御的 fear 倍，打完容易被反击吃掉
-          const risk = n => { let f = 0; for (const m of nbrs(n)) if (m !== h && !yz(n, m)) for (const x of g.occ(m, 'C')) f += eff(x) * x.a;
+          const risk = this.p2Ai(g) ? (n => { const q = local.get(n); return this.exposed(g, n, eff(u) * u.d + (q ? q[2] : 0)) ? 1 : 0; }) : n => { let f = 0; for (const m of nbrs(n)) if (m !== h && !yz(n, m)) for (const x of g.occ(m, 'C')) f += eff(x) * x.a;
             const q = local.get(n); const d = g.occ(n, 'J').reduce((t, x) => t + eff(x) * x.d, 0) + eff(u) * u.d + (q ? q[2] : 0); return f >= this.fear * d ? 1 : 0; };
           sp.sort((a, b) => (risk(a) - risk(b)) || (dirs.has(a) - dirs.has(b)) || (sup.has(b) - sup.has(a)) || (rm.get(a) - rm.get(b)) || (a < b ? -1 : 1));
           const n = sp[0]; if (risk(n) && !key0 && eff(u) <= 2) continue;
+          if (this.p2Ai(g) && risk(n) && eff(u) <= 1) continue;   // 第二期：只剩1步的连要地也别往危险格送
           list.push([u, n]); dirs.add(n); const q = local.get(n) || [0, 0, 0]; local.set(n, [q[0] + u.steps, q[1] + 1, q[2] + eff(u) * u.d]);
         }
         if (!list.length) continue;
@@ -273,9 +305,15 @@ class JapanAI {
       if (!g.occ(h, 'J').length) s -= 1;
     }
     if (!sup.has(h)) s += this.supPen;
+    if (this.p2Ai(g)) {   // 第二期：国军下一步能压上来反击——残旅、单旅别待在会被凑到2:1的格；整团抱在一起走
+      const here = g.occ(h, 'J').includes(u), extra = here ? 0 : eff(u) * u.d;
+      if (this.exposed(g, h, extra)) s += eff(u) <= 2 ? 48 : 16;
+      if (g.occ(h, 'J').some(x => x !== u && (x.par || x.id) === (u.par || u.id))) s -= 6;   // 同一师团的两个旅抱在一起
+    } else {
     let foes = 0; for (const n of nbrs(h)) if (!yz(h, n)) for (const x of g.occ(n, 'C')) foes += eff(x) * x.a;
     const mine = g.occ(h, 'J').filter(x => x !== u).reduce((t, x) => t + eff(x) * x.d, 0) + eff(u) * u.d;
-    if (foes >= this.fear * mine) s += this.planOn(g) && eff(u) <= 1 ? 45 : 12;   // 经典版加强：只剩1步的旅团别留在会被吃掉的格
+    if (foes >= this.fear * mine) s += this.planOn(g) && eff(u) <= 1 ? 45 : 12;
+    }   // 经典版加强：只剩1步的旅团别留在会被吃掉的格
     if (this.sHold && h !== u.loc && (u.loc in VP) && g.occ(u.loc, 'J').length === 1 && g.control(u.loc) === 'J') {
       // 要地上只剩自己时，附近2格有中方部队就不走，免得被白白夺回
       const D = this.planOn(g) ? land_dist : dist;   // 经典版加强：隔着长江的中方部队不算威胁
@@ -293,7 +331,8 @@ class JapanAI {
       const ctl = g.control(h);
       if (ctl !== 'J' && (g.sup && g.sup() ? !g.shipIn(h) : g.st.fleets <= 0)) continue;
       let pen = 0;
-      if (this.sRiver) {   // 不孤军登陆到强敌旁边
+      if (this.sRiver && this.p2Ai(g)) { if (this.exposed(g, h, eff(u) * u.d)) pen = 20; }
+      else if (this.sRiver) {   // 不孤军登陆到强敌旁边
         let foes = 0; for (const n of nbrs(h)) if (!yz(h, n)) for (const x of g.occ(n, 'C')) foes += eff(x) * x.a;
         const mine = g.occ(h, 'J').reduce((t, x) => t + eff(x) * x.d, 0) + eff(u) * u.d;
         if (foes >= this.fear * mine) pen = 20;
@@ -502,6 +541,14 @@ class JapanAI {
   advance(g, att, h) {
     att = att.filter(u => !u.oos).sort((a, b) => eff(b) - eff(a));
     if (g.sup && g.sup() && !(h in VP || h in FORT) && !g.supply('J').has(h)) return [];
+    if (this.p2Ai(g) && !(h in VP || h in FORT)) {   // 第二期：推进进去会被反击吃掉就不推（要地照推）
+      this.tm = this.threatMap(g); const pick = att.slice(0, this.advN);
+      if (this.exposed(g, h, pick.reduce((t, u) => t + eff(u) * u.d, 0))) return [];
+      // 推进的走了，原地剩下的自己人会不会被吃掉
+      for (const o of new Set(pick.map(u => u.loc))) { const left = g.occ(o, 'J').filter(x => !pick.includes(x)); if (!left.length) continue;
+        const d = left.reduce((t, x) => t + eff(x) * x.d, 0) - g.occ(o, 'J').reduce((t, x) => t + eff(x) * x.d, 0); if (this.exposed(g, o, d)) return []; }
+      return pick;
+    }
     return (h in VP || h in FORT) ? att.slice(0, Math.max(2, this.advN)) : att.slice(0, this.advN);
   }
   hold() { return false; }

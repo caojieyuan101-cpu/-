@@ -16,7 +16,7 @@ const results = []; const ok = (name, cond, info = '') => { results.push([cond ?
   // ---- 1. 开始页 ----
   await page.click('[data-go="scn"]'); await page.click('.sc[data-scn=""]'); await page.click('.opt[data-ver="classic0"]');
   ok('开始页：经典版写“部署和调度”，副题提到开局部署', /部署和调度/.test(await page.innerText('#c0Desc')) && /开局自己部署/.test(await page.innerText('#c0Tag')));
-  ok('开始页：人机入口说明电脑还没适配', await E(() => !document.querySelector('#aiNote').hidden && /还没适配新规则/.test(document.querySelector('#aiNote').textContent)));
+  ok('开始页：人机入口说明电脑适配情况', await E(() => !document.querySelector('#aiNote').hidden && /提防反击/.test(document.querySelector('#aiNote').textContent)));
   await page.click('.opt[data-ver="classic"]');
   ok('开始页：选增强版时不出这句', await E(() => document.querySelector('#aiNote').hidden));
   await page.click('.opt[data-ver="classic0"]');
