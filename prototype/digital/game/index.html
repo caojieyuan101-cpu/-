@@ -598,6 +598,7 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #phbar{position:fixed;top:56px;left:12px;z-index:6;display:flex;align-items:center;gap:3px;padding:4px 7px;background:rgba(30,24,15,.82);border-radius:3px;font-size:12px;color:#e9dcb8;pointer-events:none;max-width:calc(100vw - 480px);flex-wrap:wrap}
 #phbar:empty{display:none}
 .sc i .first{color:#a8352a;font-style:normal;font-weight:700}
+#lobby .sc i b.first{font:inherit;font-weight:700;letter-spacing:inherit;display:inline;margin:0;color:#a8352a}
 #phbar span{padding:1px 6px;border-radius:2px;border-bottom:2px solid transparent;white-space:nowrap}
 #phbar span.J{border-bottom-color:#c8961a}#phbar span.C{border-bottom-color:#5d86c0}
 #phbar span.done{opacity:.45}
@@ -669,10 +670,10 @@ details.help p{margin:6px 0 0}
 #lobby .sc i{font-style:normal;font-size:12px;letter-spacing:.14em;margin-top:8px;padding-top:10px;border-top:1px solid currentColor;opacity:.8}
 #lobby .sc .sctag{position:absolute;left:30px;top:26px;font:900 12px/1 var(--serif);letter-spacing:.3em;padding:5px 6px 5px 9px;border:1.5px solid currentColor}
 /* 武汉会战：青天白日 */
-#lobby .sc.wuhan{background:#173a6b;color:#f6f3ea}
+#lobby .sc.wuhan{background:#2b2620 radial-gradient(ellipse at 70% 20%,#3a3328,#221e19 70%);color:#f6f3ea}
 #lobby .sc.wuhan::before{content:"";position:absolute;inset:10px;border:1px solid rgba(246,243,234,.35);pointer-events:none}
-#lobby .sc.wuhan .sun{position:absolute;width:84%;right:-24%;top:-14%;opacity:.96;transition:transform 1.2s cubic-bezier(.3,.7,.3,1)}
-#lobby .sc.wuhan:hover .sun{transform:rotate(15deg)}
+#lobby .sc.wuhan .sun{position:absolute;width:112%;left:-6%;top:2%;opacity:.96;transition:transform 1.2s cubic-bezier(.3,.7,.3,1)}
+#lobby .sc.wuhan:hover .sun{transform:scale(1.04)}
 #lobby .sc.wuhan .sctag{color:#f6f3ea}
 #lobby .sc.wuhan .scdesc{color:rgba(246,243,234,.82)}
 /* 马当—九江：纸面江图 */
@@ -944,7 +945,22 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <header class="shead"><button class="back" data-go="title">‹ 返回</button><b>选择剧本</b><span>第一步 / 共两步</span></header>
     <div class="scards" role="radiogroup" aria-label="剧本">
       <button type="button" class="sc wuhan" data-scn="" role="radio">
-        <svg class="sun" viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="0.00,-40.00 -5.59,-20.86 -20.00,-34.64 -15.27,-15.27 -34.64,-20.00 -20.86,-5.59 -40.00,-0.00 -20.86,5.59 -34.64,20.00 -15.27,15.27 -20.00,34.64 -5.59,20.86 -0.00,40.00 5.59,20.86 20.00,34.64 15.27,15.27 34.64,20.00 20.86,5.59 40.00,0.00 20.86,-5.59 34.64,-20.00 15.27,-15.27 20.00,-34.64 5.59,-20.86" fill="#f6f3ea"/><circle r="21.6" fill="#173a6b"/><circle r="18.6" fill="#f6f3ea"/></svg>
+        <svg class="sun war" viewBox="0 0 200 170" aria-hidden="true">
+          <g fill="none" stroke="#e9dcb8" stroke-opacity=".10" stroke-width=".6"><path d="M0 30H200M0 60H200M0 90H200M0 120H200M0 150H200M30 0V170M70 0V170M110 0V170M150 0V170M190 0V170"/></g>
+          <path d="M20 60 C40 60 52 58 66 62" fill="none" stroke="#7fa3bf" stroke-width="1" opacity=".55"/>
+          <path d="M14 112 C34 98 46 96 62 92 S92 96 104 104 S132 118 150 108 S176 92 200 96" fill="none" stroke="#7fa3bf" stroke-width="7" stroke-linecap="round" opacity=".22"/>
+          <path d="M14 112 C34 98 46 96 62 92 S92 96 104 104 S132 118 150 108 S176 92 200 96" fill="none" stroke="#9fbfd4" stroke-width="1.4"/>
+          <path d="M60 34 C80 22 112 22 140 36 C150 42 158 50 166 58" fill="none" stroke="#c6b48a" stroke-width="5" stroke-opacity=".18" stroke-linecap="round"/>
+          <text x="104" y="44" font-size="7" fill="#e9dcb8" fill-opacity=".35" text-anchor="middle" letter-spacing="3">大 别 山</text>
+          <path d="M196 88 C176 82 160 90 146 100 C132 108 120 104 112 100" fill="none" stroke="#c8961a" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 0"/>
+          <path d="M112 100 l9 -6 l-2 9 z" fill="#c8961a"/>
+          <path d="M190 40 C170 24 142 16 112 18 C96 19 84 22 76 26" fill="none" stroke="#c8961a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 3"/>
+          <path d="M76 26 l9 -5 l-1 8 z" fill="#c8961a"/>
+          <g stroke="#6f9fd0" stroke-width="2" stroke-linecap="round"><path d="M126 92 v18"/><path d="M98 86 v18"/><path d="M72 80 v20"/><path d="M66 18 v16"/></g>
+          <g fill="#f6f3ea"><circle cx="38" cy="98" r="4.2"/><circle cx="104" cy="104" r="2.6"/><circle cx="150" cy="108" r="2.6"/><circle cx="182" cy="92" r="2.6"/><circle cx="44" cy="40" r="2.4"/></g>
+          <circle cx="38" cy="98" r="7.5" fill="none" stroke="#f6f3ea" stroke-width=".8"/>
+          <g font-size="8.5" fill="#f6f3ea" font-weight="700"><text x="34" y="120" text-anchor="middle">武汉</text><text x="100" y="122" text-anchor="middle" font-size="7">九江</text><text x="152" y="124" text-anchor="middle" font-size="7">湖口</text><text x="182" y="108" text-anchor="middle" font-size="7">安庆</text><text x="44" y="32" text-anchor="middle" font-size="7">信阳</text></g>
+        </svg>
         <span class="sctag">全役</span>
         <b>武汉会战</b>
         <span class="scdate">一九三八年六月十二日 — 十月三十日</span>
