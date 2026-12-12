@@ -54,13 +54,13 @@ const results = []; const ok = (name, cond, info = '') => { results.push([cond ?
   // 走到中方移动、中方战斗
   for (let i = 0; i < 6; i++) { const s = await st(); if (s.ph === 'C-move') break; await page.click('#btnEnd'); await page.waitForTimeout(200); }
   await check('C-move');
-  await page.click('#btnEnd'); await page.waitForTimeout(200); await check('C-combat');
+  await page.click('#btnEnd'); await page.waitForTimeout(200); if ((await st()).ph === 'C-combat') await check('C-combat');   // 第三期：没目标的中方战斗会自动跳过
   const names = Object.keys(seen);
   ok('各阶段说明没有增强版的字（紫色虚线框、炮击、轰炸、炮兵团）', names.every(k => !seen[k].bad.length), names.filter(k => seen[k].bad.length).map(k => k + ':' + seen[k].bad.join('/')).join(' ') || names.join(' '));
   ok('各阶段面板里没有四位格号', names.every(k => seen[k].hex), names.filter(k => !seen[k].hex).map(k => k + ':' + (seen[k].t.match(/(^|[^\d])\d{4}(?!\d)/) || [''])[0]).join(' '));
   // 第1回合中方战斗阶段还挂着横幅；结束后进第2回合
   await page.evaluate(() => { localStorage.setItem('wh-cal', '0'); });
-  await page.click('#btnEnd');
+  if ((await st()).turn === 1) await page.click('#btnEnd');
   await page.waitForFunction(() => window.__whGame.g.st.turn === 2 && window.__whGame.g.ph === 'J-res', null, {timeout: 8000});
   await page.waitForTimeout(350);
   const tgOn = await page.evaluate(() => document.querySelector('#tg2').classList.contains('show'));

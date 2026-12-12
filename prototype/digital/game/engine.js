@@ -418,7 +418,7 @@ class Game {
     if (u.loc === dest) return;
     const frm = u.loc; u.loc = dest; this.index();
     if (how !== 'retreat') u.moved = true;
-    if (isHex(dest) && isHex(frm)) this.st.moves.push([frm, dest, u.side, how]);
+    if (isHex(dest) && isHex(frm)) this.st.moves.push([frm, dest, u.side, how, u.id]);
     if (isHex(dest)) { if (!this.occ(dest, other(u.side)).length) this.st.ctl[dest] = u.side; }
     for (const s of this.st.units) if (s.follow === u.id && s.loc === frm) s.loc = dest;
     if (how === 'retreat' && this.sup() && isHex(frm) && isHex(dest) && !this.occ(frm, u.side).length)   // 同格部队都撤走了：炮兵、战车、工兵跟着撤
@@ -1016,7 +1016,9 @@ class Game {
   waitingHuman() { const o = this.owner(); return o && this.st.ctrl[o] !== 'ai' ? o : null; }
   armyOf(ph) { return ph.split('|')[1]; }
   enter(ph) {
-    const st = this.st, k = phaseKind(ph); this.index(); st.moves = [];
+    const st = this.st, k = phaseKind(ph); this.index();
+    if (st.moves && st.moves.length) st.prevMoves = {turn: st.turn, ph: st.movesPh || '', moves: st.moves};   // 第三期：留着上一个有动静的阶段，对方可以看轨迹、点回放
+    st.moves = []; st.movesPh = ph;
     if (k === 'C-setup') {   // 第1回合之前：记下默认摆法（恢复默认用；中方摆完之前日方看到的也是它）
       st.phase = 'C-setup'; st.setup0 = {};
       for (const u of st.units) if (u.side === 'C' && ground(u) && isHex(u.loc)) st.setup0[u.id] = u.loc;
@@ -1248,7 +1250,7 @@ class Game {
   riverMove(u, h) {
     const st = this.st, landed = this.control(h) !== 'J', frm = u.loc;
     u.loc = h; this.index(); u.moved = true; u.landed = landed;
-    if (isHex(frm)) st.moves.push([frm, h, 'J', 'river']);
+    if (isHex(frm)) st.moves.push([frm, h, 'J', 'river', u.id]);
     st.ctl[h] = 'J'; st.river_cap -= u.steps; this.inc('江上运输步', u.steps);
     if (landed) this.inc('登陆');
     if (this.sup()) this.capture('J', h);
@@ -1614,7 +1616,7 @@ class Game {
   doSupMove(s, h, o) {
     const st = this.st, frm = s.loc;
     s.loc = h; s.moved = true; this.index();
-    if (isHex(frm) && o.how !== 'rebase') st.moves.push([frm, h, s.side, o.how === 'sail' ? 'river' : o.how]);
+    if (isHex(frm) && o.how !== 'rebase') st.moves.push([frm, h, s.side, o.how === 'sail' ? 'river' : o.how, s.id]);
     if (o.how === 'rail') {
       const cross = this.crossCost(s, h); if (cross) { st.orders -= cross; this.inc('跨江调动'); this.inc('调令使用', cross); }
       st.rail_cap -= 1; this.inc('铁路运输步', 1);
@@ -1904,7 +1906,7 @@ class Game {
         const far = h => jl.length ? Math.min(...jl.map(x => dist(x, h))) : 0;
         opts.sort((p, q) => far(q) - far(p) || (p < q ? -1 : 1));
         u.loc = opts[0]; this.index(); for (const s of st.units) if (s.follow === u.id && s.loc === w) s.loc = opts[0];
-        st.moves.push([w, opts[0], 'C', 'retreat']); steps += u.steps; moved.push(u.name);
+        st.moves.push([w, opts[0], 'C', 'retreat', u.id]); steps += u.steps; moved.push(u.name);
       }
       for (const w of WUHAN) if (!this.occ(w, 'C').length) st.ctl[w] = 'J';
       st.abandoned = st.turn; st.abandonVP = Math.min(3, Math.floor(steps / 3)); this.useSkill(lid); this.inc('弃守武汉');
@@ -2015,7 +2017,9 @@ function fogView(st, side) {
   }
   o.units = keep.concat([...backs.values()]);
   const seen = new Set(o.units.filter(u => isHex(u.loc)).map(u => u.side + u.loc));
-  o.moves = (o.moves || []).filter(m => (side && m[2] === side) || seen.has(m[2] + m[1]));
+  const ids = new Set(keep.map(u => u.id)), mv = ms => ms.filter(m => (side && m[2] === side) || seen.has(m[2] + m[1])).map(m => m[4] && !ids.has(m[4]) ? m.slice(0, 4) : m);
+  o.moves = mv(o.moves || []);
+  if (o.prevMoves) o.prevMoves = Object.assign({}, o.prevMoves, {moves: mv(o.prevMoves.moves)});
   o.log = (o.log || []).filter(e => !(e.side && e.side !== side && FOG_HIDE.test(e.text)));
   o.fogged = side || 'spec';
   return o;

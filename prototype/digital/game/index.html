@@ -576,6 +576,15 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 @media (max-width:600px){#lobby .pick,#lobby .pick.ver{grid-template-columns:minmax(0,1fr)}}
 /* ===== 留白：先删再留白（路线B第3步）===== */
 #track{display:none}
+/* 第三期 等7：本回合阶段进度条（地图左上），现在是谁的哪一步、下一步轮到谁 */
+#phbar{position:fixed;top:56px;left:12px;z-index:6;display:flex;align-items:center;gap:3px;padding:4px 7px;background:rgba(30,24,15,.82);border-radius:3px;font-size:12px;color:#e9dcb8;pointer-events:none;max-width:calc(100vw - 480px);flex-wrap:wrap}
+#phbar:empty{display:none}
+#phbar span{padding:1px 6px;border-radius:2px;border-bottom:2px solid transparent;white-space:nowrap}
+#phbar span.J{border-bottom-color:#c8961a}#phbar span.C{border-bottom-color:#5d86c0}
+#phbar span.done{opacity:.45}
+#phbar span.now{background:#f3e6c2;color:#2a2114;font-weight:700}
+#phbar .nx{margin-left:6px;color:#cdbf98;border:0;padding:0;font-weight:400}
+#phbar .nx i{font-style:normal;color:#fff4d6;font-weight:700}
 #mapbox::after{box-shadow:inset 0 0 0 1px #0b0d0c}
 #ticker{transition:opacity .6s;opacity:.5;box-shadow:none;transform:none}
 #ticker:hover,#ticker.fresh{opacity:1}
@@ -830,6 +839,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <b>投鞭断流</b>
     <span id="tinfo">载入中……</span>
     <span id="whoChip" class="chip"></span><span class="track" id="track" title="21个回合（每回合一周）"></span>
+    <div id="phbar" aria-label="本回合的阶段"></div>
     <span class="grow"></span>
     <span id="online" class="mute" style="color:#cfd8cf" title="点开房间面板：邀请链接、座位、昵称"></span>
     <button id="btnUndo" title="撤销本阶段的上一步移动">撤销</button>
@@ -1297,7 +1307,7 @@ const FX = (() => {
     if (a) delete anim[u.id];
     return [tx, ty];
   }
-  function posOf(a, now){ const t = Math.min(1, (now - a.t0)/a.dur), e = ease(t); return [a.fx + (a.tx-a.fx)*e, a.fy + (a.ty-a.fy)*e]; }
+  function posOf(a, now){ const t = Math.max(0, Math.min(1, (now - a.t0)/a.dur)), e = ease(t); return [a.fx + (a.tx-a.fx)*e, a.fy + (a.ty-a.fy)*e]; }
   function tick(){
     const now = performance.now(); let live = 0;
     for (const [id, a] of Object.entries(anim)) {
@@ -1317,7 +1327,8 @@ const FX = (() => {
     snap.evk = Object.keys(st.events || {});
     cur = {};
     if (prev) {
-      if (snap.nMoves > prev.nMoves) { const m = st.moves[st.moves.length-1]; SND.play(m[3] === 'rail' ? 'rail' : m[3] === 'river' ? 'river' : 'move'); }
+      if (snap.nMoves > prev.nMoves) { const m = st.moves[st.moves.length-1]; SND.play(m[3] === 'rail' ? 'rail' : m[3] === 'river' ? 'river' : 'move');
+        if (m[2] !== mySide() && sess.mode !== 'hot') followHex(m[1]); }   // 对方走到画面外，镜头跟过去
       if (ck && ck !== prev.combat) combat(lc);
       if (ik && ik !== prev.ik) { const ic = st.lastIcpt; toast(`苏联志愿队拦截日机：掷${ic.die}，${ic.lost ? '击退' + ic.lost + '架' : '没拦住'}`, 'C'); }
       if (fk && fk !== prev.fk && st.lastFire.die) fire(st.lastFire);
@@ -1464,7 +1475,18 @@ const FX = (() => {
     $('#lFx').appendChild(c); setTimeout(() => c.remove(), 500);
   }
   function dropAt(id, x, y){ if (prev) prev.pos[id] = [x, y]; delete anim[id]; }
-  return {place: placePc, after, dropAt, telegram, extra, almanac, reset(){ prev = null; cur = {}; for (const k in anim) delete anim[k]; }, ripple, banner, combat, shake, handRoll};
+  // 回放：按顺序把每支部队从出发格滑到到达格（同一支走了几段就接着滑）
+  function replay(ms){
+    const gap = 520, now = performance.now(), lastOf = {}, first = {}; let i = 0;
+    ms.forEach((m, k) => { if (m[4]) { lastOf[m[4]] = k; if (!(m[4] in first)) first[m[4]] = k; } });
+    const seg = (m, k, t0) => { const id = m[4], [fx, fy] = center(m[0]), [tx, ty] = center(m[1]); const pos = (prev && prev.pos[id]) || [tx, ty], to = k === lastOf[id] ? pos : [tx, ty];
+      anim[id] = {fx, fy, tx: to[0], ty: to[1], t0, dur: 460}; };
+    ms.forEach((m, k) => { const id = m[4]; if (!id || !document.querySelector(`#lPcs .pc[data-id="${CSS.escape(id)}"]`)) return; const n = i++;
+      if (first[id] === k) seg(m, k, now + n * gap);   // 先把每支部队放回第一段的出发格，轮到它再滑
+      setTimeout(() => { if (first[id] !== k) seg(m, k, performance.now()); SND.play(m[3] === 'rail' ? 'rail' : m[3] === 'river' ? 'river' : 'move'); if (!raf) raf = requestAnimationFrame(tick); }, n * gap); });
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  return {place: placePc, after, dropAt, replay, telegram, extra, almanac, reset(){ prev = null; cur = {}; for (const k in anim) delete anim[k]; }, ripple, banner, combat, shake, handRoll};
 })();
 function heroPieces(){
   const j = {id:'hj', kind:'unit', side:'J', name:'第6师团', size:'XX', q:'甲', max:4, steps:4, temp:0, a:4, d:3, m:8, army:'11军'};
@@ -1591,10 +1613,11 @@ function render(){
   // 对方本回合的移动轨迹
   let tr = '';
   const me = mySide();
-  for (const [f, t, s, how] of VIEW.moves || []) {
+  const pm = prevOpp(), trl = (pm ? pm.moves.map(m => [m, 0.4]) : []).concat((VIEW.moves || []).map(m => [m, 0.75]));
+  for (const [[f, t, s, how], op] of trl) {
     if (sess.mode !== 'hot' && s === me) continue;
     const [x1,y1] = center(f), [x2,y2] = center(t);
-    tr += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s==='J'?'#5b2a1e':'#22324a'}" stroke-width="0.9" stroke-opacity="0.75" stroke-dasharray="${how==='rail'||how==='river'?'2 1':''}" marker-end="url(#ah)"/>`;
+    tr += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s==='J'?'#5b2a1e':'#22324a'}" stroke-width="0.9" stroke-opacity="${op}" stroke-dasharray="${how==='rail'||how==='river'?'2 1':''}" marker-end="url(#ah)"/>`;
   }
   $('#lTrail').innerHTML = `<defs><marker id="ah" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#333"/></marker></defs>` + tr;
   // 高亮
@@ -1690,6 +1713,7 @@ function topbar(){
   else { chip.className = 'chip ' + o + (a ? ' me' : ''); chip.textContent = a ? `轮到你（${SIDE[o]}）` : (st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下` : `等${SIDE[o]}操作`); }
   const sc = WH.SCN(st); let tk = ''; for (let i = 1; i <= (sc ? sc.last : 21); i++) tk += `<i class="${i < st.turn ? 'done' : i === st.turn ? 'now' : ''}${i === st.turn && st.rain ? ' rain' : ''}"></i>`;
   $('#track').innerHTML = tk;
+  $('#phbar').innerHTML = phbarHTML();
   $('#btnEnd').disabled = !a || !!st.pending;
   $('#btnUndo').disabled = !a || !(sess && sess.mode === 'ws' ? net.undo : ui.undo.length);
 }
@@ -2105,9 +2129,22 @@ function whyStuck(u){ const k = WH.phaseKind(g.ph), a = actor(); if (!a || !u ||
   if (k === 'C-react') { if (g.st.reactN >= 2) return '本次反应已经用满2个军'; if (g.zoc('J').has(u.loc)) return '它在日军控制区里，不能反应移动'; if (!g.supply('C').has(u.loc)) return '没有补给，不能反应移动'; }
   return '周围的格都去不了（日军控制区挡住，或叠放已满）'; }
 function centerOn(h){ frameHexes([h]); }
+// 第三期：对方上一个有动静的阶段（本回合或上回合末），给轨迹和“回放”用
+function prevOpp(){
+  const V = VIEW || (g && g.st); if (!V || !V.prevMoves || !V.prevMoves.moves || !V.prevMoves.moves.length) return null;
+  const pm = V.prevMoves; if (pm.turn < V.turn - 1) return null;
+  if (sess && sess.mode !== 'hot' && pm.moves[0][2] === mySide()) return null;
+  if (V.moves && V.moves.length && V.moves[0][2] === pm.moves[0][2]) return null;   // 同一方接着走，轨迹已经在本阶段里
+  return pm;
+}
+// 对方走的格不在画面里，就平移过去（不改缩放）
+function followHex(h){ if (lsGet('wh-cam') === '0' || !view || !isHex(h) || drag) return; const {r, l, t, rt, b} = safeBox(); if (!r.width) return;
+  const k = r.width / view.w, [x, y] = center(h), sx = (x - view.x) * k, sy = (y - view.y) * k;
+  if (sx > l + 30 && sx < rt - 30 && sy > t + 30 && sy < b - 30) return; frameHexes([h]); }
 function onDo(k, arg){
   const a = actor();
   if (k === 'end') return endPhase();
+  if (k === 'replay') { const pm = prevOpp(); if (pm) { const hx = pm.moves.flatMap(m => [m[0], m[1]]); frameHexes(hx); setTimeout(() => FX.replay(pm.moves), 420); } return; }
   if (k === 'depreset') { ui.depZ = null; return act(() => g.doDeployReset(a), true); }
   if (k === 'depzone') { clearSel(); ui.depZ = +arg; const zs = WH.depZone({id: '', group: +arg}); if (zs.length) frameHexes(zs); render(); return; }
   if (k === 'release') return act(() => g.doRelease(a, arg), true);
@@ -2207,6 +2244,7 @@ function paneAct(){
   const flag = o === 'C' ? FLAG_C : o === 'J' ? FLAG_J : '';
   h += `<div class="who ${o||''}${a?' me':''}${fresh?' new':''}" data-stamp="${o ? SIDE[o] : '公共'}">${flag}<b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>`;
   if (preGame()) h += '<div class="row" style="margin:6px 0 10px"><button class="p" data-do="roombox">打开房间面板</button></div>';
+  { const pm = prevOpp(); if (pm && pm.moves.some(m => m[4])) h += `<div class="row" style="margin:-2px 0 8px"><button data-do="replay">▶ 回放${SIDE[pm.moves[0][2]]}上一阶段（${esc(phaseLabel(pm.ph) || '移动')}，${pm.moves.length}步）</button></div>`; }
   if (st.pending && a) h += pendingHTML(a);
   else if (st.pending) h += `<p class="mute">${st.pending.kind === 'react' ? '对方在考虑要不要打反应卡' : st.pending.kind === 'loss' ? '对方正在挑选扣步的算子' : st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
   else if (k === 'C-setup' && !a && !preGame()) h += '<p>中方正在摆开局部署，不限时。</p><p class="mute">摆完之前，你在地图上看到的是默认摆法（史实开局）；中方实际怎么摆，开局后才看得到。摆完由日方先走。</p>';
@@ -2379,6 +2417,17 @@ function jmoveHTML(){
   return h;
 }
 const STEPN = {'C-setup':'部署', start:'开始', 'J-res':'预备', 'C-act':'调令', air:'支援', 'J-move':'移动', 'C-react':'反应', 'J-combat':'战斗', 'C-move':'中方移动', 'C-combat':'中方战斗', end:'结束'};
+function phbarHTML(){
+  const st = g.st; if (st.result || preGame() || !st.seq) return '';
+  const own = ph => { const k = WH.phaseKind(ph); return k === 'start' || k === 'air' || k === 'end' ? '' : k[0]; };
+  const two = st.seq.filter(x => x.startsWith('J-move')).length > 1;
+  const nm = ph => { const k = WH.phaseKind(ph), a = ph.split('|')[1]; return (a && two ? a.replace('军', '') + '军' : '') + (k === 'J-move' ? '日方移动' : k === 'J-combat' ? '日方战斗' : STEPN[k] || k); };
+  const list = st.seq.map((ph, i) => [ph, i]).filter(([ph]) => own(ph));
+  let h = list.map(([ph, i]) => `<span class="${own(ph)}${i < st.pi ? ' done' : i === st.pi ? ' now' : ''}">${esc(nm(ph))}</span>`).join('');
+  const nx = st.seq.findIndex((ph, i) => i > st.pi && own(ph)), who = s => sess.sides.includes(s) && st.ctrl[s] !== 'ai' && sess.mode !== 'hot' ? '你' : SIDE[s];
+  h += `<span class="nx">下一步：<i>${nx >= 0 ? esc(nm(st.seq[nx])) : '下一回合'}</i>${nx >= 0 ? `（${who(own(st.seq[nx]))}）` : ''}</span>`;
+  return h;
+}
 function stepsHTML(){
   const st = g.st; let seq = st.seq.slice(); if (!seq.includes('end')) seq = seq.concat(['J-move|11军', 'C-react|11军', 'J-combat|11军', 'C-move', 'C-combat', 'end']);
   return '<div class="steps">' + seq.map((ph, i) => { const k = WH.phaseKind(ph), a = ph.split('|')[1], o = k === 'start' || k === 'air' || k === 'end' ? '' : k[0];
