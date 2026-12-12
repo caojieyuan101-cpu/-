@@ -21,7 +21,8 @@ const audit = side => { const W = window.__whGame, g = W.g, WH = window.WH; g.in
   await page.goto(URL); await page.waitForFunction(() => window.__whGame && window.__whGame.ready());
   await page.evaluate(() => { localStorage.clear(); localStorage.setItem('wh-cal', '0'); localStorage.setItem('wh-news', '0'); }); await page.reload(); await page.waitForFunction(() => window.__whGame && window.__whGame.ready());
   await toSetup(page);
-  ok('默认迷雾=标准', await page.evaluate(() => document.querySelector('[data-fog="std"]').classList.contains('on')));
+  ok('默认迷雾=关（第四期起，联机建房时自己选）', await page.evaluate(() => document.querySelector('[data-fog="off"]').classList.contains('on')));
+  await page.click('[data-fog="std"]');
   await page.screenshot({path: OUT + 'fog-0-setup.png'});
   // ---- AI模式，执中方 ----
   await page.selectOption('#aiSide', 'C'); await page.click('#btnAI');
