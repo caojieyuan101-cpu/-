@@ -202,6 +202,18 @@ class JapanAI {
      到2:1就先派走得到（陆路或江运，含D框）的部队进城，直到降到2:1以下；还不够的，8格内的部队这回合改去那座城。
      只在第5条新局开（rearOn），老局、老玩法完全不变。 */
   rearOn(g) { return this.rear !== false && this.p2Ai(g) && !!(g.p5 && g.p5()); }
+  /* 每个中方格：把它打掉（格里没人了）能让多少断了补给的日军（按进攻力算）接上补给 */
+  restoreMap(g, C, sup) {
+    const out = new Map(), J = g.units.filter(u => u.side === 'J' && ground(u) && onMap(u) && eff(u) > 0 && !sup.has(u.loc));
+    if (!J.length) return out;
+    for (const h of C) {
+      if (!J.some(u => dist(u.loc, h) <= 7)) continue;
+      const cs = g.occ(h, 'C'), save = cs.map(u => u.loc); cs.forEach(u => { u.loc = 'TMP'; }); g.index();
+      const s2 = g.supply('J'); cs.forEach((u, i) => { u.loc = save[i]; }); g.index();
+      const v = J.reduce((t, u) => t + (s2.has(u.loc) ? u.a * eff(u) : 0), 0); if (v) out.set(h, v);
+    }
+    return out;
+  }
   rearReach(g) {   // 每一格：国军这回合能凑上来打它的部队，和能从几个格打
     const ez = g.zoc('J'), m = new Map();
     for (const c of g.units) {
@@ -268,7 +280,8 @@ class JapanAI {
     const R = new Map(free.map(u => [u, g.reach(u, null, false, g.st.infil === u.id ? g.infilZoc() : ez)]));
     const C = [...g._idx].filter(([h, l]) => l.length && l[0].side === 'C').map(([h]) => h);
     const objs = new Set(free.map(u => this.objective(g, u)));
-    const keyOf = h => (h in VP) || (h in FORT) || !!(sc && sc.vp && h in sc.vp) || objs.has(h);
+    const rest = this.rearOn(g) ? this.restoreMap(g, C, sup) : new Map();   // 第5条：打掉断我补给的中方部队优先
+    const keyOf = h => (h in VP) || (h in FORT) || !!(sc && sc.vp && h in sc.vp) || objs.has(h) || (rest.get(h) || 0) >= 4;
     const fin = (list, h) => {
       const save = list.map(([u]) => u.loc); list.forEach(([u, n]) => { u.loc = n; });
       const att = list.map(([u]) => u), s = this.support(g, att, h); s.air_d = this.airD(g, h); delete s._mk;
@@ -301,7 +314,7 @@ class JapanAI {
         const goal = Math.min(f, this.planGoal); let keep = list;
         for (const x of list.slice().reverse()) { if (keep.length <= 1) break; const t = keep.filter(y => y !== x); if (fin(t, h) >= goal) keep = t; }
         const moves = keep.reduce((t, [u, n]) => t + (u.loc !== n ? 1 : 0), 0);
-        const v = Math.min(f, 6) + (key ? 3 : 0) + (h in VP ? 2 : 0) - moves * 0.1;
+        const v = Math.min(f, 6) + (key ? 3 : 0) + (h in VP ? 2 : 0) - moves * 0.1 + Math.min(6, (rest.get(h) || 0) / 4);
         if (!best || v > best[0]) best = [v, h, keep];
       }
       if (!best) break;
@@ -886,6 +899,233 @@ class ChinaAI {
   advance() { return []; }
 }
 
-const API = {JapanAI, ChinaAI, AXES};
+/* 像真人的电脑中方（12-13）。用户说“日方就是难打，国军还是堆人力就好”，选了先做一个打法像真人的电脑中方、再拿它定规则。
+   原来的电脑中方跟真人比：一局白丢约90步（站在要地外面挨打、断补给不走、退进日军控制区），一局只反击两三次。
+   这一版照真人执中方的打法：
+   ①反击：找日军的弱点——只剩1–2步的、断补给的、刚登陆的、已经挨过打的——把够得着的部队凑上去，
+     算上飞机、三面围、日军飞机助守能到3:1（弱点2:1）就打，能吃掉整个旅团的优先；
+   ②保存实力：算日军下回合能凑到几比几，不是要地的格会被打到3:1以上就撤到打不着、有补给的地方，靠近要守的要地；
+   ③断补给的先回补给范围；④最后几回合甲级军不在要地外硬顶（保全分）；
+   其余照普通电脑：要地补满、调令、反应。只给对打校准和“像真人”的电脑难度用，不改别的电脑。 */
+const EXP = WH.CRT ? WH.CRT[0].map((_, c) => { let a = 0, d = 0, r = 0; for (const row of WH.CRT) { const s = row[c], m = k => s.includes(k) ? +s[s.indexOf(k) + 1] : 0; a += m('A'); d += m('D'); r += m('R'); } return [a / 6, d / 6, r / 6]; }) : [];
+const COLV = [0.5, 1, 1.5, 2, 3, 4, 5, 6], colOf = r => { let c = -1; COLV.forEach((v, i) => { if (r >= v - 1e-9) c = i; }); return c; };
+class HumanChina extends ChinaAI {
+  constructor() { super('bold'); this.att_min = 3; this.fleeCol = 4; this.lateTurn = 18; this.maxStrikes = 5; this.plans = new Map(); this.loose = false; this.rearGuard = false;
+    this.jStep = 3; this.weakCol = 1; this.strongCol = 1; this.minV = 0.05; this.maxCuts = 2; this.cutMin = 6; }   // 日军一步顶国军约2.5步（人力约3:1，日军补不上）；弱点1:1、一般3:2就打
+  /* 日军下回合能凑上来打每一格的部队，和能从几个格打 */
+  jReach(g, loose = false) {   // loose：不算中方控制区（别的部队撤走以后日军能走多远），只算格里有中方部队挡着
+    g.index(); const ez = loose ? new Set() : g.zoc('C'), m = new Map();
+    for (const u of g.units) {
+      if (u.side !== 'J' || !ground(u) || !onMap(u) || eff(u) <= 0) continue;
+      for (const x of g.reach(u, null, false, ez).keys()) for (const n of nbrs(x)) {
+        if (yz(x, n)) continue;
+        let e = m.get(n); if (!e) m.set(n, e = {us: new Set(), from: new Set()});
+        e.us.add(u); e.from.add(x);
+      }
+    }
+    return m;
+  }
+  /* 日军凑齐了打 h 的大致栏（-1＝打不着；算地形、城市、要塞、三面、火力优势、飞机2架、重炮舰炮1栏） */
+  jCol(g, h, e, defs) {
+    if (!e || !e.us.size) return -1;
+    defs = defs || g.occ(h, 'C'); if (!defs.length) return 7;
+    const A = [...e.us].reduce((t, u) => t + u.a * eff(u), 0), D = Math.ceil(defs.reduce((t, u) => t + u.d * eff(u), 0));
+    if (D <= 0) return 7;
+    const t = WH.TERR[h], free = nbrs(h).filter(n => e.from.has(n) && !g.occ(n, 'C').length).length;
+    let col = colOf(A / D) + Math.min(4, (free >= 3 ? 1 : 0) + (g.c2 && g.c2() && !defs.some(u => u.q === '甲') ? 1 : 0) + (t === 'm' ? 1 : 2) + 1)
+      + (t === 'm' ? -2 : t === 'h' || t === 's' ? -1 : 0) + (CITY.has(h) ? -1 : 0) + (h in FORT ? -((WH.CAL && WH.CAL.fort) || 2) : 0);
+    return Math.max(-1, Math.min(7, col));
+  }
+  /* 把 list=[[部队, 站位格]] 摆上去算真的攻防比（引擎 odds，含中方飞机、日军飞机助守） */
+  simOdds(g, list, h, air) {
+    const save = list.map(([u]) => u.loc); list.forEach(([u, n]) => { u.loc = n; }); g.index();
+    const cap = WH.TERR[h] === 'm' ? 1 : 2, sup = {air_a: Math.min(air, cap), air_d: g.defAirN ? g.defAirN('J', h) : 0};
+    const o = g.odds(list.map(([u]) => u), h, sup);
+    list.forEach(([u], i) => { u.loc = save[i]; }); g.index();
+    return o.fin;
+  }
+  weak(g, defs) { return defs.reduce((t, u) => t + u.steps, 0) <= 2 || defs.every(u => u.oos) || defs.some(u => u.landed) || defs.every(u => u.hit); }
+  needCol(g, defs) { return this.weak(g, defs) ? this.weakCol : this.strongCol; }
+  /* 打 h（栏 f）值多少：预计打掉的步数、整个旅团/师团吃掉、要地夺回，减去自己的预计损失 */
+  strikeValue(g, defs, h, f) {
+    if (f < 0) return -9;
+    const [a, d, r] = EXP[Math.min(7, f)] || [1, 0, 0], tot = defs.reduce((t, u) => t + u.steps, 0);
+    let v = d * this.jStep + r * 0.5 - a;
+    if (tot <= d + 0.5) v += 3 + (defs.some(u => !g.units.some(x => x !== u && x.side === 'J' && (x.par || x.id) === (u.par || u.id) && onMap(x))) ? 2 : 0);   // 吃掉整个旅团，师团最后一支更值
+    if ((h in VP) || (h in FORT)) v += 1.5;
+    return v;
+  }
+  keepHere(g, u, thr) {   // 守要地的最后一支、要地上的部队不抽去反击
+    const h = u.loc; if (!(thr.has(h) || h in VP || h in FORT)) return false;
+    return g.control(h) === 'C';
+  }
+  strike(g, units, thr) {
+    g.index(); const ez = g.zoc('J'), used = new Set(); let air = g.st.air.C || 0;
+    const R = new Map(); const reach = u => { if (!R.has(u)) R.set(u, g.reach(u, null, false, ez)); return R.get(u); };
+    this.plans = new Map();
+    for (let round = 0; round < this.maxStrikes; round++) {
+      let best = null;
+      const targets = [...g._idx].filter(([, l]) => l.length && l[0].side === 'J').map(([h]) => h).filter(h => !this.plans.has(h));
+      for (const h of targets) {
+        const defs = g.occ(h, 'J'), need = this.needCol(g, defs);
+        const spots = nbrs(h).filter(x => WH.isHex(x) && !yz(x, h) && WH.TERR[x] !== 'w' && !g.occ(x, 'J').length);
+        if (!spots.length) continue;
+        const local = new Map(), list = [], dirs = new Set();
+        const cands = units.filter(u => !used.has(u) && !u.moved && eff(u) >= 1 && dist(u.loc, h) <= 8 && !this.keepHere(g, u, thr)).sort((a, b) => b.a * eff(b) - a.a * eff(a) || (a.id < b.id ? -1 : 1));
+        for (const u of cands) {
+          let n0 = nbrs(h).includes(u.loc) && !yz(u.loc, h) ? u.loc : null;
+          if (!n0) {
+            const rm = reach(u), ok = spots.filter(x => rm.has(x) && g.stack_ok(x, u.steps + ((local.get(x) || [0, 0])[0]), 1 + ((local.get(x) || [0, 0])[1])));
+            ok.sort((a, b) => dirs.has(a) - dirs.has(b) || rm.get(a) - rm.get(b) || (a < b ? -1 : 1)); n0 = ok[0];
+          }
+          if (!n0) continue;
+          list.push([u, n0]); dirs.add(n0); const q = local.get(n0) || [0, 0]; local.set(n0, [q[0] + u.steps, q[1] + 1]);
+          if (list.length >= 6) break;
+        }
+        if (!list.length) continue;
+        const f = this.simOdds(g, list, h, air); if (f < need) continue;
+        let keep = list;
+        for (const x of list.slice().reverse()) { if (keep.length <= 1) break; const t = keep.filter(y => y !== x); if (this.simOdds(g, t, h, air) >= Math.min(f, need + 1)) keep = t; }
+        const v = this.strikeValue(g, defs, h, this.simOdds(g, keep, h, air)) - keep.filter(([u, n]) => u.loc !== n).length * 0.1;
+        if (v > this.minV && (!best || v > best[0])) best = [v, h, keep];
+      }
+      if (!best) break;
+      const [, h, keep] = best;
+      for (const [u, n] of keep) { used.add(u); this.why[u.id] = 'strike'; if (u.loc !== n) { g.move(u, n); } }
+      this.plans.set(h, keep.map(([u]) => u.id)); air -= Math.min(air, WH.TERR[h] === 'm' ? 1 : 2); g.index();
+      g.inc('像真人中方·编组反击');
+    }
+    return used;
+  }
+  /* 保存实力：不是要地的格，日军下回合能打到 fleeCol 以上就撤；断补给的回补给范围；最后几回合甲级军不硬顶 */
+  preserve(g, units, used, thr) {
+    let m = this.jReach(g, this.loose); const sup = g.supply('C'), jh = jHexes(g), keys = [...thr.keys()];
+    const key = h => (h in VP || h in FORT) && g.control(h) === 'C';   // 只死守得分点、要塞；别的受威胁点挡不住就撤
+    const order = units.slice().sort((a, b) => minDist(a.loc, jh) - minDist(b.loc, jh) || (a.id < b.id ? -1 : 1));   // 前面的先撤
+    for (const u of order) {
+      if (used.has(u) || u.moved || u.reacted || !onMap(u) || eff(u) <= 0) continue;
+      const h = u.loc, col = this.jCol(g, h, m.get(h)), oos = !sup.has(h);
+      const late = g.st.turn >= this.lateTurn && u.q === '甲' && u.steps >= 2 && col >= 3 && g.occ(h, 'C').length > 1;
+      // 要地守不住（日军能打到5:1以上）：留最弱的一支拖时间，其余撤
+      const stay = g.occ(h, 'C').filter(x => x.side === 'C' && ground(x));
+      const guard = stay.slice().sort((a, b) => a.a * eff(a) + a.d * eff(a) - b.a * eff(b) - b.d * eff(b) || (a.id < b.id ? -1 : 1))[0];
+      const lost = this.rearGuard && key(h) && col >= 6 && stay.length > 1 && u !== guard;
+      if (!oos && !late && !lost && (key(h) || col < this.fleeCol)) continue;
+      const mo = g.moveOptions(u); let best = null;
+      for (const [x, o] of Object.entries(mo)) {
+        if (!sup.has(x) || o.how === 'ferry') continue;
+        const c = this.jCol(g, x, m.get(x), g.occ(x, 'C').concat([u]));
+        if (c >= (late ? 3 : this.fleeCol)) continue;
+        const kd = keys.length ? Math.min(...keys.map(k => land_dist(x, k))) : 0;
+        const v = Math.max(0, c) * 2 + kd * 1 + (key(x) ? -3 : 0) + (o.cost || 0) * 0.05 + (minDist(x, jh) <= 1 ? 2 : 0);
+        if (!best || v < best[0] || (v === best[0] && x < best[1])) best = [v, x];
+      }
+      if (!best) this.why[u.id] = 'trapped';
+      if (best) { this.why[u.id] = 'flee'; g.doMove('C', u.id, best[1]); g.inc(oos ? '像真人中方·回补给' : late ? '像真人中方·保全甲级' : lost ? '像真人中方·要地留后卫' : '像真人中方·撤出险地'); m = this.jReach(g, this.loose); }
+    }
+  }
+  /* 补位：要地（得分点、要塞）补到日军打不到3:1以上；不是要地的受威胁点，补完能挡在2:1以下才去；
+     去了也挡不住（4:1以上）的格不去送；没事做的部队停在日军打不着、离要守的要地近的地方 */
+  fill(g, units, thr) {
+    let m = this.jReach(g, this.loose); const sup = g.supply('C'), jh = jHexes(g);
+    const isKey = h => (h in VP || h in FORT) && g.control(h) !== 'J';
+    const H = [...new Set([...thr.keys(), ...Object.keys(VP), ...Object.keys(FORT)])].filter(h => g.control(h) !== 'J' && !g.occ(h, 'J').length && minDist(h, jh) <= 8);
+    const needy = () => H.filter(h => isKey(h) ? this.jCol(g, h, m.get(h)) >= 4 : thr.has(h) && this.jCol(g, h, m.get(h)) >= 3);
+    let nd = needy();
+    const order = units.filter(u => !u.moved && !u.reacted && eff(u) > 0).sort((a, b) => minDist(a.loc, jh) - minDist(b.loc, jh) || (a.id < b.id ? -1 : 1));
+    for (const u of order) {
+      const val = (x, here) => {
+        const e = m.get(x), defs = here ? g.occ(x, 'C') : g.occ(x, 'C').concat([u]);
+        const before = here ? this.jCol(g, x, e, g.occ(x, 'C').filter(y => y !== u)) : this.jCol(g, x, e), after = this.jCol(g, x, e, defs);
+        let v = 0;
+        if (isKey(x)) v += after <= 4 ? (before >= 5 ? 7 : 3) : after <= 5 ? 1 : -2;
+        else if (thr.has(x)) v += after <= 3 ? (before >= 4 ? 4 : 2) : after <= 4 ? 0 : -4;
+        else v += after <= 2 ? 0.5 : after <= 3 ? 0 : after <= 4 ? -2 : -5;
+        if (isKey(x) && !g.occ(x, 'C').filter(y => y !== u).length && after >= 5) v += 2.5;   // 没人守的要地，至少放一支拖时间
+        const kd = nd.length ? Math.min(...nd.map(k => land_dist(x, k))) : 0;
+        return v - kd * 0.3 - (sup.has(x) ? 0 : 6);
+      };
+      const mo = g.moveOptions(u); let best = [val(u.loc, true) + 0.3, u.loc];
+      for (const [x, o] of Object.entries(mo)) { if (o.how === 'ferry') continue; const v = val(x, false) - (o.how === 'rail' ? 0.2 : 0); if (v > best[0] || (v === best[0] && x < best[1])) best = [v, x]; }
+      this.why[u.id] = (best[1] !== u.loc ? 'fill:' : 'stay:') + (isKey(best[1]) ? 'key' : thr.has(best[1]) ? 'thr' : 'other');
+      if (best[1] !== u.loc) { g.doMove('C', u.id, best[1]); m = this.jReach(g, this.loose); nd = needy(); }
+    }
+  }
+  /* 断补给：日军的补给沿公路走、被中方部队和控制区挡住。找一格，派一支部队站上去，能让最多日军断补给
+     （断补给的日军进攻左移2栏、挨打右移2栏、连续两回合断补给永久损失1步）。真人执中方就是这样把冲出去的师团围死的。 */
+  cut(g, units, used) {
+    let n = 0;
+    for (let round = 0; round < this.maxCuts; round++) {
+      g.index();
+      const s0 = g.supply('J'), J = g.units.filter(u => u.side === 'J' && ground(u) && onMap(u) && eff(u) > 0);
+      const val = S => J.reduce((t, u) => t + (s0.has(u.loc) && !S.has(u.loc) ? u.a * eff(u) : 0), 0);
+      const free = units.filter(u => !used.has(u) && !u.moved && !u.reacted && eff(u) >= 1);
+      const cand = new Map();
+      for (const u of free) for (const [x, o] of Object.entries(g.moveOptions(u))) {
+        if (o.how === 'ferry' || g.occ(x, 'J').length || !J.some(j => dist(j.loc, x) <= 4)) continue;
+        if (!cand.has(x)) cand.set(x, []); cand.get(x).push(u);
+      }
+      let best = null;
+      for (const [x, us] of cand) {
+        const u = us[0], save = u.loc; u.loc = x; g.index(); const v = val(g.supply('J')); u.loc = save; g.index();
+        if (v >= this.cutMin && (!best || v > best[0] || (v === best[0] && x < best[1]))) best = [v, x, us];
+      }
+      if (!best) break;
+      const [, x, us] = best;
+      const u = us.slice().sort((a, b) => b.d * eff(b) - a.d * eff(a) || (a.id < b.id ? -1 : 1))[0];
+      g.doMove('C', u.id, x); used.add(u); this.why[u.id] = 'cut'; g.inc('像真人中方·断日军补给'); n++;
+    }
+    return n;
+  }
+  /* 反应：日军已经贴上来了，只在补一支能把要地从4:1以上压到3:1以下时才补，不往挡不住的格送 */
+  react(g) {
+    if (this.style === 'static') return;
+    g.index(); let ez = g.zoc('J'); const sup = g.supply('C');
+    const adjJ = h => { const us = new Set(), from = new Set(); for (const n of nbrs(h)) if (!yz(h, n)) for (const x of g.occ(n, 'J')) { us.add(x); from.add(n); } return {us, from}; };
+    const hot = [...g._idx].filter(([h, l]) => l.length && l[0].side === 'C' && (h in VP || h in FORT) && nbrs(h).some(n => !yz(h, n) && g.occ(n, 'J').length)).map(([h]) => h);
+    let n = 0;
+    for (const h of hot.sort((a, b) => (VP[b] || 1) - (VP[a] || 1) || (a < b ? -1 : 1))) {
+      if (n >= 2) break;
+      const e = adjJ(h), col = this.jCol(g, h, e); if (col < 4) continue;
+      const avail = g.units.filter(u => u.side === 'C' && ground(u) && u.active && onMap(u) && !u.reacted && !u.moved && !ez.has(u.loc) && sup.has(u.loc) && eff(u) >= 1 && dist(u.loc, h) <= 3);
+      for (const u of avail.sort((a, b) => b.d * eff(b) - a.d * eff(a) || (a.id < b.id ? -1 : 1))) {
+        if (!g.stack_ok(h, u.steps, 1) || this.jCol(g, h, e, g.occ(h, 'C').concat([u])) >= Math.min(col, 6)) continue;   // 能压低一栏、又不是白送（6:1）才补
+        if (g.reach(u, 3, true, ez).has(h)) { g.move(u, h, 'react'); u.reacted = true; n += 1; g.inc('反应'); g.st.reactN += 1; ez = g.zoc('J'); break; }
+      }
+    }
+  }
+  move(g) {
+    if (this.style === 'static') return;
+    g.index();
+    const thr = this.threats(g); this.why = {};
+    const units = () => g.units.filter(u => u.side === 'C' && ground(u) && u.active && onMap(u) && !u.reacted && !u.moved);
+    const used = this.strike(g, units(), thr);
+    this.cut(g, units(), used);
+    this.preserve(g, units(), used, thr);
+    this.fill(g, units(), thr);
+  }
+  combatStep(g) {
+    if ((g.ord && g.ord()) || (g.sup && g.sup())) return super.combatStep(g);
+    g.index();
+    const mine = g.units.filter(u => u.side === 'C' && ground(u) && u.active && onMap(u) && !u.fought && !u.reacted && eff(u) > 0);
+    const tg = new Map();
+    for (const u of mine) for (const n of nbrs(u.loc)) if (g.occ(n, 'J').length && !yz(u.loc, n)) { if (!tg.has(n)) tg.set(n, []); tg.get(n).push(u); }
+    let best = null;
+    for (const [h, att] of tg) {
+      const defs = g.occ(h, 'J'), cap = WH.TERR[h] === 'm' ? 1 : 2;
+      const sup = {air_a: Math.min(g.st.air.C || 0, cap), air_d: g.defAirN ? g.defAirN('J', h) : 0};
+      const o = g.odds(att, h, sup); if (o.fin < this.needCol(g, defs)) continue;
+      const v = this.strikeValue(g, defs, h, o.fin) + (this.plans.has(h) ? 1 : 0);
+      if (v > this.minV && (!best || v > best[0])) best = [v, h, att, sup];
+    }
+    if (!best) return false;
+    const [, h, att, sup] = best;
+    g.st.air.C -= sup.air_a; sup.air_d = g.defAir('J', h);
+    g.attack(att, h, sup); g.inc('中方进攻');
+    return true;
+  }
+}
+
+const API = {JapanAI, ChinaAI, HumanChina, AXES};
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.WHAI = API;
 })(typeof window !== 'undefined' ? window : globalThis);
