@@ -13,8 +13,8 @@ const IDLE_CAP = 5 * 60000;   // 算用时：两步之间隔了5分钟以上按5
 
 // lobby=true：先在房间里等，双方都入座并点了“准备好了”才开局（联机服务器建房都带这个；老房间没有 started 字段，按已开局算）
 // p2=false：不带整改第二期规则（online/src/lock.js 的 P2 开关）；handi：让分，加在日方胜利点上（负数＝让给中方），最多±5
-export function newRoom({code, scen, ver, seed, fog, lobby, p2, p5, handi}) {
-  const opts = {}; if (p2 === false) opts.p2 = false; if (p5 === false) opts.p5 = false;
+export function newRoom({code, scen, ver, seed, fog, lobby, p2, p5, p6, handi}) {
+  const opts = {}; if (p2 === false) opts.p2 = false; if (p5 === false) opts.p5 = false; if (p6 === false) opts.p6 = false;
   const h = Math.max(-5, Math.min(5, Math.round(+handi) || 0)); if (h) opts.handi = h;
   const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' || ver === 'classic0' ? ver : 'classic', seed, fog: fog === 'std' || fog === 'light' ? fog : undefined, opts}).st;
   const g = new WH.Game(st); g.index(); settle(g);
@@ -50,7 +50,7 @@ function gameLine(room) {
 }
 function cfgOf(st) {   // 照上一局的玩法再开
   const o = st.opts || {}, c0 = st.ver === 'classic' && !o.sup && !o.enh;
-  const opts = c0 ? {c2: !!o.c2, p2: !!o.p2, p5: !!o.p5} : {}; if (o.handi) opts.handi = -o.handi;
+  const opts = c0 ? {c2: !!o.c2, p2: !!o.p2, p5: !!o.p5, p6: !!o.p6} : {}; if (o.handi) opts.handi = -o.handi;
   return {scen: st.scen || undefined, ver: st.ver !== 'classic' ? 'cards' : c0 ? 'classic0' : 'classic', fog: st.fog === 'std' || st.fog === 'light' ? st.fog : undefined, opts};
 }
 export function voteRematch(room, side, on) {
@@ -120,7 +120,7 @@ export function summary(room) {
   const cnt = re => (st.log || []).filter(e => re.test(e.text)).length, nm = s => (room.seats[s] && room.seats[s].name) || '';
   const began = room.startedAt || room.created, mins = x => Math.round((x || 0) / 60000);
   const hist = room.hist || [], prev = (room.game || 1) % 2 === 0 ? hist[hist.length - 1] : null;   // 第2、4…局：带上同一轮的上一局，记录里能看两局合计
-  return {code: room.code, at: now, ver: st.ver, c2: !!(st.opts && st.opts.c2), p2: !!(st.opts && st.opts.p2), p5: !!(st.opts && st.opts.p5), handi: (st.opts && st.opts.handi) || 0, deployed: st.deployed ?? null,
+  return {code: room.code, at: now, ver: st.ver, c2: !!(st.opts && st.opts.c2), p2: !!(st.opts && st.opts.p2), p5: !!(st.opts && st.opts.p5), p6: !!(st.opts && st.opts.p6), handi: (st.opts && st.opts.handi) || 0, deployed: st.deployed ?? null,
     game: room.game || 1, score: seriesScore(st), prev: prev ? {names: prev.names, vp: prev.vp, band: prev.band, score: prev.score, sudden: prev.sudden} : null,
     hankou: g.control('0619') === 'J', enh: !!(st.opts && (st.opts.enh || st.opts.sup)), scen: st.scen || '', fog: st.fog || '',
     names: {J: nm('J'), C: nm('C')}, band: r.band || '', vp: r.vp ?? null, sudden: !!r.sudden, turn: r.turn || st.turn,

@@ -1,7 +1,7 @@
 // Cloudflare Worker：大厅接口 + 每局一个 Durable Object 房间（WebSocket，休眠时不计费）
 import {DurableObject} from 'cloudflare:workers';
 import {WH, newRoom, apply, redact, makeCode, makeToken, validCode, setReady, summary, voteRematch, seriesInfo, addChat, PHRASES} from './core.js';
-import {LOCK, P2, P5, applyLock} from './lock.js';
+import {LOCK, P2, P5, P6, applyLock} from './lock.js';
 
 const J = (o, status = 200) => new Response(JSON.stringify(o), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
 const clean = s => String(s || '').replace(/[<>&"']/g, '').trim().slice(0, 16);
@@ -11,7 +11,7 @@ const STATS = 'STATS-LOG';   // 对局记录存在同一个 Room 类的一个专
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname;
-    if (p === '/api/ping') return J({ok: true, server: 'wuhan1938', lock: LOCK, p2: P2 !== false, p5: P2 !== false && P5 !== false});
+    if (p === '/api/ping') return J({ok: true, server: 'wuhan1938', lock: LOCK, p2: P2 !== false, p5: P2 !== false && P5 !== false, p6: P2 !== false && P5 !== false && P6 !== false});
     if (p === '/api/rooms' && req.method === 'POST') {
       let o = {}; try { o = await req.json(); } catch (e) {}
       for (let i = 0; i < 6; i++) {
@@ -46,7 +46,7 @@ export class Room extends DurableObject {
     if (p === '/init') {
       if (await this.load()) return J({err: 'exists'}, 409);
       const o = await req.json();
-      this.room = newRoom({code: o.code, scen: o.scen, ver: o.ver, fog: o.fog, lobby: true, p2: P2 !== false ? undefined : false, p5: P5 !== false ? undefined : false, handi: o.handi});
+      this.room = newRoom({code: o.code, scen: o.scen, ver: o.ver, fog: o.fog, lobby: true, p2: P2 !== false ? undefined : false, p5: P5 !== false ? undefined : false, p6: P6 !== false ? undefined : false, handi: o.handi});
       const token = makeToken(); this.room.seats[o.side] = {token, name: o.name || ''};
       await this.save();
       return J({code: o.code, side: o.side, token});
@@ -66,7 +66,7 @@ export class Room extends DurableObject {
     const seat = s => r.seats[s] ? {name: r.seats[s].name, online: on[s], off: on[s] ? 0 : (r.seats[s].off || 0)} : null;   // off＝掉线的时刻（毫秒），在线时为0
     const started = r.started !== false;
     return {code: r.code, ver: r.ver, rules: r.st.ver, enh: !!(r.st.opts && (r.st.opts.enh || r.st.opts.sup)), scen: r.st.scen || '', fog: r.st.fog || '', turn: r.st.turn, over: !!r.st.result, seats: {J: seat('J'), C: seat('C')}, watchers: on.w,
-      p2: !!(r.st.opts && r.st.opts.p2), p5: !!(r.st.opts && r.st.opts.p5), handi: (r.st.opts && r.st.opts.handi) || 0, setup: !!r.st.setup0, series: seriesInfo(r),
+      p2: !!(r.st.opts && r.st.opts.p2), p5: !!(r.st.opts && r.st.opts.p5), p6: !!(r.st.opts && r.st.opts.p6), handi: (r.st.opts && r.st.opts.handi) || 0, setup: !!r.st.setup0, series: seriesInfo(r),
       started, ready: started ? null : {J: !!r.ready.J, C: !!r.ready.C}, owner: started && !r.st.result ? new WH.Game(r.st).owner() : null, now: Date.now()};
   }
   online() { const now = Date.now(), o = {J: false, C: false, w: 0}; for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (!a.hello || now - (a.seen || 0) > STALE) continue; if (a.side) o[a.side] = true; else o.w++; } return o; }

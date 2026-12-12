@@ -16,6 +16,10 @@ export const P2 = true;
 // 线上出问题时改成 false 再部署：之后新开的局退回第二期的规则；已经开着的局不受影响。
 export const P5 = true;
 
+// 「人海有代价」（12-13，opts.p6）：国军损失每2步日方得1分、日军4个师团被消灭中方才突然胜利、胜负线另定。
+// 线上出问题时改成 false 再部署：之后新开的局退回 12-12 的计分；已经开着的局不受影响。
+export const P6 = true;
+
 // 建房参数按 LOCK 改写（fog 'off' 在房间里存成空串 = 无迷雾）
 export function applyLock(o) {
   if (!LOCK) return o;

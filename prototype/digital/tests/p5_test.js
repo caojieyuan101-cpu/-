@@ -106,8 +106,8 @@ const nb9 = g => WH.nbrs('2530').filter(h => WH.land(h) && !WH.yz(h, '2530') && 
   t('中方坐火车到不了水格', bad.length === 0, bad.slice(0, 4).join());
 }
 
-// ---------- 计分 ----------
-{ const g = mk(); run(g); g.doEnd('C'); run(g);
+// ---------- 计分（12-13 起新局默认带 p6「人海有代价」，这里测关掉 p6 的 12-12 计分，p6 另见 p6_test） ----------
+{ const g = mk({opts: {p6: false}}); run(g); g.doEnd('C'); run(g);
   const v0 = g.vpParts(), T = g.vpTable();
   t('要地分：马当、湖口3，九江、田家镇6，武汉三镇8/6/4', T['3226'] === 3 && T['2829'] === 3 && T['2530'] === 6 && T['1927'] === 6 && T['0619'] === 8 && T['0721'] === 6 && T['0620'] === 4);
   t('开局：安庆4分、保全−7', v0.loc === 4 && v0.keep === -7 && v0.total === -3, JSON.stringify(v0));
@@ -116,7 +116,7 @@ const nb9 = g => WH.nbrs('2530').filter(h => WH.land(h) && !WH.yz(h, '2530') && 
   t('总分里用的是新的换算', g.vpParts().total === 4 + 4 - 3 - 7);
   const R = g.scoreRule(); t('界面用的换算 3 / 2', R.cdiv === 3 && R.jdiv === 2 && R.p5);
   t('全役胜负线 ' + P5.bands.join('/'), WH.Game.bandsOf(g.st).join() === P5.bands.join());
-  const j = mk({scen: 'jj'}); run(j); j.doEnd('C'); run(j); j.st.lossJ = 5; j.st.lossC = 9;
+  const j = mk({scen: 'jj', opts: {p6: false}}); run(j); j.doEnd('C'); run(j); j.st.lossJ = 5; j.st.lossC = 9;
   const pj = j.vpParts(); t('短剧本：日军损失也是每2步扣1分', pj.jloss === -2 && pj.closs === 3 && !('keep' in pj), JSON.stringify(pj));
   t('短剧本胜负线 ' + RULES.scen.jj.bandsP5.join('/'), WH.Game.bandsOf(j.st).join() === RULES.scen.jj.bandsP5.join());
   const o = mk({opts: {p5: false}}); run(o); o.doEnd('C'); run(o); o.st.lossC = 14; o.st.lossJ = 7;
