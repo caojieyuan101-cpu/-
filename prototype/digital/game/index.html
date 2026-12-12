@@ -770,6 +770,20 @@ details.help p{margin:6px 0 0}
 #tg2{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
 #tg2.show{opacity:1}
 #tg2.show .tgp{pointer-events:auto;cursor:pointer}
+#chat{position:absolute;left:8px;bottom:50px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:300px}
+#chatBtn{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:var(--paper);color:var(--ink);border:1px solid #bfb08a;font:900 17px/1 var(--serif);position:relative;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#chatBtn.on{background:#2a2114;color:#f3e6c2}
+#chatN{position:absolute;right:-4px;top:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#b3261e;color:#fff;font:700 11px/17px var(--sans,sans-serif)}
+#chatBox{width:290px;background:var(--paper);border:1px solid #bfb08a;box-shadow:0 8px 22px rgba(0,0,0,.45);padding:8px;font-size:13px;color:var(--ink)}
+#chatList{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
+#chatList .m{line-height:1.45}#chatList .m b{font-weight:700;margin-right:4px}#chatList .m.J b{color:#9a6a08}#chatList .m.C b{color:#2f5d99}#chatList .m i{font-style:normal;color:#8a7d60;font-size:11px;margin-left:4px}
+#chatList .none{color:#8a7d60}
+#chatPh{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}#chatPh button{min-height:0;padding:3px 8px;font-size:12.5px}
+#chatF{display:flex;gap:4px}#chatF input{flex:1;min-width:0;font-size:13px;padding:4px 6px}#chatF button{min-height:0;padding:4px 10px}
+#chatPop{display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#chatPop div{background:#fffaf0;color:var(--ink);border:1px solid #bfb08a;border-radius:10px 10px 10px 2px;padding:5px 10px;font-size:13.5px;box-shadow:0 3px 8px rgba(0,0,0,.35);animation:chatIn .25s ease-out;max-width:280px}
+#chatPop div b{margin-right:4px}#chatPop div.J b{color:#9a6a08}#chatPop div.C b{color:#2f5d99}
+@keyframes chatIn{from{opacity:0;transform:translateY(6px)}}
 #tgStamp{position:absolute;right:10px;bottom:10px;z-index:4;width:44px;height:44px;padding:3px;min-height:0;background:#b3261e;color:#f6e9d8;border:0;border-radius:2px;font:900 17px/1 var(--serif);display:grid;grid-template-columns:1fr;place-items:center;transform:rotate(-4deg);box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 0 0 2px #b3261e,inset 0 0 0 3px rgba(246,233,216,.75);cursor:pointer}
 #tgStamp[hidden]{display:none}
 #tgStamp:hover{transform:rotate(-4deg) scale(1.06)}
@@ -869,6 +883,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
       <div id="banner"><div class="bx" data-from="TELEGRAM · 参谋本部"></div></div>
       <div id="dice"><div class="pan"><div class="hd"></div><div class="odds2"></div><div class="die"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="res2"></div></div></div>
       <div id="cbt"></div><div id="tg2"></div><button id="tgStamp" hidden title="重看上一回合的电报"><span>电</span><span>报</span></button>
+      <div id="chat" hidden><div id="chatPop"></div><div id="chatBox" hidden><div id="chatList"></div><div id="chatPh"></div><form id="chatF"><input id="chatIn" maxlength="60" placeholder="说一句，回车发送" autocomplete="off"><button class="p">发</button></form></div><button id="chatBtn" title="和对手说话（预设短语或一行字）">言<b id="chatN" hidden></b></button></div>
     </div>
     <aside>
       <button id="drawer" aria-label="展开或收起面板"></button>
@@ -1717,7 +1732,7 @@ function topbar(){
   else { chip.className = 'chip ' + o + (a ? ' me' : ''); chip.textContent = a ? `轮到你（${SIDE[o]}）` : (st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下` : `等${SIDE[o]}操作`); }
   const sc = WH.SCN(st); let tk = ''; for (let i = 1; i <= (sc ? sc.last : 21); i++) tk += `<i class="${i < st.turn ? 'done' : i === st.turn ? 'now' : ''}${i === st.turn && st.rain ? ' rain' : ''}"></i>`;
   $('#track').innerHTML = tk;
-  $('#phbar').innerHTML = phbarHTML();
+  $("#phbar").innerHTML = phbarHTML(); if (CHAT) CHAT.sync();
   $('#btnEnd').disabled = !a || !!st.pending;
   $('#btnUndo').disabled = !a || !(sess && sess.mode === 'ws' ? net.undo : ui.undo.length);
 }
@@ -2978,6 +2993,8 @@ function netMsg(m){
     else if (net.token) { lsDel(roomKey(m.code)); net.token = ''; toast('这个座位链接已经失效，你现在是观战'); }   // 座位链接里的口令对不上
     sess.sides = m.side ? [m.side] : []; net.want = ''; if (m.swapped && m.side) toast(`换边再战：这一局你执${SIDE[m.side]}`); return; }
   if (m.t === 'err') { toast(m.msg); SND.play('error'); return; }
+  if (m.t === 'chatlog') { CHAT.load(m.list || [], m.phrases); return; }
+  if (m.t === 'chat') { CHAT.add(m.m); return; }
   if (m.t === 'room') { const was = net.info; net.info = m.info; net.skew = m.info.now ? Date.now() - m.info.now : 0; netStatus(); roomSync(was); return; }
   if (m.t === 'state') {
     net.undo = !!m.undo; const sel = ui.sel, seen = ui.seen, first = net.first || !g || (!!m.game && !!net.game && m.game !== net.game);   // 换边再战开了新的一局：当作刚进房间
@@ -2989,6 +3006,27 @@ function netMsg(m){
     turnAlert();
   }
 }
+/* ---- 聊天（整改第四期 美3）：预设短语＋一行字，只在联机房间里有；观战只看 ---- */
+var CHAT = {list: [], ph: [], open: false, unread: 0,
+  who(m){ const me = sess && sess.sides[0]; return m.s === me ? '我' : (m.n || SIDE[m.s]); },
+  row(m){ const d = new Date(m.at); return `<div class="m ${m.s}"><b>${esc(this.who(m))}</b>${esc(m.x)}<i>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</i></div>`; },
+  draw(){ const L = $('#chatList'); if (!L) return; L.innerHTML = this.list.length ? this.list.map(m => this.row(m)).join('') : '<div class="none">还没人说话。点下面的短语，或者打一行字。</div>'; L.scrollTop = L.scrollHeight;
+    const can = sess && sess.sides.length; $('#chatPh').innerHTML = can ? this.ph.map((x, i) => `<button data-p="${i}">${esc(x)}</button>`).join('') : '';
+    $('#chatF').hidden = !can; if (!can) $('#chatPh').innerHTML = '<span class="none" style="color:#8a7d60">观战只能看，不能发言</span>';
+    const n = $('#chatN'); n.hidden = !this.unread; n.textContent = this.unread > 9 ? '9+' : this.unread; $('#chatBtn').classList.toggle('on', this.open); },
+  load(list, ph){ this.list = list.slice(); if (ph) this.ph = ph; this.unread = 0; this.draw(); },
+  add(m){ this.list.push(m); if (this.list.length > 40) this.list.shift(); const mine = sess && m.s === sess.sides[0];
+    if (!mine) { if (!this.open) this.unread++; this.pop(m); SND.play('click'); } this.draw(); },
+  pop(m){ if (this.open) return; const el = document.createElement('div'); el.className = m.s; el.innerHTML = `<b>${esc(this.who(m))}</b>${esc(m.x)}`; $('#chatPop').appendChild(el);
+    while ($('#chatPop').children.length > 3) $('#chatPop').firstChild.remove(); setTimeout(() => el.remove(), 7000); },
+  toggle(on){ this.open = on === undefined ? !this.open : on; $('#chatBox').hidden = !this.open; if (this.open) { this.unread = 0; $('#chatPop').innerHTML = ''; } this.draw(); if (this.open && sess && sess.sides.length) $('#chatIn').focus(); },
+  send(o){ if (!net.ws || net.ws.readyState !== 1) { toast('还没连上房间'); return; } net.ws.send(JSON.stringify(Object.assign({t: 'chat'}, o))); },
+  sync(){ const on = !!(sess && sess.mode === 'ws'); const c = $('#chat'); if (c && c.hidden === on) { c.hidden = !on; if (!on) { this.list = []; this.unread = 0; this.toggle(false); } } }
+};
+$('#chatBtn').onclick = () => CHAT.toggle();
+$('#chatPh').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) CHAT.send({p: +b.dataset.p}); };
+$('#chatF').onsubmit = e => { e.preventDefault(); const v = $('#chatIn').value.trim(); if (!v) return; CHAT.send({x: v}); $('#chatIn').value = ''; };
+$('#chatIn').addEventListener('keydown', e => { if (e.key === 'Escape') CHAT.toggle(false); });
 function netStatus(t){
   const el = $('#online'); if (!el) return;
   if (t) { el.textContent = t; return; }

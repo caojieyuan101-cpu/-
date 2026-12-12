@@ -1,6 +1,6 @@
 // Cloudflare Worker：大厅接口 + 每局一个 Durable Object 房间（WebSocket，休眠时不计费）
 import {DurableObject} from 'cloudflare:workers';
-import {WH, newRoom, apply, redact, makeCode, makeToken, validCode, setReady, summary, voteRematch, seriesInfo} from './core.js';
+import {WH, newRoom, apply, redact, makeCode, makeToken, validCode, setReady, summary, voteRematch, seriesInfo, addChat, PHRASES} from './core.js';
 import {LOCK, P2, applyLock} from './lock.js';
 
 const J = (o, status = 200) => new Response(JSON.stringify(o), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
@@ -100,7 +100,7 @@ export class Room extends DurableObject {
       if (side && room.started === false && !(m.v >= 2)) { room.started = true; room.startedAt = Date.now(); await this.save(); }
       ws.serializeAttachment({side, hello: true, seen: Date.now()});
       this.send(ws, {t: 'welcome', side, token, code: room.code});
-      this.send(ws, this.stateFor(side)); this.peers(); await this.sweep(room);
+      this.send(ws, this.stateFor(side)); this.send(ws, {t: 'chatlog', list: room.chat || [], phrases: PHRASES}); this.peers(); await this.sweep(room);
       return;
     }
     if (m.t === 'ready') {   // 开局前：准备好了 / 取消
@@ -121,6 +121,14 @@ export class Room extends DurableObject {
         b.side = b.side === 'J' ? 'C' : 'J'; w.serializeAttachment(b);
         this.send(w, {t: 'welcome', side: b.side, token: room.seats[b.side].token, code: room.code, swapped: true}); }
       this.broadcast();
+      return;
+    }
+    if (m.t === 'chat') {   // 聊天：发给房间里所有人（含观战）
+      if (!a.hello) return;
+      const r = addChat(room, a.side, m);
+      if (r.err) { this.send(ws, {t: 'err', msg: r.err}); return; }
+      await this.save();
+      for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment() || {}; if (b.hello) this.send(w, {t: 'chat', m: r.msg}); }
       return;
     }
     if (m.t === 'name') {   // 改昵称

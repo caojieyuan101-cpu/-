@@ -147,6 +147,23 @@ export function redact(st, side) {
 }
 
 // 房间码：去掉容易看错的字符
+// 聊天（整改第四期 美3）：预设短语或一行字；只有入座的两方能说，观战只看；房间里留最近40条
+export const PHRASES = ['稍等', '好棋', '我离开5分钟', '回来了', '该你了', '这步让我想想', '承让', '再来一局？'];
+const CHAT_MAX = 40, CHAT_GAP = 800;
+export function addChat(room, side, m, now = Date.now()) {
+  if (side !== 'J' && side !== 'C') return {err: '观战不能发言'};
+  let x = '', q = false;
+  if (Number.isInteger(m.p) && PHRASES[m.p]) { x = PHRASES[m.p]; q = true; }
+  else x = String(m.x || '').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!x) return {err: '没有内容'};
+  room.chatAt = room.chatAt || {};
+  if (now - (room.chatAt[side] || 0) < CHAT_GAP) return {err: '说得太快了，稍等一下'};
+  room.chatAt[side] = now;
+  const seat = room.seats[side] || {};
+  const msg = {s: side, n: seat.name || '', x, q, at: now};
+  room.chat = (room.chat || []).concat([msg]).slice(-CHAT_MAX);
+  return {msg};
+}
 const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export function makeCode() { let s = ''; const a = new Uint32Array(6); crypto.getRandomValues(a); for (const x of a) s += ABC[x % ABC.length]; return s; }
 export function makeToken() { const a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); }
