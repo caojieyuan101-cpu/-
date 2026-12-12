@@ -583,6 +583,7 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #phbar span{padding:1px 6px;border-radius:2px;border-bottom:2px solid transparent;white-space:nowrap}
 #phbar span.J{border-bottom-color:#c8961a}#phbar span.C{border-bottom-color:#5d86c0}
 #phbar span.done{opacity:.45}
+#phbar span.tm{font-variant-numeric:tabular-nums;color:#cfc3a0;margin-left:4px}#phbar span.tm.over{color:#f0b35a;border-bottom-color:#f0b35a}
 #phbar span.now{background:#f3e6c2;color:#2a2114;font-weight:700}
 #phbar .nx{margin-left:6px;color:#cdbf98;border:0;padding:0;font-weight:400}
 #phbar .nx i{font-style:normal;color:#fff4d6;font-weight:700}
@@ -968,6 +969,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <div class="srow"><span>回合过场<small>每回合翻一页日历，配当周史实战事</small></span><label class="tg"><input type="checkbox" id="optCal"><i></i></label></div>
     <div class="srow"><span>每回合战报与号外<small>回合开始的电报和重大战果的号外</small></span><label class="tg"><input type="checkbox" id="optNews"><i></i></label></div>
     <div class="srow"><span>轮到你时移镜头<small>自动把地图移到你的部队</small></span><label class="tg"><input type="checkbox" id="optCam"><i></i></label></div>
+    <div class="srow"><span>阶段计时<small>顶上显示本阶段已用时间，超过就提醒一次，不罚</small></span><select id="optTimer"><option value="0">关</option><option value="3">3分钟提醒</option><option value="5">5分钟提醒</option><option value="10">10分钟提醒</option><option value="-1">只显示不提醒</option></select></div>
     <div class="row" style="margin-top:14px"><button class="p" data-close-sheet>好</button></div>
   </div></div>
   <div class="sheet" id="sheetSnd" hidden><div class="sbox">
@@ -2440,9 +2442,23 @@ function phbarHTML(){
   const list = st.seq.map((ph, i) => [ph, i]).filter(([ph]) => own(ph));
   let h = list.map(([ph, i]) => `<span class="${own(ph)}${i < st.pi ? ' done' : i === st.pi ? ' now' : ''}">${esc(nm(ph))}</span>`).join('');
   const nx = st.seq.findIndex((ph, i) => i > st.pi && own(ph)), who = s => sess.sides.includes(s) && st.ctrl[s] !== 'ai' && sess.mode !== 'hot' ? '你' : SIDE[s];
+  const tm = phTimer(); if (tm) h += tm;
   h += `<span class="nx">下一步：<i>${nx >= 0 ? esc(nm(st.seq[nx])) : '下一回合'}</i>${nx >= 0 ? `（${who(own(st.seq[nx]))}）` : ''}</span>`;
   return h;
 }
+// 软计时：只在本机计，不发给对方、不罚；换阶段重新计
+function phTimer(){
+  const set = +(lsGet('wh-timer') || 0), st = g.st; if (!set || st.result || preGame()) return '';
+  const key = (sess && (sess.code || sess.gid) || '') + ':' + st.turn + '/' + st.pi;
+  if (!ui.phT || ui.phT.key !== key) ui.phT = {key, t0: Date.now(), warned: false};
+  const s = Math.floor((Date.now() - ui.phT.t0) / 1000), k = WH.phaseKind(g.ph), o = /^[JC]-/.test(k) ? k[0] : '';
+  const mine = o && sess.sides.includes(o) && st.ctrl[o] !== 'ai' && sess.mode !== 'hot';
+  const over = set > 0 && s >= set * 60;
+  if (over && !ui.phT.warned && o && st.ctrl[o] !== 'ai') { ui.phT.warned = true;
+    toast(mine ? `本阶段已用${set}分钟（只是提醒，不罚）` : `${SIDE[o]}本阶段已用${set}分钟`); }
+  return `<span class="tm${over ? ' over' : ''}" title="本阶段已用时间（只在你这台电脑上计）">⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span>`;
+}
+setInterval(() => { if (!lsGet('wh-timer') || lsGet('wh-timer') === '0' || typeof g === 'undefined' || !g || !g.st) return; const el = $('#phbar'); if (el && !el.hidden) { const old = el.querySelector('.tm'), n = phTimer(); if (old && n) old.outerHTML = n; } }, 1000);
 function stepsHTML(){
   const st = g.st; let seq = st.seq.slice(); if (!seq.includes('end')) seq = seq.concat(['J-move|11军', 'C-react|11军', 'J-combat|11军', 'C-move', 'C-combat', 'end']);
   return '<div class="steps">' + seq.map((ph, i) => { const k = WH.phaseKind(ph), a = ph.split('|')[1], o = k === 'start' || k === 'air' || k === 'end' ? '' : k[0];
@@ -2838,7 +2854,7 @@ function goScr(k){ document.querySelectorAll('#lobby .scr').forEach(e => e.hidde
   if (k === 'setup') { $('#scnChosen').textContent = SCN_NAME[$('#scenSel').value] || ''; p2Lobby(); } }
 function closeSheets(){ document.querySelectorAll('#lobby .sheet').forEach(e => e.hidden = true); }
 function openSheet(id){ closeSheets(); $(id).hidden = false; syncOpts(); }
-function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').checked = lsGet('wh-news') !== '0'; $('#optCal').checked = lsGet('wh-cal') !== '0'; $('#optCam').checked = lsGet('wh-cam') !== '0';
+function syncOpts(){ $('#optSpeed').value = String(ui.speed); $('#optNews').checked = lsGet('wh-news') !== '0'; $('#optCal').checked = lsGet('wh-cal') !== '0'; $('#optCam').checked = lsGet('wh-cam') !== '0'; $('#optTimer').value = lsGet('wh-timer') || '0';
   $('#optSnd').checked = SND.on; $('#optVol').value = Math.round(SND.vol*100); $('#optVolN').textContent = Math.round(SND.vol*100); $('#optBoom').value = Math.round(SND.boom*100); $('#optBoomN').textContent = Math.round(SND.boom*100); }
 function fogPick(){ const v = locked('fog') ? LOCK.fog : lsGet('wh-fog') || 'std'; return v === 'off' ? undefined : v; }
 function pickFog(v){ document.querySelectorAll('#lobby [data-fog]').forEach(b => { const on = b.dataset.fog === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); }
@@ -2874,6 +2890,7 @@ $('#optSpeed').onchange = e => { ui.speed = +e.target.value; lsSet('wh-speed', e
 $('#optNews').onchange = e => lsSet('wh-news', e.target.checked ? '1' : '0');
 $('#optCal').onchange = e => lsSet('wh-cal', e.target.checked ? '1' : '0');
 $('#optCam').onchange = e => lsSet('wh-cam', e.target.checked ? '1' : '0');
+$('#optTimer').onchange = e => { lsSet('wh-timer', e.target.value); ui.phT = null; topbar(); };
 $('#optSnd').onchange = e => { SND.on = e.target.checked; $('#btnSnd').textContent = SND.on ? '♪ 开' : '♪ 关'; if (SND.on) SND.play('select'); };
 $('#optVol').oninput = e => { SND.vol = +e.target.value / 100; $('#optVolN').textContent = e.target.value; };
 $('#optVol').onchange = () => SND.play('move');
