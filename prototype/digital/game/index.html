@@ -1107,7 +1107,8 @@ if (window.WHL) { const d = svg.querySelector('defs'); for (const [id, L] of Obj
 function setView(v){ view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
   const L = lodNow(); if (g && L !== ui.lod) { ui.lod = L; FX.reset(); render(); } else if (g) names(); }
 /* 缩放分级：每个地图单位不到3.3像素时（算子小于约40像素），一格的算子合成一个大色块 */
-function lodNow(){ const r = svg.getBoundingClientRect(); return view && r.width && r.width / view.w < 3.3 ? 'far' : 'near'; }
+// 整改第四期 美6：中档（算子约40—60像素，小字看不清）换简化样式：兵种符号＋步数方块＋状态标记
+function lodNow(){ const r = svg.getBoundingClientRect(), k = view && r.width ? r.width / view.w : 0; return !k ? 'near' : k < 3.3 ? 'far' : k < 5 ? 'mid' : 'near'; }
 /* 地图标注（美术方案：在原版地图上完善标识、地名）。全部按屏幕像素定字号，随缩放分级显示 */
 const MAPLAB = {
   mount: [['大别山',317.9,255.6],['幕阜山',134.1,565.8],['九岭山',194.8,649.5],['庐山',336,522]],
@@ -1196,6 +1197,25 @@ function zoom(f, cx, cy){ if (cx === undefined) { cx = view.x + view.w/2; cy = v
 function toMap(e){ const r = svg.getBoundingClientRect(); return [view.x + (e.clientX-r.left)/r.width*view.w, view.y + (e.clientY-r.top)/r.height*view.h]; }
 new ResizeObserver(() => { if (!geo || !view) return; const r = svg.getBoundingClientRect(); if (r.width) setView({x:view.x, y:view.y, w:view.w, h:view.w*r.height/r.width}); }).observe(svg);
 
+function midSVG(u, tr, sel){
+  const J = u.side === 'J', bg = J ? (JBG[u.q]||'#cdae62') : (CBG[u.q]||'#66819a'), fg = J ? JFG : CFG, edge = J ? JEDGE : CEDGE;
+  const band = J ? (JBAND[u.army] || '#5b2a1e') : CBAND(u.aff), inactive = !J && !u.active, n = u.max, e = eff(u);
+  const bw = n > 3 ? 2.2 : 2.6, gap = 0.45, x0 = -(n * bw + (n - 1) * gap) / 2;
+  let pips = ''; for (let i = 0; i < n; i++) { const x = (x0 + i * (bw + gap)).toFixed(2);
+    pips += i < e ? `<rect x="${x}" y="2.3" width="${bw}" height="${bw}" fill="${fg}"/>` : i < u.steps ? `<rect x="${x}" y="2.3" width="${bw}" height="${bw}" fill="#c23a2b"/>`
+      : `<rect x="${(+x + 0.3).toFixed(2)}" y="2.6" width="${bw - 0.6}" height="${bw - 0.6}" fill="none" stroke="${fg}" stroke-opacity="0.55" stroke-width="0.35"/>`; }
+  const b = []; if (u.reacted) b.push(['反','#3c6684']); if (u.fought) b.push(['战','#a8352a']); if (u.oos) b.push(['断','#5b2a1e']); if (u.dg) b.push(['乱','#6b3f8c']);
+  let badge = ''; b.slice(0, 2).forEach(([t, c], i) => { badge += `<g transform="translate(6.1 ${-3.6 + i * 3.6})"><circle r="1.7" fill="${c}" stroke="#f4eedd" stroke-width="0.35"/><text y="0.75" font-size="2.1" fill="#f4eedd" text-anchor="middle" font-weight="700">${t}</text></g>`; });
+  return `<g class="pc mid${sel?' sel':''}" data-id="${esc(u.id)}" ${tr}><g class="lift"><g${inactive ? ' filter="url(#gray)"' : ''}>
+<rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="${edge}" filter="url(#csh)"/>
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="${bg}"/><rect x="-6" y="-6" width="12" height="2.6" rx="0.7" fill="${band}"/><rect x="-6" y="-4.6" width="12" height="1.2" fill="${band}"/>
+<text x="0" y="-4.05" font-size="2.2" text-anchor="middle" font-weight="800" fill="#f4eedd" class="cn">${esc(u.size || '')}</text>
+<rect x="-4.3" y="-2.6" width="8.6" height="4.2" fill="none" stroke="${fg}" stroke-width="0.5"/><path d="M-4.3 -2.6L4.3 1.6M4.3 -2.6L-4.3 1.6" stroke="${fg}" stroke-width="0.42"/>
+${pips}${inactive ? '<rect x="-6" y="-3.4" width="12" height="9.4" fill="url(#hatch)"/>' : ''}
+${u.moved ? `<path d="M6 3.7V5.3A0.7 0.7 0 0 1 5.3 6H3.7Z" fill="#171a18" opacity="0.55"/>` : ''}
+<rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.25"/></g>${badge}
+${sel ? '<rect class="ring" x="-6.85" y="-6.85" width="13.7" height="13.7" rx="1" fill="none" stroke="#d8b865"/>' : ''}</g></g>`;
+}
 function counterSVG(u, x, y, sel){
   const tr = `transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"`;
   if (u.kind === 'HQ') {   // 将领司令部：木刻头像 + 姓名，色带写所属；指挥失效时盖“后撤”，本回合用过技能打个“用”
@@ -1225,6 +1245,7 @@ ${sel ? '<rect class="ring" x="-6.85" y="-6.85" width="13.7" height="13.7" rx="1
     const J = u.side === 'J', bg = J ? '#a89060' : '#4f6478', band = J ? '#5b2a1e' : '#14223a';
     return `<g class="pc fogpc" data-id="${esc(u.id)}" ${tr}><g class="lift"><rect x="-5.55" y="-5.55" width="12" height="12" rx="0.7" fill="${J ? JEDGE : CEDGE}" filter="url(#csh)"/><rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="${bg}"/><rect x="-6" y="-6" width="12" height="2.3" rx="0.7" fill="${band}"/><rect x="-6" y="-4.9" width="12" height="1.2" fill="${band}"/><text x="0" y="-4.2" font-size="1.4" text-anchor="middle" font-weight="700" fill="#f4eedd">${J ? '日军' : '中国军'}</text><text x="0" y="3.6" font-size="6" text-anchor="middle" font-weight="900" fill="#f4eedd" fill-opacity="0.85" class="cn">?</text><rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="url(#hatch)" opacity="0.35"/><rect x="-6" y="-6" width="12" height="12" rx="0.7" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="0.22"/>${sel ? '<rect class="ring" x="-6.85" y="-6.85" width="13.7" height="13.7" rx="1" fill="none" stroke="#d8b865"/>' : ''}</g></g>`;
   }
+  if (ui.lod === 'mid') return midSVG(u, tr, sel);
   // 第四版算子：模切纸板（右下厚边）、顶部色带、北约符号 + 竖排步数方块、压缩体攻防移
   const J = u.side === 'J';
   const bg = J ? (JBG[u.q]||'#cdae62') : (CBG[u.q]||'#66819a'), fg = J ? JFG : CFG, edge = J ? JEDGE : CEDGE;
