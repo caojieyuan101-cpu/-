@@ -20,6 +20,10 @@ let s2 = await st(p2); ok('对手用链接加入，坐中方', s2.sides[0] === '
 const p3 = await mk(); await p3.goto(BASE + '?room=' + code); await ready(p3);
 await p3.waitForFunction(() => __whGame.g, null, {timeout: 15000});
 ok('第三人观战', (await st(p3)).sides.length === 0);
+// 整改第一期：双方都点了“准备好了”才开局
+await p1.click('#roomcard [data-rm="ready"]'); await p2.click('#roomcard [data-rm="ready"]');
+await p1.waitForFunction(() => __whGame.net.info && __whGame.net.info.started === true, null, {timeout: 8000});
+ok('双方就绪后开局', await W(p1, () => __whGame.actor() === 'J'));
 // 日方找一支能动的部队移动
 const mv = await W(p1, () => { const g = __whGame.g; for (let k = 0; k < 1; k++) for (const u of g.st.units.filter(u => u.side === 'J' && u.kind === 'unit' && /^\d{4}$/.test(u.loc))) { const o = Object.keys(g.moveOptions(u)); if (o.length) return [u.id, o[0], u.loc]; } return null; });
 const sync = async (p, f, a) => { for (let i = 0; i < 50; i++) { if (await W(p, f, a)) return true; await p.waitForTimeout(100); } return false; };

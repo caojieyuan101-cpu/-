@@ -9,11 +9,25 @@ export {WH};
 export const OPS = {doMove: true, doAttach: true, doBlockade: true, doRelease: true, doActivate: true, doSplit: true, doMerge: true,
   doAttack: false, doLoss: false, doHold: false, doAdvance: false, doEnd: false, doPlay: false, doAirCard: false, doReact: false, doBombard: false, doRecon: true, doIntercept: true, doOrder: true, doSkill: true, doRepair: true};
 const UNDO_MAX = 40;
+const IDLE_CAP = 5 * 60000;   // 算用时：两步之间隔了5分钟以上按5分钟算（人走开了）
 
-export function newRoom({code, scen, ver, seed, fog}) {
+// lobby=true：先在房间里等，双方都入座并点了“准备好了”才开局（联机服务器建房都带这个；老房间没有 started 字段，按已开局算）
+export function newRoom({code, scen, ver, seed, fog, lobby}) {
   const st = WH.Game.create({ctrl: {J: 'human', C: 'human'}, scen: scen || undefined, ver: ver === 'cards' || ver === 'classic0' ? ver : 'classic', seed, fog: fog === 'std' || fog === 'light' ? fog : undefined}).st;
   const g = new WH.Game(st); g.index(); settle(g);
-  return {code, st: g.st, ver: 1, seats: {J: null, C: null}, undo: {J: [], C: []}, created: Date.now(), updated: Date.now()};
+  const room = {code, st: g.st, ver: 1, seats: {J: null, C: null}, undo: {J: [], C: []}, created: Date.now(), updated: Date.now(), think: {J: 0, C: 0}, cmds: {J: 0, C: 0}};
+  if (lobby) { room.started = false; room.ready = {J: false, C: false}; }
+  return room;
+}
+
+// 就绪 / 取消就绪；双方都入座且都就绪就开局
+export function setReady(room, side, on) {
+  if (side !== 'J' && side !== 'C') return {err: '观战不用准备'};
+  if (room.started !== false) return {err: '对局已经开始了'};
+  room.ready[side] = !!on;
+  if (room.seats.J && room.seats.C && room.ready.J && room.ready.C) { room.started = true; room.startedAt = Date.now(); room.updated = room.startedAt; }
+  room.ver += 1;
+  return {ok: true, started: room.started === true};
 }
 
 // 自动阶段一直走到需要人操作
@@ -22,10 +36,11 @@ function settle(g) { for (let i = 0; i < 20000; i++) if (g.step() !== 'progress'
 // 执行一条指令；返回 {err} 或 {ok:true}
 export function apply(room, side, msg) {
   if (side !== 'J' && side !== 'C') return {err: '你在观战，不能操作'};
+  if (room.started === false) return {err: '还没开局：双方都点了「准备好了」才开始'};
   if (room.st.result) return {err: '对局已经结束'};
   if (msg.op === 'undo') {
     const s = room.undo[side].pop(); if (!s) return {err: '没有可以撤销的步骤'};
-    room.st = JSON.parse(s); return bump(room);
+    room.st = JSON.parse(s); return bump(room, side);
   }
   if (!Object.hasOwn(OPS, msg.op)) return {err: '未知操作'};
   const args = Array.isArray(msg.args) ? msg.args.slice(0, 4) : [];
@@ -45,13 +60,29 @@ export function apply(room, side, msg) {
   if (g.ph !== ph0 || room.st.turn !== t0) room.undo = {J: [], C: []};
   else if (before && !scouted) { room.undo[side].push(before); if (room.undo[side].length > UNDO_MAX) room.undo[side].shift(); }
   else room.undo[side] = [];
-  return bump(room);
+  return bump(room, side);
 }
 function revealed(st0, st1, side) {   // 有没有新看到的敌军（或从背面翻到正面）
   const k = st => { const s = new Set(); for (const [id, l] of WH.fogVis(st, side)) if (!id.startsWith('fog:') && st.units.some(u => u.id === id && u.side !== side && WH.isHex(u.loc))) s.add(id + l); return s; };
   const a = k(st0); for (const x of k(st1)) if (!a.has(x)) return true; return false;
 }
-function bump(room) { room.ver += 1; room.updated = Date.now(); return {ok: true}; }
+function bump(room, side) {
+  const now = Date.now();
+  if (side && room.think) { room.think[side] += Math.min(Math.max(0, now - room.updated), IDLE_CAP); room.cmds[side] += 1; }   // 这一步之前的等待算在走这一步的人头上
+  room.ver += 1; room.updated = now; return {ok: true};
+}
+
+// 一局结束后的战果摘要（对局记录用）：只有昵称和战果，没有座位口令、局面
+export function summary(room) {
+  const st = room.st, r = st.result || {}, g = new WH.Game(st), now = Date.now();
+  const cnt = re => (st.log || []).filter(e => re.test(e.text)).length, nm = s => (room.seats[s] && room.seats[s].name) || '';
+  const began = room.startedAt || room.created, mins = x => Math.round((x || 0) / 60000);
+  return {code: room.code, at: now, ver: st.ver, c2: !!(st.opts && st.opts.c2), enh: !!(st.opts && (st.opts.enh || st.opts.sup)), scen: st.scen || '', fog: st.fog || '',
+    names: {J: nm('J'), C: nm('C')}, band: r.band || '', vp: r.vp ?? null, sudden: !!r.sudden, turn: r.turn || st.turn,
+    parts: g.vpParts(), events: Object.assign({}, st.events, st.wuhanTurn ? {'武汉': st.wuhanTurn} : {}), lossJ: st.lossJ || 0, lossC: st.lossC || 0, jDead: st.jDead || 0,
+    atk: {J: cnt(/^日方进攻/), C: cnt(/^中方进攻/)}, react: (st.stats && st.stats['反应']) || 0,
+    began, ended: now, mins: room.think ? {J: mins(room.think.J), C: mins(room.think.C)} : null, cmds: room.cmds || null};
+}
 
 // 发给某一方的局面：去掉随机数种子、牌堆顺序和对方手牌；开了战争迷雾时只发这一方看得见的部队（观战者只看双方彼此看见的）
 export function redact(st, side) {

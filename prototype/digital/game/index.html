@@ -347,6 +347,7 @@ h3::before{display:none}
 .it{background:#fbf7ea;border-color:var(--line);border-radius:1px}
 .it.click:hover{border-color:var(--ink);box-shadow:none;transform:none;background:#fffaf0}
 .it.sel{outline:2px solid var(--brass);outline-offset:-1px}
+.it>span:not(.r){white-space:nowrap}.it .r{min-width:0;overflow:hidden;text-overflow:ellipsis}
 td,th{border-color:var(--line)}th{background:var(--paper2);font-weight:600}
 table{background:#fbf7ea}
 .crt td.col{background:#efe2bd}.crt td.hit{background:var(--brass);color:var(--ink);font-weight:800}
@@ -384,6 +385,7 @@ table{background:#fbf7ea}
 #banner .bx::before{display:inline;margin:0 14px 0 0;font-size:9px}
 #banner .bx small{display:inline;margin-left:14px;font-size:12px;letter-spacing:.04em}
 #banner.show{animation:ban3 1.5s cubic-bezier(.3,.7,.3,1) forwards}
+@media (max-width:1400px),(max-height:800px){#banner{top:6px}#banner .bx{font-size:14.5px;padding:5px 16px 4px;letter-spacing:.14em}#banner .bx::before,#banner .ord{display:none}#banner .bx small{font-size:11.5px;margin-left:10px}}
 @keyframes ban3{0%{opacity:0;transform:translate(-50%,-14px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
 @keyframes ban2{0%{opacity:0;transform:translate(-50%,-90%)}14%{opacity:1;transform:translate(-50%,-50%)}82%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-70%)}}
 /* 掷骰：卷宗卡 */
@@ -443,6 +445,26 @@ table{background:#fbf7ea}
 .why{margin:-2px 0 8px;padding:6px 9px;background:#f6e3d6;border-left:3px solid var(--red);color:#5b2a1e;font-size:13px}
 h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #refbox .card{width:min(720px,100%);background:var(--paper);padding:22px 28px 18px;max-height:92vh;overflow:auto}
+#refbox.noenh .enhOnly,#refbox.noc0 .c0Only{display:none}
+#roombox .card,#statbox .card{width:min(580px,100%);background:var(--paper);padding:22px 28px 18px;max-height:92vh;overflow:auto}
+#statbox .card{width:min(920px,100%)}
+#roombox .tghead,#statbox .tghead{font:700 12px/1 var(--num);letter-spacing:.3em;color:var(--red);border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px}
+#roombox .codeRow{display:flex;align-items:flex-end;gap:14px}
+#roombox .code{font:900 42px/1 var(--num);letter-spacing:.2em;color:var(--ink);user-select:all;margin-top:4px}
+#roombox .seat{display:grid;grid-template-columns:44px 1fr auto 56px;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);background:#fbf7ea;margin-top:6px;font-size:14.5px}
+#roombox .seat.me{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+#roombox .seat .st{font-size:12.5px;color:var(--ink3);white-space:nowrap}
+#roombox .seat .st.on{color:#2c6b3a}
+#roombox .seat .st.rd{color:var(--red);font-weight:700}
+#roombox input[type=text]{font:inherit;padding:4px 8px;border:1px solid var(--line);background:#fffaf0;border-radius:2px;min-height:30px}
+#roombox .big{min-height:40px;padding:4px 22px;font-size:16px}
+#online.rm{cursor:pointer;border-bottom:1px dotted currentColor}
+#statbox table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+#statbox th,#statbox td{border:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top}
+#statbox th{background:#efe7d2;font-weight:700;white-space:nowrap}
+#statbox .sumrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}
+#statbox .sumrow div{border:1px solid var(--line);background:#fbf7ea;padding:6px 9px;font-size:12.5px;color:var(--ink2)}
+#statbox .sumrow b{display:block;font:700 19px/1.2 var(--num);color:var(--ink)}
 #refbox .tghead{font:700 12px/1 var(--num);letter-spacing:.3em;color:var(--red);border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
 .flow{list-style:none;counter-reset:f;margin:6px 0 4px;padding:0}
 .flow li{counter-increment:f;display:grid;grid-template-columns:28px 150px 1fr;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
@@ -525,7 +547,8 @@ h3 small{font:700 12px var(--num);color:var(--ink3);margin-left:4px}
 #alm .nskip{margin-top:26px;font:12px/1 var(--serif);letter-spacing:.3em;color:var(--roomtx2)}
 @media (max-width:760px){#alm{flex-direction:column;gap:22px}#alm .cal{width:190px;height:270px}#alm .cday{font-size:104px}#alm .nar{width:86vw}#alm .nh{font-size:28px}}
 #extra{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(10,10,8,.35);opacity:0;pointer-events:none;transition:opacity .3s}
-#extra.show{opacity:1;pointer-events:auto;cursor:pointer}
+#extra.show{opacity:1}
+#extra.show .np2,#extra.show .np{pointer-events:auto;cursor:pointer}
 #extra .np{background:#efe9da;color:#1d1b16;width:min(420px,86%);padding:16px 20px 14px;box-shadow:0 20px 50px rgba(0,0,0,.6);transform:rotate(-1.2deg);text-align:center}
 #extra .mast{background:#1d1b16;color:#efe9da;font-family:var(--serif);font-weight:900;font-size:40px;letter-spacing:.2em;padding:2px 0}
 #extra .np.win .mast{background:#a8352a}
@@ -680,7 +703,7 @@ details.help p{margin:6px 0 0}
 #mapbox:has(#extra.show) #toasts,#mapbox:has(#tg2.show) #toasts,#mapbox:has(#alm.show) #toasts,#mapbox:has(#cbt.show) #hover{opacity:0}
 #dice{z-index:8}
 /* 战斗详报卡 */
-#cbt{position:absolute;left:50%;bottom:50px;transform:translateX(-50%) translateY(16px) rotate(-.3deg);width:min(700px,calc(100% - 96px));background:var(--paper);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 1px #bfb08a;display:none;grid-template-columns:34px 1fr;z-index:5;color:var(--ink);font-family:var(--serif);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+#cbt{position:absolute;left:50%;bottom:50px;transform:translateX(-50%) translateY(16px) rotate(-.3deg);width:min(700px,calc(100% - 128px));background:var(--paper);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 1px #bfb08a;display:none;grid-template-columns:34px 1fr;z-index:5;color:var(--ink);font-family:var(--serif);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
 #cbt.show{display:grid;opacity:1;transform:translateX(-50%) rotate(-.3deg)}
 #cbt.out{display:grid;opacity:0}
 #cbt .side{background:var(--red);color:var(--paper);writing-mode:vertical-rl;letter-spacing:.5em;font-weight:900;font-size:15px;display:grid;place-items:center;padding:10px 0}
@@ -730,8 +753,12 @@ details.help p{margin:6px 0 0}
 @keyframes stampIn{from{transform:rotate(-14deg) scale(1.8);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:.85}}
 @media (max-width:900px){#cbt{width:calc(100% - 20px);bottom:48px}#cbt .bd{grid-template-columns:1fr 96px;padding:8px 10px}#cbt .felt{width:70px;height:70px}#cbt .pcs svg{width:32px;height:32px}#cbt .cbhd .r{display:none}#cbt .cbst{right:110px}}
 /* 回合电报 */
-#tg2{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(10,12,10,.5);opacity:0;pointer-events:none;transition:opacity .35s}
-#tg2.show{opacity:1;pointer-events:auto;cursor:pointer}
+#tg2{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
+#tg2.show{opacity:1}
+#tg2.show .tgp{pointer-events:auto;cursor:pointer}
+#tgStamp{position:absolute;right:10px;bottom:10px;z-index:4;width:44px;height:44px;padding:3px;min-height:0;background:#b3261e;color:#f6e9d8;border:0;border-radius:2px;font:900 17px/1 var(--serif);display:grid;grid-template-columns:1fr;place-items:center;transform:rotate(-4deg);box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 0 0 2px #b3261e,inset 0 0 0 3px rgba(246,233,216,.75);cursor:pointer}
+#tgStamp[hidden]{display:none}
+#tgStamp:hover{transform:rotate(-4deg) scale(1.06)}
 #tg2 .tgp{position:relative;width:min(640px,calc(100% - 40px));max-height:calc(100% - 30px);overflow:auto;background:#f6f1e1;box-shadow:0 18px 40px rgba(0,0,0,.6);padding:16px 24px 18px;color:var(--ink);font-family:var(--serif);transform:rotate(.5deg)}
 #tg2.show .tgp{animation:tgIn .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes tgIn{from{transform:translateY(30px) rotate(-1deg);opacity:0}to{transform:rotate(.5deg);opacity:1}}
@@ -801,7 +828,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <span id="tinfo">载入中……</span>
     <span id="whoChip" class="chip"></span><span class="track" id="track" title="21个回合（每回合一周）"></span>
     <span class="grow"></span>
-    <span id="online" class="mute" style="color:#cfd8cf"></span>
+    <span id="online" class="mute" style="color:#cfd8cf" title="点开房间面板：邀请链接、座位、昵称"></span>
     <button id="btnUndo" title="撤销本阶段的上一步移动">撤销</button>
     <button id="btnEnd" class="p">结束阶段</button>
     <button id="btnRef" title="回合流程速查（? 键）">速查</button><button id="btnSnd" title="音效开关">♪ 开</button><button id="btnMenu">菜单</button>
@@ -826,7 +853,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
       <div id="toasts" aria-live="polite"></div>
       <div id="banner"><div class="bx" data-from="TELEGRAM · 参谋本部"></div></div>
       <div id="dice"><div class="pan"><div class="hd"></div><div class="odds2"></div><div class="die"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="res2"></div></div></div>
-      <div id="cbt"></div><div id="tg2"></div>
+      <div id="cbt"></div><div id="tg2"></div><button id="tgStamp" hidden title="重看上一回合的电报"><span>电</span><span>报</span></button>
     </div>
     <aside>
       <button id="drawer" aria-label="展开或收起面板"></button>
@@ -884,7 +911,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <div class="folder">
     <div class="step"><span class="no">壹</span>选规则</div>
     <div class="pick ver" role="radiogroup" aria-label="版本">
-      <button type="button" class="opt" data-ver="classic0" role="radio"><b>经典版</b><span>纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于部署和兵力。</span><i>部队各有数值 · 日军突破 · 国军渡江</i></button>
+      <button type="button" class="opt" data-ver="classic0" role="radio"><b>经典版</b><span>纯粹的兵棋：部队、地形、补给、掷骰。规则少，一切取决于调度和兵力。</span><i>部队各有数值 · 日军突破 · 国军渡江</i></button>
       <button type="button" class="opt" data-ver="classic" role="radio"><b>增强版</b><span>经典版加支援算子（炮兵、飞机、舰艇、战车、工兵、要塞炮，在范围内把支援力加进战斗）和中方调令（反击令、破坏、预备队）。长江要一段一段打通。</span><i>经典版＋支援算子 · 调令</i></button>
       <button type="button" class="opt" data-ver="cards" role="radio"><b>卡牌版</b><span>双方各有一副史实卡，有进攻卡、反应卡和事件卡，再加上12位将领和部队特性。防守方在对方回合也能出手。</span><i>中方16张 · 日方18张</i></button>
     </div>
@@ -908,7 +935,7 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
         <div class="row"><button class="p" id="btnVsOnline">新建联机对局</button><button id="btnHot">同一台电脑轮流下</button></div>
       </div>
     </div>
-    <h3>联机对局</h3>
+    <h3>联机对局 <button id="btnStats" hidden style="float:right;min-height:26px;font-size:12.5px;margin-top:-3px">对局记录</button></h3>
     <p class="mute" id="lobbyMode">正在连接……</p>
     <div class="games" id="games"></div>
     </div>
@@ -942,10 +969,10 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
     <div class="tghead">参谋本部 · 回合流程速查</div>
     <h3>每回合 = 一周，按这个顺序走</h3>
     <ol class="flow">
-      <li><b>回合开始</b><span>自动：掷天气（雨天航空减半）、判定补给、日军疾病减员、增援入场。</span></li>
+      <li><b>回合开始</b><span>自动：掷天气（雨天航空减半）、判定补给、日军疾病减员、增援入场；江上运输重置为 8 步。</span></li>
       <li class="J"><b>日方：预备与封锁</b><span>可调用华中派遣军预备师团（扣胜利点）；可用航空点封锁铁路，每点让中方本回合铁路运量 −2 步。</span></li>
       <li class="C"><b>中方：调令</b><span>用调令激活未激活的军，每张激活 1 个（田家镇、武汉卫戍要 2 张）。日军走到 3 格内会自动激活。</span></li>
-      <li><b>支援分配</b><span>自动：发航空点，江上运输重置为 8 步。</span></li>
+      <li><b>支援分配</b><span>自动：发航空点（扣掉日方拿去封锁铁路的）。</span></li>
       <li class="J"><b>日方移动</b><span>11军先、2军后（每个军各走一遍下面三步）。点部队，亮起的格都能去；进中方控制区要停。</span></li>
       <li class="C"><b>中方反应</b><span>最多 2 个军各走 3 点去补强受威胁的格。要有补给、已激活、不在日军控制区。反应过的军本回合不能进攻。</span></li>
       <li class="J"><b>日方战斗</b><span>点红色虚线框的中方格，勾选部队和支援，比例 ≥ 1:2 才能打，掷骰查表。</span></li>
@@ -953,23 +980,25 @@ details.crtall{margin-top:8px}details.crtall summary{cursor:pointer;font-size:12
       <li class="C"><b>中方战斗</b><span>点红色虚线框的日军格，勾选部队，看比例后掷骰。</span></li>
       <li><b>回合结束</b><span>自动：结算控制，进入下一回合。</span></li>
     </ol>
-    <h3>经典版（12月12日起新开的局）</h3>
+    <div class="c0Only"><h3>经典版（12月12日起新开的局）</h3>
     <p><b>部队各有数值</b>：按史实定。日军如第6师团 5-3-8、第9师团 4-4-8、波田支队和第10师团移动 9、特设的第101和106师团 3-2-8；国军如中央军主力第2、18、54、71军 2-3-7（守富金山、田家镇最顽强），桂军、第4军、第59军、第60军攻击 2，川军 1-2-6，武汉卫戍 1-2-5。1938年5月德国已断了对华军火、撤走顾问，这些军的老兵也在淞沪、南京打掉大半，甲级只代表整训底子和补充优先，不是德国装备。</p>
     <p><b>火力优势</b>：日军打没有甲级部队（战前整训最完整的7个军）的国军格，右移1栏。<b>溯江攻势</b>：第1—4回合，日军沿江进攻有舰炮支援时再右移1栏，登陆不左移。<b>加栏上限</b>：右移最多算4栏（原来2栏），飞机、重炮、战车、舰炮都算得上。<b>突破</b>：日军进攻得手、守军撤空，推进时可以再走1格（不能进国军控制区）。</p>
     <p><b>渡江</b>：国军部队在沿江格、不在日军控制区、这回合还没动，可以用整个移动阶段渡到对岸相邻的沿江格；那段江要还没被日舰打通，对岸没有日军。旧存档仍按原来的规则。</p>
-    <h3>增强版：支援算子</h3>
+    </div><div class="enhOnly"><h3>增强版：支援算子</h3>
     <p><b>一条规则</b>：炮兵、飞机、舰艇、战车、工兵、要塞炮是圆形算子，不占堆叠、没有步数、不能单独进攻或占格。在范围内的，进攻时勾选、防守时自动加入，把<b>支援力</b>加到己方战斗力上，加上去的最多等于己方地面部队自身战斗力（最多翻一倍）。每个每回合用一次，用后翻面。算子上印“支援力·范围”：<b>炮</b>＝和目标格相邻；<b>同</b>＝和参战部队同格；<b>空</b>＝离所在机场16格（中方14格）内；<b>舰</b>＝本江段沿岸格；<b>固</b>＝要塞炮。</p>
     <p><b>各自的限制</b>：重炮5（不通公路的山地不能用，离开公路移动加倍）；山炮3；毒气4（每用一次日方−1分）；战车3（平原或公路，打城市无效）；工兵2（取消隔河左移，可抢修所在格或相邻格被破坏的道路，用后翻面）；中方炮兵团2。飞机4：每回合开始整备（雨天日机只一半），山地每战最多1架、其他2架；预备阶段可派去封锁铁路（每架−2步运量）或转场；日机支援的格周围2格自动看清。中方飞机只拦截：日机支援打胜利点或要塞、在中方机场14格内时，自动作废1架。舰艇4：第11军移动阶段沿已打通的江段航行；要塞炮还在，日舰不能打这座要塞。支援算子不挨打，但敌军走进只剩炮兵、战车、工兵的格就缴获；部队撤退时同格的跟着撤。</p>
     <p><b>长江</b>：阻塞线（马当、湖口、田家镇—富池口、黄鄂）突破后，要有日舰在紧下游的江段停一个回合扫雷，下一回合上游那段才打通；只能从下游依次打通。在中方控制的沿江格登陆，这个江段要有日舰。日军进攻得手后可<b>突破</b>：推进时再走1格（不能进中方控制区）。</p>
     <h3>增强版：中方调令</h3>
     <p><b>调令</b>：除了激活，还能下<b>反击令</b>（进攻右移1栏，参战部队下回合疲惫；打掉守方步数可乘胜追击再打一次，左移1栏）、<b>破坏</b>道路（日军经过没有公路加成、多花2点移动力；破坏得分城日方+1分）、指定<b>预备队</b>（反应阶段全移动力、不占名额）。<b>战区调动</b>：坐铁路经武汉过长江每支花1张。没用完的留到回合结束。疾病先落在断补给的日军身上。</p>
-    <h3>怎么赢</h3>
+    </div><h3>怎么赢</h3>
     <p>分数按日方算：占领的胜利地点（城名旁小方块里的数字）+ 中方损失 ÷ 3 − 日方损失 − 调用预备的扣分；越早拿下武汉三镇加分越多。到期按总分查胜负线，分高日方胜、分低中方胜。“胜负”页随时能看到“现在结束是什么结果”。</p>
     <h3>操作</h3>
     <p><b>N</b> 选下一支还能动的部队 · <b>Esc</b> 取消选择 · <b>?</b> 打开/关闭本页 · 滚轮缩放、拖动地图 · 同一格再点一次换下一个算子</p>
     <div class="row" style="margin-top:10px"><button class="p" data-close>知道了</button></div>
   </div>
 </div>
+<div class="overlay" id="roombox" hidden><div class="card" id="roomcard"></div></div>
+<div class="overlay" id="statbox" hidden><div class="card" id="statcard"></div></div>
 <div class="overlay" id="fogCur" hidden><div class="fogbox"><div class="fk">战争迷雾 · 交接</div><h2>请把电脑交给<b id="fogWho">中方</b></h2><p><span id="fogPrev">日方</span>的部署已经藏好。对方准备好了再点下面的按钮。</p><button class="p" id="fogGo">我是对方，开始</button></div></div>
 <div class="overlay" id="endbox" hidden>
   <div class="endwrap"><div class="endpst" id="endPst"></div><div class="card" id="endcard"></div></div>
@@ -1025,11 +1054,12 @@ function hexAt(x,y){ let best=null, bd=1e9;
 /* ---------- 名称 ---------- */
 const short = n => n.replace(/^第/,'');
 function place(h){ return WH.VPNAME[h] || WH.FORT[h] || WH.TOWNS[h] || h; }
-function locName(l){ return isHex(l) ? (place(l) === l ? l : place(l) + ' ' + l) : (BOXN[l] || l); }
+function locName(l){ return isHex(l) ? placeN(l) : (BOXN[l] || l); }   // 面板里不出四位格号：没名字的格写“九江东北”这样的方位
 function phaseLabel(ph){ const k = WH.phaseKind(ph), a = ph.split('|')[1]; return (WH.PHASE_NAME[k] || k) + (a ? '（' + a + '）' : ''); }
 
 /* ---------- 谁在操作 ---------- */
-function actor(){ if (!g || ui.driving) return null; const o = g.owner(); return o && sess.sides.includes(o) && g.st.ctrl[o] !== 'ai' ? o : null; }
+function preGame(){ return !!sess && sess.mode === 'ws' && !!net.info && net.info.started === false; }   // 联机：双方还没都就绪
+function actor(){ if (!g || ui.driving || preGame()) return null; const o = g.owner(); return o && sess.sides.includes(o) && g.st.ctrl[o] !== 'ai' ? o : null; }
 function mySide(){ return sess.sides.length === 1 ? sess.sides[0] : (g.owner() || 'J'); }
 
 /* ---------- 地图 ---------- */
@@ -1083,8 +1113,8 @@ function names(){
   if (!far) for (const [nm, h, dx, dy, rot] of MAPLAB.rail) { const [x, y] = center(h); const X = x + dx, Y = y + dy;
     o += txt(X, Y, nm, px(10.5), 'nm sm rl', `stroke-width="${px(2.4).toFixed(2)}" text-anchor="middle" transform="rotate(${rot} ${X.toFixed(1)} ${Y.toFixed(1)})"`); }
   // ---- 地图外方框说明 ----
-  if (!far) for (const [key, x, y, d] of MAPLAB.off) { const left = x > 300;
-    o += txt(x + (left ? -5 : 5), y + px(3.5), d, px(10), 'nm sm off', `stroke-width="${px(2.4).toFixed(2)}" text-anchor="${left ? 'end' : 'start'}"`); }
+  if (!far) for (const [key, x, y, d] of MAPLAB.off) { const left = x > 300, under = x > 500;
+    o += under ? txt(x, y + 5.4 + px(9), d, px(10), 'nm sm off', `stroke-width="${px(2.4).toFixed(2)}" text-anchor="middle"`) : txt(x + (left ? -5 : 5), y + px(3.5), d, px(10), 'nm sm off', `stroke-width="${px(2.4).toFixed(2)}" text-anchor="${left ? 'end' : 'start'}"`); }
   // ---- 城镇名 ----
   const town = (h, nm) => { const [cx, cy] = center(h), vp = h in VPT, fort = h in WH.FORT, off = MAPLAB.nmoff[h];
     const fs = px(vp ? 14 : fort ? 12 : 11.5), an = off ? off[2] : 'middle';
@@ -1281,10 +1311,12 @@ const FX = (() => {
       if (ck && ck !== prev.combat) combat(lc);
       if (ik && ik !== prev.ik) { const ic = st.lastIcpt; toast(`苏联志愿队拦截日机：掷${ic.die}，${ic.lost ? '击退' + ic.lost + '架' : '没拦住'}`, 'C'); }
       if (fk && fk !== prev.fk && st.lastFire.die) fire(st.lastFire);
-      // 换回合：先发上回合的电报（收起后），再翻本回合的日历
-      const newTurn = () => { if (!almanac(st.turn)) { banner(`第${st.turn}回合`, `${WH.DATES[st.turn-1]} · ${st.rain ? '雨天' : '晴天'}`, ''); SND.play('turn'); } };
-      if (snap.turn !== prev.turn && !snap.result) { if (prev.turn) TG.turnEnd(prev.turn, newTurn); else newTurn(); }
-      else if (snap.ph !== prev.ph && g.owner() && !snap.result) { const o = g.owner(); const mine = sess.sides.includes(o) && st.ctrl[o] !== 'ai'; banner(phaseLabel(g.ph), mine ? '轮到你' : (st.ctrl[o] === 'ai' ? '电脑行动' : `等${SIDE[o]}`), o, g.ph); if (mine) SND.play('phase'); }
+      // 换回合：先发上回合的电报（不拦操作，8秒后收成右下角的印章），再翻本回合的日历，最后亮出当前阶段的横幅
+      const phaseBan = pre => { if (g.st.result) return; const o = g.owner(); if (!o) return; const S = g.st, mine = sess.sides.includes(o) && S.ctrl[o] !== 'ai';
+        banner(phaseLabel(g.ph), (pre || '') + (mine ? '轮到你' : (S.ctrl[o] === 'ai' ? '电脑行动' : `等${SIDE[o]}`)), o, g.ph); if (mine) SND.play('phase'); };
+      const newTurn = skip => { const S = g.st, tb = () => phaseBan(`第${S.turn}回合（${WH.DATES[S.turn-1]}，${S.rain ? '雨' : '晴'}）　`); if (skip || !almanac(S.turn, tb)) { SND.play('turn'); tb(); } };
+      if (snap.turn !== prev.turn && !snap.result) { $('#banner').classList.remove('show'); if (prev.turn) TG.turnEnd(prev.turn, newTurn); else newTurn(); }
+      else if (snap.ph !== prev.ph && g.owner() && !snap.result) phaseBan();
     }
     prev = snap; CB.sync();
     if (Object.keys(anim).length && !raf) raf = requestAnimationFrame(tick);
@@ -1297,7 +1329,7 @@ const FX = (() => {
   function banner(t, sub, side, ph){
     const b = $('#banner'), o = ph && (ORD[ph] || ORD[WH.phaseKind(ph)]);
     b.className = side || ''; b.querySelector('.bx').dataset.from = o ? `电令 · ${o[0]}` : 'TELEGRAM · 参谋本部';
-    b.querySelector('.bx').innerHTML = `${esc(t)}<small>${o ? esc(o[1]) + '　' : ''}${esc(sub)}</small>`;
+    b.querySelector('.bx').innerHTML = `${esc(t)}<small>${o ? `<span class="ord">${esc(o[1])}　</span>` : ''}${esc(sub)}</small>`;
     void b.offsetWidth; b.classList.add('show');
   }
   const FACES = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -1361,7 +1393,7 @@ const FX = (() => {
     diceT.push(setTimeout(() => { box.className = ''; }, ui.speed === 0 ? 1700 : 3000));
   }
   // 回合过场：撕一页日历，配当周史实（只是旁白，不影响规则）
-  function almanac(t){
+  function almanac(t, done){
     if (lsGet('wh-cal') === '0' || !WH.DATES[t-1]) return false;
     const st = g.st, [m, d] = WH.DATES[t-1].split('/').map(Number), cn = WH_CN, wk = '日一二三四五六'[new Date(1938, m-1, d).getDay()];
     const ev = HIST[t-1] || ['', ''], T = (D.turns || [])[t-1] || {}, last = WH.SCN(st) ? WH.SCN(st).last : 21;
@@ -1370,9 +1402,10 @@ const FX = (() => {
     el.innerHTML = `<div class="cal"><div class="ctop"><span>民国二十七年</span><span>第${cn(t)}回合</span></div><div class="cmo">${cn(m)} 月</div><div class="cday">${d}</div><div class="cwk">星期${wk}</div>`
       + `<div class="cft"><span>天气　${st.rain ? '雨' : '晴'}</span><span>${t === last ? '最后一回合' : `余${cn(last - t)}回合`}</span></div></div>`
       + `<div class="nar"><div class="nk">史 实 · 本 周 战 事</div><div class="nh">${esc(ev[0])}</div><div class="np">${esc(ev[1])}</div>`
-      + `<div class="nrow"><div>日方增援<b>${rein('J')}</b></div><div>中方增援<b>${rein('C')}</b></div><div>航空点<b>日 ${T.jair ?? '—'} · 中 ${T.cair ?? '—'}</b></div></div>`
+      + `<div class="nrow"><div>日方增援<b>${rein('J')}</b></div><div>中方增援<b>${rein('C')}</b></div><div>航空点<b>日 ${T.jair == null ? '—' : st.rain ? Math.floor(T.jair / 2) : T.jair} · 中 ${T.cair == null ? '—' : st.rain ? Math.floor(T.cair / 2) : T.cair}${st.rain ? '（雨天减半）' : ''}</b></div></div>`
       + `<div class="nskip">点击任意处继续</div></div>`;
-    el.className = 'show'; SND.play('turn'); clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, ui.speed === 0 ? 2600 : 4200);
+    el._close = () => { clearTimeout(el._t); if (!el.classList.contains('show')) return; el.className = ''; const d = el._done; el._done = null; d && d(); };
+    el._done = done || null; el.className = 'show'; SND.play('turn'); clearTimeout(el._t); el._t = setTimeout(el._close, ui.speed === 0 ? 2600 : 4200);
     return true;
   }
   // 每回合结束：一张电报体战报
@@ -1615,7 +1648,7 @@ function renderHand(){
   box.innerHTML = pop + `<div class="hn">${SIDE[s]}手牌 ${hand.length}　·　${SIDE[opp]}手牌 ${g.hand(opp).length}　·　牌堆 ${g.st.cards.deck[s].length}　·　点牌看详情</div><div class="cards">${hand.map(cardHTML).join('') || '<span class="mute">没有手牌</span>'}</div>`;
 }
 $('#tele').addEventListener('click', () => { $('#tele').className = ''; });
-$('#alm').addEventListener('click', () => { $('#alm').className = ''; });
+$('#alm').addEventListener('click', () => { const el = $('#alm'); if (el._close) el._close(); else el.className = ''; });
 $('#extra').addEventListener('click', () => { $('#extra').className = ''; });
 $('#hand').addEventListener('click', e => {
   const b = e.target.closest('[data-hand]'); if (b) { const a = actor(); if (a) onDo(b.dataset.hand, b.dataset.arg); return; }
@@ -1637,6 +1670,7 @@ function topbar(){
   const o = g.owner(), a = actor();
   const chip = $('#whoChip');
   if (st.result) { chip.className = 'chip'; chip.textContent = '对局结束'; }
+  else if (preGame()) { chip.className = 'chip'; chip.textContent = '未开局 · 等双方就绪'; }
   else if (!o) { chip.className = 'chip'; chip.textContent = '自动进行'; }
   else { chip.className = 'chip ' + o + (a ? ' me' : ''); chip.textContent = a ? `轮到你（${SIDE[o]}）` : (st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下` : `等${SIDE[o]}操作`); }
   const sc = WH.SCN(st); let tk = ''; for (let i = 1; i <= (sc ? sc.last : 21); i++) tk += `<i class="${i < st.turn ? 'done' : i === st.turn ? 'now' : ''}${i === st.turn && st.rain ? ' rain' : ''}"></i>`;
@@ -1714,10 +1748,14 @@ $('#zSup').onclick = () => { ui.sup = !ui.sup; $('#zSup').classList.toggle('on',
 document.addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,select,textarea')) return;
   if ((e.key === ' ' || e.key === 'Escape' || e.key === 'Enter') && $('#tg2').classList.contains('show')) { e.preventDefault(); TG.hide(); return; }
   if (e.key === 'Escape' && (ui.cardTgt || ui.cardSel)) { ui.cardTgt = null; ui.cardSel = null; render(); return; }
-  if (e.key === 'Escape') { if (!$('#refbox').hidden) { $('#refbox').hidden = true; return; } if (ui.pick || ui.pickZone) { ui.pick = null; ui.pickZone = null; unpickToast(); } clearSel(); render(); }
+  if (e.key === 'Escape') { if (!$('#statbox').hidden) { $('#statbox').hidden = true; return; } if (!$('#roombox').hidden && !preGame()) { closeRoom(); return; } if (!$('#refbox').hidden) { $('#refbox').hidden = true; return; } if (ui.pick || ui.pickZone) { ui.pick = null; ui.pickZone = null; unpickToast(); } clearSel(); render(); }
   else if ((e.key === 'n' || e.key === 'N') && g && actor()) nextUnit();
-  else if (e.key === '?' ) $('#refbox').hidden = !$('#refbox').hidden; });
-$('#btnRef').onclick = () => { $('#refbox').hidden = false; };
+  else if (e.key === '?' ) { if ($('#refbox').hidden) openRef(); else $('#refbox').hidden = true; } });
+// 速查按玩法显示：经典版不出增强版的两段，增强版、卡牌版不出经典版加强那一段
+function plainClassic(){ return !!g && g.st.ver === 'classic' && !(g.sup && g.sup()) && !(g.enh && g.enh()); }
+function openRef(){ const inGame = !!g && $('#lobby').hidden, c0 = inGame ? plainClassic() : $('#verSel').value === 'classic0', enh = inGame ? g.st.ver === 'classic' && !c0 : $('#verSel').value === 'classic';
+  $('#refbox').classList.toggle('noenh', !enh); $('#refbox').classList.toggle('noc0', !c0); $('#refbox').hidden = false; }
+$('#btnRef').onclick = openRef;
 $('#refbox').addEventListener('click', e => { if (e.target.id === 'refbox' || e.target.closest('[data-close]')) $('#refbox').hidden = true; });
 
 function hoverInfo(h){
@@ -1892,7 +1930,7 @@ function startLocal(mode, opts){
   sess = {mode, sides: mode === 'ai' ? [opts.side] : ['J','C']};
   const ctrl = mode === 'ai' ? {[opts.side]:'human', [WH.other(opts.side)]:'ai'} : {J:'human', C:'human'};
   const style = {J:'normal', C:'normal'}; if (mode === 'ai') style[WH.other(opts.side)] = opts.style;
-  FX.reset(); ui.fogSide = null; ui.ghost = {}; ui.ctlMem = null; makeGame(WH.Game.create({ctrl, style, scen: $('#scenSel').value || undefined, ver: $('#verSel').value, fog: fogPick(), opts: window.__whOpts || undefined}).st);   // __whOpts：测试旧增强规则（火力表/将领）用 ui.seen = 0;
+  FX.reset(); TG.reset(); ui.fogSide = null; ui.ghost = {}; ui.ctlMem = null; makeGame(WH.Game.create({ctrl, style, scen: $('#scenSel').value || undefined, ver: $('#verSel').value, fog: fogPick(), opts: window.__whOpts || undefined}).st);   // __whOpts：测试旧增强规则（火力表/将领）用 ui.seen = 0;
   enterGame(); FX.almanac(g.st.turn);
 }
 function focusFront(){ fit(); const [x,y] = center('3124'); const w = geo.w/3; const r = svg.getBoundingClientRect(); setView({x:x-w/2, y:y-w*r.height/r.width/2, w, h:w*r.height/r.width});
@@ -1910,7 +1948,7 @@ async function openOnline(gid){
   // 认座位；空座位自动坐下
   let sides = ['J','C'].filter(s => seats[s] === myId);
   if (!sides.length) { const free = ['J','C'].find(s => !seats[s]); if (free) { seats[free] = myId; await db.doc('wh_games/' + gid).update({seats}); sides = [free]; } }
-  sess = {mode:'online', sides, gid, name:m.name}; FX.reset();
+  sess = {mode:'online', sides, gid, name:m.name}; FX.reset(); TG.reset();
   lsSet('wh-online-last', gid);
   makeGame(m.state); ui.synced = JSON.stringify(Object.assign({}, m.state, {sync: 0}));
   $('#lobby').hidden = true; $('#btnClose').hidden = false; ui.tab = 'act'; tabs(); focusFront(); render();
@@ -2047,6 +2085,7 @@ function onDo(k, arg){
   if (k === 'logf') { ui.logF = arg || ''; renderPane(); return; }
   if (k === 'loggo') { if (isHex(arg)) { frameHexes([arg], {zoomIn: 5}); FX.ripple(arg); } return; }
   if (k === 'tgshow') { TG.show(+arg); return; }
+  if (k === 'roombox') { openRoom(); return; }
   if (k === 'react') { SND.play(arg ? 'card' : 'click'); return act(() => g.doReact(a, arg || null)); }
   if (k === 'play') { const c = WH.CARDS[WH.cbase(arg)]; if (c.target) { ui.cardTgt = arg; ui.cardSel = null; toast(`点地图上的${c.target === 'J' ? '日军' : '己方'}部队作为【${c.name}】的目标（Esc 取消）`); render(); return; } ui.cardSel = null; SND.play('card'); return act(() => g.doPlay(a, arg)); }
   if (k === 'aircard') { ui.cardSel = null; SND.play('card'); return act(() => g.doAirCard(a, arg)); }
@@ -2089,6 +2128,11 @@ const HELP = {
   'J-combat': '红色虚线框是能打的中方格。点一个，勾选参战部队和支援，看比例后掷骰。比例低于1:2不能打。紫色虚线框能炮击或轰炸：先打乱守军（防御减半），再进攻更划算。炮兵、舰炮也可以直接把火力加到进攻力上，二选一。',
   'C-combat': '红色虚线框是能打的日军格。点一个，勾选参战部队，看比例后掷骰。已反应的军不能进攻。炮兵团可以支援进攻，或炮击相邻日军把它打乱（下回合不能动）。',
 };
+// 经典版（不带增强规则）：不提炮击、轰炸、炮兵团
+const HELP0 = {
+  'J-combat': '红色虚线框是能打的中方格。点一个，勾选参战部队和支援（飞机、重炮、战车、舰炮），看比例后掷骰。比例低于1:2不能打。',
+  'C-combat': '红色虚线框是能打的日军格。点一个，勾选参战部队，看比例后掷骰。反应过的军不能进攻。',
+};
 const HELP3 = {
   'C-act': '调令还能下反击令、破坏道路、指定预备队（见下）。没用完的调令留到本回合结束，反击令和跨江铁路调动还要用。司令部半径外的军激活多花1张（淡蓝底色是指挥范围）。',
   'C-react': '机动预备队用全部移动力反应，不占2个军的名额。张发奎、李品仙的技能可以在这里先打一仗。',
@@ -2115,14 +2159,15 @@ function paneAct(){
   const st = g.st, a = actor(), o = g.owner(), k = WH.phaseKind(g.ph);
   let h = '';
   if (st.result) return endHTML();
-  const who = !o ? '自动进行中' : a ? `轮到你：${SIDE[o]}` : st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下……` : `等待${SIDE[o]}${sess.mode==='online' || sess.mode==='ws' ? '（对手）' : ''}操作`;
+  const who = preGame() ? '还没开局：双方都点「准备好了」才开始' : !o ? '自动进行中' : a ? `轮到你：${SIDE[o]}` : st.ctrl[o] === 'ai' ? `电脑（${SIDE[o]}）在下……` : `等待${SIDE[o]}${sess.mode==='online' || sess.mode==='ws' ? '（对手）' : ''}操作`;
   const wk = st.turn + g.ph + !!a, fresh = ui._who !== wk; ui._who = wk;
   const flag = o === 'C' ? FLAG_C : o === 'J' ? FLAG_J : '';
   h += `<div class="who ${o||''}${a?' me':''}${fresh?' new':''}" data-stamp="${o ? SIDE[o] : '公共'}">${flag}<b>${esc(phaseLabel(g.ph))}</b><div>${esc(who)}</div></div>`;
+  if (preGame()) h += '<div class="row" style="margin:6px 0 10px"><button class="p" data-do="roombox">打开房间面板</button></div>';
   if (st.pending && a) h += pendingHTML(a);
   else if (st.pending) h += `<p class="mute">${st.pending.kind === 'react' ? '对方在考虑要不要打反应卡' : st.pending.kind === 'loss' ? '对方正在挑选扣步的算子' : st.pending.kind === 'hold' ? '守方正在决定坚守还是撤退' : '攻方正在决定是否推进'}</p>`;
   else if (a) {
-    { const SPm = g.sup && g.sup(), H1 = SPm && HELPS[k] || HELP[k], H3 = SPm ? HELP3S[k] : HELP3[k];
+    { const SPm = g.sup && g.sup(), H1 = SPm && HELPS[k] || plainClassic() && HELP0[k] || HELP[k], H3 = SPm ? HELP3S[k] : HELP3[k];
       if (H1) h += `<details class="help"${st.turn === 1 ? ' open' : ''}><summary>这一阶段怎么做</summary><p class="mute">${esc(H1)}${H3 && ((g.ord && g.ord()) || (g.lead && g.lead())) ? ' ' + esc(H3) : ''}</p></details>`; }
     if (k === 'J-res') h += resHTML();
     if (k === 'C-act') h += actHTML();
@@ -2139,13 +2184,15 @@ function paneAct(){
   const su = ui.sel ? g.unit(ui.sel) : ui.selSup ? g.unit(ui.selSup) : null;
   if (su) { h += `<h3>选中</h3>` + ucardHTML(su);
     if (a && su.kind === 'unit' && su.side === a && /move|react/.test(k) && !Object.keys(ui.opts).length) { const w = whyStuck(su); if (w) h += `<p class="why">走不了：${esc(w)}</p>`; }
+    if (a === 'C' && su.side === 'C' && su.kind === 'unit' && k === 'C-react' && !su.reacted && Object.keys(ui.opts).length) h += '<p class="why">这支部队反应后，本回合不能再移动，也不能进攻。</p>';
+    else if (su.side === 'C' && su.reacted && mySide() !== 'J') h += '<p class="why">已反应：本回合不能再移动，也不能进攻。</p>';
     if (a && su.kind === 'unit') {
       const so = g.splitOptions(su), mo = g.mergeOptions(su);
       if (so.length || mo.length) h += '<div class="row" style="margin:-4px 0 8px">' + so.map(([k, t]) => `<button data-do="split" data-arg="${k}">${esc(t)}</button>`).join('')
         + mo.map(id => `<button data-do="merge" data-arg="${esc(id)}">并回：${esc(short(g.unit(id).name))}</button>`).join('') + '</div>';
       else if (su.side === a && (su.size === 'XX' || su.size === 'XXX') && /move/.test(k)) h += '<p class="mute" style="margin-top:-4px">拆分只能在部队还没动、没打过时进行，格里最多3个算子。</p>';
     } }
-  h += `<h3>本回合</h3><table><tr><th>${g.sup && g.sup() ? '可用飞机' : '航空点'}</th><td>日方 ${st.air.J} · 中方 ${st.air.C}</td></tr><tr><th>江段</th><td>已打通第${[...g.segs_open()].join('、')}段</td></tr><tr><th>江上运输</th><td>还剩${st.river_cap}步${g.sup && g.sup() ? '' : ' · 舰炮' + st.fleets_free + '次'}</td></tr>${st.recon || (st.icpt && (mySide() === 'C' || !st.icpt.n)) ? `<tr><th>空中</th><td>${st.recon ? '日机侦察' + esc(locName(st.reconC)) : ''}${st.recon && st.icpt && (mySide() === 'C' || !st.icpt.n) ? ' · ' : ''}${st.icpt && (mySide() === 'C' || !st.icpt.n) ? '志愿队巡逻' + esc(locName(st.icpt.h)) + (st.icpt.n ? '' : '（已出击）') : ''}</td></tr>` : ''}</table>`;
+  h += `<h3>本回合</h3><table><tr><th>${g.sup && g.sup() ? '可用飞机' : '航空点'}</th><td>${airNow(k)}</td></tr><tr><th>江段</th><td>已打通第${[...g.segs_open()].join('、')}段</td></tr><tr><th>江上运输</th><td>还剩${st.river_cap}步${g.sup && g.sup() ? '' : ' · 舰炮' + st.fleets_free + '次'}</td></tr>${st.recon || (st.icpt && (mySide() === 'C' || !st.icpt.n)) ? `<tr><th>空中</th><td>${st.recon ? '日机侦察' + esc(locName(st.reconC)) : ''}${st.recon && st.icpt && (mySide() === 'C' || !st.icpt.n) ? ' · ' : ''}${st.icpt && (mySide() === 'C' || !st.icpt.n) ? '志愿队巡逻' + esc(locName(st.icpt.h)) + (st.icpt.n ? '' : '（已出击）') : ''}</td></tr>` : ''}</table>`;
   if (sess.mode !== 'online' && sess.mode === 'ai') h += `<div class="row" style="margin-top:8px"><label>电脑速度 <select id="speedSel"><option value="900"${ui.speed==900?' selected':''}>慢</option><option value="450"${ui.speed==450?' selected':''}>中</option><option value="120"${ui.speed==120?' selected':''}>快</option><option value="0"${ui.speed==0?' selected':''}>立刻</option></select></label></div>`;
   return h;
 }
@@ -2217,8 +2264,13 @@ function jSkillHTML(army, combat){
   if (hqs.length) rows.push(`<div class="mute" style="margin:4px 0">司令部跟着部队走：点司令部，再点${WH.HQ_R}格内的本军部队（每回合1次）。</div><div class="list">` + hqs.map(u => itemHTML(u)).join('') + '</div>');
   return rows.length ? '<h3>将领</h3>' + rows.join('') : '';
 }
+// 航空点在“支援分配”才发：之前的阶段（预备、调令）显示本回合将要发的数，不显示上回合剩的
+function airNow(k){ const st = g.st;
+  if (!['start', 'J-res', 'C-act'].includes(k) || (g.sup && g.sup()) || st.cards) return `日方 ${st.air.J} · 中方 ${st.air.C}`;
+  let j = st.turn <= 8 ? 3 : 4, c = st.turn <= 8 ? 1 : (st.turn % 2 ? 1 : 0); if (st.rain) { j = Math.floor(j / 2); c = Math.floor(c / 2); }
+  return `日方 ${j} · 中方 ${c} <span class="mute">${st.rain ? '雨天减半，' : ''}日方移动前到位</span>`; }
 function reactHTML(a){
-  const st = g.st; let h = `<p>本次已反应 <b>${st.reactN}</b> / 2</p>`;
+  const st = g.st; let h = `<p>本次已反应 <b>${st.reactN}</b> / 2</p><p class="mute" style="margin-top:-4px">反应过的军算子上有「反」字，这一回合不能再移动，也不能进攻。要留着反击的部队先别动。</p>`;
   const r = st.resv && g.unit(st.resv); if (r && isHex(r.loc)) h += `<p>机动预备队：<b>${esc(short(r.name))}</b>${r.reacted ? '（已出动）' : '：用全部移动力反应，不占名额'}</p>`;
   const rx = g.rxTargets ? g.rxTargets() : new Map();
   if (rx.size) h += `<h3>先发制人</h3><p class="mute">${[...new Set(rx.values())].map(v => v === 'cland' ? '张发奎·反登陆：相邻部队可以先打刚登陆的日军；打出守方损失，登陆部队本回合不能进攻。' : '李品仙·攻势区：攻势部队和同格部队可以先打相邻日军；打出守方损失或撤退，那支日军下回合断补给。').join('')}</p>` + combatHTML(a);
@@ -2558,7 +2610,7 @@ function endPoster(){
 
 /* ---------- 开始页 ---------- */
 async function showLobby(){
-  if (sess && sess.mode === 'ws') { netClose(); $('#online').textContent = ''; if (location.search) history.replaceState(null, '', location.pathname); }
+  if (sess && sess.mode === 'ws') { netClose(); $('#online').textContent = ''; $('#online').classList.remove('rm'); closeRoom(); stopAlert(); if (location.search) history.replaceState(null, '', location.pathname); }
   $('#lobby').hidden = false; goScr('title');
   let r = '';
   for (const [m, label] of [['ai','AI模式'],['hot','同一台电脑']]) {
@@ -2571,11 +2623,11 @@ async function showLobby(){
 $('#resume').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.drop) { if (twice('drop' + b.dataset.drop, '删除这个存档')) { lsDel('wh-play-' + b.dataset.drop); showLobby(); } return; }
-  const o = JSON.parse(lsGet('wh-play-' + b.dataset.resume)); sess = o.sess; FX.reset(); makeGame(o.st); enterGame();
+  const o = JSON.parse(lsGet('wh-play-' + b.dataset.resume)); sess = o.sess; FX.reset(); TG.reset(); makeGame(o.st); enterGame();
 };
 async function listOnline(){
   if (SRV) {
-    $('#btnVsOnline').disabled = false;
+    $('#btnVsOnline').disabled = false; $('#btnStats').hidden = false;
     $('#lobbyMode').innerHTML = '新建对局会得到一个6位房间码和邀请链接，发给对手即可。也可以输入对手给你的房间码：';
     const codes = myRooms(), infos = await Promise.all(codes.map(c => fetch('/api/rooms/' + c).then(r => r.ok ? r.json() : null).catch(() => null)));
     const seat = (i, s) => i.seats[s] ? (i.seats[s].name || '有人') + (i.seats[s].online ? '（在线）' : '') : '空';
@@ -2637,7 +2689,7 @@ $('#lobby').addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
   if (go) { const k = go.dataset.go; SND.play('select');
     if (k === 'set') return openSheet('#sheetSet'); if (k === 'snd') return openSheet('#sheetSnd'); if (k === 'pst') return openSheet('#sheetPst');
-    if (k === 'ref') { $('#refbox').hidden = false; return; }
+    if (k === 'ref') { openRef(); return; }
     return goScr(k); }
   const sc = e.target.closest('.sc[data-scn]');
   if (sc) { if (!locked('scen')) { pickOpt('#scenSel', 'scn', sc.dataset.scn); lsSet('wh-scn', sc.dataset.scn); } SND.play('card'); return goScr('setup'); }
@@ -2717,15 +2769,15 @@ async function srvJoin(code, fresh){
   if (!me.token && !net.want && !fresh) toast('两个座位都有人了，你进去观战');
   rememberRoom(code);
   if (location.search !== '?room=' + code) history.replaceState(null, '', '?room=' + code);
-  netClose(); net.code = code; net.token = me.token || ''; net.tries = 0; net.first = true;
+  netClose(); net.code = code; net.token = me.token || ''; net.tries = 0; net.first = true; net.info = null; net.roomShown = false; ALERT.last = ''; closeRoom();
   sess = {mode: 'ws', sides: me.side && me.token ? [me.side] : [], code};
   netOpen();
 }
 function netOpen(){
   const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/rooms/' + net.code + '/ws');
   net.ws = ws; netStatus('正在连接房间……');
-  ws.onopen = () => { net.tries = 0; net.up = true; ws.send(JSON.stringify({t: 'hello', token: net.token, want: net.want, name: lsGet('wh-name') || ''}));
-    net.pong = Date.now(); clearInterval(net.ping); net.ping = setInterval(() => { if (ws.readyState === 1) ws.send('{"t":"ping"}'); if (Date.now() - net.pong > 70000) { try { ws.close(); } catch(e) {} ws.onclose(); } }, 25000); };
+  ws.onopen = () => { net.tries = 0; net.up = true; ws.send(JSON.stringify({t: 'hello', v: 2, token: net.token, want: net.want, name: lsGet('wh-name') || ''}));
+    net.pong = Date.now(); clearInterval(net.ping); net.ping = setInterval(() => { if (ws.readyState === 1) ws.send('{"t":"ping"}'); if (Date.now() - net.pong > 40000) { try { ws.close(); } catch(e) {} ws.onclose(); } }, 15000); };   // 每15秒一次心跳；40秒没回音就当断了，重连
   ws.onmessage = e => { net.pong = Date.now(); let m; try { m = JSON.parse(e.data); } catch(x) { return; } netMsg(m); };
   ws.onclose = () => { if (net.ws !== ws || ws._gone) return; ws._gone = true; net.up = false; clearInterval(net.ping);
     const wait = Math.min(10000, 800 * 2 ** net.tries++); netStatus(`连接断开，${Math.round(wait/1000)}秒后重连……`); clearTimeout(net.timer); net.timer = setTimeout(netOpen, wait); };
@@ -2733,24 +2785,122 @@ function netOpen(){
 function netClose(){ clearTimeout(net.timer); clearInterval(net.ping); const ws = net.ws; net.ws = null; if (ws) try { ws.close(); } catch(e) {} }
 function netSend(o){ if (net.ws && net.ws.readyState === 1) { net.ws.send(JSON.stringify(o)); return true; } toast('还没连上房间，稍等再试'); return false; }
 function netMsg(m){
-  if (m.t === 'welcome') { if (m.token) { net.token = m.token; lsSet(roomKey(m.code), JSON.stringify({token: m.token, side: m.side})); } sess.sides = m.side ? [m.side] : []; net.want = ''; return; }
+  if (m.t === 'welcome') {
+    if (m.token) { net.token = m.token; lsSet(roomKey(m.code), JSON.stringify({token: m.token, side: m.side})); }
+    else if (net.token) { lsDel(roomKey(m.code)); net.token = ''; toast('这个座位链接已经失效，你现在是观战'); }   // 座位链接里的口令对不上
+    sess.sides = m.side ? [m.side] : []; net.want = ''; return; }
   if (m.t === 'err') { toast(m.msg); SND.play('error'); return; }
-  if (m.t === 'room') { net.info = m.info; netStatus(); return; }
+  if (m.t === 'room') { const was = net.info; net.info = m.info; net.skew = m.info.now ? Date.now() - m.info.now : 0; netStatus(); roomSync(was); return; }
   if (m.t === 'state') {
     net.undo = !!m.undo; const sel = ui.sel, seen = ui.seen, first = net.first || !g;
     makeGame(m.st); ui.seen = first ? m.st.log.length : Math.min(seen, m.st.log.length);
-    if (first) { net.first = false; FX.reset(); $('#lobby').hidden = true; $('#endbox').hidden = true; $('#btnClose').hidden = false; ui.tab = 'act'; tabs(); focusFront(); }
+    if (first) { net.first = false; FX.reset(); TG.reset(); $('#lobby').hidden = true; $('#endbox').hidden = true; $('#btnClose').hidden = false; ui.tab = 'act'; tabs(); focusFront(); }
     showNewLog(); if (sel && g.unit(sel)) selectUnit(sel); render();
     if (g.st.result) showEnd();
+    turnAlert();
   }
 }
 function netStatus(t){
   const el = $('#online'); if (!el) return;
   if (t) { el.textContent = t; return; }
   const i = net.info; if (!i) return;
-  const me = sess.sides[0], opp = me ? WH.other(me) : null, seat = s => i.seats[s] ? (i.seats[s].online ? '在线' : '离线') : '空位';
-  el.textContent = `房间 ${i.code}` + (me ? ` · 对手${SIDE[opp]}：${seat(opp)}` : ' · 观战中') + (i.watchers ? ` · ${i.watchers}人观战` : '');
+  const me = sess.sides[0], opp = me ? WH.other(me) : null;
+  el.classList.add('rm');
+  const on = i.seats[opp] && i.seats[opp].name;
+  el.textContent = `房间 ${i.code}` + (me ? ` · 对手${SIDE[opp]}${on ? '（' + on + '）' : ''}：${seatText(i, opp)}` : ' · 观战中') + (i.watchers ? ` · ${i.watchers}人观战` : '') + (i.started === false ? ' · 未开局' : '');
 }
+/* ---- 房间面板：房间号、邀请链接、座位和就绪、昵称、座位链接、通知开关 ---- */
+function roomLink(seat){ return location.origin + location.pathname + '?room=' + net.code + (seat && net.token ? '&seat=' + net.token : ''); }
+function agoText(ms){ const m = Math.floor((Date.now() - (net.skew || 0) - ms) / 60000); return m < 1 ? '刚刚离线' : m < 60 ? `离线${m}分钟` : m < 1440 ? `离线${Math.floor(m / 60)}小时` : `离线${Math.floor(m / 1440)}天`; }
+function seatText(i, s){ const x = i.seats[s]; return !x ? '空位' : x.online ? '在线' : x.off ? agoText(x.off) : '离线'; }
+function roomHTML(){
+  const i = net.info; if (!i) return '<p>正在连接房间……</p>';
+  const me = sess.sides[0] || null, pre = i.started === false, verN = i.rules === 'classic' ? (i.enh === false ? '经典版' : '增强版') : '卡牌版';
+  const row = s => { const x = i.seats[s], mine = me === s;
+    return `<div class="seat${mine ? ' me' : ''}"><b>${SIDE[s]}</b><span>${x ? esc(x.name || (mine ? '你' : '对手')) + (mine && x.name ? '（你）' : '') : '<span class="mute">空位，等对手进来</span>'}</span><span class="st${x && x.online ? ' on' : ''}">${x ? seatText(i, s) : ''}</span><span class="st${pre && x && i.ready[s] ? ' rd' : ''}">${pre && x ? (i.ready[s] ? '已就绪' : '未就绪') : ''}</span></div>`; };
+  let h = `<div class="tghead">联机房间 · ${verN} · ${i.scen ? '马当—九江短剧本' : '武汉会战全役'}</div>`;
+  h += `<div class="codeRow"><div><div class="mute">房间号</div><div class="code">${esc(i.code)}</div></div><span class="grow"></span><button class="p" data-rm="copy">复制邀请链接</button></div>`;
+  h += '<p class="mute" style="margin:8px 0 0">把邀请链接或房间号发给对手，对方打开就能入座；之后再进来的人是观战。</p>';
+  h += `<h3>座位</h3>${row('J')}${row('C')}${i.watchers ? `<p class="mute" style="margin:6px 0 0">另有${i.watchers}人观战</p>` : ''}`;
+  if (me) h += `<div class="row" style="margin-top:12px"><label>你的昵称 <input type="text" id="rmName" maxlength="12" value="${esc(lsGet('wh-name') || '')}" placeholder="比如：老曹" style="width:140px"></label><button data-rm="name">保存</button><span class="mute">对手和对局记录里会看到</span></div>`;
+  if (pre) h += me ? `<div class="row" style="margin-top:14px"><button class="p big" data-rm="ready">${i.ready[me] ? '取消准备' : '我准备好了'}</button><span class="mute">${!i.seats.J || !i.seats.C ? '对手还没入座。可以先点准备，对手到了点准备就开局。' : i.ready[me] ? '等对手点「准备好了」。' : '双方都准备好就开局，日方先走。'}</span></div>`
+    : '<p style="margin-top:12px">你在观战。双方就绪后开局。</p>';
+  else h += `<p class="mute" style="margin-top:12px">对局进行中：第${i.turn}回合${i.over ? '（已结束）' : i.owner ? '，轮到' + SIDE[i.owner] : ''}。</p>`;
+  if (me) h += `<div class="row" style="margin-top:10px"><label class="ck"><input type="checkbox" id="rmNotify"${lsGet('wh-notify') === '1' && window.Notification && Notification.permission === 'granted' ? ' checked' : ''}>轮到我时发浏览器通知</label><span class="mute">不开也会闪标签页标题「轮到你」</span></div>`;
+  if (me) h += `<details class="help" style="margin-top:12px"><summary>换一台电脑或换浏览器接着下</summary><p class="mute">座位记在这个浏览器里。要在别处接着下，复制「我的座位链接」，在那边打开就坐回${SIDE[me]}的座位。<b>这个链接就是你的座位钥匙，不要发给别人。</b>自己一个人试玩两边，请用另一个浏览器或无痕窗口打开邀请链接（同一个浏览器的两个标签页是同一个座位）。</p><div class="row"><button data-rm="seat">复制我的座位链接</button></div></details>`;
+  h += `<div class="row" style="margin-top:14px"><button data-rm="lobby">回大厅</button><span class="grow"></span><button data-rm="close">${pre ? '先看看地图' : '关闭'}</button></div>`;
+  return h;
+}
+function renderRoom(){ const box = $('#roomcard'), inp = $('#rmName'), keep = inp ? {v: inp.value, f: document.activeElement === inp, a: inp.selectionStart} : null, open = !!box.querySelector('details[open]');
+  box.innerHTML = roomHTML();
+  if (keep && $('#rmName')) { const n = $('#rmName'); n.value = keep.v; if (keep.f) { n.focus(); try { n.setSelectionRange(keep.a, keep.a); } catch(e) {} } }
+  if (open && box.querySelector('details')) box.querySelector('details').open = true; }
+function openRoom(){ if (!sess || sess.mode !== 'ws') return; renderRoom(); $('#roombox').hidden = false; }
+function closeRoom(){ $('#roombox').hidden = true; }
+// 房间信息变了：开局前自动弹面板；双方就绪后收起并开局；对手进出给一句提示
+function roomSync(was){
+  const i = net.info, me = sess.sides[0], opp = me ? WH.other(me) : null;
+  if (i.started === false && !net.roomShown) { net.roomShown = true; openRoom(); }
+  else if (!$('#roombox').hidden) renderRoom();
+  if (was && was.started === false && i.started !== false) { closeRoom(); toast('双方就绪，开局！日方先走。'); SND.play('turn'); render(); turnAlert(); }
+  if (was && opp) { const a = was.seats[opp], b = i.seats[opp];
+    if (!a && b) { toast(`对手（${SIDE[opp]}）入座了`); SND.play('phase'); }
+    else if (a && b && a.online && !b.online) toast(`对手（${SIDE[opp]}）掉线了，等对方重连`);
+    else if (a && b && !a.online && b.online) toast(`对手（${SIDE[opp]}）回来了`); }
+  if (g && (!was || was.started !== i.started)) render();
+}
+async function copyText(u, okMsg){ try { await navigator.clipboard.writeText(u); toast(okMsg); } catch(x) { toast(u); } }
+$('#roombox').addEventListener('click', e => {
+  if (e.target.id === 'roombox') { if (!preGame()) closeRoom(); return; }
+  const b = e.target.closest('[data-rm]'); if (!b) return; const k = b.dataset.rm, i = net.info, me = sess.sides[0];
+  if (k === 'copy') copyText(roomLink(false), '邀请链接已复制，发给对手');
+  else if (k === 'seat') copyText(roomLink(true), '座位链接已复制：只给自己用，不要发给别人');
+  else if (k === 'name') { const v = $('#rmName').value.trim().slice(0, 12); lsSet('wh-name', v); if (netSend({t: 'name', name: v})) toast(v ? '昵称已保存：' + v : '昵称已清空'); }
+  else if (k === 'ready') { if (i && me) netSend({t: 'ready', on: !i.ready[me]}); }
+  else if (k === 'lobby') { closeRoom(); showLobby(); }
+  else if (k === 'close') closeRoom();
+});
+$('#roombox').addEventListener('change', e => { if (e.target.id !== 'rmNotify') return;
+  if (!e.target.checked) { lsSet('wh-notify', '0'); return; }
+  if (!window.Notification) { toast('这个浏览器不支持通知；标签页标题仍会闪「轮到你」'); e.target.checked = false; return; }
+  Notification.requestPermission().then(p => { lsSet('wh-notify', p === 'granted' ? '1' : '0'); if (p !== 'granted') toast('浏览器没有允许通知；标签页标题仍会闪「轮到你」'); renderRoom(); }); });
+$('#online').addEventListener('click', () => { if (sess && sess.mode === 'ws' && net.info) openRoom(); });
+setInterval(() => { if (sess && sess.mode === 'ws' && net.info) { netStatus(); if (!$('#roombox').hidden) renderRoom(); } }, 30000);   // 离线时长每半分钟刷新
+/* ---- 轮到你提醒：人不在这个标签页时，标题闪「轮到你」，开了通知的再弹一条 ---- */
+const ALERT = {timer: 0, title: document.title, last: ''};
+function stopAlert(){ if (ALERT.timer) { clearInterval(ALERT.timer); ALERT.timer = 0; } if (document.title !== ALERT.title) document.title = ALERT.title; }
+function turnAlert(){
+  if (!sess || sess.mode !== 'ws' || !g) return;
+  const a = actor(), key = a ? [g.st.turn, g.ph, g.st.pending ? g.st.pending.kind : ''].join('|') : '';
+  if (!a) { ALERT.last = ''; stopAlert(); return; }
+  if (key === ALERT.last) return; ALERT.last = key;
+  if (!document.hidden && document.hasFocus()) return;
+  let f = 0; clearInterval(ALERT.timer); document.title = '【轮到你】' + ALERT.title; ALERT.timer = setInterval(() => { document.title = (++f % 2 ? '（第' + g.st.turn + '回合）' : '【轮到你】') + ALERT.title; }, 1000);
+  if (lsGet('wh-notify') === '1' && window.Notification && Notification.permission === 'granted') { try { const n = new Notification('投鞭断流：轮到你了', {body: `房间 ${net.code} · 第${g.st.turn}回合 · ${phaseLabel(g.ph)}`, tag: 'wh-turn'}); n.onclick = () => { window.focus(); n.close(); }; } catch(e) {} }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) stopAlert(); }); window.addEventListener('focus', stopAlert);
+/* ---- 对局记录：服务器在每局结束时自动记一条（只有昵称和战果） ---- */
+const HIST_T = {'马当': 3, '湖口': 4, '九江': 7, '田家镇': 16, '信阳': 18, '武汉': 20};
+function statsHTML(L){
+  const head = '<div class="tghead">对局记录 · 联机真人对局</div>';
+  if (!L.length) return head + '<p>还没有打完的联机对局。每局打到分出胜负，服务器会自动记下战果（谁赢、分数、各要地失守回合、双方损失和进攻次数、用时），只记昵称。</p><div class="row" style="margin-top:10px"><span class="grow"></span><button class="p" data-close>知道了</button></div>';
+  const n = L.length, w = L.filter(r => /^J/.test(r.band)).length, c = L.filter(r => /^C/.test(r.band)).length, avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '—';
+  const ev = k => { const a = L.map(r => r.events && r.events[k]).filter(Boolean); return a.length ? `第${avg(a)}回合 <small>${a.length}/${n}局，史实第${HIST_T[k]}</small>` : `<small>还没丢过，史实第${HIST_T[k]}</small>`; };
+  const day = t => { const d = new Date(t); return `${d.getMonth() + 1}月${d.getDate()}日`; }, nm = (r, s) => esc((r.names && r.names[s]) || '—');
+  const ptx = p => p ? `地点${p.loc} 歼敌${p.closs} 日损${p.jloss} 预备${p.res}${p.wuhan ? ' 武汉' + p.wuhan : ''}` : '';
+  const evs = r => Object.entries(r.events || {}).filter(([k]) => HIST_T[k]).sort((a, b) => a[1] - b[1]).map(([k, t]) => `${esc(k)}${t}`).join(' ') || '—';
+  return head + `<div class="sumrow"><div>已记录<b>${n} 局</b></div><div>日方胜<b>${w}</b></div><div>平局<b>${n - w - c}</b></div><div>中方胜<b>${c}</b></div></div>`
+    + `<div class="sumrow"><div>平均进攻次数<b>日 ${avg(L.map(r => r.atk ? r.atk.J : 0))} · 中 ${avg(L.map(r => r.atk ? r.atk.C : 0))}</b></div><div>平均损失（步）<b>日 ${avg(L.map(r => r.lossJ))} · 中 ${avg(L.map(r => r.lossC))}</b></div><div>平均用时（分钟）<b>日 ${avg(L.filter(r => r.mins).map(r => r.mins.J))} · 中 ${avg(L.filter(r => r.mins).map(r => r.mins.C))}</b></div><div>平均分数（日方）<b>${avg(L.filter(r => r.vp != null).map(r => r.vp))}</b></div></div>`
+    + `<p class="mute" style="margin:8px 0 2px">要地平均失守回合：${['马当', '湖口', '九江', '田家镇', '信阳', '武汉'].map(k => `${k} ${ev(k)}`).join('　')}</p>`
+    + `<table><tr><th>日期</th><th>日方 对 中方</th><th>结果</th><th>分数</th><th>失守回合</th><th>损失 日/中</th><th>进攻 日/中</th><th>用时 日/中</th></tr>`
+    + L.map(r => `<tr><td>${day(r.at)}<br><small>${esc(r.code || '')}</small></td><td>${nm(r, 'J')} 对 ${nm(r, 'C')}</td><td><b>${esc(WH.bandText(r.band || '') || r.band || '—')}</b><br><small>第${r.turn}回合${r.sudden ? ' · 突然胜利' : ''}</small></td><td><b>${r.vp ?? '—'}</b><br><small>${ptx(r.parts)}</small></td><td><small>${evs(r)}</small></td><td>${r.lossJ} / ${r.lossC}</td><td>${r.atk ? r.atk.J + ' / ' + r.atk.C : '—'}</td><td>${r.mins ? r.mins.J + ' / ' + r.mins.C + ' 分' : '—'}</td></tr>`).join('')
+    + '</table><div class="row" style="margin-top:12px"><span class="mute">每局结束自动记录，最多显示最近300局。</span><span class="grow"></span><button class="p" data-close>关闭</button></div>';
+}
+async function openStats(){ $('#statcard').innerHTML = '<p>正在读取对局记录……</p>'; $('#statbox').hidden = false;
+  const r = await fetch('/api/stats').then(r => r.json()).catch(() => null);
+  $('#statcard').innerHTML = r && Array.isArray(r.games) ? statsHTML(r.games) : '<p>读不到对局记录，稍后再试。</p><div class="row"><button class="p" data-close>关闭</button></div>'; }
+$('#btnStats').onclick = openStats;
+$('#statbox').addEventListener('click', e => { if (e.target.id === 'statbox' || e.target.closest('[data-close]')) $('#statbox').hidden = true; });
 // 联机时引擎的操作改成发给服务器，由服务器结算后把新局面推回来
 function wsWrap(gm){ for (const op of WS_OPS) gm[op] = (side, ...args) => { netSend({t: 'cmd', op, args, id: ++net.n}); return null; }; }
 /* ---------- 启动 ---------- */
@@ -2772,7 +2922,10 @@ async function boot(){
   SRV = !!window.WH_SERVER;   // 联机服务器部署时由 online/build.mjs 注入
   if (SRV) lockUI(await fetch('/api/ping').then(r => r.json()).then(p => p.lock).catch(() => null));   // 服务器限定的玩法（online/src/lock.js）
   await showLobby();
-  const rq = new URLSearchParams(location.search).get('room'); if (SRV && rq) srvJoin(rq);
+  const qs = new URLSearchParams(location.search), rq = qs.get('room'), sq = qs.get('seat');
+  if (SRV && rq) {   // ?room=房间号 直接进房间；带 &seat=口令 的是“我的座位链接”：记下口令，坐回原来的座位（进房后地址栏里的口令会去掉）
+    if (sq && /^[0-9a-f]{36}$/.test(sq)) lsSet(roomKey(rq.trim().toUpperCase()), JSON.stringify({token: sq}));
+    srvJoin(rq); }
 }
 /* ===================== 群测完善（12-11）：战斗详报卡、回合电报、战报栏、大白话 =====================
    只改显示，不碰规则引擎。 */
@@ -2795,10 +2948,15 @@ function plain(t){
     .replace(CMB_RE, (m, s, p, A, Dv, c0, c1, d, r) => `${s === '日方' ? '日军' : '国军'}进攻${p}：${A}对${Dv}，${c0 === c1 ? '比例' + c1 : `比例${c0}，修正后${c1}`}，掷${d}。${resPlain(resFromText(r), s === '日方' ? 'J' : 'C')}`)
     .replace(/(^|[^\d])(\d{4})(?!\d)/g, (m, pre, h) => WH.TERR && WH.TERR[h] ? pre + placeN(h) : m);   // 没名字的格号换成“某地附近”
 }
-// 地名：没名字的格找2格内最近的城镇，写“某某附近”
+// 地名：没名字的格找最近的有名字的地方，写“九江东北”这样的方位（3格以外再加格数）
 let NAME2HEX = null;
 function nameHex(n){ if (!NAME2HEX) { NAME2HEX = {}; for (const T of [WH.TOWNS, WH.FORT, WH.VPNAME]) for (const [h, v] of Object.entries(T || {})) NAME2HEX[v] = h; } return NAME2HEX[n] || (/^\d{4}$/.test(n) ? n : null); }
-function placeN(h){ const p = place(h); if (p !== h) return p; let best = null, bd = 4; for (const [x, n] of Object.entries(WH.TOWNS || {})) { const d = dist(x, h); if (d < bd) { bd = d; best = n; } } return best ? `${best}附近` : `${h}格`; }
+const DIRN = ['以东', '东南', '以南', '西南', '以西', '西北', '以北', '东北'];
+function placeN(h){ const p = place(h); if (p !== h) return p; if (!WH.TERR[h]) return String(h);
+  let best = null, bx = null, bd = 99; for (const T of [WH.VPNAME, WH.FORT, WH.TOWNS]) for (const [x, n] of Object.entries(T || {})) { const d = dist(x, h); if (d < bd) { bd = d; best = n; bx = x; } }
+  if (!best) return `${h}格`;
+  const [x0, y0] = center(bx), [x1, y1] = center(h), dir = DIRN[((Math.round(Math.atan2(y1 - y0, x1 - x0) / (Math.PI / 4)) % 8) + 8) % 8];
+  return best + dir + (bd > 3 ? bd + '格' : ''); }
 function terrTag(h){ return [WH.FORT[h] ? '要塞' : '', WH.CITY.has(h) ? '城市' : '', TERRN[WH.TERR[h]] || ''].filter(Boolean).join(' · '); }
 const baseName = n => String(n).split('·')[0];
 function unitList(ids, max = 3){ const ns = [...new Set(ids.map(id => g.unit(id)).filter(Boolean).map(u => baseName(u.name)))]; return ns.length > max ? ns.slice(0, max).join('、') + '等部' : ns.join('、'); }
@@ -2907,12 +3065,13 @@ const TG = (() => {
     const pick = re => L.map(e => [e, e.text.match(re)]).filter(x => x[1]);
     const cmbL = pick(CMB_RE), recs = (st.combats || []).filter(c => c[0] === t);
     const combats = cmbL.map(([e, m], i) => { const as = m[1] === '日方' ? 'J' : 'C', res = resFromText(m[8]), r = recs[i] && recs[i][1] === (nameHex(m[2]) || recs[i][1]) ? recs[i] : recs.find(x => (place(x[1]) === m[2] || x[1] === m[2]));
-      loss[as] += resNum(res, 'A'); loss[WH.other(as)] += resNum(res, 'D'); return {as, p: m[2], h: r ? r[1] : nameHex(m[2]), A: r ? r[2] : [], D: r ? r[3] : [], res}; });
+      loss[as] += resNum(res, 'A'); loss[WH.other(as)] += resNum(res, 'D'); return {as, p: m[2], h: r ? r[1] : nameHex(m[2]), A: r ? r[2] : [], D: r ? r[3] : [], res, seq: L.indexOf(e)}; });
     for (const [e, m] of pick(/(?:多损失|再损失|临时损失|永久损失)(\d)步/)) if (e.side) loss[e.side] += +m[1];
     const one = re => pick(re).map(x => x[1][1]);
-    return {L, loss, combats, fellJ: one(/^日军占领(.+)$/), scat: one(/^(.+?)被打散/), dead: one(/^(.+?)被消灭$/), rebuilt: pick(/^(.+?)在(.+?)重建/).map(x => [x[1][1], plain(x[1][2])]),
+    const at = re => { const k = L.findIndex(e => re.test(e.text)); return k < 0 ? 1e6 : k; };
+    return {L, loss, combats, at, fellJ: one(/^日军占领(.+)$/), scat: one(/^(.+?)被打散/), dead: one(/^(.+?)被消灭$/), rebuilt: pick(/^(.+?)在(.+?)重建/).map(x => [x[1][1], plain(x[1][2])]),
       breach: one(/^(.+?)阻塞线被突破/), sweep: one(/^日舰扫清(.+?)一带/), arrive: pick(/^(.+?)到达(.+)$/).map(x => [baseName(x[1][1]), plain(x[1][2])]), called: one(/^日方调用(.+)$/),
-      landed: pick(/^(.+?)江上运输到(.+?)（登陆）$/).map(x => [baseName(x[1][1]), placeN(nameHex(x[1][2]) || x[1][2])]), sickJ: pick(/^日方(.+?)疾病，临时损失(\d)步/).map(x => +x[1][2]).reduce((s, x) => s + x, 0),
+      landed: pick(/^(.+?)江上运输到(.+?)（登陆）$/).map(x => [baseName(x[1][1]), placeN(nameHex(x[1][2]) || x[1][2]), nameHex(x[1][2])]), sickJ: pick(/^日方(.+?)疾病，临时损失(\d)步/).map(x => +x[1][2]).reduce((s, x) => s + x, 0),
       sickC: one(/^(第.+?)疾病，临时损失/), oosC: pick(/^(.+?)连续两回合断补给/).filter(x => x[0].side === 'C').map(x => x[1][1]), oosJ: pick(/^(.+?)连续两回合断补给/).filter(x => x[0].side === 'J').map(x => x[1][1]),
       enter: one(/^(.+?)入场/), left: one(/^(.+?)撤出战场/), rain: /雨天/.test((L.find(e => /开始/.test(e.text)) || {}).text || '')};
   }
@@ -2920,51 +3079,57 @@ const TG = (() => {
   const lst = (a, n = 3) => { a = uniq(a); return a.length > n ? a.slice(0, n).join('、') + '等部' : a.join('、'); };
   const numCN = n => WH_CN(n);
   function lines(f, me){
-    const we = me, out = [], byPlace = new Map();
+    const we = me, rows = [], out = {push: (s, seq = 1e6) => rows.push([seq, rows.length, s])}, byPlace = new Map(), at = f.at;
     for (const c of f.combats) { const k = c.as + '|' + c.p; if (!byPlace.has(k)) byPlace.set(k, Object.assign({n: 0, a: 0, d: 0, r: 0, AA: [], DD: []}, c)); const x = byPlace.get(k); x.n++; x.a += resNum(c.res, 'A'); x.d += resNum(c.res, 'D'); x.r += resNum(c.res, 'R'); x.AA.push(...c.A); x.DD.push(...c.D); }
     const fell = new Set(f.fellJ);
     for (const x of [...byPlace.values()].sort((p, q) => (q.d + q.a) - (p.d + p.a)).slice(0, 4)) {
       const P = x.h ? placeN(x.h) : x.p, atk = unitList(x.AA) || (x.as === 'J' ? '日军' : '国军'), def = unitList(x.DD) || '守军', mine = x.as === we, took = x.as === 'J' && fell.has(x.p);
       const verb = x.n > 1 ? '连日猛攻' : '进犯';
       if (we === 'C') {
-        if (x.as === 'J') out.push(took ? `敌${atk}${verb}${P}，我${def}苦战后奉令转移，${P}失守。` : !x.d && !x.r ? `敌${atk}${verb}${P}，被我${def}击退。` : place(x.h) !== x.h && x.d ? `敌${atk}${verb}${P}，我${def}浴血坚守，${P}仍在我手。` : x.r ? `敌${atk}${verb}${P}，我${def}节节抵抗，向后转移。` : `敌${atk}${verb}${P}，我${def}浴血坚守，阵地屹立。`);
-        else out.push(x.d ? `我${atk}向${P}之敌出击，予敌重创${x.a ? '，我亦有伤亡' : ''}。` : `我${atk}向${P}之敌出击，敌顽抗，未能得手。`);
+        if (x.as === 'J') out.push(took ? `敌${atk}${verb}${P}，我${def}苦战后奉令转移，${P}失守。` : !x.d && !x.r ? `敌${atk}${verb}${P}，被我${def}击退。` : place(x.h) !== x.h && x.d ? `敌${atk}${verb}${P}，我${def}浴血坚守，${P}仍在我手。` : x.r ? `敌${atk}${verb}${P}，我${def}节节抵抗，向后转移。` : `敌${atk}${verb}${P}，我${def}浴血坚守，阵地屹立。`, x.seq);
+        else out.push(x.d ? `我${atk}向${P}之敌出击，予敌重创${x.a ? '，我亦有伤亡' : ''}。` : `我${atk}向${P}之敌出击，敌顽抗，未能得手。`, x.seq);
       } else {
-        if (x.as === 'J') out.push(took ? `我${atk}攻克${P}。` : x.d && !x.r ? `我${atk}${x.n > 1 ? '连日' : ''}猛攻${P}，敌${def}顽抗，尚未攻下。` : x.r ? `我${atk}进击${P}，敌${def}后撤。` : `我${atk}进攻${P}受挫。`);
-        else out.push(x.d ? `敌${atk}向我${P}阵地反扑，我军有所损失。` : `敌${atk}向我${P}阵地反扑，被我击退。`);
+        if (x.as === 'J') out.push(took ? `我${atk}攻克${P}。` : x.d && !x.r ? `我${atk}${x.n > 1 ? '连日' : ''}猛攻${P}，敌${def}顽抗，尚未攻下。` : x.r ? `我${atk}进击${P}，敌${def}后撤。` : `我${atk}进攻${P}受挫。`, x.seq);
+        else out.push(x.d ? `敌${atk}向我${P}阵地反扑，我军有所损失。` : `敌${atk}向我${P}阵地反扑，被我击退。`, x.seq);
       }
     }
     const scat = uniq(f.scat), dead = uniq(f.dead);
     if (we === 'C') {
-      if (dead.length) out.push(`<em>敌${lst(dead)}被我全歼。</em>`);
-      if (scat.length) out.push(`我${lst(scat)}伤亡过重，撤至后方整补。`);
-      if (f.breach.length) out.push(`${f.breach.join('、')}阻塞线被敌突破，长江门户洞开。`);
-      if (f.sweep.length) out.push(`敌舰扫清${f.sweep.join('、')}一带水雷，溯江西犯。`);
-      if (f.landed.length) out.push(`敌${lst(f.landed.map(x => x[0]))}在舰艇掩护下于${uniq(f.landed.map(x => x[1])).slice(0, 2).join('、')}登陆。`);
-      if (f.called.length || f.arrive.length) out.push(`据报，${f.called.length ? `敌大本营增调${f.called.join('、')}，` : ''}${f.arrive.length ? `敌${lst(f.arrive.map(x => x[0]))}已抵${uniq(f.arrive.map(x => x[1])).join('、')}` : '似有增兵企图'}。`);
-      if (f.sickJ) out.push(`敌第十一军疫病流行，减员${numCN(f.sickJ)}步。`);
-      if (f.rebuilt.length) out.push(`${lst(f.rebuilt.map(x => x[0]))}已在${uniq(f.rebuilt.map(x => x[1])).join('、')}整补完毕，归还建制。`);
-      if (f.enter.length) out.push(`援军${lst(f.enter)}已开抵前线。`);
-      if (f.oosC.length) out.push(`我${lst(f.oosC)}久断补给，减员。`);
+      if (dead.length) out.push(`<em>敌${lst(dead)}被我全歼。</em>`, at(/被消灭$/));
+      if (scat.length) out.push(`我${lst(scat)}伤亡过重，撤至后方整补。`, at(/被打散/));
+      if (f.breach.length) out.push(`${f.breach.join('、')}阻塞线被敌突破，长江门户洞开。`, at(/阻塞线被突破/));
+      if (f.sweep.length) out.push(`敌舰扫清${f.sweep.join('、')}一带水雷，溯江西犯。`, at(/^日舰扫清/));
+      if (f.landed.length) out.push(`敌${lst(f.landed.map(x => x[0]))}在舰艇掩护下于${uniq(f.landed.map(x => x[1])).slice(0, 2).join('、')}登陆。`, at(/（登陆）$/));
+      if (f.called.length || f.arrive.length) out.push(`据报，${f.called.length ? `敌大本营增调${f.called.join('、')}，` : ''}${f.arrive.length ? `敌${lst(f.arrive.map(x => x[0]))}已抵${uniq(f.arrive.map(x => x[1])).join('、')}` : '似有增兵企图'}。`, at(/^日方调用|到达/));
+      if (f.sickJ) out.push(`敌第十一军疫病流行，减员${numCN(f.sickJ)}步。`, at(/^日方.+?疾病/));
+      if (f.rebuilt.length) out.push(`${lst(f.rebuilt.map(x => x[0]))}已在${uniq(f.rebuilt.map(x => x[1])).join('、')}整补完毕，归还建制。`, at(/重建/));
+      if (f.enter.length) out.push(`援军${lst(f.enter)}已开抵前线。`, at(/入场/));
+      if (f.oosC.length) out.push(`我${lst(f.oosC)}久断补给，减员。`, at(/连续两回合断补给/));
     } else {
-      if (dead.length) out.push(`<em>我${lst(dead)}损失殆尽。</em>`);
-      if (scat.length) out.push(`敌${lst(scat)}溃散。`);
-      if (f.breach.length || f.sweep.length) out.push(`我舰队突破${[...f.breach, ...f.sweep].join('、')}一带，长江航道打通。`);
-      if (f.landed.length) out.push(`${lst(f.landed.map(x => x[0]))}溯江于${uniq(f.landed.map(x => x[1])).slice(0, 2).join('、')}登陆成功。`);
-      if (f.arrive.length) out.push(`${lst(f.arrive.map(x => x[0]))}已到达${uniq(f.arrive.map(x => x[1])).join('、')}，归入战斗序列。`);
-      if (f.sickJ) out.push(`第十一军疫病流行，减员${numCN(f.sickJ)}步。`);
-      if (f.oosJ.length) out.push(`${lst(f.oosJ)}补给断绝，减员。`);
-      if (f.rebuilt.length) out.push(`敌${lst(f.rebuilt.map(x => x[0]))}在后方重建。`);
+      if (dead.length) out.push(`<em>我${lst(dead)}损失殆尽。</em>`, at(/被消灭$/));
+      if (scat.length) out.push(`敌${lst(scat)}溃散。`, at(/被打散/));
+      if (f.breach.length || f.sweep.length) out.push(`我舰队突破${[...f.breach, ...f.sweep].join('、')}一带，长江航道打通。`, at(/阻塞线被突破|^日舰扫清/));
+      if (f.landed.length) out.push(`${lst(f.landed.map(x => x[0]))}溯江于${uniq(f.landed.map(x => x[1])).slice(0, 2).join('、')}登陆成功。`, at(/（登陆）$/));
+      if (f.arrive.length) out.push(`${lst(f.arrive.map(x => x[0]))}已到达${uniq(f.arrive.map(x => x[1])).join('、')}，归入战斗序列。`, at(/到达/));
+      if (f.sickJ) out.push(`第十一军疫病流行，减员${numCN(f.sickJ)}步。`, at(/^日方.+?疾病/));
+      if (f.oosJ.length) out.push(`${lst(f.oosJ)}补给断绝，减员。`, at(/连续两回合断补给/));
+      if (f.rebuilt.length) out.push(`敌${lst(f.rebuilt.map(x => x[0]))}在后方重建。`, at(/重建/));
     }
     const fl = uniq(f.fellJ.map(plain));
     const ls2 = n => n ? `损失${numCN(n)}步` : '无损失';
-    out.push(`本周我军${ls2(f.loss[we])}，敌${ls2(f.loss[WH.other(we)])}。${fl.length ? (we === 'C' ? `${fl.join('、')}失守。` : `已占领${fl.join('、')}。`) : f.combats.length ? (we === 'C' ? '各要点仍在我手。' : '') : '前线暂无大战事。'}`);
-    return out;
+    out.push(`本周我军${ls2(f.loss[we])}，敌${ls2(f.loss[WH.other(we)])}。${fl.length ? (we === 'C' ? `${fl.join('、')}失守。` : `已占领${fl.join('、')}。`) : f.combats.length ? (we === 'C' ? '各要点仍在我手。' : '') : '前线暂无大战事。'}`, 2e6);
+    return rows.sort((p, q) => p[0] - q[0] || p[1] - q[1]).map(r => r[2]);
   }
+  // 中方电报谁署名：战事都在江南＝第九战区（陈诚），都在江北＝第五战区（李宗仁；第6—14回合白崇禧代理），两岸都有或没有战事＝军令部（徐永昌）汇报
+  function signC(f, t){ const hs = [...f.combats.map(c => c.h), ...f.fellJ.map(nameHex), ...f.landed.map(x => x[2])].filter(h => h && WH.TERR[h]); const n = hs.filter(h => WH.bank_side(h) === 'N').length;
+    if (!hs.length || (n && n < hs.length)) return ['军事委员会军令部', '徐永昌', '徐永昌印'];
+    if (!n) return ['第九战区司令长官部', '陈诚', '陈诚之印'];
+    const B = WH.LBY && WH.LBY.baichongxi, bai = B && t >= B.arrive && t <= B.until; return ['第五战区司令长官部', bai ? '白崇禧' : '李宗仁', bai ? '白崇禧印' : '李宗仁印']; }
   function html(t, me){
     const f = facts(t, me), st = g.st, [m, d] = (WH.DATES[t - 1] || '0/0').split('/').map(Number), C = me === 'C';
     const ls = lines(f, me), num = '一二三四五六七八九十';
-    const hq = C ? ['第九战区司令长官部', '军事委员会', '委员长蒋钧鉴：', '陈诚', '陈诚之印'] : ['华中派遣军司令部', '大本营陆军部', '谨电大本营：', '畑俊六', '畑俊六印'];
+    const sg = C ? signC(f, t) : null;
+    const hq = C ? [sg[0], '军事委员会', '委员长蒋钧鉴：', sg[1], sg[2]] : ['华中派遣军司令部', '大本营陆军部', '谨电大本营：', '畑俊六', '畑俊六印'];
     const seal = hq[4].split(''), yr = C ? '民国二十七年' : '昭和十三年';
     const vp = g.vp(), fl = uniq(f.fellJ.map(plain));
     return `<div class="tgp${C ? '' : ' J'}"><div class="t1"><span>${C ? '交通部汉口电报局' : '野战电信队'}</span><b>电报</b><span>第${String(t).padStart(2, '0')}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}号</span></div>
@@ -2973,18 +3138,26 @@ const TG = (() => {
       <div class="body"><p class="to">${hq[2]}</p>${ls.map((x, i) => `<p>${ls.length > 1 ? num[i] + '、' : ''}${x.replace(/<(?!\/?em>)/g, '&lt;')}</p>`).join('')}</div>
       <div class="sign"><span>${C ? '职' : ''} ${hq[3]} 叩　${YUN[d - 1] || ''} <span class="ym">（韵目代日：${WH_CN(d)}日）</span></span><div class="seal">${[seal[2], seal[0], seal[3], seal[1]].map(x => `<span>${x}</span>`).join('')}</div></div>
       <div class="sum"><div>本周失守<b>${fl.length ? esc(fl.join('、')) : '—'}</b></div><div>${C ? '我军' : '敌军'}损失<b class="red">${f.loss.C} 步</b></div><div>${C ? '敌军' : '我军'}损失<b>${f.loss.J} 步</b></div><div>日方胜利点<b>${vp}</b></div></div>
-      <div class="foot"><span>点击或按空格收起</span><span>右侧「战报」里可以翻看每回合电报</span></div></div>`;
+      <div class="foot"><span>点电报或按空格收起，不点也可以直接走棋</span><span>收起后点右下角的「电报」章可以再看</span></div></div>`;
   }
-  let queue = null;
-  function show(t, me){ const el = $('#tg2'); el.innerHTML = html(t, me || handSide() || mySide()); el.className = 'show'; el.dataset.t = t; SND.play('turn'); }
-  function hide(){ const el = $('#tg2'); if (!el.classList.contains('show')) return false; el.className = ''; if (queue) { const q = queue; queue = null; q(); } return true; }
+  let queue = null, timer = 0, lastT = 0;
+  const stamp = () => { const b = $('#tgStamp'); b.hidden = !lastT || $('#tg2').classList.contains('show'); };
+  // auto＝回合结束自动弹出的：8 秒后自己收成右下角的「电报」章；点印章或战报栏重看的不自动收
+  function show(t, me, auto){ const el = $('#tg2'); el.innerHTML = html(t, me || handSide() || mySide()); el.className = 'show'; el.dataset.t = t; lastT = t; SND.play('turn'); clearTimeout(timer); if (auto) timer = setTimeout(() => hide(), 8000); stamp(); }
+  // skip＝玩家直接去点地图、按钮了：电报收起，日历也不再弹
+  function hide(skip){ const el = $('#tg2'); clearTimeout(timer); if (!el.classList.contains('show')) return false; el.className = ''; stamp(); if (queue) { const q = queue; queue = null; q(skip); } return true; }
+  function reset(){ clearTimeout(timer); queue = null; lastT = 0; $('#tg2').className = ''; stamp(); }
   // 回合结束时：先看电报（有战事才发），收起后再翻日历
   function turnEnd(t, then){
     if (lsGet('wh-news') === '0' || !hasNews(t)) { then && then(); return; }
-    show(t); queue = then || null;
+    show(t, null, true); queue = then || null;
     }
+  $('#tgStamp').onclick = e => { e.stopPropagation(); if (lastT && g) show(lastT); };
+  // 电报不拦操作：点到电报以外的任何地方，电报收起，这一下点击照常生效
+  document.addEventListener('pointerdown', e => { if ($('#tg2').classList.contains('show') && !e.target.closest('#tg2 .tgp, #tgStamp, [data-do="tgshow"]')) hide(true);
+    if ($('#extra').classList.contains('show') && !e.target.closest('#extra .np2, #extra .np')) $('#extra').className = ''; }, true);   // 号外也一样：点别处就收起，这一下点击照常生效
   function hasNews(t){ return g.st.log.some(e => e.turn === t && /占领|打散|消灭|坚守|进攻|撤出|重建|突破|扫清|登陆/.test(e.text)); }
-  return {show, hide, turnEnd, html, facts, lines};
+  return {show, hide, reset, turnEnd, html, facts, lines, signC};
 })();
 
 // ---- 战报栏：按回合分组、配图标、大白话；点一条跳到地图 ----
@@ -3050,7 +3223,7 @@ function sumHTML(){
 
 CB.init();
 $('#tg2').addEventListener('click', () => TG.hide());
-window.__whGame = {CB, TG, plain, FX, viewOf, fogSide, srvCreate, srvJoin, net, get g(){ return g; }, get sess(){ return sess; }, ui, actor, clickHex, drive, render, center, setView, fit, showEnd, ready: () => !!geo};
+window.__whGame = {CB, TG, plain, FX, viewOf, fogSide, srvCreate, srvJoin, net, get g(){ return g; }, get sess(){ return sess; }, get view(){ return view; }, ui, actor, clickHex, drive, render, center, setView, fit, showEnd, ready: () => !!geo};
 boot();
 }
 </script>

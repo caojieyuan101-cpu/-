@@ -14,6 +14,9 @@ const code = await W(p1, () => new URLSearchParams(location.search).get('room'))
 const p2 = await mk(); await p2.goto(BASE); await ready(p2); await W(p2, () => { localStorage.setItem('wh-cal', '0'); localStorage.setItem('wh-news', '0'); });
 await p2.goto(BASE + '?room=' + code); await ready(p2);
 await p2.waitForFunction(() => __whGame.g && __whGame.sess.sides.length, null, {timeout: 15000});
+for (const p of [p1, p2]) await W(p, () => __whGame.net.ws.send(JSON.stringify({t: 'ready', on: true})));   // 整改第一期：双方就绪才开局
+await p1.waitForFunction(() => __whGame.net.info && __whGame.net.info.started === true, null, {timeout: 8000});
+await p2.waitForFunction(() => __whGame.net.info && __whGame.net.info.started === true && document.querySelector('#roombox').hidden, null, {timeout: 8000});
 const st = p => W(p, () => { const g = __whGame.g; return {ph: g.ph, owner: g.owner(), pend: g.st.pending, turn: g.st.turn}; });
 const clickEnd = async p => { await W(p, () => document.querySelector('#btnEnd').click()); await wait(500); };
 const pane = p => W(p, () => [...document.querySelectorAll('#pane [data-do]')].map(b => `${b.dataset.do}:${b.dataset.arg || ''}:${b.textContent.trim().slice(0, 10)}`));

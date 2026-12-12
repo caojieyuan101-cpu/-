@@ -951,7 +951,7 @@ class Game {
     for (const u of cand) {
       if (pts <= 0) break;
       if (!this.stack_ok(u.loc, 1, 0)) continue;
-      u.steps += 1; u.repl += 1; pts -= 1; this.inc('中方补充');
+      u.steps += 1; u.repl += 1; pts -= 1; this.inc('中方补充'); this.say(`${u.name}补充1步`, 'C');
       if (u.q === '甲' && u.repl >= u.max) { u.q = '乙'; [u.a, u.d, u.m] = VALUES['中乙']; this.inc('甲级降乙'); }
     }
     this.inc('中方补充浪费', pts);
@@ -959,7 +959,7 @@ class Game {
       const ezc = this.zoc('C');
       for (const army of ['11军', '2军']) {
         const us = this.st.units.filter(u => u.side === 'J' && ground(u) && u.army === army && u.loc.length === 4 && u.steps < u.max && !u.oos && !ezc.has(u.loc));
-        if (us.length) { let u = us[0]; for (const x of us) if (x.steps - x.max < u.steps - u.max) u = x; u.steps += 1; this.inc('日方补充'); }
+        if (us.length) { let u = us[0]; for (const x of us) if (x.steps - x.max < u.steps - u.max) u = x; u.steps += 1; this.inc('日方补充'); this.say(`${u.name}补充1步`, 'J'); }
         else if (this.st.units.some(x => x.side === 'J' && x.army === army && x.loc.length === 4)) this.inc('日方补充浪费');
       }
     }
@@ -988,6 +988,7 @@ class Game {
       this.update_supply(); this.disease(m); this.reinforce();
       if (this.sup()) this.supReady();
       st.blk = 0; st.reconAt = null; st.icptAt = null; st.recon = null; st.reconC = null; st.icpt = null;
+      st.river_cap = 8; st.fleets_free = 2;   // 回合一开始就重置（原来到支援分配、日方移动才重置，预备和调令阶段看到的是上回合剩的）
       st.resv = null; st.offU = null; st.offDone = null; st.encircle = null; st.infil = null; st.demoN = 0; st.redeploy = 0;
       this.placeHQs();
       if (this.lead() && st.turn === (LBY.baichongxi.arrive) ) this.say('白崇禧代理第五战区（李宗仁因病离职）', 'C');
@@ -1852,7 +1853,7 @@ function bandText(b) { return b.replace('J', '日方').replace('C', '中方'); }
    轻度档：敌军位置都看得到，只有相邻才翻到正面。
    st.recon = {J: [格], C: [格]}：航空侦察等揭开的格，直接看正面（留给空中任务用）。 */
 const FOG_RANGE = {J: 2, C: 3};
-const FOG_HIDE = /运输|反应移动|入场|进入|拆成|抽出|并回|跟随|激活|到达|重建|断补给|撤出战场|疾病|机动预备队|攻势部队|到任|重新部署/;
+const FOG_HIDE = /运输|反应移动|入场|进入|拆成|抽出|并回|跟随|激活|到达|重建|补充1步|断补给|撤出战场|疾病|机动预备队|攻势部队|到任|重新部署/;
 function fogMode(st) { return st && (st.fog === 'light' || st.fog === 'std') ? st.fog : 'off'; }
 // 返回 Map(id -> 'full' | 'back')；不在表里的 = 这一方看不到
 function fogVis(st, side) {

@@ -15,6 +15,9 @@ await p1.waitForFunction(() => /room=/.test(location.search) && __whGame.g, null
 const code = await W(p1, () => new URLSearchParams(location.search).get('room'));
 const p2 = await mk(); await p2.goto(BASE); await ready(p2); await W(p2, () => { localStorage.setItem('wh-cal', '0'); localStorage.setItem('wh-news', '0'); });
 await p2.goto(BASE + '?room=' + code); await ready(p2); await p2.waitForFunction(() => __whGame.g && __whGame.sess.sides.length, null, {timeout: 15000});
+for (const p of [p1, p2]) await W(p, () => __whGame.net.ws.send(JSON.stringify({t: 'ready', on: true})));   // 整改第一期：双方就绪才开局
+await p1.waitForFunction(() => __whGame.net.info && __whGame.net.info.started === true, null, {timeout: 8000});
+await p2.waitForFunction(() => __whGame.net.info && __whGame.net.info.started === true && document.querySelector('#roombox').hidden, null, {timeout: 8000});
 const st = p => W(p, () => ({ph: __whGame.g.ph, owner: __whGame.g.owner(), turn: __whGame.g.st.turn}));
 for (let i = 0; i < 6; i++) { const s = await st(p1); if (s.ph === 'C-act') break; await W(s.owner === 'J' ? p1 : p2, () => document.querySelector('#btnEnd').click()); await wait(500); }
 ok('走到中方调令阶段', (await st(p2)).ph === 'C-act');
