@@ -916,7 +916,7 @@ class Game {
   vp() { return this.vpParts().total; }
   static bandsOf(st) { const sc = SCN(st), cl = st && st.ver === 'classic', en = cl && st.opts && st.opts.enh, e3 = en && st.opts.ord && st.opts.lead, sp = cl && st.opts && st.opts.sup;
     if (sp) return sc ? (sc.bandsSup || sc.bandsEnh || sc.bands) : (CAL.bandsSup || CAL.bandsEnh3 || CAL.bands);
-    if (cl && st.opts && st.opts.c2 && st.opts.p2 && !en && !sc && P2R && P2R.bands) return P2R.bands;
+    if (cl && st.opts && st.opts.c2 && st.opts.p2 && !en && P2R && P2R.bands) return sc ? (sc.bandsP2 || sc.bandsC2 || sc.bandsClassic || sc.bands) : P2R.bands;   // 第三期：短剧本按新规则另定一条线
     if (cl && st.opts && st.opts.c2 && !en) return sc ? (sc.bandsC2 || sc.bandsClassic || sc.bands) : (CAL.bandsC2 || CAL.bandsClassic || CAL.bands);
     return sc ? (e3 && sc.bandsEnh3 || en && sc.bandsEnh || cl && sc.bandsClassic || sc.bands) : (e3 && CAL.bandsEnh3 || en && CAL.bandsEnh || cl && CAL.bandsClassic || CAL.bands); }
   static band(v, st) { const b = Game.bandsOf(st); return v >= b[0] ? 'J大胜' : v >= b[1] ? 'J小胜' : v >= b[2] ? '平局' : v >= b[3] ? 'C小胜' : 'C大胜'; }

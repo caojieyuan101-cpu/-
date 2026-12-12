@@ -51,6 +51,14 @@ const skipped = (g, nm) => g.st.log.some(e => e.text.includes(nm) && e.text.incl
   t('电脑对打不记“自动跳过”', !g.st.log.some(e => e.text.includes('自动跳过')));
 }
 
+// ---------- 等5 短剧本按新规则另定胜负线 ----------
+{ const j = mk({scen: 'jj'}), f = mk(), o = mk({scen: 'jj', opts: {p2: false}});
+  t('短剧本（新规则）胜负线 23/20/19/16', WH.Game.bandsOf(j.st).join() === '23,20,19,16', WH.Game.bandsOf(j.st).join());
+  t('全役仍是 26/20/18/12', WH.Game.bandsOf(f.st).join() === '26,20,18,12');
+  t('短剧本关掉新规则：用原来的线', WH.Game.bandsOf(o.st).join() !== '23,20,19,16', WH.Game.bandsOf(o.st).join());
+  run(j); t('短剧本也先部署', j.ph === 'C-setup');
+}
+
 // ---------- 等2 防守预设 ----------
 { const g = mk(); run(g);
   const P = (t, rr, ids) => ({kind: 'hold', side: 'C', can: true, ctx: {target: t, rr, defs: ids}});
