@@ -123,4 +123,24 @@ const nb9 = g => WH.nbrs('2530').filter(h => WH.land(h) && !WH.yz(h, '2530') && 
   t('（对照）关掉 p5：照第二期 5步1分、每步−1', o.vpParts().closs === 2 && o.vpParts().jloss === -7 && o.vpTable()['3226'] === 2);
 }
 
+// ---------- 电脑日军守后方（只在 p5 新局开） ----------
+{ const WHAI = require(path.join(G, 'ai.js'));
+  const scene = on => {
+    const g = WH.Game.create({seed: 3002, ver: 'classic0', opts: on ? undefined : {p5: false}, ctrl: {J: 'ai', C: 'ai'}});
+    g.ai.J = new WHAI.JapanAI('normal', 'auto'); g.ai.C = new WHAI.ChinaAI('normal');
+    for (let k = 0; k < 300000 && !g.st.result; k++) { if (g.st.turn === 9 && g.st.phase === 'J-res') break; if (g.step() === 'wait') break; }
+    g.index();
+    const spots = WH.nbrs('3721').filter(h => WH.isHex(h) && WH.TERR[h] !== 'w' && !WH.yz(h, '3721') && !g.occ(h, 'J').length);
+    const cs = g.units.filter(u => u.side === 'C' && WH.ground(u) && WH.onMap(u) && u.steps >= 3 && !(u.loc in WH.VP) && !WH.FORT[u.loc]).sort((a, b) => b.a * b.steps - a.a * a.steps || (a.id < b.id ? -1 : 1)).slice(0, 4);
+    cs.forEach((u, i) => { u.loc = spots[i % spots.length]; u.active = true; }); g.index();
+    const d0 = g.occ('3721', 'J').reduce((t, u) => t + u.d * WH.eff(u), 0);
+    for (let k = 0; k < 300000 && !g.st.result; k++) { if (g.st.phase === 'C-react') break; if (g.step() === 'wait') break; }
+    return {g, d0, d1: g.occ('3721', 'J').reduce((t, u) => t + u.d * WH.eff(u), 0)};
+  };
+  const a = scene(true);
+  t('国军4个军压到安庆旁边：电脑日军派兵回防', (a.g.st.stats['电脑日军回防'] || 0) > 0 && a.d1 > a.d0, `安庆防御 ${a.d0}→${a.d1}`);
+  const ai = new WHAI.JapanAI('normal', 'auto'); t('rearOn 只在 p5 新局开', ai.rearOn(a.g) && !ai.rearOn(mk({opts: {p5: false}})));
+  const b = scene(false); t('（对照）关掉 p5：照旧不回防', !(b.g.st.stats['电脑日军回防'] || 0));
+}
+
 console.log(`\n${ok}/${n} 通过`); if (ok !== n) process.exit(1);

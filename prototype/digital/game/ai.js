@@ -40,6 +40,7 @@ class JapanAI {
     // 群测加强（经典版原版规则）：移动前先编组进攻、算上中方飞机助守；'auto'＝只在经典版原版规则下开
     this.plan = 'auto'; this.planGoal = 5; this.done = new Set();
     this.p2fear = 3; this.tm = null;   // 第二期适配：国军能压上来的进攻力达到这格防御的3倍就算危险（对打试过2.2太保守、4太冒失）
+    this.rear = true; this.rearCol = 3; this.rearObj = {};   // 第5条：守后方（国军能凑到2:1打日军占着的要地就回防）
   }
   reserves(g) {
     const t = g.st.turn, p = this.reserves_policy;
@@ -62,6 +63,7 @@ class JapanAI {
     }
   }
   objective(g, u) {
+    if (this.rearObj[u.id]) return this.rearObj[u.id];
     if (this.sAssign && this.objs[u.id]) return this.objs[u.id];
     return this.baseObjective(g, u);
   }
@@ -119,7 +121,10 @@ class JapanAI {
     if (g.sup && g.sup() && army === '11军') this.moveShips(g);
     const sup = g.supply('J'); let ez;
     let units = g.units.filter(u => u.side === 'J' && ground(u) && u.army === army && !u.moved);
+    this.rearObj = {};
+    if (this.rearOn(g)) this.guardRear(g, units);
     for (const u of units) {
+      if (u.moved) continue;
       if (u.loc === 'C') {
         for (const h of ['3906', '4005', '4006', '4007']) if (g.stack_ok(h, u.steps, 1) && !g.occ(h, 'C').length) { u.loc = h; g.st.ctl[h] = 'J'; g.index(); break; }
       } else if (u.loc === 'D') this.river(g, u);
@@ -191,6 +196,58 @@ class JapanAI {
     }
     if (!best || best[1] === u.loc) return false;
     g.move(u, best[1]); return true;
+  }
+  /* 第5条（真人对局复盘：国军绕到安庆，电脑七个回合没回防，第116师团守备被吃掉）：守后方。
+     日军占着的得分点、要塞，按国军这回合走得到的部队算一遍攻防比（算上中方飞机、3格以上、城市、地形）；
+     到2:1就先派走得到（陆路或江运，含D框）的部队进城，直到降到2:1以下；还不够的，8格内的部队这回合改去那座城。
+     只在第5条新局开（rearOn），老局、老玩法完全不变。 */
+  rearOn(g) { return this.rear !== false && this.p2Ai(g) && !!(g.p5 && g.p5()); }
+  rearReach(g) {   // 每一格：国军这回合能凑上来打它的部队，和能从几个格打
+    const ez = g.zoc('J'), m = new Map();
+    for (const c of g.units) {
+      if (c.side !== 'C' || !ground(c) || !c.active || !onMap(c) || eff(c) <= 0) continue;
+      for (const x of g.reach(c, null, false, ez).keys()) for (const n of nbrs(x)) {
+        if (yz(x, n)) continue;
+        let e = m.get(n); if (!e) m.set(n, e = {us: new Set(), from: new Set()});
+        e.us.add(c); e.from.add(x);
+      }
+    }
+    return m;
+  }
+  rearOdds(g, h, e) {   // 国军凑齐了打 h 的大致栏（0＝1:2 … 7＝6:1）
+    if (!e || !e.us.size) return -1;
+    const A = [...e.us].reduce((t, u) => t + u.a * eff(u), 0), D = Math.ceil(g.occ(h, 'J').reduce((t, u) => t + u.d * eff(u), 0));
+    if (!D) return 7;
+    const r = A / D, V = [0.5, 1, 1.5, 2, 3, 4, 5, 6]; let col = -1; V.forEach((v, i) => { if (r >= v - 1e-9) col = i; });
+    const t = WH.TERR[h], free = nbrs(h).filter(n => e.from.has(n) && !g.occ(n, 'J').length).length;
+    col += (t === 'm' ? -2 : t === 'h' || t === 's' ? -1 : 0) + (CITY.has(h) ? -1 : 0) + (free >= 3 ? 1 : 0) + Math.min(g.st.air.C || 0, t === 'm' ? 1 : 2);
+    return Math.max(-1, Math.min(7, col));
+  }
+  guardRear(g, units) {
+    g.index();
+    const sc = WH.SCN(g.st), pts = sc && sc.vp ? sc.vp : VP;
+    const keys = [...new Set(Object.keys(pts).concat(Object.keys(FORT)))].filter(h => g.control(h) === 'J' && g.occ(h, 'J').length && !g.occ(h, 'C').length);
+    if (!keys.length) return;
+    let m = this.rearReach(g);
+    const hot = keys.filter(h => this.rearOdds(g, h, m.get(h)) >= this.rearCol).sort((a, b) => (pts[b] || 1) - (pts[a] || 1) || (a < b ? -1 : 1));
+    for (const h of hot) {
+      const e = m.get(h), short = () => this.rearOdds(g, h, e) >= this.rearCol;
+      const ok = u => !u.moved && u.loc !== h && eff(u) >= 1 && !(rootOf(u) === 'J116' && !g.st.res.r116) && !(onMap(u) && this.pinned(g, u)) && !(onMap(u) && hot.includes(u.loc));
+      const cands = units.filter(ok).map(u => [u, g.moveOptions(u)[h]]).filter(([, o]) => o);
+      cands.sort((a, b) => ((a[1].how === 'river') - (b[1].how === 'river')) || (a[1].cost - b[1].cost) || (b[0].d * eff(b[0]) - a[0].d * eff(a[0])) || (a[0].id < b[0].id ? -1 : 1));
+      for (const [u, o] of cands) {
+        if (!short()) break;
+        if (u.moved || !g.stack_ok(h, u.steps, 1)) continue;
+        if (o.how === 'river') { if (g.st.river_cap < u.steps) continue; g.riverMove(u, h); } else g.move(u, h);
+        g.inc('电脑日军回防'); g.index();
+      }
+      if (!short()) continue;
+      let need = 0; const D0 = g.occ(h, 'J').reduce((t, u) => t + u.d * eff(u), 0);
+      for (const u of units.filter(u => ok(u) && onMap(u) && !this.rearObj[u.id] && land_dist(u.loc, h) <= 8).sort((a, b) => land_dist(a.loc, h) - land_dist(b.loc, h) || (a.id < b.id ? -1 : 1))) {
+        this.rearObj[u.id] = h; need += u.d * eff(u);
+        if (need >= D0 + 6) break;
+      }
+    }
   }
   planOn(g) { return this.plan === 'auto' ? g.st.ver === 'classic' && !(g.sup && g.sup()) && !g.enh() && !(g.lead && g.lead()) : !!this.plan; }
   /* 中方飞机助守（与引擎 defAir 相同，但不扣点）：要塞、得分点、武汉才有 */
